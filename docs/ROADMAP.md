@@ -10,7 +10,7 @@
 |---|---|---|
 | Android 為主，iOS、Windows 缺口逐項記錄 | ADR-001、PLATFORM-GAPS | 全部 |
 | 建置或設定變更同一個 PR 更新 SETUP 與 PLATFORM-GAPS | ADR-006、AGENTS.md §2 | 全部 |
-| 開源圖資（自架 OSM PMTiles），可匯入 ATAK 地圖來源與圖資包，自選區域與畫質離線下載 | ADR-003 | 0.5、Phase 1 |
+| 開源圖資（OpenFreeMap，自架 PMTiles 延後），可匯入 ATAK 地圖來源與圖資包，自選區域與畫質離線下載 | ADR-003、ADR-021 | 0.5、Phase 1 |
 | GPL-3.0-or-later 開源；iOS 版以 NexTAK 自有元件取代第三方 GPL 元件；NexTAK 商標保護；收入來自官方建置、代管、客製、訓練、硬體 | ADR-014 | 0.9、0.10、0.11、Phase 2 |
 | 不執行 ATAK 外掛，熱門外掛功能原生重做 | ADR-004 | Phase 5 |
 | 內建 Meshtastic，掃頻道 QR 加入，與「Meshtastic＋外掛或 TAK 模組＋ATAK」互通 | ADR-013（提議） | 0.6、Phase 2 |
@@ -35,7 +35,7 @@
 | 0.2 | 需求調整決策 | ADR-001、ADR-003、ADR-004、ADR-006 已確認；ADR-005、ADR-009 已由 ADR-014（GPL 開源）取代 | — | Done |
 | 0.3 | TAK 測試床 | 官方 TAK Server 5.x ＋ ATAK-CIV 可互連，步驟寫入 SETUP.md；OpenTAKServer 或 FreeTAKServer 為選用 | — | In Progress（改用產品負責人既有的官方 TAK Server 5.7，不另架 Docker；8089、8090 TLS 已連線，見 SETUP §5、PR #3；OpenTAKServer 未架） |
 | 0.4 | Rust CoT 核心（Android） | Android 上 NexTAK 與 ATAK 經 TAK Server 雙向看到位置、標記、聊天 | AC-05 | In Progress（CoT XML 編解碼與單元測試完成；協定層已用 `cot_smoke` 經 TAK Server 5.7 與 ATAK 雙向實測通過：位置、標記新增移動刪除、群組聊天、中文私訊、stale、`__nextak` 保留，見 TAK-COMPATIBILITY §4、PR #3；NexTAK App 本身尚未連線） |
-| 0.5 | 地圖與離線圖資（Android） | MapLibre 顯示 MBTiles／PMTiles；匯入 ATAK 地圖來源 XML；自選區域與縮放層級下載，含容量預估與暫停續傳；第一個自架 OSM 圖源；斷網可操作 | AC-02 | In Progress（MapLibre 線上底圖可顯示；離線、匯入未開始） |
+| 0.5 | 地圖與離線圖資（Android，ADR-021） | MapLibre 顯示 MBTiles／PMTiles；匯入 ATAK 地圖來源 XML；自選區域與縮放層級下載，含容量預估與暫停續傳；~~第一個自架 OSM 圖源~~（改用 OpenFreeMap 限量離線，自架延後）；斷網可操作 | AC-02 | Testing（2026-12-15 程式完成、主機測試通過：底圖切換、匯入 ATAK XML／點陣 MBTiles／PMTiles／ZIP 與 Data Package、OpenFreeMap 離線區域、ATAK 圖源下載成 MBTiles、容量預估、暫停續傳；待 Android 實機 AC-02。未做：向量圖資包、KMZ、GeoTIFF、GeoPackage、拖拉框選範圍） |
 | 0.6 | 內建 Meshtastic（Android，ADR-013） | 見下方分項；不需 Meshtastic App 或外掛；與「Meshtastic＋外掛或 TAK 模組＋ATAK」互通；可掃 Meshtastic 頻道 QR 加入 | AC-04、AC-17 | Backlog（設計完成：MESHTASTIC.md、PRD §3.6、ARCHITECTURE §4.7） |
 | 0.6.1 | A 階段：引入官方程式碼 | Android 平台層加入 TAKPacket-SDK（Kotlin）與官方 Kotlin protobuf；評估 `meshtastic` Rust crate 作為連線層；FFI 介面用 NexTAK 模型；`THIRD_PARTY_NOTICES` 與 SETUP.md §7 相依表更新 | — | Backlog（ADR-014 開源已確認，可直接引入） |
 | 0.6.2 | 電台連線（A 階段） | Android BLE、USB 序列、TCP；前景服務；斷線重連 | AC-04 | Backlog |
@@ -48,7 +48,7 @@
 | 0.9 | 商標與授權檢索 | NexTAK 商標（開源後的主要保護，ADR-014 §7）、網域、相依套件授權、預設圖源授權結果記錄；Reticulum 獨立實作與 Reticulum License 的律師意見（COMMS.md §7.2） | — | Backlog |
 | 0.10 | 開源授權落地（ADR-014） | `LICENSE` 換成 GPLv3、`NOTICE.md`、AGENTS.md §4 改寫；Mao 確認 App Store 例外條文與 CLA；向 Meshtastic LLC 申請暫不進行（Mao 2026-12-14，字典改採首次使用時下載，見 ADR-013） | — | In Progress（授權檔與文件完成；App Store 例外、CLA 待辦） |
 | 0.11 | iOS 自有元件（ADR-014 §2A） | 含第三方 GPL 元件的 Mesh、TAK 功能，在 Android 實機驗證後逐項做成 NexTAK 自有元件供 iOS 使用，以 Android 輸出與公開測試資料做一致性與互通回歸測試；SETUP §7.1 同步更新 | AC-04、AC-05 | Backlog（隨各功能驗證後進行，可延續到 Phase 1、2） |
-| 0.12 | 介面語言：英文與繁體中文（ADR-017） | 建立 `flutter_localizations`＋ARB 架構與語言設定（跟隨系統／English／繁體中文，即時切換）；原型寫死字串（`home_page.dart`、`nextak_map.dart`）移入 ARB；`CotError` 改為錯誤碼＋英文開發者訊息；CI 檢查 ARB 鍵一致；Android `locales_config`、iOS `CFBundleLocalizations`；SETUP 同步。之後每項功能新增字串都必須同時有中英兩版 | AC-22 | Backlog |
+| 0.12 | 介面語言：英文與繁體中文（ADR-017）〔2026-12-15 進度：ARB 與 gen-l10n 架構已建立，原型字串與地圖功能字串已移入，語言跟隨系統；設定頁切換、CotError 錯誤碼、CI 鍵一致檢查、Android／iOS 系統語言宣告尚未做〕 | 建立 `flutter_localizations`＋ARB 架構與語言設定（跟隨系統／English／繁體中文，即時切換）；原型寫死字串（`home_page.dart`、`nextak_map.dart`）移入 ARB；`CotError` 改為錯誤碼＋英文開發者訊息；CI 檢查 ARB 鍵一致；Android `locales_config`、iOS `CFBundleLocalizations`；SETUP 同步。之後每項功能新增字串都必須同時有中英兩版 | AC-22 | Backlog |
 
 移出 Phase 0：外掛相容研究、影音、AAR 影片匯出。
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["nextak-model", "nextak-tak", "nextak-ffi"]
+members = ["nextak-model", "nextak-tak", "nextak-ffi", "nextak-mapdata"]
 
 [workspace.package]
 edition = "2021"
