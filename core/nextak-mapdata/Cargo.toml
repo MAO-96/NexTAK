@@ -1,0 +1,18 @@
+[package]
+name = "nextak-mapdata"
+version = "0.1.0"
+description = "NexTAK 圖資：ATAK 地圖來源 XML、MBTiles、PMTiles、地圖包（不依賴地圖引擎型別）"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+quick-xml.workspace = true
+thiserror.workspace = true
+# bundled：自帶 SQLite 原始碼編譯，三平台不依賴系統函式庫。
+rusqlite = { version = "0.40", features = ["bundled"] }
+zip = { version = "7.3", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

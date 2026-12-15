@@ -3,7 +3,7 @@
 > Android 是主要平台與基準實作。本文件記錄 iOS 與 Windows 相對 Android 的每一項功能缺口或行為差異。
 > 規則：任何造成平台差異的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 
-最後更新：2026-12-14（雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
+最後更新：2026-12-15（離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
 
 > Phase 0 原型目前只在 Linux 主機跑過單元與 widget 測試；Android、iOS、Windows 三平台已在 CI 建置成功（2026-12-13），尚未在實機執行（見 SETUP.md §1）。
 
@@ -29,6 +29,7 @@
 | IOS-10 | Reticulum 介面（ADR-015） | RNode 電台只能用 BLE（不能 USB）；區網自動探索介面需 multicast entitlement，未核准前不能用（同 IOS-02），改用 TCP 介面；背景常駐同 IOS-01 | iOS USB 與多播限制 | 降級 | 預期 | BLE RNode＋TCP 為 iOS 預設組合；entitlement 核准後開放區網自動探索 |
 | IOS-11 | 類比對講機傳輸（ADR-016） | 內建 TNC 對講機若只提供傳統藍牙序列埠（SPP），iOS App 無法連線（待以 UV-PRO 實測）；音訊數據機只能用 VOX 控制發射，不能用序列埠 PTT | iOS 一般 App 只能用 BLE，傳統藍牙序列埠需 MFi；不開放 USB 序列裝置 | 降級 | 預期 | 實測 UV-PRO 藍牙類型；iOS 以 VOX 為預設，說明中提示調整 TX Delay |
 | IOS-12 | 雲端訂閱購買（ADR-019） | App 內購買數位訂閱須用 Apple IAP（抽成）；部分地區不得在 App 內放外部付款連結。iOS 版可能只提供加入場次，購買改到網頁 | App Store 審查指南與各地區規則 | 輕微 | 預期 | 上架前依當時規則決定 IAP 或只導向網頁（CLOUD.md §9.3）；隊員加入不受影響 |
+| IOS-13 | 離線地圖（ADR-021） | OpenFreeMap 離線區域存在 MapLibre 離線資料庫，iOS 在裝置空間不足時可能清除；匯入與下載的 MBTiles 存在 Application Support，不受影響。`pmtiles://file://` 本機 PMTiles 在 iOS 尚未實測 | MapLibre iOS 離線資料庫位置與系統儲存管理 | 輕微 | 預期（尚未實機驗證） | 離線頁每次開啟重新讀取區域狀態；不完整時顯示「已暫停」讓使用者續傳 |
 
 另外：iOS 鎖屏後持續回報位置需「永遠允許」與「精確位置」（見 IOS-05）；雲端場次加入前的「出發前檢查」會提示（CLOUD.md §4）。
 
@@ -44,6 +45,7 @@
 | WIN-06 | 手錶（ADR-020） | Windows 沒有手錶配對 | 手錶只與手機配對 | 輕微 | 預期 | 不補 |
 | WIN-07 | 手機相機直播（ADR-020） | Windows 以 webcam 或擷取卡取代手機相機；沒有鏡頭方向感測，地圖上只顯示位置 | 硬體 | 輕微 | 預期 | 可手動設定方向 |
 | WIN-08 | 遙控器 HDMI 擷取（ADR-020） | 反過來是 Windows 較完整：擷取卡在 Windows 最穩定；Android 需支援 UVC 的擷取卡（待實測）；iOS 只支援 iPadOS 17 起的外接 UVC 裝置 | 平台 USB 視訊支援 | 輕微 | 預期 | 主要方式（DJI App 區網 RTMP 推流）三平台一致 |
+| WIN-09 | 離線地圖（ADR-021） | 底圖清單、匯入 ATAK 地圖來源與 MBTiles／PMTiles、ATAK 圖源下載成 MBTiles 都可用，但看不到地圖（WIN-04），也不能下載 OpenFreeMap 離線區域（MapLibre 原生離線 API） | 同 WIN-04 | 阻礙 | 預期 | 隨 WIN-04 的地圖方案一起補；屆時改用該方案的離線機制或統一由 NexTAK 下載成 MBTiles |
 
 ## 網頁指揮所（ADR-020）
 

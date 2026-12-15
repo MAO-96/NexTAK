@@ -7,7 +7,7 @@
 | 編號 | 驗收項目 | 驗證方式 | 階段 | Android | iOS | Windows |
 |---|---|---|---|---|---|---|
 | AC-01 | 三平台可成功建置與啟動 | 依 SETUP.md 從乾淨環境建置並啟動，記錄版本 | P0 | 未測 | 未測 | 未測 |
-| AC-02 | 斷網後仍可操作已下載地圖 | 下載指定區域與層級→飛航模式→平移、縮放、標記 | P0 | 未測 | 未測 | 未測 |
+| AC-02 | 斷網後仍可操作已下載地圖（ADR-021） | ① OpenFreeMap：移到一個城市→離線地圖→下載目前畫面區域（畫質「中」）→完成→飛航模式→強制關閉重開→平移、縮放、標記；② 匯入一份 ATAK 地圖來源 XML→切換為該底圖→下載小範圍→下載中暫停、關閉 App、重開按「繼續」→完成後在地圖上顯示該 MBTiles→飛航模式操作；③ 匯入點陣 MBTiles、PMTiles 與含 XML／MBTiles 的 ATAK Data Package（ZIP）；④ 選超過上限的範圍時下載按鈕停用並顯示原因；⑤ 把 ② 下載的 MBTiles 拷到 ATAK 可載入 | P0 | 未測 | 未測 | 缺口 WIN-04、WIN-09 |
 | AC-03 | 地圖物件可正常保存與重新載入 | 建立各類物件→強制關閉→重開比對 | P1 | 未測 | 未測 | 未測 |
 | AC-04 | Meshtastic 支援的資料可正確交換（內建，ADR-013） | 手機未安裝 Meshtastic App→NexTAK 經 BLE（Android 另測 USB、TCP）連電台並完成區域與頻道設定（含匯入頻道 QR）→掃描 Meshtastic App 產生的頻道 QR 加入（取代與加入兩種）→NexTAK 產生的 QR 能被 Meshtastic App 掃描加入→兩台 NexTAK 互傳全部資料（含樓層）→聊天內容每則 ≤ 200 位元組→斷線重連後佇列補送 | P0／P2 | 未測 | 未測 | 缺口 WIN-01（以 USB 測） |
 | AC-17 | Mesh 上與 ATAK 互通（ADR-013） | ATAK＋Meshtastic App 2.8（本機 TAK 伺服器）＋韌體 2.8 電台：NexTAK 與 ATAK 互看位置、互傳聊天與標記、刪除生效；對方改用舊 ATAK 外掛或韌體 2.7（V1）時位置與聊天仍通；9-Line 在 ATAK 以 MEDEVAC 顯示；結果記入 TAK-COMPATIBILITY #21–#24 | P0／P2 | 未測 | 未測 | 未測 |

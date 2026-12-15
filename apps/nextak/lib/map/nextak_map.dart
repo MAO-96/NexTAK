@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../l10n/app_localizations.dart';
+import 'geo.dart';
 import 'map_config.dart';
 
 /// 地圖引擎是否支援目前平台。maplibre_gl 0.28 只支援 Android、iOS、Web；
@@ -11,11 +13,27 @@ import 'map_config.dart';
 bool get mapSupported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
 /// 地圖畫面。地圖物件模型不依賴 MapLibre 型別（AGENTS.md §7），
-/// 對外只用經緯度與 [NexTakMapController]。
-class NexTakMap extends StatelessWidget {
-  const NexTakMap({super.key, required this.onReady});
+/// 對外只用經緯度、[GeoBounds] 與 [NexTakMapController]。
+class NexTakMap extends StatefulWidget {
+  const NexTakMap({super.key, required this.style, required this.onReady});
 
+  /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
+  final String style;
   final ValueChanged<NexTakMapController> onReady;
+
+  @override
+  State<NexTakMap> createState() => _NexTakMapState();
+}
+
+class _NexTakMapState extends State<NexTakMap> {
+  _MapLibreController? _controller;
+
+  @override
+  void didUpdateWidget(NexTakMap old) {
+    super.didUpdateWidget(old);
+    // 換底圖時保留目前視角，只換樣式。
+    if (old.style != widget.style) _controller?.setStyle(widget.style);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +41,16 @@ class NexTakMap extends StatelessWidget {
       return const _UnsupportedMap();
     }
     return MapLibreMap(
-      styleString: MapConfig.defaultStyleUrl,
+      styleString: widget.style,
       initialCameraPosition: const CameraPosition(
         target: LatLng(MapConfig.initialLat, MapConfig.initialLon),
         zoom: MapConfig.initialZoom,
       ),
-      onMapCreated: (c) => onReady(_MapLibreController(c)),
+      onMapCreated: (c) {
+        final ctrl = _MapLibreController(c);
+        _controller = ctrl;
+        widget.onReady(ctrl);
+      },
     );
   }
 }
@@ -37,12 +59,17 @@ class NexTakMap extends StatelessWidget {
 abstract class NexTakMapController {
   Future<void> showMarker(double lat, double lon);
   Future<(double, double)> center();
+
+  /// 目前畫面範圍（離線下載「目前畫面區域」用）。
+  Future<GeoBounds> visibleBounds();
 }
 
 class _MapLibreController implements NexTakMapController {
   _MapLibreController(this._c);
 
   final MapLibreMapController _c;
+
+  Future<void> setStyle(String style) => _c.setStyle(style);
 
   @override
   Future<void> showMarker(double lat, double lon) async {
@@ -66,6 +93,17 @@ class _MapLibreController implements NexTakMapController {
       target?.longitude ?? MapConfig.initialLon,
     );
   }
+
+  @override
+  Future<GeoBounds> visibleBounds() async {
+    final r = await _c.getVisibleRegion();
+    return GeoBounds(
+      west: r.southwest.longitude,
+      south: r.southwest.latitude,
+      east: r.northeast.longitude,
+      north: r.northeast.latitude,
+    );
+  }
 }
 
 class _UnsupportedMap extends StatelessWidget {
@@ -73,15 +111,15 @@ class _UnsupportedMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Color(0xFF1B1B1B),
+    return ColoredBox(
+      color: const Color(0xFF1B1B1B),
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            '此平台尚未支援地圖（見 docs/PLATFORM-GAPS.md WIN-04）。\n其他功能仍可使用。',
+            AppLocalizations.of(context).mapUnsupported,
             textAlign: TextAlign.center,
-            key: Key('map-unsupported'),
+            key: const Key('map-unsupported'),
           ),
         ),
       ),

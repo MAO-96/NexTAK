@@ -1,0 +1,7 @@
+# 介面字串（ADR-017）：app_en.arb 為範本，app_zh_Hant.arb 為繁體中文。
+# app_zh.arb 只是 gen-l10n 要求的基底檔，內容與繁中相同；語言選擇規則見 lib/l10n/locale.dart。
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
