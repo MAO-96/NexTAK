@@ -15,7 +15,7 @@ use nextak_net::{ByteStream, Endpoint};
 use crate::chat::{chat_to_cot, cot_to_chat};
 use crate::cot::{detail_attr, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::framer::EventFramer;
-use crate::mapping::{cot_to_position, position_to_cot};
+use crate::mapping::{cot_to_position, position_to_cot_with, track_between, Track};
 
 /// 斷線期間最多排隊的聊天數。
 pub const MAX_QUEUED_CHATS: usize = 100;
@@ -122,6 +122,8 @@ struct Session<F> {
     rx: Receiver<Command>,
     on_event: F,
     last_position: Option<PositionReport>,
+    /// 上一筆送出的位置與推算的移動方向。
+    last_sent: Option<(PositionReport, Option<Track>)>,
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
     stopped: bool,
 }
@@ -138,6 +140,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             rx,
             on_event,
             last_position: None,
+            last_sent: None,
             pending_chats: Vec::new(),
             stopped: false,
         }
@@ -249,8 +252,15 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             let mut out: Vec<String> = Vec::new();
             if let Some(p) = self.last_position.take() {
                 // 無效座標（例如尚未定位）直接略過。
-                if let Ok(e) = position_to_cot(&p) {
+                // 方向與速度由上一筆送出的位置推算，ATAK 依此轉動箭頭。
+                let track = self
+                    .last_sent
+                    .as_ref()
+                    .and_then(|(prev, t)| track_between(prev, &p, t.map_or(0.0, |t| t.course_deg)));
+                if let Ok(e) = position_to_cot_with(&p, track) {
                     out.push(e.to_xml());
+                    let keep = track.or_else(|| self.last_sent.as_ref().and_then(|s| s.1));
+                    self.last_sent = Some((p, keep));
                 }
             }
             for (m, pos) in self.pending_chats.drain(..) {

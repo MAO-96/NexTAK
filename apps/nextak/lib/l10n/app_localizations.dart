@@ -660,6 +660,42 @@ abstract class AppLocalizations {
   /// **'Your position is sent only while NexTAK is open.'**
   String get takForegroundOnly;
 
+  /// No description provided for @takBackgroundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'NexTAK keeps sending your position and receiving messages in the background (shown in the notification bar).'**
+  String get takBackgroundOn;
+
+  /// No description provided for @bgChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Background connection'**
+  String get bgChannelName;
+
+  /// No description provided for @bgNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NexTAK is running in the background'**
+  String get bgNotificationTitle;
+
+  /// No description provided for @bgNotificationTak.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to TAK Server: sending position and receiving messages.'**
+  String get bgNotificationTak;
+
+  /// No description provided for @bgNotificationMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Meshtastic radio: sending position and receiving messages.'**
+  String get bgNotificationMesh;
+
+  /// No description provided for @bgNotificationBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to TAK Server and Meshtastic radio: sending position and receiving messages.'**
+  String get bgNotificationBoth;
+
   /// No description provided for @chat.
   ///
   /// In en, this message translates to:

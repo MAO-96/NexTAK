@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../background/link_service.dart';
 import '../l10n/app_localizations.dart';
 import 'location_source.dart';
 import 'tak_bridge.dart';
@@ -422,7 +423,8 @@ class _StatusCard extends StatelessWidget {
         t.takLocationDenied,
       if (c.active && c.locationAccess == LocationAccess.serviceOff)
         t.takLocationOff,
-      if (c.active) t.takForegroundOnly,
+      if (c.active)
+        backgroundSupported ? t.takBackgroundOn : t.takForegroundOnly,
     ];
     return Card(
       child: ListTile(

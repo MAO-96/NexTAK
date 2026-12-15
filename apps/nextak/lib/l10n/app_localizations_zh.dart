@@ -333,6 +333,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get takForegroundOnly => '只在 NexTAK 開啟時回報位置。';
 
   @override
+  String get takBackgroundOn => 'NexTAK 在背景也會持續回報位置、接收訊息（通知列會顯示）。';
+
+  @override
+  String get bgChannelName => '背景連線';
+
+  @override
+  String get bgNotificationTitle => 'NexTAK 正在背景運作';
+
+  @override
+  String get bgNotificationTak => '已連線 TAK Server：持續回報位置、接收訊息。';
+
+  @override
+  String get bgNotificationMesh => '已連線 Meshtastic 電台：持續回報位置、接收訊息。';
+
+  @override
+  String get bgNotificationBoth =>
+      '已連線 TAK Server 與 Meshtastic 電台：持續回報位置、接收訊息。';
+
+  @override
   String get chat => '聊天';
 
   @override
@@ -919,6 +938,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get takForegroundOnly => '只在 NexTAK 開啟時回報位置。';
+
+  @override
+  String get takBackgroundOn => 'NexTAK 在背景也會持續回報位置、接收訊息（通知列會顯示）。';
+
+  @override
+  String get bgChannelName => '背景連線';
+
+  @override
+  String get bgNotificationTitle => 'NexTAK 正在背景運作';
+
+  @override
+  String get bgNotificationTak => '已連線 TAK Server：持續回報位置、接收訊息。';
+
+  @override
+  String get bgNotificationMesh => '已連線 Meshtastic 電台：持續回報位置、接收訊息。';
+
+  @override
+  String get bgNotificationBoth =>
+      '已連線 TAK Server 與 Meshtastic 電台：持續回報位置、接收訊息。';
 
   @override
   String get chat => '聊天';

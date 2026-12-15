@@ -26,7 +26,7 @@ abstract class LocationSource {
   Stream<LocationFix> fixes();
 }
 
-/// 系統定位（geolocator）。只在 App 前景時更新；背景回報見 PLATFORM-GAPS。
+/// 系統定位（geolocator）。Android 背景時靠前景服務持續更新（lib/background/）；其他平台見 PLATFORM-GAPS。
 class DeviceLocationSource implements LocationSource {
   const DeviceLocationSource();
 

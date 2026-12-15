@@ -125,7 +125,9 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 
 - applicationId／namespace：`app.nextak.nextak`（**暫定**，網域與商標檢索 ROADMAP 0.9 完成後再定案；上架後不可更改）。
 - minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
-- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問，只在 App 前景時回報）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。之後加入：背景位置、前景服務（Mesh 背景常駐）、USB Host。
+- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。
+- **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
+- **省電設定（實機必做）**：部分廠牌（例如小米、華為、OPPO、vivo、三星）會在背景強制停止前景服務。測試前把 NexTAK 的電池設定改為「不限制」或「不最佳化」（設定 → 應用程式 → NexTAK → 電池），三星另需從「深度睡眠應用程式」移除。耗電：GPS 持續定位（每 10 秒回報 TAK Server、60 秒回報 Mesh）加上 wake lock，量測結果待實機補上。
 - 簽署：release 目前沿用 debug 金鑰（Flutter 模板預設），**不可用於發布**。release keystore 不進倉庫，存放位置與取得流程待定（見 SECURITY.md）。
 
 ### 4.3 iOS
@@ -201,7 +203,7 @@ App 右上角雲朵圖示進入「TAK Server」頁。
 3. **呼號**：輸入自己的呼號（ATAK 地圖上顯示的名稱）。uid 由 App 第一次使用時產生（`NEXTAK-` 加 16 位十六進位），之後固定。
 4. **比對伺服器名稱**：預設關閉，因為 TAK Server 憑證常只有 IP 或主機名；關閉時仍驗證伺服器憑證是由匯入的 CA 簽發。憑證名稱與輸入的位址一致時建議開啟。
 5. **連線**：按「連線」，第一次會詢問定位權限。連上後狀態顯示「已連線」與伺服器版本；斷線自動重連（2 秒起指數退避，最長 60 秒），斷線期間送出的聊天排隊、重連後送出。
-6. **位置與聊天**：自己的位置每 10 秒送一次（stale 2 分鐘）；他人位置（藍綠色）與標記（黃色）畫在地圖上，點一下顯示呼號，過期 30 秒後移除；收到 `t-x-d-d` 刪除事件時移除。右上角聊天圖示：「所有聊天室」與各聯絡人的私訊。
+6. **位置與聊天**：自己的位置每 10 秒送一次（stale 2 分鐘），帶隊伍色（Cyan）、角色（Team Member）、`takv`、`uid Droid`、移動方向與速度，ATAK 會把 NexTAK 列為使用者（聯絡人清單、可私訊），不是一般標記；他人位置（藍綠色）與標記（黃色）畫在地圖上，點一下顯示呼號，過期 30 秒後移除；收到 `t-x-d-d` 刪除事件時移除。右上角聊天圖示：「所有聊天室」與各聯絡人的私訊。
 
 資料存放（App 私有，解除安裝即刪除）：
 
@@ -212,7 +214,7 @@ App 右上角雲朵圖示進入「TAK Server」頁。
 | 使用者憑證、伺服器 CA | `<ApplicationSupport>/tak/client.p12`、`ca.p12` |
 | 憑證密碼 | 系統安全儲存區（flutter_secure_storage：Android Keystore 加密、iOS Keychain、Windows DPAPI） |
 
-目前限制（Phase 0.4）：只支援 XML 串流（不升級 TAK Protocol v1 protobuf，#3）；不支援以帳密向 8446 註冊換發憑證（#6，資料包要求註冊時 App 會提示改索取含 `.p12` 的資料包）；不支援 QUIC（資料包指定 QUIC 時改用 TLS 串流）；伺服器 CA 必須匯入（不使用系統信任的公開 CA）；只在 App 前景時回報位置；聊天只支援「所有聊天室」與私訊，隊伍聊天室（例如 Cyan）尚未支援；收發標記以外的圖形、路線尚未支援。明文 TCP（例如 8087）只能在測試網路使用。
+目前限制（Phase 0.4）：只支援 XML 串流（不升級 TAK Protocol v1 protobuf，#3）；不支援以帳密向 8446 註冊換發憑證（#6，資料包要求註冊時 App 會提示改索取含 `.p12` 的資料包）；不支援 QUIC（資料包指定 QUIC 時改用 TLS 串流）；伺服器 CA 必須匯入（不使用系統信任的公開 CA）；Android 背景與鎖屏時靠前景服務持續回報（§4.2），iOS、Windows 只在前景（IOS-05、WIN-12）；聊天只支援「所有聊天室」與私訊，隊伍聊天室（例如 Cyan）尚未支援；收發標記以外的圖形、路線尚未支援。明文 TCP（例如 8087）只能在測試網路使用。
 
 ### 5.1 Meshtastic 電台連線與測試（ROADMAP 0.6，ADR-013）
 
@@ -229,7 +231,7 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 
 資料存放：上次連線的電台記在 `<ApplicationSupport>/mesh/radio.json`（裝置 id、名稱、是否自動重連）；頻道金鑰只存在電台上，App 不另外保存。
 
-目前限制（Phase 0.6 第一版）：只支援 BLE（USB 序列與 Wi-Fi／TCP 尚未做）；只在 App 前景時運作（沒有前景服務）；TAK 資料固定走主頻道（索引 0）；收送只有位置、GeoChat，收到的 V2 標記只顯示位置（圖形、路線、9-Line、緊急求救尚未處理），V2 分段封包（`0xFE`）略過並計入「無法解讀」；回覆 Meshtastic App 使用者的私訊以 TAK 私訊送出，對方的 Meshtastic App 看不到（可讀文字副本為 Phase 0.6.6）；NexTAK 私有埠 256 尚未使用。
+目前限制（Phase 0.6 第一版）：只支援 BLE（USB 序列與 Wi-Fi／TCP 尚未做）；Android 背景與鎖屏時靠前景服務維持藍牙連線（§4.2）；TAK 資料固定走主頻道（索引 0）；收送只有位置、GeoChat，收到的 V2 標記只顯示位置（圖形、路線、9-Line、緊急求救尚未處理），V2 分段封包（`0xFE`）略過並計入「無法解讀」；回覆 Meshtastic App 使用者的私訊以 TAK 私訊送出，對方的 Meshtastic App 看不到（可讀文字副本為 Phase 0.6.6）；NexTAK 私有埠 256 尚未使用。
 
 **實機驗收步驟**（AC-04、AC-17，結果填入 TAK-COMPATIBILITY.md §4 與 TEST-PLAN.md）：
 
@@ -425,3 +427,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-15 | 離線地圖與 ATAK 地圖來源匯入（ADR-021）：新 crate `nextak-mapdata`（rusqlite bundled、zip）、Dart 相依 path_provider、file_picker、http、intl、flutter_localizations；ARB 介面字串（`l10n.yaml`）；§1、§3 C 編譯器與 cargo-expand、§4、§6 圖源條款與資料位置 | 本 PR |
 | 2026-12-15 | App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`（rustls、p12-keystore 由測試工具改為產品相依）、Dart 相依 geolocator、flutter_secure_storage；Android 定位權限、iOS `NSLocationWhenInUseUsageDescription`；§5.5 連線步驟與資料位置 | 本 PR |
 | 2026-12-15 | 倉庫改為公開：§2 改為 HTTPS clone、說明公開倉庫的 Actions 免費額度；新增根目錄 `SECURITY.md`（私密漏洞回報） | 本 PR |
+| 2026-12-15 | Android 背景連線前景服務（ADR-022）：§4.2 新增前景服務、wake lock、通知權限與省電設定；§5.5、§5.1 限制更新 | 本 PR |

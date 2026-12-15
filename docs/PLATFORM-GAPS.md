@@ -3,7 +3,7 @@
 > Android 是主要平台與基準實作。本文件記錄 iOS 與 Windows 相對 Android 的每一項功能缺口或行為差異。
 > 規則：任何造成平台差異的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 
-最後更新：2026-12-15（Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
+最後更新：2026-12-15（背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
 
 > Phase 0 原型目前只在 Linux 主機跑過單元與 widget 測試；Android、iOS、Windows 三平台已在 CI 建置成功（2026-12-13），尚未在實機執行（見 SETUP.md §1）。
 
@@ -21,7 +21,7 @@
 | IOS-02 | Mesh SA 區網多播 | 未取得 entitlement 前無法收發 UDP 多播（239.2.3.1:6969 等） | 需 Apple multicast networking entitlement | 降級 | 預期 | Phase 0 提出申請；未核准前改走 TAK Server 或 Meshtastic |
 | IOS-03 | ATAK 原始外掛 | 無法載入 | iOS 禁止載入外部程式碼；產品方向已不追求（ADR-004） | — | 預期 | 不補，以原生功能替代 |
 | IOS-04 | 第三方擴充 | 不能下載執行原生程式碼 | App Store 審查指南 | 降級 | 預期 | SDK 採 WASM 或宣告式擴充（待驗證） |
-| IOS-05 | 背景 TAK Server 長連線 | 背景時 TCP 連線可能被系統暫停 | iOS 背景執行限制 | 降級 | 預期 | Phase 0 量測；以 location 背景模式維持，必要時重連補送 |
+| IOS-05 | 背景 TAK Server 長連線與位置回報 | 目前 iOS 版只在前景收發（Android 已用前景服務在背景維持，ADR-022）；背景時 TCP 連線可能被系統暫停 | iOS 背景執行限制，且尚未開啟 location 背景模式 | 降級 | 預期 | ROADMAP 0.8 量測；以 location 背景模式維持，必要時重連補送 |
 | IOS-07 | Meshtastic USB 序列連線（ADR-013） | iOS 只能用 BLE 或 Wi-Fi／TCP 連電台，不能用 USB 線 | iOS 不開放一般 USB 序列裝置（需 MFi 認證配件） | 輕微 | 預期 | 不補；BLE 為主，ESP32 電台可用 Wi-Fi／TCP（但開 Wi-Fi 時電台 BLE 會關閉） |
 | IOS-06 | 支援的系統版本 | 最低 iOS 15.5（Android 依 Flutter 預設 minSdk） | MapLibre iOS SDK 要求 | 輕微 | 已確認（2026-12-13，CI 建置錯誤訊息） | 不補；iOS 15.5 以下裝置不支援 |
 | IOS-08 | 含第三方 GPL 程式碼的功能（ADR-014 §3） | App Store 版不得包含第三方 GPL 元件；Meshtastic 程式碼（protobufs、TAKPacket-SDK、V2 字典）在取得 App Store 例外許可前也不得包含。受影響的功能在 iOS 改用 NexTAK 自行撰寫的版本，否則該功能在 iOS 缺少（2026-12-15 起實際排除：Meshtastic 電台功能（`nextak-mesh`，含 `.proto` 與 V2 字典）；iOS 版 Mesh 頁顯示「此版本不含 Meshtastic 功能」，所有 Mesh API 回傳 `MESH_UNSUPPORTED_PLATFORM`。逐項記錄見 SETUP.md §7.1 的 iOS 欄） | App Store 使用條款對下載者加了 GPL 不允許的額外限制；NexTAK 只能為自有程式碼加例外，不能替第三方著作權人加 | 降級 | 預期 | **主要做法（ADR-014 §2A，Mao 2026-12-14 決定）**：Mesh 與 TAK 功能先用上游程式碼在 Android 驗證，驗證後換成 NexTAK 自有實作，該功能即可進入 iOS 版。輔助：① V2 字典無法重寫：Mao 2026-12-14 決定暫不向 Meshtastic LLC 申請例外，App Store 版不內附，改為首次使用時下載或由團隊 Data Package 發放，沒有字典時送未壓縮封包（MESHTASTIC.md §3.2）；Meshtastic `.proto` 在自有版依相同欄位編號自行撰寫型別，線上格式相容，不需申請；② 為 NexTAK 自有程式碼加 GPLv3 §7 App Store 例外（待 Mao 確認）；③ ATAK-CIV、TAK Server 著作權分散，無法申請，iOS 一律自行撰寫；④ 評估歐盟替代 App 市集 |
@@ -47,6 +47,7 @@
 | WIN-08 | 遙控器 HDMI 擷取（ADR-020） | 反過來是 Windows 較完整：擷取卡在 Windows 最穩定；Android 需支援 UVC 的擷取卡（待實測）；iOS 只支援 iPadOS 17 起的外接 UVC 裝置 | 平台 USB 視訊支援 | 輕微 | 預期 | 主要方式（DJI App 區網 RTMP 推流）三平台一致 |
 | WIN-09 | 離線地圖（ADR-021） | 底圖清單、匯入 ATAK 地圖來源與 MBTiles／PMTiles、ATAK 圖源下載成 MBTiles 都可用，但看不到地圖（WIN-04），也不能下載 OpenFreeMap 離線區域（MapLibre 原生離線 API） | 同 WIN-04 | 阻礙 | 預期 | 隨 WIN-04 的地圖方案一起補；屆時改用該方案的離線機制或統一由 NexTAK 下載成 MBTiles |
 | WIN-11 | Meshtastic 互通（ROADMAP 0.6） | 電台頁、頻道設定與聊天可用，但看不到地圖上的 Mesh 單位（WIN-04）；多數桌機沒有 GPS，不送自己的位置（WIN-03）；無相機時只能從圖片讀 QR 或貼上網址 | 同 WIN-03、WIN-04 | 降級 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上單位顯示 |
+| WIN-12 | 背景連線（ADR-022） | 視窗最小化時 TAK Server 連線照常，但系統睡眠或休眠時中斷，喚醒後自動重連；沒有常駐通知 | 桌機電源管理；Windows 沒有對應 Android 前景服務的機制 | 輕微 | 預期 | 不補；需要時改用不睡眠的電源設定 |
 | WIN-10 | TAK Server 連線（ROADMAP 0.4） | 可匯入資料包與憑證、連線、收發聊天；但看不到地圖上的單位（WIN-04）；自己的位置依 Windows 定位服務，多數桌機沒有 GPS 時不送位置（WIN-03），ATAK 端看不到這台 Windows | 同 WIN-03、WIN-04 | 降級 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上單位顯示；手動設定位置隨 WIN-03 補上 |
 
 ## 網頁指揮所（ADR-020）

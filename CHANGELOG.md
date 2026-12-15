@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- Android 背景連線（ADR-022）：TAK Server 或 Meshtastic 電台連線時啟動前景服務（常駐通知），App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。新增權限 `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`。SETUP §4.2、§5.1、§5.5；PLATFORM-GAPS IOS-05、WIN-12；ROADMAP 0.4、0.6.2。Android 實機尚未驗證。
+- 經 TAK Server 送出的自己位置帶齊使用者欄位（`__group` Cyan／Team Member、`takv`、`uid Droid`、`precisionlocation`、`track` 方向與速度），讓 ATAK 把 NexTAK 列為使用者與聯絡人，而不是一般移動標記（TAK-COMPATIBILITY #34，待實機確認）。
 - App 連線 Meshtastic 電台並與 ATAK 互通（ROADMAP 0.6 第一版，ADR-013）：
   - 新 Rust crate `core/nextak-mesh`：由 `third_party/meshtastic-protobufs/` 產生型別（protox，不需 protoc）；電台握手、節點與頻道、Admin 設定（頻道、LoRa 區域、電台名稱）狀態機（不做 I/O）；頻道網址解析與產生（取代／加入）；TAK 封包 V2（埠 78，zstd 字典、`0xFF` 未壓縮）與 V1（埠 72）↔ NexTAK 位置與聊天。韌體 2.8 以上送 V2，否則 V1；聽到 V1 節點時另送 V1。iOS 建置不含（IOS-08）。20 項測試，含 TAKPacket-SDK 測試資料解碼一致。
   - App：Meshtastic 電台頁（藍牙搜尋與連線、自動重連、區域、掃 QR／讀圖片／貼上加入頻道、分享頻道 QR、電台名稱設為呼號、節點清單）；Mesh 收到的位置與標記上地圖；聊天改為 TAK Server 與 Mesh 合併（同一訊息只顯示一次）。介面字串中英兩版。

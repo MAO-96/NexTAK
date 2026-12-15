@@ -397,3 +397,18 @@ NexTAK 商標（衍生版本不得使用 NexTAK 名稱與標誌，`NOTICE.md`）
   - 立即自架 PMTiles：有持續伺服器成本，OpenFreeMap 條款已允許，延後。
 - 驗證條件：AC-02 在 Android 實機通過（下載 OpenFreeMap 區域與 ATAK XML 圖源區域→飛航模式→平移、縮放、標記）；TAK-COMPATIBILITY M1、M3、M4、M5 實測。
 - 影響：ADR-010 的「Phase 0.5 換成自架 PMTiles」改為依本 ADR 延後；SETUP §1、§3、§4、§6、§7；PLATFORM-GAPS IOS-13、WIN-09；ARCHITECTURE §4.4；ROADMAP 0.5；TEST-PLAN AC-02；TAK-COMPATIBILITY M1、M3–M5。
+
+## ADR-022：Android 背景連線使用前景服務
+
+- 狀態：Accepted（實作，2026-12-15）。Android 實機驗證（背景、鎖屏 30 分鐘持續回報與收訊）通過後標示完成。
+- 背景：2026-12-15 實機測試，App 進入背景後不再收發位置與訊息。Android 會凍結或回收沒有前景服務的背景程序，背景定位也受限制。
+- 決策：
+  1. TAK Server 或 Meshtastic 電台連線中（含重連中）時，啟動一個前景服務 `LinkService` 並顯示常駐通知；全部中斷時停止。連線、協定與計時器仍在 Flutter／Rust 端執行，服務只負責讓程序不被凍結。
+  2. 服務類型：`location`（有定位權限時，背景持續定位而不需要 `ACCESS_BACKGROUND_LOCATION`）＋`connectedDevice`（電台連線且有藍牙權限時）。不用 `dataSync`（Android 15 起每日 6 小時上限）、`specialUse`（需上架審查說明）。
+  3. 持有 partial wake lock，鎖屏時 10 秒回報計時器照常執行；耗電以實機量測後再決定是否提供回報間隔設定。
+  4. 從最近使用的 App 滑掉時一併停止（Flutter 引擎已結束，服務留著沒有作用）；程序被系統回收後不自動重啟。
+- 替代方案：
+  - 另開背景 Flutter 引擎在服務中執行連線：可在 App 被滑掉後繼續，但連線狀態要在兩個引擎間同步，複雜度高，先不採用。
+  - 只用 geolocator 內建的定位前景服務：無法涵蓋只連電台、未開定位的情況，且兩個連線各自開定位串流時行為不明確，不採用。
+- 影響：SETUP §4.2、§5.1、§5.5；PLATFORM-GAPS IOS-05、WIN-12；ROADMAP 0.4、0.6.2。
+

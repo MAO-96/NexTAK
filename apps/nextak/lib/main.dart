@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'background/link_service.dart';
 import 'core/core_bridge.dart';
 import 'home_page.dart';
 import 'l10n/app_localizations.dart';
@@ -50,6 +51,12 @@ Future<void> main() async {
     },
   );
   await mesh.init();
+  // TAK Server 或電台連線時常駐背景（Android 前景服務），App 進背景或鎖屏後仍持續收發。
+  BackgroundKeeper(
+    service: platformLinkService(),
+    source: Listenable.merge([tak, mesh]),
+    links: () => BackgroundLinks(tak: tak.active, mesh: mesh.connectedOrTrying),
+  );
   runApp(NexTakApp(core: RustCoreBridge(), maps: maps, tak: tak, mesh: mesh));
 }
 

@@ -22,6 +22,7 @@
 | 7 | Data Package | ZIP ＋ `MANIFEST/manifest.xml`，含 CoT、檔案、設定、憑證 | 匯入匯出；設定類 `.pref` 白名單。連線資料包已實作：讀 `.pref` 的 `connectString0`、`caLocation`／`certificateLocation`、密碼（含 `0` 後綴），依檔名找出包內憑證（`nextak-tak::package`，合成資料單元測試） | 可 | 可 | 可 | 中 | 推論 | P1 | 未測 |
 | 8 | Mission API／Data Sync | 8443 REST（Marti API）：訂閱、變更紀錄、檔案、封存 | 先做訂閱與讀寫，再做封存與權限 | 可 | 可 | 可 | 中高 | 功能已查證，細節須實測 | P2 | 未測 |
 | 9 | GeoChat | `b-t-f` 類 CoT，含 chatroom、送達／已讀 | 映射到 NexTAK `ChatMessage`（`nextak-tak::chat`）；App 支援所有聊天室與私訊，隊伍聊天室尚未支援；送達／已讀回條未處理 | 可 | 可 | 可 | 低 | 推論；已觀察 uid 格式 `GeoChat.<發送者 uid>.<聊天室>.<訊息 uuid>`，聊天室「All Chat Rooms」 | P0 | 通過（2026-12-14 群組聊天雙向：ATAK 顯示 NexTAK 訊息；NexTAK 正確讀出 ATAK 訊息文字。注意 `chatroom` 是隨手機語言變的顯示名稱（例如「所有聊天室」），判斷聊天室要用 `id`；私訊未測） |
+| 34 | 自己位置（PLI）顯示為使用者 | `a-f-G-U-C`，detail 含 `takv`、`contact`（`endpoint`）、`uid Droid`、`precisionlocation`、`__group`（隊伍色、角色）、`track`（方向、速度）；有 `__group` 時 ATAK 畫成隊伍色使用者並列入聯絡人 | `nextak-tak::mapping::position_to_cot_with`：隊伍固定 Cyan／Team Member（之後做成設定），方向與速度由前後兩次送出的位置推算；Mesh V2 封包同樣帶隊伍、角色、`takv`、endpoint | 可 | 可 | 可 | 低 | 推論（2026-12-15 實機觀察：只有 `contact` 時 ATAK 顯示為一般移動標記）；欄位有單元測試 | P0 | 未測（待 ATAK 確認列入聯絡人、可私訊） |
 | 10 | 標記、圖形、路線 | `u-d-*`、`b-m-r` 等 CoT 類型，樣式在 detail | 雙向映射表，未知類型原樣保存 | 可 | 可 | 可 | 中 | 推論；已觀察 ATAK 點標記為 `a-n-G`，移動後以相同 uid 重送 | P0–P1 | 通過（2026-12-14 雙向新增、移動；ATAK 直接刪除只在本機生效；NexTAK 送出 `t-x-d-d` ＋ `__forcedelete` 時 ATAK 會移除標記） |
 | 11 | MIL-STD-2525 符號 | CoT type 對應 2525 SIDC | 開源 2525 繪製庫（授權待確認） | 可 | 可 | 可 | 中 | 推論 | P1 | 未測 |
 | 12 | 影音 | Video alias（RTSP、RTMP、SRT、HLS） | 各平台原生播放器，先 RTSP／HLS | 可 | 可 | 可 | 中高 | 推論 | P4 | 未測 |

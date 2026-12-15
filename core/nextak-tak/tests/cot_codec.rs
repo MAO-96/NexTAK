@@ -2,7 +2,9 @@
 
 use nextak_model::PositionReport;
 use nextak_tak::cot::{format_time, UNKNOWN_ERROR};
-use nextak_tak::mapping::{cot_to_position, position_to_cot};
+use nextak_tak::mapping::{
+    cot_to_position, position_to_cot, position_to_cot_with, track_between, Track,
+};
 use nextak_tak::{CotError, CotEvent};
 
 const SAMPLE: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -214,4 +216,69 @@ fn decode_sanitized_atak_direct_chat() {
     assert!(e.detail_xml.contains(">收到 中文回覆3</remarks>"));
     assert!(e.start < e.time, "原始封包 start 早於 time");
     assert_eq!(CotEvent::from_xml(&e.to_xml()).unwrap(), e);
+}
+
+fn pli(lat: f64, lon: f64, t: i64) -> PositionReport {
+    PositionReport {
+        uid: "NEXTAK-TEST-2".into(),
+        callsign: "CHARLIE".into(),
+        lat,
+        lon,
+        hae_m: Some(50.0),
+        accuracy_m: Some(4.0),
+        timestamp_ms: t,
+        stale_ms: t + 120_000,
+    }
+}
+
+/// TAK 用戶端把對方列為「使用者」（隊伍色圓點、聯絡人、可私訊）所需的 detail 欄位。
+#[test]
+fn self_pli_has_user_detail() {
+    let e = position_to_cot_with(
+        &pli(23.5, 120.9, 1_767_225_600_000),
+        Some(Track {
+            course_deg: 90.0,
+            speed_mps: 1.5,
+        }),
+    )
+    .unwrap();
+    let d = &e.detail_xml;
+    assert!(d.contains("<contact callsign=\"CHARLIE\" endpoint=\"*:-1:stcp\"/>"));
+    assert!(d.contains("<__group name=\"Cyan\" role=\"Team Member\"/>"));
+    assert!(d.contains("<takv platform=\"NexTAK\""));
+    assert!(d.contains("<uid Droid=\"CHARLIE\"/>"));
+    assert!(d.contains("<precisionlocation geopointsrc=\"GPS\" altsrc=\"GPS\"/>"));
+    assert!(d.contains("<track course=\"90.0\" speed=\"1.50\"/>"));
+    // 經 XML 來回後仍可解析，呼號不變。
+    let back = CotEvent::from_xml(&e.to_xml()).unwrap();
+    assert_eq!(back.callsign().as_deref(), Some("CHARLIE"));
+    assert!(!position_to_cot(&pli(23.5, 120.9, 0))
+        .unwrap()
+        .detail_xml
+        .contains("<track"));
+}
+
+#[test]
+fn track_from_two_fixes() {
+    let a = pli(25.0, 121.5, 1_000_000);
+    // 往北約 111 公尺，10 秒。
+    let b = pli(25.001, 121.5, 1_010_000);
+    let t = track_between(&a, &b, 0.0).unwrap();
+    assert!(t.course_deg < 0.5 || t.course_deg > 359.5, "{t:?}");
+    assert!((t.speed_mps - 11.1).abs() < 0.2, "{t:?}");
+    // 往東。
+    let c = pli(25.0, 121.501, 1_010_000);
+    let t = track_between(&a, &c, 0.0).unwrap();
+    assert!((t.course_deg - 90.0).abs() < 0.5, "{t:?}");
+    // 靜止：速度 0、方向沿用。
+    let t = track_between(&a, &pli(25.0, 121.5, 1_005_000), 42.0).unwrap();
+    assert_eq!(
+        t,
+        Track {
+            course_deg: 42.0,
+            speed_mps: 0.0
+        }
+    );
+    // 時間沒前進。
+    assert!(track_between(&b, &a, 0.0).is_none());
 }

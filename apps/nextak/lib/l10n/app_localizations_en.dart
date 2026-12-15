@@ -348,6 +348,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your position is sent only while NexTAK is open.';
 
   @override
+  String get takBackgroundOn =>
+      'NexTAK keeps sending your position and receiving messages in the background (shown in the notification bar).';
+
+  @override
+  String get bgChannelName => 'Background connection';
+
+  @override
+  String get bgNotificationTitle => 'NexTAK is running in the background';
+
+  @override
+  String get bgNotificationTak =>
+      'Connected to TAK Server: sending position and receiving messages.';
+
+  @override
+  String get bgNotificationMesh =>
+      'Connected to Meshtastic radio: sending position and receiving messages.';
+
+  @override
+  String get bgNotificationBoth =>
+      'Connected to TAK Server and Meshtastic radio: sending position and receiving messages.';
+
+  @override
   String get chat => 'Chat';
 
   @override
