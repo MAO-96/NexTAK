@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["nextak-model", "nextak-tak", "nextak-ffi"]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.85"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+quick-xml = "0.37"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+thiserror = "2"

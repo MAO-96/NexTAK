@@ -1,0 +1,26 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:nextak/core/core_bridge.dart';
+import 'package:nextak/main.dart';
+import 'package:nextak/src/rust/frb_generated.dart';
+
+/// 在實機或模擬器上執行：flutter test integration_test
+/// 驗證 App 啟動、Rust 核心載入、CoT 往返。
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async => RustLib.init());
+
+  testWidgets('App 啟動並完成 CoT 往返', (tester) async {
+    await tester.pumpWidget(NexTakApp(core: RustCoreBridge()));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('nextak-core '), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('cot-test')));
+    await tester.pump(const Duration(seconds: 2));
+    final result = tester.widget<SelectableText>(
+      find.byKey(const Key('cot-result')),
+    );
+    expect(result.data, contains('CoT 往返成功'));
+  });
+}

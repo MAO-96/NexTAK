@@ -1,0 +1,349 @@
+# NexTAK 設置文件（SETUP）
+
+> 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
+> 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
+
+最後更新：2026-12-14（雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+
+## 1. 目前狀態
+
+| 項目 | 狀態 |
+|---|---|
+| 倉庫骨架與文件 | 已建立 |
+| Rust 核心 workspace（`core/`） | 已驗證（2026-12-13，Linux x86_64 雲端開發機：fmt、clippy、12 項測試通過） |
+| Flutter App 專案（`apps/nextak/`） | 已驗證（2026-12-13，Linux 主機：analyze、widget 測試、Dart↔Rust 綁定測試通過） |
+| Android 建置 | 已驗證（2026-12-13，GitHub Actions ubuntu-latest，CI run 49112377892，arm64 debug APK）；實機尚未安裝 |
+| iOS 建置 | 已驗證（2026-12-13，GitHub Actions macos-latest，CI run 49112377892，不簽署）；實機尚未執行 |
+| Windows 建置 | 已驗證（2026-12-13，GitHub Actions windows-latest，CI run 49112377892，debug）；尚未在實機啟動 |
+| TAK 測試床 | 已驗證（2026-12-14，產品負責人既有的官方 TAK Server 5.7，從其 Windows 電腦以 `cot_smoke` 經 8089、8090 TLS 與 ATAK 雙向實測，見 §5、PR #3）；自架 Docker 版與 OpenTAKServer 尚未建立 |
+| 自架 OSM 圖源 | 尚未架設（Phase 0.5） |
+| Meshtastic 測試環境 | 尚未建立（計畫見 §5.1，ADR-013） |
+| MeshCore、Reticulum 測試環境 | 尚未建立（計畫見 §5.2，ADR-015） |
+| 類比對講機測試環境 | 尚未建立（計畫見 §5.3，ADR-016） |
+| NexTAK Server 場次中繼、影像中繼、網頁指揮所 | 尚未建立（計畫見 §5.4，ADR-018、ADR-020） |
+| 手錶開發環境（Wear OS、watchOS、Connect IQ） | 尚未建立（計畫見 §5.4，ADR-020） |
+
+狀態欄只能填「尚未建立／尚未驗證／已驗證（日期、機器）」。未實際跑過的步驟不得寫成已驗證。CI 執行紀錄：https://github.com/MAO-96/NexTAK/actions 。
+
+## 2. 取得原始碼
+
+```bash
+git clone https://github.com/MAO-96/NexTAK.git
+cd NexTAK
+```
+
+倉庫為公開倉庫（2026-12-15 起），任何人都可以 clone；推送需被加入為協作者，外部貢獻走 fork＋PR。專案以 GPL-3.0-or-later 授權（`LICENSE`、`NOTICE.md`、ADR-014）。公開倉庫的 GitHub Actions 標準 runner 免費，CI 不受私有倉庫分鐘數額度限制。文件內容規則見 AGENTS.md §4A。
+
+## 3. 工具鏈與版本
+
+| 工具 | 用途 | 版本 | 狀態 |
+|---|---|---|---|
+| Git | 版本管理 | 2.40+ | 已驗證 |
+| Flutter SDK（stable） | 跨平台 UI | **3.50.3**（CI 鎖定） | 已驗證（Linux 主機） |
+| Dart | 隨 Flutter | 3.14.3 | 已驗證 |
+| Rust（rustup，stable） | 共用核心 | 1.97.0 開發驗證；最低 1.85（`rust-version`） | 已驗證 |
+| flutter_rust_bridge ＋ codegen | Flutter ↔ Rust 綁定 | **2.13.0**（Rust、Dart、codegen 三者必須同版） | 已驗證（主機） |
+| Cargokit（隨 flutter_rust_bridge 模板） | 在 Gradle／CMake／CocoaPods 建置中編譯 Rust | 模板內建，位於 `apps/nextak/rust_builder/cargokit/` | 已驗證（CI 三平台） |
+| Android Studio ＋ Android SDK ＋ NDK | Android 建置 | 依 Flutter 3.50 預設 compileSdk／ndkVersion | 尚未驗證 |
+| JDK 21 | Gradle（maplibre_gl 0.28 以 Java 21 編譯，JDK 17 會失敗） | 21（Temurin） | 已驗證（CI） |
+| Xcode（macOS） | iOS 建置與簽署 | GitHub `macos-latest` 預設版 | 已驗證（CI，不簽署） |
+| Visual Studio（C++ 桌面工作負載） | Windows 建置 | 2022 以上；CI 的 `windows-latest` 為 Visual Studio 18（2026） | 已驗證（CI） |
+| Docker ＋ Docker Compose | TAK 測試床、圖源伺服器 | Docker 29、Compose v5 以上 | 候選 |
+| GDAL | GeoTIFF、GeoPackage、DTED 轉檔 | 待定 | 候選 |
+
+### 3.1 安裝（開發機）
+
+```bash
+# Rust
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup default stable
+
+# Flutter 3.50.3（或用 fvm 鎖版本）
+#   https://docs.flutter.dev/install → 下載 3.50.3 stable，加入 PATH
+flutter --version
+
+# 只有修改 Rust API 時才需要：綁定程式碼產生器
+cargo install flutter_rust_bridge_codegen@2.13.0 --locked
+```
+
+Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup 安裝（`aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`），不需手動加。
+
+## 4. 平台建置
+
+### 4.0 專案結構
+
+| 路徑 | 內容 |
+|---|---|
+| `core/` | Rust workspace：`nextak-model`（自有模型）、`nextak-tak`（CoT 閘道）、`nextak-ffi` 目錄（Flutter 綁定；package 與函式庫名皆為 `nextak_ffi`，Cargokit 要求兩者相同） |
+| `apps/nextak/` | Flutter App（Android、iOS、Windows） |
+| `apps/nextak/rust_builder/` | 把 `core/nextak-ffi` 編進 App 的 Flutter FFI 外掛（Cargokit） |
+| `apps/nextak/lib/src/rust/` | 自動產生的 Dart 綁定（勿手改） |
+| `tools/frb-generate.sh` | 重新產生綁定 |
+
+`rust_builder` 指向 `core/nextak-ffi` 的相對路徑寫在三個地方，搬動目錄時必須一起改：
+`rust_builder/android/build.gradle`（`manifestDir`）、`rust_builder/ios/rust_lib_nextak.podspec`、`rust_builder/windows/CMakeLists.txt`。
+
+### 4.1 共通：測試
+
+```bash
+# Rust 核心
+cd core
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+
+# Flutter（先建主機版 Rust 函式庫，Dart 綁定測試才會執行，否則自動略過）
+cargo build --release -p nextak_ffi
+cd ../apps/nextak
+flutter pub get
+flutter analyze
+flutter test
+```
+
+修改 `core/nextak-ffi/src/api/` 後，執行 `tools/frb-generate.sh` 重新產生綁定並一起提交。
+
+### 4.2 Android（主要平台）
+
+```bash
+cd apps/nextak
+flutter build apk --debug          # 產出 build/app/outputs/flutter-apk/app-debug.apk（四個 ABI；只要實機用可加 --target-platform android-arm64）
+flutter run                        # 接上實機或模擬器
+flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT 往返
+```
+
+- applicationId／namespace：`app.nextak.nextak`（**暫定**，網域與商標檢索 ROADMAP 0.9 完成後再定案；上架後不可更改）。
+- minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
+- 權限：目前只有 `INTERNET`（線上圖磚）。之後加入：位置（含背景）、BLE（`BLUETOOTH_SCAN`、`BLUETOOTH_CONNECT`）、前景服務。
+- 簽署：release 目前沿用 debug 金鑰（Flutter 模板預設），**不可用於發布**。release keystore 不進倉庫，存放位置與取得流程待定（見 SECURITY.md）。
+
+### 4.3 iOS
+
+需要 macOS ＋ Xcode。目前只驗證「不簽署建置」，尚未在實機執行。
+
+```bash
+cd apps/nextak
+flutter build ios --debug --no-codesign
+```
+
+- Bundle ID：`app.nextak.nextak`（暫定）。顯示名稱 `NexTAK`。
+- 最低 iOS 版本：**15.5**（maplibre_gl 透過 Swift Package Manager 引入的 `maplibre-gl` 要求 15.5 以上；Flutter 模板預設 15.0）。
+- Rust target：`aarch64-apple-ios`、`aarch64-apple-ios-sim`（Cargokit 透過 CocoaPods 腳本自動編譯）。
+- 待加入：Background Modes（`bluetooth-central`、`location`）、AccessorySetupKit、Multicast networking entitlement（見 PLATFORM-GAPS.md）。
+- 簽署：需要 Apple Developer 帳號（待決）。
+
+### 4.4 Windows
+
+需要 Windows ＋ Visual Studio 2022（「使用 C++ 的桌面開發」工作負載）＋ Rust（`x86_64-pc-windows-msvc`）。
+
+```powershell
+cd apps\nextak
+flutter build windows --debug
+```
+
+- 地圖：maplibre_gl 不支援 Windows，目前顯示替代畫面（PLATFORM-GAPS WIN-04）。
+- 視窗標題 `NexTAK`。
+
+### 4.5 CI（GitHub Actions）
+
+設定檔：`.github/workflows/ci.yml`。觸發：所有 PR、推送到 `main`、手動執行。
+
+| Job | 執行環境 | 內容 |
+|---|---|---|
+| `rust` | ubuntu-latest | fmt、clippy（警告即失敗）、`cargo test` |
+| `flutter` | ubuntu-latest | 建主機版 Rust 核心 → `dart format` 檢查、`flutter analyze`、`flutter test`（含 Dart↔Rust 綁定測試） |
+| `android` | ubuntu-latest | 先刪除 runner 上用不到的 SDK 釋出磁碟（否則四個 ABI 的 Rust 除錯版會塞滿磁碟），再 `flutter build apk --debug --target-platform android-arm64`，APK 以 artifact 保存 14 天 |
+| `windows` | windows-latest | 以 `git clone` 安裝 Flutter（映像缺 unzip，無法用 flutter-action），再 `flutter build windows --debug` |
+| `ios` | macos-latest | `flutter build ios --debug --no-codesign`。**PR 上不執行**，只在推送 `main` 與手動執行（Actions → CI → Run workflow）時建置 |
+
+2026-12-14 起 `ios` 不在 PR 上執行：GitHub macOS runner 容量不足，PR 的 iOS 建置連續兩次排隊 15 分鐘後被取消、讓 PR 顯示失敗。代價是 iOS 建置問題要到合併進 `main` 後才會發現；需要時可在 PR 分支手動觸發。
+
+注意：私有倉庫的 macOS runner 以 10 倍計費、Windows 以 2 倍計費。若 Actions 額度不足，可把 `ios`、`windows` 改為只在 `main` 與手動觸發時執行。
+
+## 5. TAK 測試床
+
+目的：以官方 TAK Server 與 ATAK 實機驗證 CoT 互通（AC-05）。完整步驟見 `services/testbed/README.md`。
+
+| 元件 | 取得方式 | 版本 | 狀態 |
+|---|---|---|---|
+| 官方 TAK Server 5.x（Docker） | tak.gov 帳號下載 `takserver-docker-*.zip` | 待定 | 尚未架設（備用；目前改用下方既有伺服器） |
+| OpenTAKServer 或 FreeTAKServer | GitHub／GHCR | 待定 | 尚未架設（選用） |
+| ATAK-CIV | Google Play | 待確認 | 產品負責人的 Android 手機已安裝並連上測試伺服器（SSL 8090） |
+| 官方 TAK Server（產品負責人既有，DigitalOcean VPS） | 既有伺服器，不另架設；對外開放 TCP 443、1935、8089、8090、8443、8444、8554 | 5.7-RELEASE-43 | 已連線測試（2026-12-14，8089、8090 TLS，伺服器名稱比對通過）；測試沿用產品負責人個人憑證（決定不另發），憑證檔只放在測試電腦 |
+| `cot_smoke` 冒煙測試工具 | 本倉庫 `core/nextak-tak/examples/cot_smoke.rs`；Windows 版由 CI 產出 artifact `cot_smoke-windows-x64` | 0.1.0 | 明文 TCP：已驗證（2026-12-13，本機假伺服器）；TLS ＋ 用戶端 `.p12`：已驗證（2026-12-13，本機 OpenSSL `s_server` 要求用戶端憑證、RC2 加密的 legacy `.p12`） |
+| iTAK | App Store | 待定 | 第二輪 |
+| WinTAK | tak.gov | 待定 | 第二輪 |
+
+`cot_smoke` TLS 用法：`--cert <使用者.p12> --ca <truststore.p12 或 PEM>`，密碼放環境變數 `NEXTAK_CERT_PASS`（truststore 不同密碼時用 `NEXTAK_CA_PASS`）；伺服器憑證名稱不符時用 `--server-name` 或 `--no-verify-hostname`。詳見 `services/testbed/README.md` §3A。
+
+連接埠：8087（明文 TCP，僅測試網路）、8089（TLS 串流）、8443（REST／Marti API、管理介面）、8446（憑證註冊）、8090（TAK Server 預設為 QUIC，可設成 TLS 串流；產品負責人的伺服器 8090 為 TLS 串流，2026-12-14 實測）。
+
+TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/testbed/`（ADR-014，保留原著作權聲明並記入 §7）；測試用憑證只在測試機產生，不提交。
+
+### 5.1 Meshtastic 測試環境（計畫，ADR-013）
+
+尚未建立；以下是 Phase 0.6 要照做並回填結果的步驟。
+
+1. 準備至少 2 台 Meshtastic 電台，韌體 **2.8.0 以上**（另留 1 台可刷 2.7 以測 V1）。其中 1 台為 ESP32 機種以測 Wi-Fi／TCP（埠 4403）。韌體用官方 Web Flasher 刷，NexTAK 不提供刷機。
+2. 區域設為 `TW`，建立一個**非預設金鑰**的測試頻道，匯出頻道網址與 QR 供各裝置匯入（頻道網址含金鑰，不提交到倉庫）。
+3. 裝置分工：
+   - A：Android 手機，**不安裝** Meshtastic App，只用 NexTAK（BLE／USB／TCP 各測一次）。
+   - B：第二台 NexTAK（測 NexTAK 之間與私有埠，AC-04）；另用一支裝 Meshtastic App 的手機產生頻道 QR，測掃描加入。
+   - C：ATAK 測試手機裝 Meshtastic App 2.8，開啟 App 的本機 TAK 伺服器並把 Data Package 匯入 ATAK；電台角色設 `TAK`（測 AC-17）。另找一台裝 Meshtastic App 2.7＋舊 ATAK 外掛的手機或改刷韌體 2.7，測 V1。
+4. 錄封包：在 NexTAK 開發版開啟 Mesh 原始封包記錄，去識別化後放 `tests/fixtures/mesh/`（AGENTS.md §5）。
+5. 結果填入 TAK-COMPATIBILITY.md §4 與 TEST-PLAN.md。
+
+Meshtastic 的 protobuf 定義與 TAKPacket-SDK（含字典）為 GPL-3.0，NexTAK 開源後直接使用（ADR-014）。A 階段（Phase 0.6.1）在 Android 平台層加入 TAKPacket-SDK 的 Kotlin 版與官方 Kotlin protobuf 套件；B 階段改以 git submodule 引入 .proto 與字典。每次引入都要在 §7 相依表登記名稱、版本（或 commit）、授權，並寫出取得步驟（Gradle 相依或 `git submodule update --init`）。
+
+可讀文字副本（ADR-015，Phase 0.6.6）另需一支**只裝 Meshtastic App** 的手機加入同一頻道，確認全關時看不到內容、開啟後收到文字（AC-18）。
+
+### 5.2 MeshCore 與 Reticulum 測試環境（計畫，ADR-015）
+
+尚未建立；Phase 2 照做並回填結果。設計見 `docs/COMMS.md`。
+
+**MeshCore**
+
+1. 至少 2 台電台刷 **MeshCore BLE Companion** 韌體（官方 Web Flasher `flasher.meshcore.io`），另 1 台刷 USB Serial Companion 測 USB。頻率依台灣法規設定（實作前查證並寫入本節）。
+2. 建一個**私人頻道**（隨機金鑰），以 `meshcore://channel/add` QR 分享給各裝置；金鑰不提交到倉庫。
+3. 裝置分工：A、B 兩台 NexTAK（測 NexTAK 之間的頻道資料封包，data type `0xFF00`）；C 一支只裝 MeshCore 官方 App 的手機（測隔離與可讀文字副本，TAK-COMPATIBILITY #26）。
+
+**Reticulum**
+
+1. 至少 2 台電台刷 **RNode 韌體**（GPL-3.0，用官方 RNode 刷機工具；NexTAK 不提供刷機也不散布韌體）。其中 1 台支援 BLE 以測 iOS。
+2. 一台 Linux 測試機跑 官方 Python 實作 `rnsd` 與 `lxmd`（**只用來做互通對測**，不進 NexTAK 建置；Reticulum License 見 COMMS.md §7.2），提供 TCP 介面與傳遞節點。
+3. 裝置分工：A、B 兩台 NexTAK（RNode USB、BLE、區網、TCP 各測一次）；C 一支裝 Columba（MPL-2.0，Google Play 搶先體驗版或 GitHub 發布頁）或 Sideband 的手機（測 LXMF 互通與可讀文字副本，TAK-COMPATIBILITY #27）。
+4. 測 AC-19：Android 終端設定、Windows 閘道（2 台 RNode＋網路線）、參數指紋、拔網路後切 LoRa、無線電靜默（以 SDR 或另一台 RNode 監聽確認零發射）。
+5. Rust 實作選型（ROADMAP 2.3.1）的結果填入 §7。
+
+封包錄製與去識別化照 §5.1 第 4 點，放 `tests/fixtures/meshcore/`、`tests/fixtures/rns/`。
+
+### 5.3 類比對講機測試環境（計畫，ADR-016）
+
+尚未建立；Phase 2.4 照做並回填結果。設計見 `docs/COMMS.md` §8。
+
+1. **執照**：App 本身不設限（COMMS.md §8.5），但我們自己的測試要合法：對空發射須由持業餘無線電執照者以其呼號進行，且業餘頻段上不測加密（台灣業餘無線電管理辦法第 6、42 條）；加密與 TAK 二進位測試以假負載（dummy load）加衰減器接線進行，不對空發射。
+2. 硬體：BTECH UV-PRO 1 台（測藍牙 KISS TNC）；一般對講機（如 UV-5R）1 台＋ Digirig（或同類 USB 音效卡加序列埠 PTT 的音源線）；另一支手機裝 APRSdroid 對測。
+3. 一台 Linux 測試機跑 Dire Wolf（GPL-2.0-or-later）做軟體 TNC 與側錄解碼，用來驗證 NexTAK 送出的封包格式、確認 APRS 副本格式正確、加密開關確實生效（AC-21）。
+4. 軟體數據機的解碼率以 Dire Wolf 提供的 APRS 測試音檔驗證，結果填入本節。
+5. 封包錄製去識別化（改寫呼號與座標）後放 `tests/fixtures/radio/`。
+
+### 5.4 雲端場次、影像與手錶測試環境（計畫，ADR-018、ADR-019、ADR-020）
+
+只有計畫，尚未建立；開工時（ROADMAP 2.5 起）依實際步驟改寫本節，並把狀態改為已驗證。
+
+- **場次中繼**：Linux 主機或 VPS（建議 2 核 4 GB 起）以 `docker compose` 跑 NexTAK Server（場次中繼模式）、PostgreSQL、S3 相容物件儲存（開發用 MinIO 或本機磁碟）；TLS 憑證用 Let's Encrypt；網域待定（CLOUD.md §11）。官方雲端放日本（Mao 2026-12-14），供應商待選。TAK 相容場次另開 8089、8446。可與既有 TAK Server VPS 分開，避免互相影響。
+- **計費**：開發只用金流商的測試模式；Google Play 與 App Store 用各自的沙盒測試帳號。任何金鑰、Webhook 密鑰不得提交（SECURITY §1）。
+- **影像中繼**：同一台主機加 MediaMTX 容器；開放 RTMP（1935）、RTSP（8554）、SRT（8890/udp）、WebRTC（8889 與 UDP）；DJI Fly 或 DJI Pilot 2 推流到 `rtmp://<主機>/<路徑>`；區網測試則推到 NexTAK 手機或筆電的內建接收端（埠待實作時定）。實際可推流機型實測後記錄。
+- **網頁指揮所**：Flutter Web 建置（`flutter build web`）或 TypeScript 前端，由 NexTAK Server 提供靜態檔。
+- **Wear OS**：Android Studio＋Wear OS 模擬器或實機（Wear OS 4 以上）。
+- **Apple Watch**：Xcode＋watchOS 模擬器，實機需 Apple Developer 帳號。
+- **Garmin**：Connect IQ SDK＋模擬器；SDK 授權條款查核（ROADMAP 0.9）。
+
+## 6. 地圖與圖源
+
+| 圖源 | 用途 | 可否離線下載 | 授權 | 狀態 |
+|---|---|---|---|---|
+| OpenFreeMap（`tiles.openfreemap.org/styles/liberty`） | **Phase 0 暫用**線上底圖（免金鑰） | 不做批次下載 | OSM 資料 ODbL，標示「© OpenStreetMap contributors」；OpenFreeMap 圖磚與樣式授權依其網站 | 使用中（僅線上） |
+| 自架 OSM 向量圖磚（PMTiles） | 預設底圖、戰術樣式、離線下載 | 可 | ODbL，須標示「© OpenStreetMap contributors」 | 尚未架設（Phase 0.5） |
+| 可授權衛星影像 | 衛星底圖 | 依授權 | 待選定 | 尚未選定 |
+| 台灣 NLSC WMTS | 台灣地區底圖 | 待確認 | 待確認授權與流量規範 | 尚未確認 |
+| 使用者以 ATAK XML 匯入的圖源 | 自訂 | 依圖源 | 使用者負責 | — |
+| tile.openstreetmap.org | — | **禁止** | OSMF Tile Usage Policy 禁止離線與預抓 | 不使用 |
+| Google 圖磚 | — | **禁止** | Google Maps Platform 條款 3.2.3 | 不使用 |
+
+底圖網址設定在 `apps/nextak/lib/map/map_config.dart`。地圖右下角的 (i) 按鈕顯示樣式內建的出處標示，不可關閉。
+
+## 7. 相依套件與授權
+
+專案授權為 GPL-3.0-or-later（ADR-014）。每新增一個相依套件就在此加一列。授權規則（AGENTS.md §4、ADR-014 §4）：
+
+- 寬鬆授權（MIT、BSD、ISC、Zlib、Apache-2.0、MPL-2.0 等）、LGPL、GPL-2.0-or-later、GPL-3.0：可用，免核准。
+- **GPL-2.0-only：禁止**（與 GPLv3 不相容）。
+- AGPL、閉源或只有二進位的函式庫：需產品負責人核准。
+- 「iOS」欄：含第三方 GPL 程式碼、尚未取得 App Store 例外許可的套件填「排除」，並以 cargo feature 或平台條件從 iOS 建置移除（PLATFORM-GAPS IOS-08）。
+
+2026-12-13 以 `cargo metadata` 掃描 Rust 相依樹（含間接相依約 100 個），全部為 MIT、Apache-2.0、Zlib、Unlicense、0BSD、Unicode-3.0 等寬鬆授權，與 GPLv3 相容，iOS 皆可包含。
+
+| 套件 | 層 | 版本 | 授權 | 用途 | 核准 |
+|---|---|---|---|---|---|
+| quick-xml | Rust | 0.37 | MIT | CoT XML 解析 | 寬鬆授權，免核准 |
+| chrono | Rust | 0.4 | MIT OR Apache-2.0 | CoT 時間格式 | 寬鬆授權，免核准 |
+| thiserror | Rust | 2 | MIT OR Apache-2.0 | 錯誤型別 | 寬鬆授權，免核准 |
+| anyhow | Rust | 1 | MIT OR Apache-2.0 | FFI 錯誤回傳 | 寬鬆授權，免核准 |
+| flutter_rust_bridge（Rust、Dart） | Rust／Dart | 2.13.0 | MIT | Flutter ↔ Rust 綁定 | 寬鬆授權，免核准 |
+| Cargokit（模板內含原始碼） | 建置工具 | 隨 frb 2.13.0 | MIT（Matej Knopp） | 在原生建置中編譯 Rust | 寬鬆授權，免核准 |
+| maplibre_gl | Dart | 0.28.1 | BSD-3-Clause | 地圖（Android、iOS） | 寬鬆授權，免核准 |
+| material_ui | Dart | 1.13.0 | BSD-3-Clause | Material 元件（Flutter 3.47 起從 SDK 拆出） | 寬鬆授權，免核准 |
+| flutter_lints | Dart（開發） | 6.0.0 | BSD-3-Clause | 靜態檢查 | 寬鬆授權，免核准 |
+| rustls（`ring` 加密供應器） | Rust（僅 dev／`cot_smoke`） | 0.23 | Apache-2.0 OR ISC OR MIT（ring：Apache-2.0 AND ISC） | 測試工具的 TLS 連線 | 寬鬆授權，免核准 |
+| p12-keystore | Rust（僅 dev／`cot_smoke`） | 0.4 | MIT OR Apache-2.0 | 讀取 TAK 的 `.p12` 憑證（含 RC2／3DES legacy 格式） | 寬鬆授權，免核准 |
+
+上表所有套件 iOS 皆可包含。
+
+### 7.1 倉庫內的第三方程式碼與資料
+
+放在本倉庫內的第三方程式碼與資料（子模組、資料檔等，不是透過套件管理器引入的），每一項加一列，保留原檔的著作權與授權聲明。
+
+| 來源（倉庫、路徑） | commit 或版本 | 授權 | 放在本倉庫哪裡 | iOS | 用途 | iOS 自有元件 |
+|---|---|---|---|---|---|---|
+| （尚無） | | | | | | |
+
+**候選相依（ADR-015，尚未加入；選定後移到上表）**
+
+| 套件 | 層 | 版本 | 授權 | 用途 | 核准 |
+|---|---|---|---|---|---|
+| LXMF-rs／Fabric（`reticulum-rs`、`lxmf` 等 crate，FreeTAKTeam） | Rust | 0.17.0（main `ea0a2283`，2026-12-14 查證；相容基準為 Python RNS 1.5.2、LXMF 0.9.6，尚未支援 RNS 1.6.2 網路戳記，見 COMMS §11 第 10 點） | EPL-2.0，次要授權 GPL-2.0-or-later（可併入 GPL-3.0） | Reticulum 與 LXMF（首選候選） | 相容授權，免核准；選型待 ROADMAP 2.3.1 |
+| Reticulum-rs（Beechat Network Systems） | Rust | 待選型時記錄 | MIT | Reticulum（備選） | 寬鬆授權，免核准 |
+| Reticulum、LXMF 官方 Python 實作、Sideband | — | — | Reticulum License／CC BY-NC-SA | — | **不得使用**（與 GPL 不相容，COMMS.md §7.2）；只在測試機做互通對測 |
+
+**候選相依（ADR-018、ADR-020，尚未加入）**
+
+| 套件 | 層 | 版本 | 授權 | 用途 | 核准 |
+|---|---|---|---|---|---|
+| tokio、axum | Rust（伺服器） | 開工時記錄 | MIT | NexTAK Server 場次中繼 | 寬鬆授權，免核准 |
+| OpenMLS | Rust | 開工時記錄 | MIT | MLS 群組金鑰（Phase 5 評估） | 寬鬆授權，免核准 |
+| MediaMTX | 伺服器元件（獨立程式） | 開工時記錄 | MIT | 影像中繼 | 寬鬆授權，免核准 |
+| Garmin Connect IQ SDK、Mobile SDK | 手錶／Android／iOS | — | Garmin 授權條款（待查） | Garmin 手錶 App | 待 0.9 查核 |
+
+MeshCore 不需要相依套件：Companion 協定依官方文件以 Rust 自行實作。
+
+「iOS 自有元件」依 ADR-014 §2A 填：待做（iOS 欄填「排除」）／進行中／完成（註明模組與一致性測試結果，iOS 欄改「可」）。
+
+### 7.2 發布時的授權義務（第一次對外散布前建立）
+
+GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程建立時，必須包含以下步驟，並在本節寫下實際指令：
+
+| 步驟 | 內容 | 狀態 |
+|---|---|---|
+| 原始碼對應 | 每個對外版本以 git tag 標記完全一致的原始碼；App「關於」頁與商店說明附原始碼連結 | 尚未建立 |
+| App 內授權頁 | 列出 NexTAK GPL 授權與所有第三方授權（Flutter `showLicensePage` ＋ Rust 相依清單，例如以 `cargo about` 產生） | 尚未建立 |
+| iOS 建置檢查 | 確認 iOS 建置未包含 §7 與 §7.1 中標記「排除」的程式碼 | 尚未建立 |
+| CLA | 外部貢獻者簽署 CLA（ADR-014 §6，待產品負責人確認） | 尚未建立 |
+## 8. 測試裝置
+
+| 裝置 | 平台 | 用途 | 狀態 |
+|---|---|---|---|
+| Android 手機 | Android | 主要開發與驗收 | 待確認型號 |
+| iPhone | iOS | 建置與背景量測 | 待確認 |
+| Windows PC | Windows | 建置與啟動 | 待確認 |
+| Meshtastic 電台 × 2 以上（韌體 2.8.0+，其中 1 台 ESP32） | — | Mesh 互通測試（§5.1） | 待採購（交接文件 §14） |
+| MeshCore Companion 電台 × 3（2 台 BLE、1 台 USB） | — | MeshCore 測試（§5.2）；可與 Meshtastic 電台共用硬體，輪流刷韌體 | 待採購 |
+| RNode 電台 × 2 以上（其中 1 台支援 BLE）＋ SDR 接收器 1 支 | — | Reticulum 測試與無線電靜默驗證（§5.2） | 待採購 |
+| 只裝原生 App 的手機（Meshtastic App、MeshCore App、Columba 或 Sideband） | Android | 可讀文字副本與隔離測試（AC-18） | 待確認 |
+| BTECH UV-PRO × 1、一般對講機（UV-5R 等）× 1、Digirig 音源線 × 1 | — | 對講機傳輸測試（§5.3，AC-21）；發射需持業餘執照 | 待採購 |
+| TAK 測試機（Linux／macOS，4 核 8 GB） | — | 執行 TAK Server Docker | 待確認 |
+
+## 9. 變更紀錄
+
+| 日期 | 變更 | PR |
+|---|---|---|
+| 2026-12-13 | 建立文件骨架；加入專有授權 LICENSE | #1 |
+| 2026-12-13 | Rust 核心 workspace、Flutter App（MapLibre、flutter_rust_bridge）、GitHub Actions CI、TAK 測試床步驟、`cot_smoke` 工具 | #2 |
+| 2026-12-13 | `cot_smoke` 支援 8089 TLS ＋ 用戶端 `.p12`；CI 產出 Windows 版 `cot_smoke.exe`；測試床改用既有 TAK Server | #3 |
+| 2026-12-14 | 測試床改用既有 TAK Server（VPS）；記錄開放埠、8090 為 TLS 串流、雲端與隔離環境連不到伺服器需在 Windows 執行 | #3 |
+| 2026-12-14 | CI 的 iOS 建置改為只在推送 `main` 與手動執行時跑（macOS runner 容量不足） | #3 |
+| 2026-12-14 | 改為 GPL-3.0-or-later 開源（ADR-014）：`LICENSE` 換成 GPLv3 全文、新增 `NOTICE.md`、Cargo `license` 改 `GPL-3.0-or-later`；相依套件授權規則、§7.1 第三方元件表、§7.2 發布義務；測試床可提交 TAK Server 設定 | 本 PR |
+| 2026-12-14 | 內建 Meshtastic 設計：新增 §5.1 Meshtastic 測試環境計畫、測試電台需求、Meshtastic 官方 protobuf 與 SDK 的引入方式（只有文件） | 本 PR |
+| 2026-12-14 | Mesh 後端三選一設計（ADR-015）：新增 §5.2 MeshCore 與 Reticulum 測試環境計畫、§7 候選相依（Reticulum 只用獨立 Rust 實作）、§8 測試裝置（只有文件） | 本 PR |
+| 2026-12-14 | 類比對講機傳輸設計（ADR-016）：新增 §5.3 測試環境計畫（執照、Dire Wolf 側錄）、§8 測試裝置（只有文件） | 本 PR |
+| 2026-12-14 | 雲端場次伺服器、訂閱、手錶、網頁指揮所、即時影像設計（ADR-018–020）：§1 狀態列、§5.4 測試環境計畫、§7 候選相依（只有文件） | 本 PR |
+| 2026-12-15 | 倉庫改為公開：§2 改為 HTTPS clone、說明公開倉庫的 Actions 免費額度；新增根目錄 `SECURITY.md`（私密漏洞回報） | 本 PR |

@@ -1,0 +1,21 @@
+[package]
+name = "nextak_ffi"
+version = "0.1.0"
+description = "NexTAK 核心給 Flutter 的綁定層（flutter_rust_bridge）"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Cargokit 以 package 名稱尋找編譯產物，所以 package 名稱必須等於函式庫名稱（不能用連字號）。
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.13.0"
+anyhow = "1"
+nextak-model = { path = "../nextak-model" }
+nextak-tak = { path = "../nextak-tak" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

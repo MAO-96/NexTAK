@@ -1,0 +1,10 @@
+[package]
+name = "nextak-model"
+version = "0.1.0"
+description = "NexTAK 自有領域模型（不依賴 CoT 或任何地圖引擎型別）"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

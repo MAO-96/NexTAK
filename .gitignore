@@ -1,0 +1,139 @@
+# ============================================================
+# NexTAK .gitignore
+# 安全規則：任何金鑰、憑證、真實位置資料都不得提交（見 docs/SECURITY.md）
+# ============================================================
+
+# ---------- 金鑰、憑證、機密 ----------
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+*.csr
+*.jks
+*.keystore
+*.bks
+*.truststore
+*.mobileprovision
+*.provisionprofile
+*.certSigningRequest
+key.properties
+keystore.properties
+.env
+.env.*
+!.env.example
+secrets/
+**/secrets/
+google-services.json
+GoogleService-Info.plist
+
+# TAK 相關：憑證、Data Package、註冊檔可能含私鑰或真實座標
+*.zip
+*.dpk
+*.pref
+**/certs/
+**/enrollment/
+
+# ---------- 真實位置與錄製資料 ----------
+# 原始錄製檔不得提交；去識別化後放 tests/fixtures/ 並改用 .sanitized.* 副檔名
+*.raw.cot
+*.raw.pcap
+*.pcap
+*.pcapng
+recordings/
+**/real-data/
+
+# ---------- 離線圖資（體積大且可能有授權限制） ----------
+*.mbtiles
+*.pmtiles
+*.gpkg
+*.tif
+*.tiff
+*.dt0
+*.dt1
+*.dt2
+*.sqlite
+*.sqlite3
+*.db
+!tests/fixtures/**/*.sanitized.db
+tiles/
+
+# ---------- Flutter / Dart ----------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/doc/api/
+*.g.dart.tmp
+coverage/
+
+# ---------- Rust ----------
+target/
+**/*.rs.bk
+# Cargo.lock 會提交（App 與服務需要可重現建置）
+
+# ---------- Android ----------
+*.apk
+*.aab
+*.ap_
+*.dex
+.gradle/
+local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+captures/
+.externalNativeBuild/
+.cxx/
+**/android/**/gradle-wrapper.jar
+!**/android/gradle/wrapper/gradle-wrapper.jar
+
+# ---------- iOS / macOS ----------
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.*
+xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+.DS_Store
+
+# ---------- Windows ----------
+**/windows/flutter/ephemeral/
+*.msix
+*.appx
+*.exe
+*.pdb
+*.obj
+*.ilk
+Thumbs.db
+Desktop.ini
+
+# ---------- 伺服器 / Docker ----------
+services/**/data/
+services/**/logs/
+docker-compose.override.yml
+
+# ---------- IDE / 編輯器 ----------
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*~
+
+# ---------- 其他 ----------
+*.log
+tmp/

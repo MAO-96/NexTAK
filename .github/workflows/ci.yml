@@ -1,0 +1,130 @@
+# NexTAK CI。任何修改都要同步更新 docs/SETUP.md §4.4（AGENTS.md §2）。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust 核心（fmt、clippy、test）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable && rustup component add rustfmt clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  flutter:
+    name: Flutter（analyze、test，含 Rust 綁定）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: 建置主機版 Rust 核心（供 Dart 綁定測試載入）
+        working-directory: core
+        run: cargo build --release -p nextak_ffi
+      - working-directory: apps/nextak
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test integration_test
+          flutter analyze
+          flutter test
+
+  android:
+    name: Android APK（主要平台）
+    runs-on: ubuntu-latest
+    steps:
+      # Rust 為每個 ABI 產生除錯版函式庫，體積大；先移除 runner 上用不到的 SDK 釋出磁碟空間。
+      - name: 釋出磁碟空間
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium && df -h /
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: rustup update stable && rustup default stable
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - working-directory: apps/nextak
+        run: |
+          flutter pub get
+          # 只建 arm64（主流 Android 實機），控制建置時間與磁碟用量。
+          flutter build apk --debug --target-platform android-arm64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nextak-android-debug-apk
+          path: apps/nextak/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+
+  windows:
+    name: Windows（建置驗證）
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable; rustup default stable
+      # windows-latest 映像的 Git Bash 沒有 unzip，subosito/flutter-action 會失敗，改用 git 取得 Flutter。
+      - name: 安裝 Flutter
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter.git "$env:RUNNER_TOOL_CACHE\flutter"
+          "$env:RUNNER_TOOL_CACHE\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - working-directory: apps/nextak
+        run: |
+          flutter pub get
+          flutter build windows --debug
+      # TAK 測試床用：Windows 版 cot_smoke，讓測試者不必安裝 Rust（services/testbed/README.md）。
+      - name: 建置 cot_smoke.exe
+        working-directory: core
+        run: cargo build --release -p nextak-tak --example cot_smoke
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cot_smoke-windows-x64
+          path: core/target/release/examples/cot_smoke.exe
+          retention-days: 14
+
+  ios:
+    name: iOS（建置驗證，不簽署）
+    # GitHub macOS runner 常因容量不足排不到而被取消，PR 上不跑，只在推送 main 與手動執行時建置（SETUP.md §4.5）。
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - working-directory: apps/nextak
+        run: |
+          flutter pub get
+          flutter build ios --debug --no-codesign

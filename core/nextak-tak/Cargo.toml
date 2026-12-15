@@ -1,0 +1,19 @@
+[package]
+name = "nextak-tak"
+version = "0.1.0"
+description = "NexTAK TAK 相容閘道：CoT XML 編解碼"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+quick-xml.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+nextak-model = { path = "../nextak-model" }
+
+# 只供 examples/cot_smoke（測試床工具）使用，不進入產品程式庫。
+[dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+p12-keystore = "0.4"

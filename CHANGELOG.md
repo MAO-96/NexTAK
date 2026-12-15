@@ -1,0 +1,36 @@
+# CHANGELOG
+
+格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)。
+
+## [Unreleased]
+
+### Changed
+- 倉庫公開（2026-12-15）：新增根目錄 `SECURITY.md`（GitHub 私密漏洞回報）與 AGENTS.md §4A 公開內容規則；SETUP §2 改為 HTTPS clone。
+- 傷患回報輸出不再加演習標示 `EX`（Mao 2026-12-14 決定）：CASUALTY-REPORT.md §6、§8，ADR-012，PRD §3.12，ROADMAP 1.2.5，SECURITY。
+- CI：iOS 建置不在 PR 上執行，改為推送 `main` 與手動執行時才跑（GitHub macOS runner 常排不到）。
+- 位置 CoT 的 `<contact>` 加上 `endpoint="*:-1:stcp"`（經伺服器串流聯絡），修正 ATAK 私訊回覆送不到 NexTAK 的推測原因。
+- 全專案改為 GPL-3.0-or-later 開源（ADR-014，取代 ADR-005 與 ADR-009 專有授權）：`LICENSE` 換成 GPLv3 全文，新增 `NOTICE.md`（著作權、商標），Cargo `license` 改 `GPL-3.0-or-later`；AGENTS.md §4 授權規則。ADR-004 重評後維持。新增 PLATFORM-GAPS IOS-08（App Store 與 GPL 衝突）、SETUP §7.1 第三方元件表與 §7.2 發布義務、ROADMAP 0.10 與新風險、PRD 商業模式。
+- 全文件方向檢查（2026-12-14）：ROADMAP 新增「目前方向」對照表，更新 0.2、0.3、0.4、0.6.1 狀態與兩項風險；README 補上 COMMS、MESHTASTIC、CASUALTY-REPORT 連結與開發狀態；AGENTS.md §1 補讀文件清單；修正 PRD §3.6、§3.12、§8，ARCHITECTURE §4.5（人員不帶樓層），MESHTASTIC §1，CASUALTY-REPORT §1，TAK-COMPATIBILITY 室內限制（#15 已通過），ADR-008、ADR-010、ADR-014 §3 的過時敘述；SETUP §1 TAK 測試床狀態與 §5 的 8090 說明（實為 TLS 串流）；方向表加入 ADR-016 與「不依國家法規鎖定、只顯示提示語」原則，MESHTASTIC §7 區域設定改為不限國家。
+
+### Added
+- 影像設計補充（ADR-020，Mao 2026-12-14）：IP 攝影機 RTSP 播放並釘在地圖、分享給全隊；支援 TAK ICU、OpenTAK ICU 手機推播（內建接收端或中繼收流、解析 TAK 影像 CoT 與影像清單、點擊播放）。WATCH-WEB-VIDEO §4.1、§4.3，PRD §3.16，ROADMAP 4.1，TEST-PLAN AC-28，TAK-COMPATIBILITY #33。只有文件。
+- 可選的內建雲端場次伺服器、訂閱方案、手錶、網頁指揮所、即時影像的設計（ADR-018、ADR-019、ADR-020，提議）：新增 `docs/CLOUD.md`（場次模型與三狀態、免帳號 QR 加入、端對端加密與金鑰輪替、陣營隔離每陣營一把金鑰且主辦方看全部、每場次選「NexTAK 加密」或「TAK 相容」讓 ATAK 匯入 Data Package 加入、不做聯邦、雲端放日本、付費方式延後）與 `docs/WATCH-WEB-VIDEO.md`（Wear OS 優先的手錶、網頁指揮所、手機與無人機影像（App 內建 RTMP 接收，不用 DJI SDK）、車機延後）。同步 PRD §1.3、§3.10、§3.14–§3.16、§9、§10，ARCHITECTURE §5、§5A，ROADMAP 方向表、2.5、2.6、3.1–3.3、4.1、4.2、Phase 5 與風險，SECURITY，TEST-PLAN AC-24–AC-28，TAK-COMPATIBILITY #31、#32，PLATFORM-GAPS IOS-12、WIN-06、WIN-07、WIN-08、WEB-01、WEB-03、WEB-04；TAK-COMPATIBILITY #13 聯邦改為不做，SETUP §1、§5.4、§7，AGENTS.md §1、README。全部排在 Phase 0.4–0.6 通過之後。只有文件，尚無程式碼。
+- Reticulum 網路戳記：RNS 1.6.2（2026-12-02）起預設強制網路戳記，LXMF-rs 尚未支援，列為 COMMS §11 第 10 點與 ROADMAP 2.3.1 第一個測項；Mao 決定不等 LXMF-rs、由 NexTAK 自行實作（ROADMAP 2.3.1a），並新增 TEST-PLAN AC-23「功能等於或優於官方實作且可互通」驗收。只有文件，尚無程式碼。
+- 介面語言設計（ADR-017，提議）：整個 App 可切換英文與繁體中文，預設跟隨系統、即時切換；Flutter 用 `flutter_localizations`＋ARB，Rust 核心不輸出使用者文字；MIST、9-Line、可讀文字副本、APRS 副本固定英文縮寫，只有接收端顯示在地化；法規提示語中英兩版。PRD §3.13、ARCHITECTURE §1 與 §4.9、ROADMAP 0.12 與方向表、TEST-PLAN AC-22、CASUALTY-REPORT、COMMS §8.5、AGENTS.md §7；列出原型中寫死的字串。只有文件，尚無程式碼。
+- 類比對講機傳輸的設計（ADR-016，提議）：`docs/COMMS.md` §8。支援內建藍牙 KISS TNC 的對講機（BTECH UV-PRO 等）與以音源線接一般對講機的 1200 bps 軟體數據機（Hammer 式），APRS 雙向轉成地圖聯絡人；不是 Mesh 後端，可與 Mesh 同時啟用；TAK 資料（可選加密）與 APRS 可讀文字副本分開開關；依 Mao 原則所有無線電設定不依國家法規設限，只顯示提示語。同步 PRD §3.5、ARCHITECTURE §4.8、TAK-COMPATIBILITY #28–#30、ROADMAP 2.4、TEST-PLAN AC-21、PLATFORM-GAPS IOS-11、SECURITY、SETUP §5.3、§8。只有文件，尚無程式碼。
+- Mesh 後端三選一與通訊架構的設計（ADR-015，提議）：新增 `docs/COMMS.md`。Meshtastic、MeshCore、Reticulum 一次只啟用一種；三者都能和原生 App 使用者互傳，TAK 資料是天然隔離層，每個後端可逐項開啟「可讀文字副本」（預設關閉）；三者共用 TAKPacketV2 編碼；Reticulum 直接做成進階設定：四類介面（LoRa、區網、遠端 TCP、序列／KISS；光纖、網路線、HaLow 等由外部硬體轉成 IP）、主要／備援／只收不發排序、SF／CR／BW 全欄位與空中時間試算、每則大小上限分級、中繼角色（手機預設終端、電腦預設中繼或閘道）、網段名稱與密碼；通訊設定 QR 任何成員都能分享、不分主從；Reticulum 只用獨立 Rust 實作（官方 Python 實作的授權與 GPL 不相容，不打包），AGENTS.md §4 新增 Reticulum 例外規則。同步更新 MESHTASTIC.md、ADR-013、PRD §3.5–§3.6、ARCHITECTURE §4.3 與新 §4.8、TAK-COMPATIBILITY #25–#27、ROADMAP 0.6.6 與 Phase 2.1–2.3、TEST-PLAN AC-18–AC-20、PLATFORM-GAPS IOS-09、IOS-10、WIN-01、SECURITY、SETUP §5.2、§7、§8。只有文件，尚無程式碼。
+- 內建 Meshtastic 的設計（ADR-013，提議）：`docs/MESHTASTIC.md`、PRD §3.6、ARCHITECTURE §4.3 與 §4.7、TAK-COMPATIBILITY #20–#24、ROADMAP 0.6 分項、TEST-PLAN AC-04 改寫與 AC-17、PLATFORM-GAPS IOS-07 與 WIN-01、SECURITY Mesh 頻道金鑰、SETUP §5.1 測試環境計畫。NexTAK 直接連電台，不需 Meshtastic App 或 ATAK 外掛；與「Meshtastic＋外掛或 TAK 模組＋ATAK」互通 V1／V2 TAK 封包；可掃 Meshtastic 頻道 QR 加入；Meshtastic 的 protobuf、TAKPacket-SDK 與 V2 字典（GPL-3.0）在專案開源後直接使用：A 階段直接用官方程式碼測試，B 階段再寫 Rust 自有實作並以位元組比對驗證；V2 壓縮字典（無法改寫）的處理方案：App Store 版首次使用時下載字典，沒有字典時未壓縮送出；暫不聯絡上游。只有文件，尚無程式碼。
+- 首次 TAK 實機互通測試（2026-12-14）：`cot_smoke` 以 TLS 連官方 TAK Server（8089、8090），位置 CoT 與 ATAK-CIV 雙向通過，記錄於 `docs/TAK-COMPATIBILITY.md` §4；其後標記（新增、移動、刪除）與群組聊天亦雙向通過。
+- 第一個去識別化實機樣本 `tests/fixtures/atak/geochat-all-chat-rooms.sanitized.cot.xml` 與對應解碼測試。
+- 室內模式與多樓層平面圖的設計（ADR-011，提議）：PRD §3.11、ARCHITECTURE §4.5、TAK-COMPATIBILITY #16 與 M6、ROADMAP Phase 1、TEST-PLAN AC-15、PLATFORM-GAPS WIN-05、SECURITY 平面圖保護；人員不標示樓層（自動與手動皆不做），樓層只用於標記、繪圖、任務。只有文件，尚無程式碼。
+- 傷患回報（MIST 與 9-Line MEDEVAC 快速填寫表）的設計（ADR-012，提議）：`docs/CASUALTY-REPORT.md`、PRD §3.12、ARCHITECTURE §4.6、TAK-COMPATIBILITY #17–#19、ROADMAP 1.2、TEST-PLAN AC-16、SECURITY 傷患資料。圖示點選填寫、輸出英文標準文字、Mesh 精簡格式每則 ≤ 200 位元組；ATAK MEDEVAC CoT 依實機錄製實作。只有文件，尚無程式碼。
+- Rust 核心 workspace（`core/`）：`nextak-model` 位置回報模型、`nextak-tak` CoT XML 編解碼（未知 detail 原樣保留）與模型映射、`nextak-ffi` Flutter 綁定；12 項單元測試。
+- Flutter App（`apps/nextak/`，Android、iOS、Windows）：MapLibre 地圖、CoT 往返測試按鈕、widget 測試、Dart↔Rust 綁定測試、裝置上的 integration test。
+- `cot_smoke` 冒煙測試工具：以 TCP 向 TAK 相容伺服器收發 CoT；支援 8089 TLS ＋ 用戶端 `.p12`（`--cert`、`--ca`），CI 產出 Windows 版 `cot_smoke.exe`；`--raw`、`--chat`、`--marker`、`--dm`、`--stale`、`--duration`、`--listen-only`、`--nextak-detail` 互通測試選項（實驗性）。
+- GitHub Actions CI：Rust、Flutter 測試與 Android、Windows、iOS 建置。
+- TAK 測試床步驟（`services/testbed/README.md`）、ADR-010、PLATFORM-GAPS WIN-04。
+- 倉庫目錄骨架：`apps/`、`core/`、`services/`、`packages/`、`adapters/`、`tests/`、`docs/`、`tools/`。
+- `.gitignore`：Flutter、Rust、Android、iOS、Windows，並排除金鑰、憑證、Data Package、真實位置資料與離線圖資。
+- `AGENTS.md` 開發規則，含設置文件同步規則。
+- `LICENSE`：專有授權（ADR-009；已由 ADR-014 改為 GPL-3.0-or-later）。
+- 文件：SETUP、PLATFORM-GAPS、PRD、ARCHITECTURE、TAK-COMPATIBILITY、SECURITY、ROADMAP、DECISIONS、TEST-PLAN。
