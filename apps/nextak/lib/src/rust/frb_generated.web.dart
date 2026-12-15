@@ -7,6 +7,7 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/core.dart';
+import 'api/map.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -30,25 +31,88 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
+  BoundsDto dco_decode_bounds_dto(dynamic raw);
+
+  @protected
+  BoundsDto dco_decode_box_autoadd_bounds_dto(dynamic raw);
+
+  @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
 
   @protected
   PositionDto dco_decode_box_autoadd_position_dto(dynamic raw);
 
   @protected
+  TilePackageInfoDto dco_decode_box_autoadd_tile_package_info_dto(dynamic raw);
+
+  @protected
+  ExtractedMapFileDto dco_decode_extracted_map_file_dto(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<ExtractedMapFileDto> dco_decode_list_extracted_map_file_dto(dynamic raw);
+
+  @protected
+  Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<TileDataDto> dco_decode_list_tile_data_dto(dynamic raw);
+
+  @protected
+  List<TileIdDto> dco_decode_list_tile_id_dto(dynamic raw);
+
+  @protected
+  MapFileKindDto dco_decode_map_file_kind_dto(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  BoundsDto? dco_decode_opt_box_autoadd_bounds_dto(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
   PositionDto dco_decode_position_dto(dynamic raw);
+
+  @protected
+  TileDataDto dco_decode_tile_data_dto(dynamic raw);
+
+  @protected
+  TileFormat dco_decode_tile_format(dynamic raw);
+
+  @protected
+  TileIdDto dco_decode_tile_id_dto(dynamic raw);
+
+  @protected
+  TilePackageInfoDto dco_decode_tile_package_info_dto(dynamic raw);
+
+  @protected
+  TileSourceDto dco_decode_tile_source_dto(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
+
+  @protected
+  BigInt dco_decode_u_64(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -63,19 +127,69 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  BoundsDto sse_decode_bounds_dto(SseDeserializer deserializer);
+
+  @protected
+  BoundsDto sse_decode_box_autoadd_bounds_dto(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
   PositionDto sse_decode_box_autoadd_position_dto(SseDeserializer deserializer);
 
   @protected
+  TilePackageInfoDto sse_decode_box_autoadd_tile_package_info_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExtractedMapFileDto sse_decode_extracted_map_file_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<ExtractedMapFileDto> sse_decode_list_extracted_map_file_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<TileDataDto> sse_decode_list_tile_data_dto(SseDeserializer deserializer);
+
+  @protected
+  List<TileIdDto> sse_decode_list_tile_id_dto(SseDeserializer deserializer);
+
+  @protected
+  MapFileKindDto sse_decode_map_file_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  BoundsDto? sse_decode_opt_box_autoadd_bounds_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
@@ -84,16 +198,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PositionDto sse_decode_position_dto(SseDeserializer deserializer);
 
   @protected
+  TileDataDto sse_decode_tile_data_dto(SseDeserializer deserializer);
+
+  @protected
+  TileFormat sse_decode_tile_format(SseDeserializer deserializer);
+
+  @protected
+  TileIdDto sse_decode_tile_id_dto(SseDeserializer deserializer);
+
+  @protected
+  TilePackageInfoDto sse_decode_tile_package_info_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TileSourceDto sse_decode_tile_source_dto(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_u_64(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_8(SseDeserializer deserializer);
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   void sse_encode_AnyhowException(
@@ -105,6 +236,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bounds_dto(BoundsDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_bounds_dto(
+    BoundsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -114,14 +257,71 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_tile_package_info_dto(
+    TilePackageInfoDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_extracted_map_file_dto(
+    ExtractedMapFileDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_extracted_map_file_dto(
+    List<ExtractedMapFileDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_u_64_strict(
+    Uint64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_tile_data_dto(
+    List<TileDataDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_tile_id_dto(
+    List<TileIdDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_map_file_kind_dto(
+    MapFileKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_bounds_dto(
+    BoundsDto? self,
     SseSerializer serializer,
   );
 
@@ -132,16 +332,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_position_dto(PositionDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_tile_data_dto(TileDataDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tile_format(TileFormat self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tile_id_dto(TileIdDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tile_package_info_dto(
+    TilePackageInfoDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_tile_source_dto(TileSourceDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_64(BigInt self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class

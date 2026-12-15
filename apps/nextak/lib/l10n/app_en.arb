@@ -1,0 +1,168 @@
+{
+  "@@locale": "en",
+  "appTitle": "NexTAK",
+  "cotTest": "CoT test",
+  "cotRoundtripOk": "CoT round trip succeeded",
+  "cotMismatch": "Decoded result differs from the original",
+  "errorWithMessage": "Error: {message}",
+  "@errorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "mapUnsupported": "Maps are not supported on this platform yet (see docs/PLATFORM-GAPS.md WIN-04).\nOther features still work.",
+  "basemaps": "Base maps",
+  "importMap": "Import map",
+  "importMapHint": "ATAK map source (.xml), MBTiles, PMTiles or a ZIP map package / Data Package",
+  "importDone": "Imported {count} map(s)",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "deleteMapConfirm": "Delete \"{name}\"? Its offline file is removed too.",
+  "@deleteMapConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "builtIn": "Built-in",
+  "sourceOnline": "Online source",
+  "sourceOfflineFile": "Offline file",
+  "zoomRange": "Zoom {min}–{max}",
+  "@zoomRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineMaps": "Offline maps",
+  "downloadArea": "Download this area",
+  "downloadAreaHint": "Move the map to the area you need first, then choose the quality (zoom levels).",
+  "downloadSource": "Map source: {name}",
+  "@downloadSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regionName": "Name",
+  "defaultRegionName": "Area {date}",
+  "@defaultRegionName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "quality": "Quality",
+  "qualityLow": "Low",
+  "qualityMedium": "Medium",
+  "qualityHigh": "High",
+  "qualityMax": "Maximum",
+  "qualityHelp": "Higher quality shows smaller details but takes more space and time.",
+  "estimate": "About {tiles} tiles, {size}",
+  "@estimate": {
+    "placeholders": {
+      "tiles": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "startDownload": "Download",
+  "pause": "Pause",
+  "resume": "Resume",
+  "statusComplete": "Complete",
+  "statusPaused": "Paused",
+  "statusDownloading": "Downloading {percent}%",
+  "@statusDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statusFailed": "Failed",
+  "statusTiles": "{done} / {total} tiles · {size}",
+  "@statusTiles": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "statusFailedTiles": "{count} tiles failed; tap Resume to retry",
+  "@statusFailedTiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noOfflineMaps": "No offline maps yet.",
+  "useAsBasemap": "Show on map",
+  "offlineVectorHint": "Offline areas of {name} are used automatically when there is no network.",
+  "@offlineVectorHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSourceLicense": "Make sure this source's terms allow offline use. You are responsible for following them.",
+  "errMapOfflineForbidden": "This map source does not allow offline download (OpenStreetMap / Google tile policy).",
+  "errMapOfflineLocalFile": "This map is already an offline file.",
+  "errMapOfflineUnavailable": "Offline download is not available on this platform.",
+  "errMapOfflineInvalidZoom": "The lowest zoom must not be higher than the highest zoom.",
+  "errMapOfflineTooManyTiles": "Too many tiles (limit {max} per download). Zoom in, lower the quality, or split the area into several downloads.",
+  "@errMapOfflineTooManyTiles": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errMapOfflineSizeExceeded": "Stopped: passed 50 MB, the OpenFreeMap limit per download. Delete it and choose a smaller area.",
+  "errMapInvalidXml": "The file is not valid XML.",
+  "errMapNotMapSource": "This XML is not an ATAK map source.",
+  "errMapMissingElement": "The map source is missing a required field.",
+  "errMapUnsupportedSource": "This kind of map source is not supported yet.",
+  "errMapUnsupportedCrs": "Only Web Mercator (EPSG:3857) map sources are supported.",
+  "errMapInvalidValue": "The map source contains an invalid value.",
+  "errMapInvalidMbtiles": "Not a valid MBTiles file.",
+  "errMapInvalidPmtiles": "Not a valid PMTiles (v3) file.",
+  "errMapInvalidPackage": "Not a valid ZIP map package.",
+  "errMapEmptyPackage": "The package contains no map files.",
+  "errMapVectorPackage": "Vector tile packages are not supported yet. Use raster (PNG / JPEG / WebP) MBTiles or PMTiles.",
+  "errMapUnknownFileType": "Unsupported file type.",
+  "errMapGeneric": "Map file error: {detail}",
+  "@errMapGeneric": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
+}

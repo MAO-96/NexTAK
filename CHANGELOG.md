@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Added
+- 離線地圖與 ATAK 地圖來源匯入（ADR-021，ROADMAP 0.5，第一個功能程式碼）：
+  - 新 Rust crate `core/nextak-mapdata`：解析 ATAK `customMapSource`（XYZ、TMS、QuadKey、`serverParts`）與 `customWmsMapSource`（EPSG:3857）；MBTiles 讀取中繼資料與寫入圖磚；PMTiles v3 檔頭；ZIP 地圖包與 Data Package 安全解壓（防路徑穿越）。錯誤只回傳錯誤碼。11 項單元測試（FFI 層另 2 項）。
+  - App：底圖選單（內建 OpenFreeMap、匯入的 XML／MBTiles／PMTiles、下載產生的 MBTiles）、匯入檔案、離線地圖頁：下載目前畫面區域，畫質快速選項＋縮放範圍，即時圖磚數與容量估計，暫停、續傳（重開 App 後也可）、刪除。OpenFreeMap 依其條款限量（3,000 張、50 MB、4 連線、User-Agent）；OSM 官方與 Google 圖源禁止離線下載。
+  - 介面語言基礎（ADR-017 部分）：`flutter_localizations`＋ARB（英文、繁中），原型寫死字串移入 ARB，語言跟隨系統。
+  - 新增 PLATFORM-GAPS IOS-13、WIN-09；SETUP §1、§3、§4、§6、§7；TEST-PLAN AC-02 步驟；TAK-COMPATIBILITY M1、M3–M5 狀態。
+- Android 實機尚未驗證（AC-02）。
+
 ### Changed
 - 倉庫公開（2026-12-15）：新增根目錄 `SECURITY.md`（GitHub 私密漏洞回報）與 AGENTS.md §4A 公開內容規則；SETUP §2 改為 HTTPS clone。
 - 傷患回報輸出不再加演習標示 `EX`（Mao 2026-12-14 決定）：CASUALTY-REPORT.md §6、§8，ADR-012，PRD §3.12，ROADMAP 1.2.5，SECURITY。

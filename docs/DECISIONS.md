@@ -104,7 +104,7 @@ Accepted 決策只能由產品負責人（Mao）確認。AI 代理只能新增 P
   - Rust workspace 放在 `core/`，分為 `nextak-model`、`nextak-tak`、`nextak-ffi` 三個 crate；Flutter 只透過 `nextak-ffi` 看到自有模型的 DTO，CoT 不外露（AGENTS.md §7）。
   - Flutter ↔ Rust 用 flutter_rust_bridge 2.13.0 與其內建的 Cargokit，讓 `flutter build` 自動編譯 Rust，不需另外的建置腳本。產生的綁定程式碼提交進倉庫，一般開發者不必安裝 codegen。
   - 地圖套件用 maplibre_gl（BSD-3-Clause，社群維護、版本最新）。它不支援 Windows，缺口記為 WIN-04。
-  - Phase 0 暫用 OpenFreeMap 公開樣式作線上底圖，只供瀏覽，不批次下載；Phase 0.5 換成自架 PMTiles（ADR-003）。
+  - Phase 0 暫用 OpenFreeMap 公開樣式作線上底圖，只供瀏覽，不批次下載；Phase 0.5 換成自架 PMTiles（ADR-003）。（2026-12-15 更新：OpenFreeMap 條款允許限量離線下載，改為依 ADR-021 直接使用，自架延後。）
   - CI 用 GitHub Actions，每個 PR 跑 Rust 測試、Flutter 測試與三平台建置。（2026-12-14 起 iOS 建置因 macOS runner 容量不足改為只在推送 `main` 與手動執行時跑，見 SETUP §4.5、PR #3。）
 - 驗證條件：CI 三平台建置通過，Android 實機能啟動並完成 CoT 往返（integration_test）。
 - 替代方案：Windows 地圖改用 WebView 或 MapLibre Native 綁定，於 Phase 0.7 決定。
@@ -378,3 +378,22 @@ NexTAK 商標（衍生版本不得使用 NexTAK 名稱與標誌，`NOTICE.md`）
   - DJI Mobile SDK：可拿到無人機位置，但閉源，與 GPL 不相容，只能另做配套 App；Mao 決定不分開做，不採用。
 - 驗證條件：AC-26、AC-27、AC-28。
 - 影響：PRD §3.10、§3.15、§3.16；ARCHITECTURE §5、§5A；ROADMAP Phase 3、4、5；TEST-PLAN AC-26–AC-28；TAK-COMPATIBILITY #12、#32；PLATFORM-GAPS IOS-12、WIN-06、WIN-07、WIN-08、WEB 節；SETUP §7 候選相依。
+
+## ADR-021：離線地圖與 ATAK 地圖來源匯入的實作方式
+
+- 狀態：Accepted（實作；Mao 2026-12-15 同意開始寫程式，從 Phase 0.5 地圖開始）。Android 實機驗證（AC-02）通過後再標示完成。
+- 背景：ADR-003 要求匯入與 ATAK 相同的地圖來源與圖資包，並能自選區域與畫質離線下載；ADR-010 原本預定 Phase 0.5 自架 PMTiles 才能離線。2026-12-15 查證 OpenFreeMap 條款已明文允許離線下載（使用者發起、每次 ≤ 3,000 張圖磚且 ≤ 50 MB、≤ 4 條連線、可辨識的 User-Agent）。
+- 決策：
+  1. **兩種下載引擎**：樣式網址底圖（OpenFreeMap 向量）用 MapLibre 原生離線區域，斷網時 MapLibre 自動使用；點陣圖源（ATAK 地圖來源 XML）由 NexTAK 自己下載並寫成 **MBTiles**，下載結果就是一個可分享給 ATAK 的離線圖資檔。原因：MapLibre 離線區域必須從網路取得樣式，無法用 App 內產生的點陣樣式。
+  2. **自選區域與畫質**：區域＝使用者移動地圖後的目前畫面；畫質＝縮放層級，提供低（z12）、中（z14）、高（z16）、最高（圖源上限，最多 z20）四個快速選項與自訂範圍滑桿，下載前即時顯示圖磚數與容量估計。
+  3. **上限與禁止清單**：OpenFreeMap 單次 3,000 張（下載前擋）且 50 MB（下載中超過自動暫停）、4 條連線；其他點陣圖源單次 100,000 張、4 條連線，並提示使用者自行確認圖源條款；`tile.openstreetmap.org` 與 Google 網域一律禁止離線下載（AGENTS.md §4）。
+  4. **暫停續傳**：MapLibre 區域用其原生暫停／續傳；點陣下載每批先查 MBTiles 已有圖磚，只抓缺的，App 被關掉後也能續傳；404／204 視為沒有圖磚，其他錯誤重試後記為失敗，續傳時再試。
+  5. **匯入**：ATAK `customMapSource`（XYZ、TMS `invertYCoordinate`、WMTS 樣板、QuadKey、`serverParts`）與 `customWmsMapSource`（EPSG:3857）；點陣 MBTiles、PMTiles；ZIP 地圖包與 ATAK Data Package（取出其中的 XML、MBTiles、PMTiles，略過其他檔）。解析與 SQLite、ZIP 處理放在 Rust `core/nextak-mapdata`（依公開格式自行撰寫，iOS 可包含）；錯誤只回傳錯誤碼，介面文字在 ARB（ADR-017）。
+  6. **暫不自架 PMTiles**：在 OpenFreeMap 上限內足以完成 Phase 0.5；需要更大範圍或戰術樣式時再評估自架（有伺服器費用）。
+- 尚未支援（之後依需求排入）：向量 MBTiles／PMTiles（需搭配樣式、字型、圖示）、EPSG:4326 方格圖源（MapLibre 只有 Web Mercator 方格）、`customMultiLayerMapSource`、KMZ、GeoTIFF、GeoPackage、DTED、在地圖上拖拉框選範圍、下載完成的完整性檢查報表。
+- 替代方案：
+  - 全部用 MapLibre 離線區域：點陣 XML 圖源沒有網路樣式網址，無法下載，不採用。
+  - 全部由 NexTAK 自行下載：OpenFreeMap 向量圖還需要樣式、字型、圖示一起離線，重做 MapLibre 已有的功能，不採用。
+  - 立即自架 PMTiles：有持續伺服器成本，OpenFreeMap 條款已允許，延後。
+- 驗證條件：AC-02 在 Android 實機通過（下載 OpenFreeMap 區域與 ATAK XML 圖源區域→飛航模式→平移、縮放、標記）；TAK-COMPATIBILITY M1、M3、M4、M5 實測。
+- 影響：ADR-010 的「Phase 0.5 換成自架 PMTiles」改為依本 ADR 延後；SETUP §1、§3、§4、§6、§7；PLATFORM-GAPS IOS-13、WIN-09；ARCHITECTURE §4.4；ROADMAP 0.5；TEST-PLAN AC-02；TAK-COMPATIBILITY M1、M3–M5。
