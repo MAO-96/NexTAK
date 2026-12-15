@@ -16,6 +16,7 @@ flutter_rust_bridge = "=2.13.0"
 anyhow = "1"
 nextak-model = { path = "../nextak-model" }
 nextak-tak = { path = "../nextak-tak" }
+nextak-mapdata = { path = "../nextak-mapdata" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

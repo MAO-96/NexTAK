@@ -90,7 +90,8 @@ Meshtastic 的三種 Adapter（BLE、USB 序列、TCP 4403）只交出原始位�
 
 - MapLibre 顯示向量與點陣圖磚；MBTiles、PMTiles 原生支援。
 - ATAK 地圖來源 XML 解析（TMS/XYZ、WMTS、QuadKey、WMS），URL 樣板 `{$z} {$x} {$y} {$q}`。
-- 離線下載：選區域、縮放層級、容量預估、暫停續傳、完整性檢查。
+- 離線下載（ADR-021）：選區域（目前畫面）、縮放層級（畫質）、容量預估、暫停續傳。樣式網址底圖用 MapLibre 原生離線區域；點陣圖源由 App 下載寫成 MBTiles（`core/nextak-mapdata`），可直接分享給 ATAK。
+- 匯入：ATAK 地圖來源 XML、點陣 MBTiles／PMTiles、ZIP 地圖包與 Data Package；解析在 Rust `nextak-mapdata`，App 端 `apps/nextak/lib/map/` 只管底圖清單、樣式 JSON 與 UI。
 - GeoTIFF、GeoPackage、DTED 透過 GDAL 轉換或專用解析（待驗證）。
 - 地圖物件模型不依賴 MapLibre 型別。
 

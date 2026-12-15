@@ -51,11 +51,11 @@
 
 | # | 項目 | ATAK 做法 | NexTAK 對應 | 依據 | 階段 | 實測 |
 |---|---|---|---|---|---|---|
-| M1 | 線上地圖來源 XML | `customMapSource`（TMS/XYZ、WMTS、QuadKey）與 `customWmsMapSource`；欄位 name、minZoom、maxZoom、tileType、url（`{$z} {$x} {$y} {$q}`），放在 `ATAK/imagery/` | 直接解析同一份 XML，原檔匯入即可用 | 已查證 | P0 | 未測 |
+| M1 | 線上地圖來源 XML | `customMapSource`（TMS/XYZ、WMTS、QuadKey）與 `customWmsMapSource`；欄位 name、minZoom、maxZoom、tileType、url（`{$z} {$x} {$y} {$q}`），放在 `ATAK/imagery/` | 直接解析同一份 XML，原檔匯入即可用（`nextak-mapdata`：XYZ、TMS、QuadKey、`serverParts`、WMS EPSG:3857；EPSG:4326 與多層來源尚不支援，ADR-021） | 已查證 | P0 | 主機單元測試通過（2026-12-15）；實機未測 |
 | M2 | GRG 疊加圖 | 檔名 `grg_` 開頭放 `ATAK/grg/` | 圖層管理中的疊加圖層 | 已查證 | P1 | 未測 |
-| M3 | 自選區域離線下載 | 選區域與縮放層級批次下載，或瀏覽時快取 | 同流程，加容量預估、暫停續傳、完整性檢查 | 流程已查證，ATAK 快取格式未查證 | P0 | 未測 |
-| M4 | 離線圖資檔 | MBTiles、GeoTIFF、KMZ、GeoPackage、DTED | MapLibre 原生 MBTiles、PMTiles；其餘經 GDAL 或專用解析 | 推論 | P0–P1 | 未測 |
-| M5 | Data Package 散布圖源 | 地圖 XML 放進 Data Package 分享 | 匯入時自動安裝圖源 | 推論 | P1 | 未測 |
+| M3 | 自選區域離線下載 | 選區域與縮放層級批次下載，或瀏覽時快取 | 同流程，加容量預估、暫停續傳；ATAK 圖源下載結果為 MBTiles（ATAK 可直接載入） | 流程已查證，ATAK 快取格式未查證 | P0 | 主機測試通過（2026-12-15）；實機未測 |
+| M4 | 離線圖資檔 | MBTiles、GeoTIFF、KMZ、GeoPackage、DTED | MapLibre 原生 MBTiles、PMTiles（目前只支援點陣）；其餘經 GDAL 或專用解析 | 推論 | P0–P1 | 未測 |
+| M5 | Data Package 散布圖源 | 地圖 XML 放進 Data Package 分享 | 匯入 ZIP／Data Package 時自動安裝其中的 XML、MBTiles、PMTiles | 推論 | P1 | 主機測試通過（2026-12-15）；以 ATAK 匯出的 Data Package 實測未做 |
 | M6 | 室內平面圖分享 | ATAK 無室內樓層功能；可匯入 KMZ 疊圖（GroundOverlay） | NexTAK 之間用 Data Package 傳完整建築與樓層；給 ATAK 另匯出每層 KMZ 疊圖（ATAK 端無樓層切換，只能逐層開關疊圖） | 推論 | P1 | 未測 |
 
 ## 3. 功能覆蓋分類

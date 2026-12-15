@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/core_bridge.dart';
+import 'l10n/app_localizations.dart';
+import 'map/basemap_sheet.dart';
 import 'map/map_config.dart';
+import 'map/map_services.dart';
 import 'map/nextak_map.dart';
+import 'map/offline/offline_page.dart';
 
-/// Phase 0 主畫面：地圖＋CoT 編解碼測試。
+/// 主畫面：地圖（可換底圖、匯入、離線下載）＋CoT 編解碼測試。
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.core});
+  const HomePage({super.key, required this.core, required this.maps});
 
   final CoreBridge core;
+  final MapServices maps;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -18,6 +23,7 @@ class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   String? _lastXml;
   String? _error;
+  bool _mismatch = false;
 
   Future<void> _runCotTest() async {
     final (lat, lon) =
@@ -37,19 +43,44 @@ class _HomePageState extends State<HomePage> {
       await _map?.showMarker(decoded.lat, decoded.lon);
       setState(() {
         _lastXml = xml;
-        _error = decoded == position ? null : '解碼結果與原始資料不一致';
+        _error = null;
+        _mismatch = decoded != position;
       });
     } catch (e) {
       setState(() => _error = e.toString());
     }
   }
 
+  void _openOffline() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OfflinePage(
+          controller: widget.maps.offline,
+          currentBounds: () async => _map?.visibleBounds(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('NexTAK'),
+        title: Text(t.appTitle),
         actions: [
+          IconButton(
+            key: const Key('open-basemaps'),
+            tooltip: t.basemaps,
+            icon: const Icon(Icons.layers),
+            onPressed: () => BasemapSheet.show(context, widget.maps.store),
+          ),
+          IconButton(
+            key: const Key('open-offline'),
+            tooltip: t.offlineMaps,
+            icon: const Icon(Icons.download_for_offline),
+            onPressed: _openOffline,
+          ),
           Center(
             child: Padding(
               padding: const EdgeInsets.only(right: 16),
@@ -64,26 +95,39 @@ class _HomePageState extends State<HomePage> {
       ),
       body: Column(
         children: [
-          Expanded(child: NexTakMap(onReady: (c) => _map = c)),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: widget.maps.store,
+              builder: (context, _) => NexTakMap(
+                style: widget.maps.store.selected.styleString(),
+                onReady: (c) => _map = c,
+              ),
+            ),
+          ),
           if (_lastXml != null || _error != null)
-            _CotPanel(xml: _lastXml, error: _error),
+            _CotPanel(
+              text: _error != null
+                  ? t.errorWithMessage(_error!)
+                  : _mismatch
+                  ? t.errorWithMessage(t.cotMismatch)
+                  : '${t.cotRoundtripOk}\n$_lastXml',
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('cot-test'),
         onPressed: _runCotTest,
         icon: const Icon(Icons.swap_vert),
-        label: const Text('CoT 測試'),
+        label: Text(t.cotTest),
       ),
     );
   }
 }
 
 class _CotPanel extends StatelessWidget {
-  const _CotPanel({this.xml, this.error});
+  const _CotPanel({required this.text});
 
-  final String? xml;
-  final String? error;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +138,7 @@ class _CotPanel extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: SingleChildScrollView(
         child: SelectableText(
-          error != null ? '錯誤：$error' : 'CoT 往返成功\n$xml',
+          text,
           key: const Key('cot-result'),
           style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
         ),

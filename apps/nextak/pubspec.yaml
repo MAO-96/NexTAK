@@ -14,6 +14,12 @@ dependencies:
   rust_lib_nextak:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
+  path_provider: ^2.1.6
+  file_picker: ^13.6.3
+  http: ^1.7.0
+  intl: ^0.20.3
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -24,3 +30,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # 由 l10n.yaml 產生 lib/l10n/app_localizations*.dart（ADR-017）。
+  generate: true
