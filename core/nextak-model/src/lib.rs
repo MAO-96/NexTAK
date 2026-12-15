@@ -1,7 +1,7 @@
 //! NexTAK 自有領域模型。
 //!
 //! 規則（AGENTS.md §7）：本 crate 不得依賴 CoT、TAK 或 MapLibre 型別。
-//! Phase 0 只有位置回報；完整的事件溯源模型（ADR-007）在 Phase 1 建立。
+//! Phase 0 只有位置回報與聊天訊息；完整的事件溯源模型（ADR-007）在 Phase 1 建立。
 
 /// 一筆位置回報（某個單位在某個時間的位置）。
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +33,37 @@ impl PositionReport {
             && (-180.0..=180.0).contains(&self.lon)
             && self.stale_ms >= self.timestamp_ms
     }
+}
+
+/// 聊天訊息的對象。
+#[derive(Debug, Clone, PartialEq)]
+pub enum ChatTarget {
+    /// 所有人（公開聊天室）。
+    All,
+    /// 私訊給指定單位。
+    Direct { uid: String, callsign: String },
+}
+
+/// 一則聊天訊息。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatMessage {
+    /// 訊息識別碼（跨裝置唯一，用來去重）。
+    pub message_id: String,
+    pub sender_uid: String,
+    pub sender_callsign: String,
+    pub target: ChatTarget,
+    pub text: String,
+    /// 送出時間，Unix 毫秒（UTC）。
+    pub timestamp_ms: i64,
+}
+
+/// 地圖上一個單位的種類。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnitKind {
+    /// 有通訊端點的人員或裝置（可私訊）。
+    Contact,
+    /// 地圖標記或其他物件。
+    Marker,
 }
 
 #[cfg(test)]

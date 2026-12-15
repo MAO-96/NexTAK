@@ -5,6 +5,12 @@
 ## [Unreleased]
 
 ### Added
+- App 連線 TAK Server 並與 ATAK 互通（ROADMAP 0.4）：
+  - 新 Rust crate `core/nextak-net`（TCP／TLS Transport Adapter）：rustls 雙向憑證、使用者 `.p12`（含 RC2／3DES legacy）、truststore `.p12` 或 PEM 的 CA、可關閉伺服器名稱比對但仍驗證 CA；錯誤只回傳錯誤碼。7 項測試以本機產生的假 CA 驗證雙向 TLS、名稱不符、未知 CA、用戶端憑證被拒。
+  - `nextak-tak`：GeoChat 編解碼（所有聊天室、私訊，以 ATAK 錄製樣本測試）、串流事件切分、連線資料包（`.pref`＋憑證）解析、背景工作階段（送位置與聊天、收位置／標記／刪除／聊天／伺服器版本、指數退避重連、斷線時聊天排隊、閒置 ping）。`nextak-model` 新增 `ChatMessage`。
+  - App：TAK Server 設定頁（位址、埠、呼號、TLS、匯入資料包／使用者憑證／CA、密碼錯誤時詢問）、連線狀態與錯誤說明、地圖顯示他人位置與標記（點選顯示呼號）、聊天頁（所有聊天室、私訊、未讀數）；位置每 10 秒回報（只在前景）；憑證密碼存系統安全儲存區。介面字串中英兩版。
+  - 新增 PLATFORM-GAPS WIN-10；SETUP §1、§4、§5.5、§7；ARCHITECTURE §4.3；TAK-COMPATIBILITY #5–#7、#9；ROADMAP 0.4。
+- Android 實機對 TAK Server 與 ATAK 尚未驗證（AC-05）。
 - 離線地圖與 ATAK 地圖來源匯入（ADR-021，ROADMAP 0.5，第一個功能程式碼）：
   - 新 Rust crate `core/nextak-mapdata`：解析 ATAK `customMapSource`（XYZ、TMS、QuadKey、`serverParts`）與 `customWmsMapSource`（EPSG:3857）；MBTiles 讀取中繼資料與寫入圖磚；PMTiles v3 檔頭；ZIP 地圖包與 Data Package 安全解壓（防路徑穿越）。錯誤只回傳錯誤碼。11 項單元測試（FFI 層另 2 項）。
   - App：底圖選單（內建 OpenFreeMap、匯入的 XML／MBTiles／PMTiles、下載產生的 MBTiles）、匯入檔案、離線地圖頁：下載目前畫面區域，畫質快速選項＋縮放範圍，即時圖磚數與容量估計，暫停、續傳（重開 App 後也可）、刪除。OpenFreeMap 依其條款限量（3,000 張、50 MB、4 連線、User-Agent）；OSM 官方與 Google 圖源禁止離線下載。

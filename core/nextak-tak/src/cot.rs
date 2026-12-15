@@ -282,7 +282,7 @@ fn fmt_num(v: f64) -> String {
 }
 
 /// 在 detail 內找第一個名為 `element` 的元素，回傳其 `attr` 屬性值。
-fn detail_attr(detail_xml: &str, element: &[u8], attr_name: &[u8]) -> Option<String> {
+pub(crate) fn detail_attr(detail_xml: &str, element: &[u8], attr_name: &[u8]) -> Option<String> {
     if detail_xml.is_empty() {
         return None;
     }
@@ -295,6 +295,33 @@ fn detail_attr(detail_xml: &str, element: &[u8], attr_name: &[u8]) -> Option<Str
                     .flatten()
                     .find(|a| a.key.as_ref() == attr_name)
                     .and_then(|a| a.unescape_value().ok().map(|v| v.into_owned()));
+            }
+            Event::Eof => return None,
+            _ => {}
+        }
+    }
+}
+
+/// 在 detail 內找第一個名為 `element` 的元素，回傳其文字內容（已解開實體字元）。
+pub(crate) fn detail_text(detail_xml: &str, element: &[u8]) -> Option<String> {
+    if detail_xml.is_empty() {
+        return None;
+    }
+    let mut reader = Reader::from_str(detail_xml);
+    loop {
+        match reader.read_event().ok()? {
+            Event::Empty(e) if e.name().as_ref() == element => return Some(String::new()),
+            Event::Start(e) if e.name().as_ref() == element => {
+                let mut text = String::new();
+                loop {
+                    match reader.read_event().ok()? {
+                        Event::Text(t) => text.push_str(&t.unescape().ok()?),
+                        Event::CData(c) => text.push_str(&String::from_utf8_lossy(&c)),
+                        Event::End(end) if end.name().as_ref() == element => return Some(text),
+                        Event::Eof => return None,
+                        _ => {}
+                    }
+                }
             }
             Event::Eof => return None,
             _ => {}

@@ -233,4 +233,211 @@ class AppLocalizationsEn extends AppLocalizations {
   String errMapGeneric(String detail) {
     return 'Map file error: $detail';
   }
+
+  @override
+  String get takServer => 'TAK Server';
+
+  @override
+  String get takHost => 'Server address';
+
+  @override
+  String get takPort => 'Port';
+
+  @override
+  String get takUseTls => 'TLS with certificate';
+
+  @override
+  String get takPlainWarning =>
+      'Plain TCP is not encrypted. Use it only on a test network.';
+
+  @override
+  String get takVerifyHostname => 'Check server name';
+
+  @override
+  String get takVerifyHostnameHint =>
+      'Turn off if the server certificate lists only an IP or another name. The CA is still verified.';
+
+  @override
+  String get takCallsign => 'Callsign';
+
+  @override
+  String get takImportPackage => 'Import data package (.zip)';
+
+  @override
+  String get takImportClientCert => 'Import user certificate (.p12)';
+
+  @override
+  String get takImportCa => 'Import server CA (truststore .p12 or .pem)';
+
+  @override
+  String takClientCertOk(String subject) {
+    return 'User certificate: $subject';
+  }
+
+  @override
+  String get takClientCertMissing => 'No user certificate yet';
+
+  @override
+  String takCaOk(int count) {
+    return 'Server CA: $count certificate(s)';
+  }
+
+  @override
+  String get takCaMissing => 'No server CA yet';
+
+  @override
+  String takPasswordFor(String name) {
+    return 'Password for $name';
+  }
+
+  @override
+  String get takPassword => 'Password';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get takPackageImported => 'Data package imported';
+
+  @override
+  String get takNeedsEnrollment =>
+      'This package asks to enroll with a username and password, which NexTAK does not support yet. Ask the server admin for a package that includes a user certificate (.p12).';
+
+  @override
+  String get takQuicUnsupported =>
+      'The package asks for QUIC, which NexTAK does not support yet. TLS streaming is used instead; check the port.';
+
+  @override
+  String get takConnect => 'Connect';
+
+  @override
+  String get takDisconnect => 'Disconnect';
+
+  @override
+  String get takStatusIdle => 'Not connected';
+
+  @override
+  String get takStatusConnecting => 'Connecting…';
+
+  @override
+  String get takStatusConnected => 'Connected';
+
+  @override
+  String get takStatusRetrying => 'Connection lost, retrying…';
+
+  @override
+  String takServerVersion(String version) {
+    return 'Server version: $version';
+  }
+
+  @override
+  String takUnitsOnMap(int count) {
+    return '$count unit(s) on the map';
+  }
+
+  @override
+  String get takLocationDenied =>
+      'Location permission denied. Others cannot see your position.';
+
+  @override
+  String get takLocationOff =>
+      'Location is turned off. Others cannot see your position.';
+
+  @override
+  String get takForegroundOnly =>
+      'Your position is sent only while NexTAK is open.';
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String get chatAllRooms => 'All Chat Rooms';
+
+  @override
+  String get chatHint => 'Message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatNotConnected => 'Connect to a TAK Server to chat.';
+
+  @override
+  String get chatEmpty => 'No messages yet';
+
+  @override
+  String chatDirectWith(String callsign) {
+    return 'Direct: $callsign';
+  }
+
+  @override
+  String get errTakConfigInvalid => 'Enter the server address and port.';
+
+  @override
+  String get errTakNoClientCert => 'Import a user certificate first.';
+
+  @override
+  String get errTakNoCa => 'Import the server CA first.';
+
+  @override
+  String get errTakPackageInvalid => 'This is not a valid data package.';
+
+  @override
+  String get errTakPackageNoServer =>
+      'The package has no server settings or certificates.';
+
+  @override
+  String get errTlsClientCertUnreadable =>
+      'Cannot open the user certificate: wrong password or unsupported format.';
+
+  @override
+  String get errTlsClientCertNoKey =>
+      'This file has no private key, so it is not a user certificate.';
+
+  @override
+  String get errTlsCaUnreadable =>
+      'Cannot open the server CA: wrong password or unsupported format.';
+
+  @override
+  String get errTlsCaEmpty => 'The CA file has no certificates.';
+
+  @override
+  String get errTlsServerUntrusted =>
+      'The server certificate is not signed by the imported CA.';
+
+  @override
+  String get errTlsServerNameMismatch =>
+      'The server name does not match its certificate. Turn off “Check server name” or use the name in the certificate.';
+
+  @override
+  String get errTlsServerCertExpired =>
+      'The server certificate has expired or is not valid yet. Check this device\'s clock.';
+
+  @override
+  String get errTlsClientCertRejected =>
+      'The server rejected the user certificate. It may be revoked, expired or from another server.';
+
+  @override
+  String get errTlsHandshake => 'TLS handshake failed.';
+
+  @override
+  String get errNetResolve => 'Cannot find the server address.';
+
+  @override
+  String get errNetConnect =>
+      'Cannot reach the server. Check the address, port and network.';
+
+  @override
+  String get errNetTimeout => 'The connection timed out.';
+
+  @override
+  String get errNetClosed => 'The server closed the connection.';
+
+  @override
+  String get errNetIo => 'The connection was interrupted.';
+
+  @override
+  String errTakGeneric(String code) {
+    return 'TAK error: $code';
+  }
 }

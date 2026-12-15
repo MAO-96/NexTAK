@@ -5,6 +5,7 @@
 
 import 'api/core.dart';
 import 'api/map.dart';
+import 'api/tak.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -70,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 438437513;
+  int get rustContentHash => -1418489637;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -117,6 +118,30 @@ abstract class RustLibApi extends BaseApi {
   Future<TilePackageInfoDto> crateApiMapReadMbtilesInfo({required String path});
 
   Future<TilePackageInfoDto> crateApiMapReadPmtilesInfo({required String path});
+
+  Stream<TakEventDto> crateApiTakTakConnect({required TakConnectDto config});
+
+  Future<void> crateApiTakTakDisconnect();
+
+  Future<int> crateApiTakTakInspectCa({
+    required List<int> ca,
+    required String password,
+  });
+
+  Future<String> crateApiTakTakInspectIdentity({
+    required List<int> p12,
+    required String password,
+  });
+
+  Future<TakPackageDto> crateApiTakTakReadPackage({required String path});
+
+  bool crateApiTakTakSendChat({
+    required ChatDto message,
+    double? lat,
+    double? lon,
+  });
+
+  bool crateApiTakTakSendPosition({required PositionDto position});
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -477,10 +502,233 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiMapReadPmtilesInfoConstMeta =>
       const TaskConstMeta(debugName: "read_pmtiles_info", argNames: ["path"]);
 
+  @override
+  Stream<TakEventDto> crateApiTakTakConnect({required TakConnectDto config}) {
+    final sink = RustStreamSink<TakEventDto>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_box_autoadd_tak_connect_dto(config, serializer);
+            sse_encode_StreamSink_tak_event_dto_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 13,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_AnyhowException,
+          ),
+          constMeta: kCrateApiTakTakConnectConstMeta,
+          argValues: [config, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiTakTakConnectConstMeta => const TaskConstMeta(
+    debugName: "tak_connect",
+    argNames: ["config", "sink"],
+  );
+
+  @override
+  Future<void> crateApiTakTakDisconnect() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTakTakDisconnectConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTakTakDisconnectConstMeta =>
+      const TaskConstMeta(debugName: "tak_disconnect", argNames: []);
+
+  @override
+  Future<int> crateApiTakTakInspectCa({
+    required List<int> ca,
+    required String password,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(ca, serializer);
+          sse_encode_String(password, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTakTakInspectCaConstMeta,
+        argValues: [ca, password],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTakTakInspectCaConstMeta => const TaskConstMeta(
+    debugName: "tak_inspect_ca",
+    argNames: ["ca", "password"],
+  );
+
+  @override
+  Future<String> crateApiTakTakInspectIdentity({
+    required List<int> p12,
+    required String password,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(p12, serializer);
+          sse_encode_String(password, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTakTakInspectIdentityConstMeta,
+        argValues: [p12, password],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTakTakInspectIdentityConstMeta =>
+      const TaskConstMeta(
+        debugName: "tak_inspect_identity",
+        argNames: ["p12", "password"],
+      );
+
+  @override
+  Future<TakPackageDto> crateApiTakTakReadPackage({required String path}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_tak_package_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTakTakReadPackageConstMeta,
+        argValues: [path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTakTakReadPackageConstMeta =>
+      const TaskConstMeta(debugName: "tak_read_package", argNames: ["path"]);
+
+  @override
+  bool crateApiTakTakSendChat({
+    required ChatDto message,
+    double? lat,
+    double? lon,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_chat_dto(message, serializer);
+          sse_encode_opt_box_autoadd_f_64(lat, serializer);
+          sse_encode_opt_box_autoadd_f_64(lon, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTakTakSendChatConstMeta,
+        argValues: [message, lat, lon],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTakTakSendChatConstMeta => const TaskConstMeta(
+    debugName: "tak_send_chat",
+    argNames: ["message", "lat", "lon"],
+  );
+
+  @override
+  bool crateApiTakTakSendPosition({required PositionDto position}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_position_dto(position, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTakTakSendPositionConstMeta,
+        argValues: [position],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTakTakSendPositionConstMeta => const TaskConstMeta(
+    debugName: "tak_send_position",
+    argNames: ["position"],
+  );
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return AnyhowException(raw as String);
+  }
+
+  @protected
+  RustStreamSink<TakEventDto> dco_decode_StreamSink_tak_event_dto_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
   }
 
   @protected
@@ -516,6 +764,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ChatDto dco_decode_box_autoadd_chat_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_chat_dto(raw);
+  }
+
+  @protected
   double dco_decode_box_autoadd_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -528,9 +782,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TakConnectDto dco_decode_box_autoadd_tak_connect_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_tak_connect_dto(raw);
+  }
+
+  @protected
   TilePackageInfoDto dco_decode_box_autoadd_tile_package_info_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_tile_package_info_dto(raw);
+  }
+
+  @protected
+  int dco_decode_box_autoadd_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  BigInt dco_decode_box_autoadd_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_u_64(raw);
+  }
+
+  @protected
+  ChatDto dco_decode_chat_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return ChatDto(
+      messageId: dco_decode_String(arr[0]),
+      senderUid: dco_decode_String(arr[1]),
+      senderCallsign: dco_decode_String(arr[2]),
+      toUid: dco_decode_opt_String(arr[3]),
+      toCallsign: dco_decode_opt_String(arr[4]),
+      text: dco_decode_String(arr[5]),
+      timestampMs: dco_decode_i_64(arr[6]),
+    );
   }
 
   @protected
@@ -586,6 +875,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as List<int>;
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
@@ -622,9 +917,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ChatDto? dco_decode_opt_box_autoadd_chat_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_chat_dto(raw);
+  }
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
+  }
+
+  @protected
+  PositionDto? dco_decode_opt_box_autoadd_position_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_position_dto(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_16(raw);
+  }
+
+  @protected
+  BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_64(raw);
+  }
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
   }
 
   @protected
@@ -642,6 +967,70 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       accuracyM: dco_decode_opt_box_autoadd_f_64(arr[5]),
       timestampMs: dco_decode_i_64(arr[6]),
       staleMs: dco_decode_i_64(arr[7]),
+    );
+  }
+
+  @protected
+  TakConnectDto dco_decode_tak_connect_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return TakConnectDto(
+      host: dco_decode_String(arr[0]),
+      port: dco_decode_u_16(arr[1]),
+      tls: dco_decode_bool(arr[2]),
+      clientP12: dco_decode_list_prim_u_8_strict(arr[3]),
+      clientPassword: dco_decode_String(arr[4]),
+      ca: dco_decode_list_prim_u_8_strict(arr[5]),
+      caPassword: dco_decode_String(arr[6]),
+      verifyHostname: dco_decode_bool(arr[7]),
+      uid: dco_decode_String(arr[8]),
+    );
+  }
+
+  @protected
+  TakEventDto dco_decode_tak_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return TakEventDto(
+      kind: dco_decode_tak_event_kind(arr[0]),
+      code: dco_decode_opt_String(arr[1]),
+      detail: dco_decode_opt_String(arr[2]),
+      retryInMs: dco_decode_opt_box_autoadd_u_64(arr[3]),
+      version: dco_decode_opt_String(arr[4]),
+      position: dco_decode_opt_box_autoadd_position_dto(arr[5]),
+      isContact: dco_decode_bool(arr[6]),
+      cotType: dco_decode_opt_String(arr[7]),
+      uid: dco_decode_opt_String(arr[8]),
+      message: dco_decode_opt_box_autoadd_chat_dto(arr[9]),
+    );
+  }
+
+  @protected
+  TakEventKind dco_decode_tak_event_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TakEventKind.values[raw as int];
+  }
+
+  @protected
+  TakPackageDto dco_decode_tak_package_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return TakPackageDto(
+      description: dco_decode_opt_String(arr[0]),
+      host: dco_decode_opt_String(arr[1]),
+      port: dco_decode_opt_box_autoadd_u_16(arr[2]),
+      protocol: dco_decode_opt_String(arr[3]),
+      ca: dco_decode_opt_list_prim_u_8_strict(arr[4]),
+      caPassword: dco_decode_opt_String(arr[5]),
+      clientCert: dco_decode_opt_list_prim_u_8_strict(arr[6]),
+      clientPassword: dco_decode_opt_String(arr[7]),
+      needsEnrollment: dco_decode_bool(arr[8]),
     );
   }
 
@@ -712,6 +1101,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   int dco_decode_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -740,6 +1135,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_String(deserializer);
     return AnyhowException(inner);
+  }
+
+  @protected
+  RustStreamSink<TakEventDto> sse_decode_StreamSink_tak_event_dto_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
   }
 
   @protected
@@ -777,6 +1180,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ChatDto sse_decode_box_autoadd_chat_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_chat_dto(deserializer));
+  }
+
+  @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_f_64(deserializer));
@@ -791,11 +1200,52 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TakConnectDto sse_decode_box_autoadd_tak_connect_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_tak_connect_dto(deserializer));
+  }
+
+  @protected
   TilePackageInfoDto sse_decode_box_autoadd_tile_package_info_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_tile_package_info_dto(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_16(deserializer));
+  }
+
+  @protected
+  BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_64(deserializer));
+  }
+
+  @protected
+  ChatDto sse_decode_chat_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_messageId = sse_decode_String(deserializer);
+    var var_senderUid = sse_decode_String(deserializer);
+    var var_senderCallsign = sse_decode_String(deserializer);
+    var var_toUid = sse_decode_opt_String(deserializer);
+    var var_toCallsign = sse_decode_opt_String(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_timestampMs = sse_decode_i_64(deserializer);
+    return ChatDto(
+      messageId: var_messageId,
+      senderUid: var_senderUid,
+      senderCallsign: var_senderCallsign,
+      toUid: var_toUid,
+      toCallsign: var_toCallsign,
+      text: var_text,
+      timestampMs: var_timestampMs,
+    );
   }
 
   @protected
@@ -857,6 +1307,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint64List(len_);
+  }
+
+  @protected
+  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint8List(len_);
   }
 
   @protected
@@ -924,11 +1381,68 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ChatDto? sse_decode_opt_box_autoadd_chat_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_chat_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_f_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  PositionDto? sse_decode_opt_box_autoadd_position_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_position_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_16(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_prim_u_8_strict(deserializer));
     } else {
       return null;
     }
@@ -954,6 +1468,90 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       accuracyM: var_accuracyM,
       timestampMs: var_timestampMs,
       staleMs: var_staleMs,
+    );
+  }
+
+  @protected
+  TakConnectDto sse_decode_tak_connect_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_host = sse_decode_String(deserializer);
+    var var_port = sse_decode_u_16(deserializer);
+    var var_tls = sse_decode_bool(deserializer);
+    var var_clientP12 = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_clientPassword = sse_decode_String(deserializer);
+    var var_ca = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_caPassword = sse_decode_String(deserializer);
+    var var_verifyHostname = sse_decode_bool(deserializer);
+    var var_uid = sse_decode_String(deserializer);
+    return TakConnectDto(
+      host: var_host,
+      port: var_port,
+      tls: var_tls,
+      clientP12: var_clientP12,
+      clientPassword: var_clientPassword,
+      ca: var_ca,
+      caPassword: var_caPassword,
+      verifyHostname: var_verifyHostname,
+      uid: var_uid,
+    );
+  }
+
+  @protected
+  TakEventDto sse_decode_tak_event_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_tak_event_kind(deserializer);
+    var var_code = sse_decode_opt_String(deserializer);
+    var var_detail = sse_decode_opt_String(deserializer);
+    var var_retryInMs = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_version = sse_decode_opt_String(deserializer);
+    var var_position = sse_decode_opt_box_autoadd_position_dto(deserializer);
+    var var_isContact = sse_decode_bool(deserializer);
+    var var_cotType = sse_decode_opt_String(deserializer);
+    var var_uid = sse_decode_opt_String(deserializer);
+    var var_message = sse_decode_opt_box_autoadd_chat_dto(deserializer);
+    return TakEventDto(
+      kind: var_kind,
+      code: var_code,
+      detail: var_detail,
+      retryInMs: var_retryInMs,
+      version: var_version,
+      position: var_position,
+      isContact: var_isContact,
+      cotType: var_cotType,
+      uid: var_uid,
+      message: var_message,
+    );
+  }
+
+  @protected
+  TakEventKind sse_decode_tak_event_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TakEventKind.values[inner];
+  }
+
+  @protected
+  TakPackageDto sse_decode_tak_package_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_description = sse_decode_opt_String(deserializer);
+    var var_host = sse_decode_opt_String(deserializer);
+    var var_port = sse_decode_opt_box_autoadd_u_16(deserializer);
+    var var_protocol = sse_decode_opt_String(deserializer);
+    var var_ca = sse_decode_opt_list_prim_u_8_strict(deserializer);
+    var var_caPassword = sse_decode_opt_String(deserializer);
+    var var_clientCert = sse_decode_opt_list_prim_u_8_strict(deserializer);
+    var var_clientPassword = sse_decode_opt_String(deserializer);
+    var var_needsEnrollment = sse_decode_bool(deserializer);
+    return TakPackageDto(
+      description: var_description,
+      host: var_host,
+      port: var_port,
+      protocol: var_protocol,
+      ca: var_ca,
+      caPassword: var_caPassword,
+      clientCert: var_clientCert,
+      clientPassword: var_clientPassword,
+      needsEnrollment: var_needsEnrollment,
     );
   }
 
@@ -1028,6 +1626,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int sse_decode_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint16();
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -1057,6 +1661,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_StreamSink_tak_event_dto_Sse(
+    RustStreamSink<TakEventDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_tak_event_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
   }
 
   @protected
@@ -1090,6 +1711,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_chat_dto(ChatDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_chat_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_64(self, serializer);
@@ -1105,12 +1732,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_tak_connect_dto(
+    TakConnectDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_tak_connect_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_tile_package_info_dto(
     TilePackageInfoDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_tile_package_info_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_16(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_chat_dto(ChatDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.messageId, serializer);
+    sse_encode_String(self.senderUid, serializer);
+    sse_encode_String(self.senderCallsign, serializer);
+    sse_encode_opt_String(self.toUid, serializer);
+    sse_encode_opt_String(self.toCallsign, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_i_64(self.timestampMs, serializer);
   }
 
   @protected
@@ -1170,6 +1830,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint64List(self);
+  }
+
+  @protected
+  void sse_encode_list_prim_u_8_loose(
+    List<int> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putUint8List(
+      self is Uint8List ? self : Uint8List.fromList(self),
+    );
   }
 
   @protected
@@ -1239,12 +1911,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_chat_dto(
+    ChatDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_chat_dto(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_f_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_position_dto(
+    PositionDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_position_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_16(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_prim_u_8_strict(self, serializer);
     }
   }
 
@@ -1259,6 +1990,61 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_f_64(self.accuracyM, serializer);
     sse_encode_i_64(self.timestampMs, serializer);
     sse_encode_i_64(self.staleMs, serializer);
+  }
+
+  @protected
+  void sse_encode_tak_connect_dto(
+    TakConnectDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.host, serializer);
+    sse_encode_u_16(self.port, serializer);
+    sse_encode_bool(self.tls, serializer);
+    sse_encode_list_prim_u_8_strict(self.clientP12, serializer);
+    sse_encode_String(self.clientPassword, serializer);
+    sse_encode_list_prim_u_8_strict(self.ca, serializer);
+    sse_encode_String(self.caPassword, serializer);
+    sse_encode_bool(self.verifyHostname, serializer);
+    sse_encode_String(self.uid, serializer);
+  }
+
+  @protected
+  void sse_encode_tak_event_dto(TakEventDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_tak_event_kind(self.kind, serializer);
+    sse_encode_opt_String(self.code, serializer);
+    sse_encode_opt_String(self.detail, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.retryInMs, serializer);
+    sse_encode_opt_String(self.version, serializer);
+    sse_encode_opt_box_autoadd_position_dto(self.position, serializer);
+    sse_encode_bool(self.isContact, serializer);
+    sse_encode_opt_String(self.cotType, serializer);
+    sse_encode_opt_String(self.uid, serializer);
+    sse_encode_opt_box_autoadd_chat_dto(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_tak_event_kind(TakEventKind self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_tak_package_dto(
+    TakPackageDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.description, serializer);
+    sse_encode_opt_String(self.host, serializer);
+    sse_encode_opt_box_autoadd_u_16(self.port, serializer);
+    sse_encode_opt_String(self.protocol, serializer);
+    sse_encode_opt_list_prim_u_8_strict(self.ca, serializer);
+    sse_encode_opt_String(self.caPassword, serializer);
+    sse_encode_opt_list_prim_u_8_strict(self.clientCert, serializer);
+    sse_encode_opt_String(self.clientPassword, serializer);
+    sse_encode_bool(self.needsEnrollment, serializer);
   }
 
   @protected
@@ -1311,6 +2097,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.backgroundColor, serializer);
     sse_encode_opt_box_autoadd_bounds_dto(self.bounds, serializer);
     sse_encode_bool(self.isWms, serializer);
+  }
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint16(self);
   }
 
   @protected

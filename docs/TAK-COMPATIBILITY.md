@@ -17,11 +17,11 @@
 | 2 | TAK Protocol v1（protobuf） | 一封包一個 TakMessage；Mesh 標頭 `0xBF 0x01 0xBF`，串流標頭 `0xBF` ＋ varint 長度 | 以 TAK Protocol 的 `.proto` 定義（GPLv3，列入 NOTICE.md）用 prost 產生 Rust 程式碼，保留 XML 退回；iOS 依 IOS-08 改用自有定義 | 可 | 可 | 可 | 低 | 已查證（takproto） | P0 | 未測 |
 | 3 | 協定協商 | 伺服器送 TakControl，客戶端以 `t-x-takp-q`／`t-x-takp-r` 切換 | 先以 XML 連線，收到協商後升級 | 可 | 可 | 可 | 低 | 已觀察：伺服器連線後送出 `t-x-takp-v`（支援版本公告）；不回應時維持 XML 可正常收發 | P0 | 部分（2026-12-14 收到並解碼公告；尚未實作升級到 protobuf） |
 | 4 | Mesh SA（區網多播） | UDP 多播，常見 239.2.3.1:6969、聊天 224.10.10.1:17012 | UDP 多播 Transport Adapter | 可 | 受限（IOS-02） | 可 | 中 | 推論 | P2 | 未測 |
-| 5 | 伺服器串流連線 | 8089 TLS 雙向憑證；8090 QUIC 選用 | rustls ＋ 客戶端憑證；QUIC 延後 | 可 | 可 | 可 | 中 | 已查證；實測發現 8090 也可設定成 TLS 串流（非 QUIC） | P0 | 通過（2026-12-14，`cot_smoke` 以 TLS 1.3 ＋ 用戶端 `.p12` 連 8089 與 8090；伺服器名稱比對開啟亦通過） |
-| 6 | 憑證自動註冊 | 8446 以帳密換發客戶端憑證；或匯入 enrollment Data Package | CSR 流程，私鑰存 Keystore／Keychain／DPAPI | 可 | 可 | 可 | 中 | 埠號已查證，API 路徑推論 | P0 | 未測 |
-| 7 | Data Package | ZIP ＋ `MANIFEST/manifest.xml`，含 CoT、檔案、設定、憑證 | 匯入匯出；設定類 `.pref` 白名單 | 可 | 可 | 可 | 中 | 推論 | P1 | 未測 |
+| 5 | 伺服器串流連線 | 8089 TLS 雙向憑證；8090 QUIC 選用 | rustls ＋ 客戶端憑證（`core/nextak-net`，App 已實作：匯入使用者 `.p12` 與 truststore `.p12`／PEM，可關閉伺服器名稱比對但仍驗證 CA）；QUIC 延後 | 可 | 可 | 可 | 中 | 已查證；實測發現 8090 也可設定成 TLS 串流（非 QUIC） | P0 | 通過（2026-12-14，`cot_smoke` 以 TLS 1.3 ＋ 用戶端 `.p12` 連 8089 與 8090；伺服器名稱比對開啟亦通過） |
+| 6 | 憑證自動註冊 | 8446 以帳密換發客戶端憑證；或匯入 enrollment Data Package | CSR 流程，私鑰存 Keystore／Keychain／DPAPI；App 目前只能匯入現成 `.p12`，資料包要求註冊時提示使用者 | 可 | 可 | 可 | 中 | 埠號已查證，API 路徑推論 | P0 | 未測 |
+| 7 | Data Package | ZIP ＋ `MANIFEST/manifest.xml`，含 CoT、檔案、設定、憑證 | 匯入匯出；設定類 `.pref` 白名單。連線資料包已實作：讀 `.pref` 的 `connectString0`、`caLocation`／`certificateLocation`、密碼（含 `0` 後綴），依檔名找出包內憑證（`nextak-tak::package`，合成資料單元測試） | 可 | 可 | 可 | 中 | 推論 | P1 | 未測 |
 | 8 | Mission API／Data Sync | 8443 REST（Marti API）：訂閱、變更紀錄、檔案、封存 | 先做訂閱與讀寫，再做封存與權限 | 可 | 可 | 可 | 中高 | 功能已查證，細節須實測 | P2 | 未測 |
-| 9 | GeoChat | `b-t-f` 類 CoT，含 chatroom、送達／已讀 | 映射到 NexTAK Channel | 可 | 可 | 可 | 低 | 推論；已觀察 uid 格式 `GeoChat.<發送者 uid>.<聊天室>.<訊息 uuid>`，聊天室「All Chat Rooms」 | P0 | 通過（2026-12-14 群組聊天雙向：ATAK 顯示 NexTAK 訊息；NexTAK 正確讀出 ATAK 訊息文字。注意 `chatroom` 是隨手機語言變的顯示名稱（例如「所有聊天室」），判斷聊天室要用 `id`；私訊未測） |
+| 9 | GeoChat | `b-t-f` 類 CoT，含 chatroom、送達／已讀 | 映射到 NexTAK `ChatMessage`（`nextak-tak::chat`）；App 支援所有聊天室與私訊，隊伍聊天室尚未支援；送達／已讀回條未處理 | 可 | 可 | 可 | 低 | 推論；已觀察 uid 格式 `GeoChat.<發送者 uid>.<聊天室>.<訊息 uuid>`，聊天室「All Chat Rooms」 | P0 | 通過（2026-12-14 群組聊天雙向：ATAK 顯示 NexTAK 訊息；NexTAK 正確讀出 ATAK 訊息文字。注意 `chatroom` 是隨手機語言變的顯示名稱（例如「所有聊天室」），判斷聊天室要用 `id`；私訊未測） |
 | 10 | 標記、圖形、路線 | `u-d-*`、`b-m-r` 等 CoT 類型，樣式在 detail | 雙向映射表，未知類型原樣保存 | 可 | 可 | 可 | 中 | 推論；已觀察 ATAK 點標記為 `a-n-G`，移動後以相同 uid 重送 | P0–P1 | 通過（2026-12-14 雙向新增、移動；ATAK 直接刪除只在本機生效；NexTAK 送出 `t-x-d-d` ＋ `__forcedelete` 時 ATAK 會移除標記） |
 | 11 | MIL-STD-2525 符號 | CoT type 對應 2525 SIDC | 開源 2525 繪製庫（授權待確認） | 可 | 可 | 可 | 中 | 推論 | P1 | 未測 |
 | 12 | 影音 | Video alias（RTSP、RTMP、SRT、HLS） | 各平台原生播放器，先 RTSP／HLS | 可 | 可 | 可 | 中高 | 推論 | P4 | 未測 |
@@ -117,6 +117,6 @@
 | 2026-12-14 | 1 | stale 過期 | `cot_smoke --stale 30` 停止後 → ATAK | 通過 | 23:17:47 停止，ATAK 上 NEXTAK-SMOKE 約 23:18 變灰（約 30 秒，符合 stale） |
 | 2026-12-14 | 15 | `__nextak` 自訂 detail 經 TAK Server 轉送 | `cot_smoke --marker --nextak-detail` → 伺服器 → 另一條 `cot_smoke --listen-only` | 通過 | 巢狀 `<__nextak v="1"><indoor .../><probe>保留測試 &amp; ok</probe></__nextak>` 新增與移動兩次皆逐字保留（含中文與實體字元） |
 
-尚未測試：NexTAK App 本身連線、TAK Protocol v1（protobuf）升級、Data Package、Mission API。
+尚未測試：NexTAK App 本身連線（2026-12-15 已實作，主機以本機假伺服器測試通過；Android 實機對 TAK Server 與 ATAK 待測，步驟見 SETUP §5.5）、TAK Protocol v1（protobuf）升級、Data Package、Mission API。
 
 測試憑證：產品負責人決定（2026-12-14）NexTAK 測試長期沿用其個人 ATAK 憑證，不另發專用憑證；手機與 NexTAK 可同時以同一憑證連線。撤銷該憑證會讓兩者同時斷線。

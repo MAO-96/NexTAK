@@ -467,6 +467,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map file error: {detail}'**
   String errMapGeneric(String detail);
+
+  /// No description provided for @takServer.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK Server'**
+  String get takServer;
+
+  /// No description provided for @takHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get takHost;
+
+  /// No description provided for @takPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get takPort;
+
+  /// No description provided for @takUseTls.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS with certificate'**
+  String get takUseTls;
+
+  /// No description provided for @takPlainWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain TCP is not encrypted. Use it only on a test network.'**
+  String get takPlainWarning;
+
+  /// No description provided for @takVerifyHostname.
+  ///
+  /// In en, this message translates to:
+  /// **'Check server name'**
+  String get takVerifyHostname;
+
+  /// No description provided for @takVerifyHostnameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off if the server certificate lists only an IP or another name. The CA is still verified.'**
+  String get takVerifyHostnameHint;
+
+  /// No description provided for @takCallsign.
+  ///
+  /// In en, this message translates to:
+  /// **'Callsign'**
+  String get takCallsign;
+
+  /// No description provided for @takImportPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data package (.zip)'**
+  String get takImportPackage;
+
+  /// No description provided for @takImportClientCert.
+  ///
+  /// In en, this message translates to:
+  /// **'Import user certificate (.p12)'**
+  String get takImportClientCert;
+
+  /// No description provided for @takImportCa.
+  ///
+  /// In en, this message translates to:
+  /// **'Import server CA (truststore .p12 or .pem)'**
+  String get takImportCa;
+
+  /// No description provided for @takClientCertOk.
+  ///
+  /// In en, this message translates to:
+  /// **'User certificate: {subject}'**
+  String takClientCertOk(String subject);
+
+  /// No description provided for @takClientCertMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No user certificate yet'**
+  String get takClientCertMissing;
+
+  /// No description provided for @takCaOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Server CA: {count} certificate(s)'**
+  String takCaOk(int count);
+
+  /// No description provided for @takCaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No server CA yet'**
+  String get takCaMissing;
+
+  /// No description provided for @takPasswordFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for {name}'**
+  String takPasswordFor(String name);
+
+  /// No description provided for @takPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get takPassword;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @takPackageImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Data package imported'**
+  String get takPackageImported;
+
+  /// No description provided for @takNeedsEnrollment.
+  ///
+  /// In en, this message translates to:
+  /// **'This package asks to enroll with a username and password, which NexTAK does not support yet. Ask the server admin for a package that includes a user certificate (.p12).'**
+  String get takNeedsEnrollment;
+
+  /// No description provided for @takQuicUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The package asks for QUIC, which NexTAK does not support yet. TLS streaming is used instead; check the port.'**
+  String get takQuicUnsupported;
+
+  /// No description provided for @takConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get takConnect;
+
+  /// No description provided for @takDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get takDisconnect;
+
+  /// No description provided for @takStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get takStatusIdle;
+
+  /// No description provided for @takStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get takStatusConnecting;
+
+  /// No description provided for @takStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get takStatusConnected;
+
+  /// No description provided for @takStatusRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost, retrying…'**
+  String get takStatusRetrying;
+
+  /// No description provided for @takServerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Server version: {version}'**
+  String takServerVersion(String version);
+
+  /// No description provided for @takUnitsOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unit(s) on the map'**
+  String takUnitsOnMap(int count);
+
+  /// No description provided for @takLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied. Others cannot see your position.'**
+  String get takLocationDenied;
+
+  /// No description provided for @takLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off. Others cannot see your position.'**
+  String get takLocationOff;
+
+  /// No description provided for @takForegroundOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is sent only while NexTAK is open.'**
+  String get takForegroundOnly;
+
+  /// No description provided for @chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @chatAllRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'All Chat Rooms'**
+  String get chatAllRooms;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a TAK Server to chat.'**
+  String get chatNotConnected;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get chatEmpty;
+
+  /// No description provided for @chatDirectWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct: {callsign}'**
+  String chatDirectWith(String callsign);
+
+  /// No description provided for @errTakConfigInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the server address and port.'**
+  String get errTakConfigInvalid;
+
+  /// No description provided for @errTakNoClientCert.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a user certificate first.'**
+  String get errTakNoClientCert;
+
+  /// No description provided for @errTakNoCa.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the server CA first.'**
+  String get errTakNoCa;
+
+  /// No description provided for @errTakPackageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid data package.'**
+  String get errTakPackageInvalid;
+
+  /// No description provided for @errTakPackageNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The package has no server settings or certificates.'**
+  String get errTakPackageNoServer;
+
+  /// No description provided for @errTlsClientCertUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open the user certificate: wrong password or unsupported format.'**
+  String get errTlsClientCertUnreadable;
+
+  /// No description provided for @errTlsClientCertNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no private key, so it is not a user certificate.'**
+  String get errTlsClientCertNoKey;
+
+  /// No description provided for @errTlsCaUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open the server CA: wrong password or unsupported format.'**
+  String get errTlsCaUnreadable;
+
+  /// No description provided for @errTlsCaEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The CA file has no certificates.'**
+  String get errTlsCaEmpty;
+
+  /// No description provided for @errTlsServerUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'The server certificate is not signed by the imported CA.'**
+  String get errTlsServerUntrusted;
+
+  /// No description provided for @errTlsServerNameMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The server name does not match its certificate. Turn off “Check server name” or use the name in the certificate.'**
+  String get errTlsServerNameMismatch;
+
+  /// No description provided for @errTlsServerCertExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The server certificate has expired or is not valid yet. Check this device\'s clock.'**
+  String get errTlsServerCertExpired;
+
+  /// No description provided for @errTlsClientCertRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected the user certificate. It may be revoked, expired or from another server.'**
+  String get errTlsClientCertRejected;
+
+  /// No description provided for @errTlsHandshake.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS handshake failed.'**
+  String get errTlsHandshake;
+
+  /// No description provided for @errNetResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot find the server address.'**
+  String get errNetResolve;
+
+  /// No description provided for @errNetConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check the address, port and network.'**
+  String get errNetConnect;
+
+  /// No description provided for @errNetTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection timed out.'**
+  String get errNetTimeout;
+
+  /// No description provided for @errNetClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server closed the connection.'**
+  String get errNetClosed;
+
+  /// No description provided for @errNetIo.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was interrupted.'**
+  String get errNetIo;
+
+  /// No description provided for @errTakGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK error: {code}'**
+  String errTakGeneric(String code);
 }
 
 class _AppLocalizationsDelegate

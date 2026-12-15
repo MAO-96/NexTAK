@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/src/rust/api/core.dart';
 import 'package:nextak/src/rust/frb_generated.dart';
+import 'package:nextak/tak/tak_bridge.dart';
 
 /// 以真正的 Rust 核心（主機版）驗證 Dart ↔ Rust 綁定。
 /// 先在 core/ 執行 `cargo build --release -p nextak_ffi`，否則本測試略過。
@@ -83,5 +84,78 @@ void main() {
     expect(info.format, TileFormat.png);
     expect(info.name, 'T');
     await dir.delete(recursive: true);
+  }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
+
+  test('TAK 閘道：錯誤碼與明文 TCP 本機伺服器收發', () async {
+    const tak = RustTakBridge();
+    expect(
+      () => tak.inspectIdentity(Uint8List.fromList([1, 2]), 'x'),
+      throwsA(
+        predicate((e) => takErrorCode(e!) == 'TLS_CLIENT_CERT_UNREADABLE'),
+      ),
+    );
+    expect(
+      () => tak.readPackage('/nonexistent/pkg.zip'),
+      throwsA(predicate((e) => takErrorCode(e!) == 'TAK_PACKAGE_INVALID')),
+    );
+
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final received = StringBuffer();
+    server.listen((sock) {
+      sock.listen((data) => received.write(String.fromCharCodes(data)));
+      sock.write(
+        '<event version="2.0" uid="ANDROID-1" type="a-f-G-U-C" how="m-g" '
+        'time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" '
+        'stale="2099-01-01T00:00:00Z"><point lat="25" lon="121.5" hae="0" '
+        'ce="5" le="9999999"/><detail><contact callsign="BRAVO" '
+        'endpoint="*:-1:stcp"/></detail></event>',
+      );
+    });
+    final events = <TakEventDto>[];
+    final sub = tak
+        .connect(
+          TakConnectDto(
+            host: '127.0.0.1',
+            port: server.port,
+            tls: false,
+            clientP12: Uint8List(0),
+            clientPassword: '',
+            ca: Uint8List(0),
+            caPassword: '',
+            verifyHostname: false,
+            uid: 'NEXTAK-BRIDGE-TEST',
+          ),
+        )
+        .listen(events.add);
+    for (var i = 0; i < 50; i++) {
+      if (events.any((e) => e.kind == TakEventKind.unit)) break;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    final unit = events.firstWhere((e) => e.kind == TakEventKind.unit);
+    expect(unit.position!.callsign, 'BRAVO');
+    expect(unit.isContact, isTrue);
+
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    expect(
+      tak.sendPosition(
+        PositionDto(
+          uid: 'NEXTAK-BRIDGE-TEST',
+          callsign: 'ALPHA',
+          lat: 24,
+          lon: 120,
+          timestampMs: now,
+          staleMs: now + 60000,
+        ),
+      ),
+      isTrue,
+    );
+    for (var i = 0; i < 50 && !received.toString().contains('ALPHA'); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    expect(received.toString(), contains('callsign="ALPHA"'));
+
+    await tak.disconnect();
+    await sub.cancel();
+    await server.close();
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
 }

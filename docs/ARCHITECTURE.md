@@ -84,6 +84,8 @@ Adapter 只負責「送出／收到位元組＋連線狀態」。上層負責 Co
 
 傳輸管理（新 crate `nextak-transport`，ADR-015，詳見 `docs/COMMS.md` §3）負責通訊模式、路徑選擇（IP 或 Mesh 後端，第一階段單一路徑）、佇列優先等級、去重、頻寬與電量預算，以及可讀文字副本的產生（沿用 `nextak-report` 文字格式）。
 
+目前已實作的 Adapter：`core/nextak-net`（TCP 與 TLS 雙向憑證，TAK Server 串流連線用，ROADMAP 0.4）。TAK Server 工作階段（訊框切分、重連、排隊）在 `nextak-tak::client`，之後移入傳輸管理。
+
 Meshtastic 的三種 Adapter（BLE、USB 序列、TCP 4403）只交出原始位元組；訊框、握手、埠號解析都在核心的 `nextak-mesh`（§4.7）。
 
 ### 4.4 地圖層
