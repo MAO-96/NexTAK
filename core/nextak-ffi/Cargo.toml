@@ -19,5 +19,9 @@ nextak-tak = { path = "../nextak-tak" }
 nextak-mapdata = { path = "../nextak-mapdata" }
 nextak-net = { path = "../nextak-net" }
 
+# Meshtastic 協定含第三方 GPL 元件，不進入 iOS 建置（AGENTS.md §4、PLATFORM-GAPS IOS-08）。
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+nextak-mesh = { path = "../nextak-mesh" }
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

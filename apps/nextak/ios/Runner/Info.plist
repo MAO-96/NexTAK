@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>NexTAK shares your position with your team on the TAK Server you connect to.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>NexTAK connects to mesh radios over Bluetooth.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>NexTAK scans QR codes for channel and connection settings.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

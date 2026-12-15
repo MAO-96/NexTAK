@@ -5,6 +5,11 @@
 ## [Unreleased]
 
 ### Added
+- App 連線 Meshtastic 電台並與 ATAK 互通（ROADMAP 0.6 第一版，ADR-013）：
+  - 新 Rust crate `core/nextak-mesh`：由 `third_party/meshtastic-protobufs/` 產生型別（protox，不需 protoc）；電台握手、節點與頻道、Admin 設定（頻道、LoRa 區域、電台名稱）狀態機（不做 I/O）；頻道網址解析與產生（取代／加入）；TAK 封包 V2（埠 78，zstd 字典、`0xFF` 未壓縮）與 V1（埠 72）↔ NexTAK 位置與聊天。韌體 2.8 以上送 V2，否則 V1；聽到 V1 節點時另送 V1。iOS 建置不含（IOS-08）。20 項測試，含 TAKPacket-SDK 測試資料解碼一致。
+  - App：Meshtastic 電台頁（藍牙搜尋與連線、自動重連、區域、掃 QR／讀圖片／貼上加入頻道、分享頻道 QR、電台名稱設為呼號、節點清單）；Mesh 收到的位置與標記上地圖；聊天改為 TAK Server 與 Mesh 合併（同一訊息只顯示一次）。介面字串中英兩版。
+  - 新增相依：prost、protox、zstd、base64、universal_ble、flutter_zxing；NOTICE 第三方元件、SETUP §1、§4、§5.1、§7、§7.1；PLATFORM-GAPS IOS-08、WIN-01、WIN-11；ROADMAP 0.6；TAK-COMPATIBILITY #20–#22；MESHTASTIC.md 狀態。
+- Android 實機對電台與 ATAK 尚未驗證（AC-04、AC-17）。
 - App 連線 TAK Server 並與 ATAK 互通（ROADMAP 0.4）：
   - 新 Rust crate `core/nextak-net`（TCP／TLS Transport Adapter）：rustls 雙向憑證、使用者 `.p12`（含 RC2／3DES legacy）、truststore `.p12` 或 PEM 的 CA、可關閉伺服器名稱比對但仍驗證 CA；錯誤只回傳錯誤碼。7 項測試以本機產生的假 CA 驗證雙向 TLS、名稱不符、未知 CA、用戶端憑證被拒。
   - `nextak-tak`：GeoChat 編解碼（所有聊天室、私訊，以 ATAK 錄製樣本測試）、串流事件切分、連線資料包（`.pref`＋憑證）解析、背景工作階段（送位置與聊天、收位置／標記／刪除／聊天／伺服器版本、指數退避重連、斷線時聊天排隊、閒置 ping）。`nextak-model` 新增 `ChatMessage`。

@@ -18,6 +18,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 | 元件 | 版本 | 授權 | 用途 |
 |---|---|---|---|
 | Cargokit（`apps/nextak/rust_builder/cargokit/`） | 隨 flutter_rust_bridge 2.13.0 | MIT | 原生建置時編譯 Rust |
+| Meshtastic protobufs（`third_party/meshtastic-protobufs/`） | commit `c8508268`（2026-12-12） | GPL-3.0 | Meshtastic 電台協定與 TAK 封包型別 |
+| Meshtastic TAKPacket-SDK V2 字典（`third_party/takpacket-sdk/dictionaries/`）與測試資料（`tests/fixtures/mesh/takpacket-sdk/`） | 0.11.3（`8e6e2932`） | GPL-3.0 | TAK 封包 V2 壓縮；一致性測試 |
 
 透過套件管理器取得的相依套件（Rust crate、Dart／Flutter 套件）依其各自授權，App 內授權頁會列出全部授權全文。
 

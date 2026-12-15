@@ -1,0 +1,2 @@
+5€î¾=°}À@+r8GeoChat.ANDROID-0000000000000002.All Chat Rooms.d4e5f6a7€<ú0
+!Roger that, moving to rally pointTESTNODE-01

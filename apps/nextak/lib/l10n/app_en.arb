@@ -272,5 +272,123 @@
         "type": "String"
       }
     }
+  },
+  "meshRadio": "Meshtastic radio",
+  "meshUnsupported": "This build does not include Meshtastic (see docs/PLATFORM-GAPS.md IOS-08).",
+  "meshScan": "Find radios",
+  "meshScanning": "Searching for Meshtastic radios…",
+  "meshNoRadios": "No radio found yet. Turn the radio on and disconnect it in the Meshtastic app.",
+  "meshOneClientHint": "A radio accepts one Bluetooth app at a time. Disconnect it in the Meshtastic app first.",
+  "meshConnect": "Connect",
+  "meshDisconnect": "Disconnect",
+  "meshReconnect": "Reconnect",
+  "meshStatusIdle": "Not connected",
+  "meshStatusConnecting": "Connecting…",
+  "meshStatusHandshaking": "Reading radio settings…",
+  "meshStatusReady": "Connected",
+  "meshStatusReconnecting": "Connection lost, retrying…",
+  "meshFirmware": "Firmware {version}",
+  "@meshFirmware": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "meshTakVersion": "TAK packets: V{version}",
+  "@meshTakVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "meshRegion": "LoRa region",
+  "meshRegionUnset": "Region not set: the radio will not transmit until you choose one.",
+  "meshRegionHint": "Make sure the region and power follow local regulations.",
+  "meshPreset": "Modem preset: {preset}",
+  "@meshPreset": {
+    "placeholders": {
+      "preset": {
+        "type": "String"
+      }
+    }
+  },
+  "meshChannel": "Channel: {name}",
+  "@meshChannel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meshChannelDefault": "(default)",
+  "meshPublicKeyWarning": "This channel uses the public default key: anyone on the channel can read your position and messages.",
+  "meshJoinChannel": "Join channel",
+  "meshScanQr": "Scan QR code",
+  "meshQrFromImage": "Read QR code from image",
+  "meshPasteUrl": "Paste channel link",
+  "meshNoQr": "No QR code found in the image.",
+  "meshJoinConfirmTitle": "Join this channel?",
+  "meshJoinReplace": "Replace",
+  "meshJoinAdd": "Add as secondary",
+  "meshJoinLoraWarning": "Replace also sets the radio's LoRa settings to {region} {preset}; without them you cannot hear this group.",
+  "@meshJoinLoraWarning": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "preset": {
+        "type": "String"
+      }
+    }
+  },
+  "meshWritten": "Written to the radio. It may restart and reconnect.",
+  "meshShareChannel": "Share channel",
+  "meshShareHint": "The link contains the channel key. Only show it to your team and avoid photos of the screen.",
+  "meshCopy": "Copy link",
+  "meshCopied": "Copied",
+  "meshSetName": "Set radio name to my callsign",
+  "meshNodes": "Mesh nodes ({count})",
+  "@meshNodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meshHops": "{count} hop(s)",
+  "@meshHops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meshUndecodable": "Received {count} TAK packet(s) that could not be read",
+  "@meshUndecodable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errMeshNotReady": "The radio is not connected yet.",
+  "errMeshChannelUrlInvalid": "Not a valid Meshtastic channel link.",
+  "errMeshNoFreeChannel": "The radio has no free channel slot. Use Replace instead.",
+  "errMeshTooLarge": "Too long for one mesh message (limit 200 bytes).",
+  "errBleOff": "Bluetooth is off.",
+  "errBleUnsupported": "This device does not support Bluetooth LE.",
+  "errBlePermissionDenied": "Bluetooth permission was denied.",
+  "errBleConnectFailed": "Could not connect to the radio. Make sure no other app is connected to it.",
+  "errBleConnectionLost": "Lost the connection to the radio.",
+  "errBleScanFailed": "Bluetooth scan failed.",
+  "errMeshGeneric": "Mesh error: {code}",
+  "@errMeshGeneric": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

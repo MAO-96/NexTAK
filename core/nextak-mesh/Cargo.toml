@@ -1,0 +1,19 @@
+[package]
+name = "nextak-mesh"
+version = "0.1.0"
+description = "NexTAK Meshtastic 電台協定：連線握手、頻道網址、TAK 封包 V1／V2 與 NexTAK 模型轉換"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nextak-model = { path = "../nextak-model" }
+prost = "0.14"
+zstd = { version = "0.13", default-features = false }
+base64 = "0.22"
+thiserror.workspace = true
+
+[build-dependencies]
+prost-build = "0.14"
+protox = "0.9"

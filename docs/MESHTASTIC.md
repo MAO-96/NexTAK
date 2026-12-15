@@ -1,6 +1,6 @@
 # 內建 Meshtastic 設計（MESHTASTIC）
 
-> 狀態：設計（ADR-013，提議）。只有文件，尚無程式碼。
+> 狀態：第一版程式碼（2026-12-15，ROADMAP 0.6）：Rust `core/nextak-mesh`＋App BLE 連線，Android 實機待驗證。實作與本文件設計的差異：協定、頻道網址與 TAK V1／V2 轉換直接寫在 Rust 核心（官方 `.proto` 產生型別、官方字典），不另經 Android Kotlin 平台層；BLE 由 Flutter（universal_ble）處理，核心只收送位元組。使用步驟與目前限制見 SETUP.md §5.1。
 > Mesh 後端三選一、可讀文字副本、與網路備援的整合見 `docs/COMMS.md`（ADR-015）。
 > 需求來源：Mao，2026-12-14：「MESH 不要用外掛，我們直接把它功能整合進去」；修正後的互通目標：「要讓它設定可以跟正常 MESHTASTIC＋PLUGIN＋ATAK 的這個組合通，不用可以通 MESHTASTIC 這個 APP，但因為一般人都適用 MESHTASTIC 頻道設定，所以我們也要可以掃 QR CODE 加入他們的頻道」。
 

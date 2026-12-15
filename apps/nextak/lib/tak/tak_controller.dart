@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+
+import '../chat/chat_hub.dart';
 
 import 'location_source.dart';
 import 'tak_bridge.dart';
@@ -33,11 +34,8 @@ class TakUnit {
   final int staleMs;
 }
 
-/// 私訊或公開聊天室的識別：null 表示 All Chat Rooms。
-typedef ConversationId = String?;
-
 /// TAK Server 連線、位置回報、單位清單與聊天紀錄。
-class TakController extends ChangeNotifier {
+class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   TakController({
     required this.bridge,
     required this.settingsStore,
@@ -67,14 +65,12 @@ class TakController extends ChangeNotifier {
   LocationFix? _fix;
   LocationAccess? _locationAccess;
   final Map<String, TakUnit> _units = {};
-  final List<ChatDto> _messages = [];
-  final Set<String> _messageIds = {};
-  final Map<ConversationId, int> _unread = {};
   StreamSubscription<TakEventDto>? _events;
   StreamSubscription<LocationFix>? _fixes;
   Timer? _timer;
 
   TakServerSettings? get settings => _settings;
+  @override
   String? get uid => _uid;
   TakStatus get status => _status;
 
@@ -83,11 +79,9 @@ class TakController extends ChangeNotifier {
   String? get serverVersion => _serverVersion;
   LocationFix? get fix => _fix;
   LocationAccess? get locationAccess => _locationAccess;
+  @override
   bool get active => _status != TakStatus.idle;
   List<TakUnit> get units => _units.values.toList(growable: false);
-  List<ChatDto> get messages => List.unmodifiable(_messages);
-  int get unreadTotal => _unread.values.fold(0, (a, b) => a + b);
-  int unread(ConversationId c) => _unread[c] ?? 0;
 
   String? _clientSubject;
   int? _caCount;
@@ -295,56 +289,30 @@ class TakController extends ChangeNotifier {
       case TakEventKind.unitRemoved:
         _units.remove(e.uid);
       case TakEventKind.chat:
-        _addMessage(e.message!, incoming: true);
+        addMessage(e.message!, incoming: true);
     }
     notifyListeners();
   }
 
-  /// 這則訊息屬於哪個對話（從自己的角度）。
-  ConversationId conversationOf(ChatDto m) {
-    if (m.toUid == null) return null;
-    return m.senderUid == _uid ? m.toUid : m.senderUid;
-  }
-
-  List<ChatDto> conversation(ConversationId c) =>
-      _messages.where((m) => conversationOf(m) == c).toList(growable: false);
-
-  /// 有私訊往來或可私訊的對象：uid → 呼號。
-  Map<String, String> get directPeers {
-    final peers = <String, String>{};
-    for (final u in _units.values.where((u) => u.isContact)) {
-      peers[u.uid] = u.callsign;
-    }
-    for (final m in _messages) {
-      final c = conversationOf(m);
-      if (c == null) continue;
-      peers[c] ??= m.senderUid == _uid ? (m.toCallsign ?? c) : m.senderCallsign;
-    }
-    return peers;
-  }
-
-  void markRead(ConversationId c) {
-    if (_unread.remove(c) != null) notifyListeners();
-  }
-
-  void _addMessage(ChatDto m, {required bool incoming}) {
-    if (!_messageIds.add(m.messageId)) return;
-    _messages.add(m);
-    _messages.sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
-    if (incoming) {
-      final c = conversationOf(m);
-      _unread[c] = (_unread[c] ?? 0) + 1;
-    }
-  }
+  @override
+  Map<String, String> get contactPeers => {
+    for (final u in _units.values.where((u) => u.isContact)) u.uid: u.callsign,
+  };
 
   /// 送出聊天；回傳 false 表示尚未設定連線。
-  bool sendChat(String text, {String? toUid, String? toCallsign}) {
+  @override
+  bool sendChat(
+    String text, {
+    String? toUid,
+    String? toCallsign,
+    String? messageId,
+  }) {
     final s = _settings;
     final uid = _uid;
     final trimmed = text.trim();
     if (s == null || uid == null || trimmed.isEmpty || !active) return false;
     final m = ChatDto(
-      messageId: _newMessageId(),
+      messageId: messageId ?? newMessageId(),
       senderUid: uid,
       senderCallsign: s.callsign.isEmpty ? uid : s.callsign,
       toUid: toUid,
@@ -354,20 +322,10 @@ class TakController extends ChangeNotifier {
     );
     final ok = bridge.sendChat(m, lat: _fix?.lat, lon: _fix?.lon);
     if (ok) {
-      _addMessage(m, incoming: false);
+      addMessage(m, incoming: false);
       notifyListeners();
     }
     return ok;
-  }
-
-  static String _newMessageId() {
-    final r = Random.secure();
-    final b = List<int>.generate(16, (_) => r.nextInt(256));
-    b[6] = (b[6] & 0x0f) | 0x40; // UUID v4
-    b[8] = (b[8] & 0x3f) | 0x80;
-    final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
-    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-'
-        '${h.substring(16, 20)}-${h.substring(20)}';
   }
 
   @override

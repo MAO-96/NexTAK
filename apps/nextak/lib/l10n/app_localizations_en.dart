@@ -440,4 +440,189 @@ class AppLocalizationsEn extends AppLocalizations {
   String errTakGeneric(String code) {
     return 'TAK error: $code';
   }
+
+  @override
+  String get meshRadio => 'Meshtastic radio';
+
+  @override
+  String get meshUnsupported =>
+      'This build does not include Meshtastic (see docs/PLATFORM-GAPS.md IOS-08).';
+
+  @override
+  String get meshScan => 'Find radios';
+
+  @override
+  String get meshScanning => 'Searching for Meshtastic radios…';
+
+  @override
+  String get meshNoRadios =>
+      'No radio found yet. Turn the radio on and disconnect it in the Meshtastic app.';
+
+  @override
+  String get meshOneClientHint =>
+      'A radio accepts one Bluetooth app at a time. Disconnect it in the Meshtastic app first.';
+
+  @override
+  String get meshConnect => 'Connect';
+
+  @override
+  String get meshDisconnect => 'Disconnect';
+
+  @override
+  String get meshReconnect => 'Reconnect';
+
+  @override
+  String get meshStatusIdle => 'Not connected';
+
+  @override
+  String get meshStatusConnecting => 'Connecting…';
+
+  @override
+  String get meshStatusHandshaking => 'Reading radio settings…';
+
+  @override
+  String get meshStatusReady => 'Connected';
+
+  @override
+  String get meshStatusReconnecting => 'Connection lost, retrying…';
+
+  @override
+  String meshFirmware(String version) {
+    return 'Firmware $version';
+  }
+
+  @override
+  String meshTakVersion(int version) {
+    return 'TAK packets: V$version';
+  }
+
+  @override
+  String get meshRegion => 'LoRa region';
+
+  @override
+  String get meshRegionUnset =>
+      'Region not set: the radio will not transmit until you choose one.';
+
+  @override
+  String get meshRegionHint =>
+      'Make sure the region and power follow local regulations.';
+
+  @override
+  String meshPreset(String preset) {
+    return 'Modem preset: $preset';
+  }
+
+  @override
+  String meshChannel(String name) {
+    return 'Channel: $name';
+  }
+
+  @override
+  String get meshChannelDefault => '(default)';
+
+  @override
+  String get meshPublicKeyWarning =>
+      'This channel uses the public default key: anyone on the channel can read your position and messages.';
+
+  @override
+  String get meshJoinChannel => 'Join channel';
+
+  @override
+  String get meshScanQr => 'Scan QR code';
+
+  @override
+  String get meshQrFromImage => 'Read QR code from image';
+
+  @override
+  String get meshPasteUrl => 'Paste channel link';
+
+  @override
+  String get meshNoQr => 'No QR code found in the image.';
+
+  @override
+  String get meshJoinConfirmTitle => 'Join this channel?';
+
+  @override
+  String get meshJoinReplace => 'Replace';
+
+  @override
+  String get meshJoinAdd => 'Add as secondary';
+
+  @override
+  String meshJoinLoraWarning(String region, String preset) {
+    return 'Replace also sets the radio\'s LoRa settings to $region $preset; without them you cannot hear this group.';
+  }
+
+  @override
+  String get meshWritten =>
+      'Written to the radio. It may restart and reconnect.';
+
+  @override
+  String get meshShareChannel => 'Share channel';
+
+  @override
+  String get meshShareHint =>
+      'The link contains the channel key. Only show it to your team and avoid photos of the screen.';
+
+  @override
+  String get meshCopy => 'Copy link';
+
+  @override
+  String get meshCopied => 'Copied';
+
+  @override
+  String get meshSetName => 'Set radio name to my callsign';
+
+  @override
+  String meshNodes(int count) {
+    return 'Mesh nodes ($count)';
+  }
+
+  @override
+  String meshHops(int count) {
+    return '$count hop(s)';
+  }
+
+  @override
+  String meshUndecodable(int count) {
+    return 'Received $count TAK packet(s) that could not be read';
+  }
+
+  @override
+  String get errMeshNotReady => 'The radio is not connected yet.';
+
+  @override
+  String get errMeshChannelUrlInvalid => 'Not a valid Meshtastic channel link.';
+
+  @override
+  String get errMeshNoFreeChannel =>
+      'The radio has no free channel slot. Use Replace instead.';
+
+  @override
+  String get errMeshTooLarge =>
+      'Too long for one mesh message (limit 200 bytes).';
+
+  @override
+  String get errBleOff => 'Bluetooth is off.';
+
+  @override
+  String get errBleUnsupported => 'This device does not support Bluetooth LE.';
+
+  @override
+  String get errBlePermissionDenied => 'Bluetooth permission was denied.';
+
+  @override
+  String get errBleConnectFailed =>
+      'Could not connect to the radio. Make sure no other app is connected to it.';
+
+  @override
+  String get errBleConnectionLost => 'Lost the connection to the radio.';
+
+  @override
+  String get errBleScanFailed => 'Bluetooth scan failed.';
+
+  @override
+  String errMeshGeneric(String code) {
+    return 'Mesh error: $code';
+  }
 }

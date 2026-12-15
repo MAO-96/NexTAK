@@ -36,12 +36,12 @@
 | 0.3 | TAK 測試床 | 官方 TAK Server 5.x ＋ ATAK-CIV 可互連，步驟寫入 SETUP.md；OpenTAKServer 或 FreeTAKServer 為選用 | — | In Progress（改用產品負責人既有的官方 TAK Server 5.7，不另架 Docker；8089、8090 TLS 已連線，見 SETUP §5、PR #3；OpenTAKServer 未架） |
 | 0.4 | Rust CoT 核心（Android） | Android 上 NexTAK 與 ATAK 經 TAK Server 雙向看到位置、標記、聊天 | AC-05 | In Progress（CoT XML 編解碼與單元測試完成；協定層已用 `cot_smoke` 經 TAK Server 5.7 與 ATAK 雙向實測通過：位置、標記新增移動刪除、群組聊天、中文私訊、stale、`__nextak` 保留，見 TAK-COMPATIBILITY §4、PR #3；2026-12-15 App 連線完成、主機測試通過：輸入伺服器資訊或匯入資料包／`.p12`／CA、TLS 雙向憑證、自動重連、地圖顯示他人位置與標記、所有聊天室與私訊、位置每 10 秒回報；待 Android 實機對 TAK Server 與 ATAK 驗收 AC-05。未做：標記與圖形的新增編輯、TAK Protocol v1 升級、8446 憑證註冊、背景回報） |
 | 0.5 | 地圖與離線圖資（Android，ADR-021） | MapLibre 顯示 MBTiles／PMTiles；匯入 ATAK 地圖來源 XML；自選區域與縮放層級下載，含容量預估與暫停續傳；~~第一個自架 OSM 圖源~~（改用 OpenFreeMap 限量離線，自架延後）；斷網可操作 | AC-02 | Testing（2026-12-15 程式完成、主機測試通過：底圖切換、匯入 ATAK XML／點陣 MBTiles／PMTiles／ZIP 與 Data Package、OpenFreeMap 離線區域、ATAK 圖源下載成 MBTiles、容量預估、暫停續傳；待 Android 實機 AC-02。未做：向量圖資包、KMZ、GeoTIFF、GeoPackage、拖拉框選範圍） |
-| 0.6 | 內建 Meshtastic（Android，ADR-013） | 見下方分項；不需 Meshtastic App 或外掛；與「Meshtastic＋外掛或 TAK 模組＋ATAK」互通；可掃 Meshtastic 頻道 QR 加入 | AC-04、AC-17 | Backlog（設計完成：MESHTASTIC.md、PRD §3.6、ARCHITECTURE §4.7） |
-| 0.6.1 | A 階段：引入官方程式碼 | Android 平台層加入 TAKPacket-SDK（Kotlin）與官方 Kotlin protobuf；評估 `meshtastic` Rust crate 作為連線層；FFI 介面用 NexTAK 模型；`THIRD_PARTY_NOTICES` 與 SETUP.md §7 相依表更新 | — | Backlog（ADR-014 開源已確認，可直接引入） |
-| 0.6.2 | 電台連線（A 階段） | Android BLE、USB 序列、TCP；前景服務；斷線重連 | AC-04 | Backlog |
-| 0.6.3 | 頻道與節點 | 掃 QR、讀圖、貼上 Meshtastic 頻道網址加入（取代或加入）；產生 QR；節點清單；以 Meshtastic App 產生的網址實測（TAK-COMPATIBILITY #20） | AC-04 | Backlog |
-| 0.6.4 | TAK V1／V2 互通（A 階段） | 用官方 SDK 收發 V1、V2；與 ATAK＋Meshtastic App 2.8 及舊外掛實測位置、聊天、標記（#21–#23）；錄下實機封包（去識別化）作為 B 階段比對基準 | AC-17 | Backlog |
-| 0.6.5 | 電台設定 | 區域、頻道、名稱、角色、TAK 模組隊伍顏色與職務、廣播間隔 | AC-04 | Backlog |
+| 0.6 | 內建 Meshtastic（Android，ADR-013） | 見下方分項；不需 Meshtastic App 或外掛；與「Meshtastic＋外掛或 TAK 模組＋ATAK」互通；可掃 Meshtastic 頻道 QR 加入 | AC-04、AC-17 | In Progress（2026-12-15 第一版：BLE 連線、頻道 QR、V1／V2 位置與聊天；主機測試通過，待 Android 實機） |
+| 0.6.1 | 協定核心 | Rust crate `nextak-mesh`：官方 `.proto` 產生型別、V2 字典壓縮、頻道網址、握手狀態機；FFI 用 NexTAK 模型；NOTICE 與 SETUP §7 更新 | — | Testing（2026-12-15，TAKPacket-SDK 測試資料解碼一致） |
+| 0.6.2 | 電台連線 | Android BLE、USB 序列、TCP；前景服務；斷線重連 | AC-04 | In Progress（BLE、斷線重連完成，待實機；USB、TCP、前景服務未做） |
+| 0.6.3 | 頻道與節點 | 掃 QR、讀圖、貼上 Meshtastic 頻道網址加入（取代或加入）；產生 QR；節點清單；以 Meshtastic App 產生的網址實測（TAK-COMPATIBILITY #20） | AC-04 | Testing（功能完成，待實測） |
+| 0.6.4 | TAK V1／V2 互通（A 階段） | 用官方 SDK 收發 V1、V2；與 ATAK＋Meshtastic App 2.8 及舊外掛實測位置、聊天、標記（#21–#23）；錄下實機封包（去識別化）作為 B 階段比對基準 | AC-17 | In Progress（位置、GeoChat 收發完成；標記只接收顯示位置；待實測） |
+| 0.6.5 | 電台設定 | 區域、頻道、名稱、角色、TAK 模組隊伍顏色與職務、廣播間隔 | AC-04 | In Progress（區域、頻道、名稱完成；角色、隊伍、廣播間隔未做） |
 | 0.6.6 | Meshtastic 可讀文字副本（ADR-015） | Meshtastic 設定頁逐項開關（聊天、標記、傷患回報、緊急求救），預設關閉；接收原生使用者文字顯示在「Mesh 使用者」；NexTAK 之間去重；與只裝 Meshtastic App 的手機實測（TAK-COMPATIBILITY #25） | AC-18 | Backlog（設計完成：COMMS.md §4） |
 | 0.7 | 三平台建置 | Android 完整運作；iOS、Windows 可建置啟動，缺口寫入 PLATFORM-GAPS.md | AC-01 | In Progress（三平台專案與 CI 已建立，待 CI 與實機驗證） |
 | 0.8 | iOS 背景行為量測 | AccessorySetupKit 配對；鎖屏、強制關閉、重開機三情境結果寫入 PLATFORM-GAPS.md；提出 multicast entitlement 申請 | — | Backlog |

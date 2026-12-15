@@ -821,6 +821,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TAK error: {code}'**
   String errTakGeneric(String code);
+
+  /// No description provided for @meshRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'Meshtastic radio'**
+  String get meshRadio;
+
+  /// No description provided for @meshUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This build does not include Meshtastic (see docs/PLATFORM-GAPS.md IOS-08).'**
+  String get meshUnsupported;
+
+  /// No description provided for @meshScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Find radios'**
+  String get meshScan;
+
+  /// No description provided for @meshScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for Meshtastic radios…'**
+  String get meshScanning;
+
+  /// No description provided for @meshNoRadios.
+  ///
+  /// In en, this message translates to:
+  /// **'No radio found yet. Turn the radio on and disconnect it in the Meshtastic app.'**
+  String get meshNoRadios;
+
+  /// No description provided for @meshOneClientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A radio accepts one Bluetooth app at a time. Disconnect it in the Meshtastic app first.'**
+  String get meshOneClientHint;
+
+  /// No description provided for @meshConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get meshConnect;
+
+  /// No description provided for @meshDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get meshDisconnect;
+
+  /// No description provided for @meshReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get meshReconnect;
+
+  /// No description provided for @meshStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get meshStatusIdle;
+
+  /// No description provided for @meshStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get meshStatusConnecting;
+
+  /// No description provided for @meshStatusHandshaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading radio settings…'**
+  String get meshStatusHandshaking;
+
+  /// No description provided for @meshStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get meshStatusReady;
+
+  /// No description provided for @meshStatusReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost, retrying…'**
+  String get meshStatusReconnecting;
+
+  /// No description provided for @meshFirmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware {version}'**
+  String meshFirmware(String version);
+
+  /// No description provided for @meshTakVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK packets: V{version}'**
+  String meshTakVersion(int version);
+
+  /// No description provided for @meshRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'LoRa region'**
+  String get meshRegion;
+
+  /// No description provided for @meshRegionUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Region not set: the radio will not transmit until you choose one.'**
+  String get meshRegionUnset;
+
+  /// No description provided for @meshRegionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure the region and power follow local regulations.'**
+  String get meshRegionHint;
+
+  /// No description provided for @meshPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Modem preset: {preset}'**
+  String meshPreset(String preset);
+
+  /// No description provided for @meshChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel: {name}'**
+  String meshChannel(String name);
+
+  /// No description provided for @meshChannelDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'(default)'**
+  String get meshChannelDefault;
+
+  /// No description provided for @meshPublicKeyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel uses the public default key: anyone on the channel can read your position and messages.'**
+  String get meshPublicKeyWarning;
+
+  /// No description provided for @meshJoinChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Join channel'**
+  String get meshJoinChannel;
+
+  /// No description provided for @meshScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get meshScanQr;
+
+  /// No description provided for @meshQrFromImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Read QR code from image'**
+  String get meshQrFromImage;
+
+  /// No description provided for @meshPasteUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste channel link'**
+  String get meshPasteUrl;
+
+  /// No description provided for @meshNoQr.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code found in the image.'**
+  String get meshNoQr;
+
+  /// No description provided for @meshJoinConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join this channel?'**
+  String get meshJoinConfirmTitle;
+
+  /// No description provided for @meshJoinReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get meshJoinReplace;
+
+  /// No description provided for @meshJoinAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as secondary'**
+  String get meshJoinAdd;
+
+  /// No description provided for @meshJoinLoraWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace also sets the radio\'s LoRa settings to {region} {preset}; without them you cannot hear this group.'**
+  String meshJoinLoraWarning(String region, String preset);
+
+  /// No description provided for @meshWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written to the radio. It may restart and reconnect.'**
+  String get meshWritten;
+
+  /// No description provided for @meshShareChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share channel'**
+  String get meshShareChannel;
+
+  /// No description provided for @meshShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The link contains the channel key. Only show it to your team and avoid photos of the screen.'**
+  String get meshShareHint;
+
+  /// No description provided for @meshCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get meshCopy;
+
+  /// No description provided for @meshCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get meshCopied;
+
+  /// No description provided for @meshSetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Set radio name to my callsign'**
+  String get meshSetName;
+
+  /// No description provided for @meshNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh nodes ({count})'**
+  String meshNodes(int count);
+
+  /// No description provided for @meshHops.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hop(s)'**
+  String meshHops(int count);
+
+  /// No description provided for @meshUndecodable.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {count} TAK packet(s) that could not be read'**
+  String meshUndecodable(int count);
+
+  /// No description provided for @errMeshNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio is not connected yet.'**
+  String get errMeshNotReady;
+
+  /// No description provided for @errMeshChannelUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid Meshtastic channel link.'**
+  String get errMeshChannelUrlInvalid;
+
+  /// No description provided for @errMeshNoFreeChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio has no free channel slot. Use Replace instead.'**
+  String get errMeshNoFreeChannel;
+
+  /// No description provided for @errMeshTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for one mesh message (limit 200 bytes).'**
+  String get errMeshTooLarge;
+
+  /// No description provided for @errBleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off.'**
+  String get errBleOff;
+
+  /// No description provided for @errBleUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not support Bluetooth LE.'**
+  String get errBleUnsupported;
+
+  /// No description provided for @errBlePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth permission was denied.'**
+  String get errBlePermissionDenied;
+
+  /// No description provided for @errBleConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the radio. Make sure no other app is connected to it.'**
+  String get errBleConnectFailed;
+
+  /// No description provided for @errBleConnectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost the connection to the radio.'**
+  String get errBleConnectionLost;
+
+  /// No description provided for @errBleScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth scan failed.'**
+  String get errBleScanFailed;
+
+  /// No description provided for @errMeshGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh error: {code}'**
+  String errMeshGeneric(String code);
 }
 
 class _AppLocalizationsDelegate

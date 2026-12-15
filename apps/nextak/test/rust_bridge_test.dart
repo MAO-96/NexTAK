@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/map/map_data_bridge.dart';
+import 'package:nextak/mesh/mesh_bridge.dart';
 import 'package:nextak/src/rust/api/core.dart';
 import 'package:nextak/src/rust/frb_generated.dart';
 import 'package:nextak/tak/tak_bridge.dart';
@@ -157,5 +158,27 @@ void main() {
     await tak.disconnect();
     await sub.cancel();
     await server.close();
+  }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
+
+  test('Meshtastic：頻道網址解析、握手封包、未就緒錯誤碼', () async {
+    const mesh = RustMeshBridge();
+    expect(mesh.supported, isTrue);
+    expect(mesh.regions(), contains('TW'));
+    final u = mesh.parseChannelUrl(
+      'https://meshtastic.org/e/#CgMSAQESCAgBOAFAA0gB',
+    );
+    expect(u.region, 'US');
+    expect(u.channels.single.publicKey, isTrue);
+    final start = mesh.open(
+      const MeshSelfDto(uid: 'NEXTAK-1', callsign: 'A', appVersion: 't'),
+      7,
+    );
+    expect(start, isNotEmpty);
+    expect(mesh.radio()!.ready, isFalse);
+    await expectLater(
+      mesh.regionPackets('TW'),
+      throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
+    );
+    expect(mesh.close(), isNotNull);
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
 }

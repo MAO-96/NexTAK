@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-15（App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-15（Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -19,7 +19,8 @@
 | 離線地圖（OpenFreeMap 離線區域、ATAK 圖源下載成 MBTiles、匯入 XML／MBTiles／PMTiles／ZIP） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust 新增 13 項、Flutter 20 項）；Android 實機尚未驗證（AC-02） |
 | App 連線 TAK Server（伺服器資訊＋資料包／`.p12` 匯入、位置、聊天） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust 新增 26 項，含本機產生憑證的 TLS 雙向驗證；Flutter 新增 10 項，含 Dart→Rust→本機 TCP 伺服器端對端）；Android 實機對 TAK Server 與 ATAK 尚未驗證（AC-05，§5.5） |
 | 自架 OSM 圖源 | 暫不架設：OpenFreeMap 條款允許單次 3,000 張／50 MB 的離線下載（ADR-021）；需要更大範圍時再自架 PMTiles |
-| Meshtastic 測試環境 | 尚未建立（計畫見 §5.1，ADR-013） |
+| App 連線 Meshtastic 電台（BLE、頻道 QR、TAK 位置與聊天 V1／V2） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust 新增 21 項，含 TAKPacket-SDK 測試資料解碼；Flutter 新增 8 項）；Android 實機對電台與 ATAK 尚未驗證（AC-04、AC-17，§5.1） |
+| Meshtastic 測試環境（實機） | 尚未建立（步驟見 §5.1，ADR-013） |
 | MeshCore、Reticulum 測試環境 | 尚未建立（計畫見 §5.2，ADR-015） |
 | 類比對講機測試環境 | 尚未建立（計畫見 §5.3，ADR-016） |
 | NexTAK Server 場次中繼、影像中繼、網頁指揮所 | 尚未建立（計畫見 §5.4，ADR-018、ADR-020） |
@@ -77,7 +78,7 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 
 | 路徑 | 內容 |
 |---|---|
-| `core/` | Rust workspace：`nextak-model`（自有模型）、`nextak-tak`（CoT 閘道：CoT、GeoChat、連線資料包、TAK Server 串流工作階段）、`nextak-net`（TCP／TLS Transport Adapter：TCP／TLS、`.p12` 與 CA 載入，不解析 CoT）、`nextak-mapdata`（ATAK 地圖來源 XML、MBTiles 讀寫、PMTiles 檔頭、ZIP 地圖包）、`nextak-ffi` 目錄（Flutter 綁定；package 與函式庫名皆為 `nextak_ffi`，Cargokit 要求兩者相同） |
+| `core/` | Rust workspace：`nextak-model`（自有模型）、`nextak-tak`（CoT 閘道：CoT、GeoChat、連線資料包、TAK Server 串流工作階段）、`nextak-net`（TCP／TLS Transport Adapter：TCP／TLS、`.p12` 與 CA 載入，不解析 CoT）、`nextak-mapdata`（ATAK 地圖來源 XML、MBTiles 讀寫、PMTiles 檔頭、ZIP 地圖包）、`nextak-mesh`（Meshtastic 電台協定：握手、頻道網址、TAK 封包 V1／V2；不做 I/O，iOS 建置不含）、`nextak-ffi` 目錄（Flutter 綁定；package 與函式庫名皆為 `nextak_ffi`，Cargokit 要求兩者相同） |
 | `apps/nextak/` | Flutter App（Android、iOS、Windows） |
 | `apps/nextak/rust_builder/` | 把 `core/nextak-ffi` 編進 App 的 Flutter FFI 外掛（Cargokit） |
 | `apps/nextak/lib/src/rust/` | 自動產生的 Dart 綁定（勿手改） |
@@ -85,6 +86,11 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | `apps/nextak/lib/l10n/` | 介面字串 ARB（`app_en.arb` 範本、`app_zh_Hant.arb` 繁中、`app_zh.arb` gen-l10n 要求的基底檔）與產生的 `app_localizations*.dart`；`flutter pub get` 依 `l10n.yaml` 自動重新產生，改 ARB 後執行 `flutter gen-l10n` 並一起提交 |
 | `apps/nextak/lib/map/` | 底圖清單（`basemap*.dart`）、匯入、離線下載（`offline/`） |
 | `apps/nextak/lib/tak/` | TAK Server 設定頁、連線控制（`tak_controller.dart`）、聊天頁、定位來源 |
+| `apps/nextak/lib/mesh/` | Meshtastic 電台頁、BLE 連線（`mesh_link.dart`）、連線控制（`mesh_controller.dart`） |
+| `apps/nextak/lib/chat/` | 聊天來源介面與 TAK＋Mesh 合併聊天（`chat_hub.dart`） |
+| `third_party/meshtastic-protobufs/` | Meshtastic `.proto`（GPL-3.0，`nextak-mesh` 建置時以 protox 產生 Rust 型別，不需安裝 protoc） |
+| `third_party/takpacket-sdk/dictionaries/` | TAK 封包 V2 的 zstd 字典（GPL-3.0，編進 Android／Windows 的 App） |
+| `tests/fixtures/mesh/takpacket-sdk/` | V2 線上格式測試資料（`.bin` 線上封包、`.pb` 對應 protobuf） |
 
 `rust_builder` 指向 `core/nextak-ffi` 的相對路徑寫在三個地方，搬動目錄時必須一起改：
 `rust_builder/android/build.gradle`（`manifestDir`）、`rust_builder/ios/rust_lib_nextak.podspec`、`rust_builder/windows/CMakeLists.txt`。
@@ -119,7 +125,7 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 
 - applicationId／namespace：`app.nextak.nextak`（**暫定**，網域與商標檢索 ROADMAP 0.9 完成後再定案；上架後不可更改）。
 - minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
-- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問，只在 App 前景時回報）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。之後加入：背景位置、BLE（`BLUETOOTH_SCAN`、`BLUETOOTH_CONNECT`）、前景服務。
+- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問，只在 App 前景時回報）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。之後加入：背景位置、前景服務（Mesh 背景常駐）、USB Host。
 - 簽署：release 目前沿用 debug 金鑰（Flutter 模板預設），**不可用於發布**。release keystore 不進倉庫，存放位置與取得流程待定（見 SECURITY.md）。
 
 ### 4.3 iOS
@@ -134,7 +140,7 @@ flutter build ios --debug --no-codesign
 - Bundle ID：`app.nextak.nextak`（暫定）。顯示名稱 `NexTAK`。
 - 最低 iOS 版本：**15.5**（maplibre_gl 透過 Swift Package Manager 引入的 `maplibre-gl` 要求 15.5 以上；Flutter 模板預設 15.0）。
 - Rust target：`aarch64-apple-ios`、`aarch64-apple-ios-sim`（Cargokit 透過 CocoaPods 腳本自動編譯）。
-- 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）。
+- 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）；`NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`（藍牙與 QR 掃描套件要求；iOS 建置不含 Meshtastic 協定，Mesh 頁顯示不支援，見 PLATFORM-GAPS IOS-08）。
 - 待加入：Background Modes（`bluetooth-central`、`location`）、AccessorySetupKit、Multicast networking entitlement（見 PLATFORM-GAPS.md）。
 - 簽署：需要 Apple Developer 帳號（待決）。
 
@@ -208,20 +214,30 @@ App 右上角雲朵圖示進入「TAK Server」頁。
 
 目前限制（Phase 0.4）：只支援 XML 串流（不升級 TAK Protocol v1 protobuf，#3）；不支援以帳密向 8446 註冊換發憑證（#6，資料包要求註冊時 App 會提示改索取含 `.p12` 的資料包）；不支援 QUIC（資料包指定 QUIC 時改用 TLS 串流）；伺服器 CA 必須匯入（不使用系統信任的公開 CA）；只在 App 前景時回報位置；聊天只支援「所有聊天室」與私訊，隊伍聊天室（例如 Cyan）尚未支援；收發標記以外的圖形、路線尚未支援。明文 TCP（例如 8087）只能在測試網路使用。
 
-### 5.1 Meshtastic 測試環境（計畫，ADR-013）
+### 5.1 Meshtastic 電台連線與測試（ROADMAP 0.6，ADR-013）
 
-尚未建立；以下是 Phase 0.6 要照做並回填結果的步驟。
+App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows；iOS 版不含，IOS-08）。
 
-1. 準備至少 2 台 Meshtastic 電台，韌體 **2.8.0 以上**（另留 1 台可刷 2.7 以測 V1）。其中 1 台為 ESP32 機種以測 Wi-Fi／TCP（埠 4403）。韌體用官方 Web Flasher 刷，NexTAK 不提供刷機。
-2. 區域設為 `TW`，建立一個**非預設金鑰**的測試頻道，匯出頻道網址與 QR 供各裝置匯入（頻道網址含金鑰，不提交到倉庫）。
-3. 裝置分工：
-   - A：Android 手機，**不安裝** Meshtastic App，只用 NexTAK（BLE／USB／TCP 各測一次）。
-   - B：第二台 NexTAK（測 NexTAK 之間與私有埠，AC-04）；另用一支裝 Meshtastic App 的手機產生頻道 QR，測掃描加入。
-   - C：ATAK 測試手機裝 Meshtastic App 2.8，開啟 App 的本機 TAK 伺服器並把 Data Package 匯入 ATAK；電台角色設 `TAK`（測 AC-17）。另找一台裝 Meshtastic App 2.7＋舊 ATAK 外掛的手機或改刷韌體 2.7，測 V1。
-4. 錄封包：在 NexTAK 開發版開啟 Mesh 原始封包記錄，去識別化後放 `tests/fixtures/mesh/`（AGENTS.md §5）。
-5. 結果填入 TAK-COMPATIBILITY.md §4 與 TEST-PLAN.md。
+1. **準備電台**：韌體 **2.8.0 以上**送 TAK 封包 V2（埠 78），2.7 以下送 V1（埠 72）；NexTAK 依握手取得的韌體版本自動選擇，網路上聽到 V1 封包時位置與聊天另送一份 V1。韌體用官方 Web Flasher 刷，NexTAK 不提供刷機。
+2. **中斷其他 App**：一台電台同時只接受一個藍牙 App，先在 Meshtastic App 中斷連線（或關閉其藍牙）。
+3. **搜尋與連線**：按「搜尋電台」，App 詢問藍牙權限，列出廣播 Meshtastic 服務的電台；點選後連線、要求 MTU 512、讀取電台設定與節點資料庫。成功後狀態為「已連線」，顯示韌體、TAK 封包版本、調變預設值與主頻道。App 記住這台電台，下次啟動自動重連；手動「中斷連線」後不再自動重連。斷線時 5 秒起指數退避重連（最長 60 秒）。
+4. **區域**：新電台區域為 `UNSET` 時不會發射，頁面以紅字提示並提供下拉選單（韌體支援的全部區域，不依國家限制）。
+5. **加入頻道**：「加入頻道」→ 掃 QR code、從圖片讀取 QR code，或貼上 `https://meshtastic.org/e/#…` 網址。確認畫面列出頻道名稱、網址的 LoRa 區域與調變預設值，以及預設公開金鑰警告。「取代」把電台 8 個頻道與 LoRa 設定改成網址內容（網址沒有區域時保留電台現有區域）；「加入為次要頻道」放進空的次要頻道位置，不改 LoRa 設定。寫入後電台可能重新開機，App 會自動重連。
+6. **分享頻道**：「分享頻道」顯示目前頻道的網址與 QR code（含金鑰），可給 Meshtastic App 使用者掃描。
+7. **電台名稱**：「把電台名稱設成我的呼號」設定長名稱＝呼號、短名稱＝呼號前 4 個英數字。
+8. **位置與聊天**：自己的位置每 60 秒送一次（有效期限 5 分鐘），送到主頻道；收到的 TAK 位置（人員）與標記畫在地圖上，與 TAK Server 收到的同 uid 合併。聊天圖示為 TAK Server 與 Mesh 合併的聊天，送出時經所有已連線的來源送出同一則訊息（同一訊息 id，對方只顯示一次）；Meshtastic App 使用者在頻道打的一般文字也會顯示（寄件者為 `!` 加節點編號）。uid 與呼號沿用 TAK Server 頁的設定。
 
-Meshtastic 的 protobuf 定義與 TAKPacket-SDK（含字典）為 GPL-3.0，NexTAK 開源後直接使用（ADR-014）。A 階段（Phase 0.6.1）在 Android 平台層加入 TAKPacket-SDK 的 Kotlin 版與官方 Kotlin protobuf 套件；B 階段改以 git submodule 引入 .proto 與字典。每次引入都要在 §7 相依表登記名稱、版本（或 commit）、授權，並寫出取得步驟（Gradle 相依或 `git submodule update --init`）。
+資料存放：上次連線的電台記在 `<ApplicationSupport>/mesh/radio.json`（裝置 id、名稱、是否自動重連）；頻道金鑰只存在電台上，App 不另外保存。
+
+目前限制（Phase 0.6 第一版）：只支援 BLE（USB 序列與 Wi-Fi／TCP 尚未做）；只在 App 前景時運作（沒有前景服務）；TAK 資料固定走主頻道（索引 0）；收送只有位置、GeoChat，收到的 V2 標記只顯示位置（圖形、路線、9-Line、緊急求救尚未處理），V2 分段封包（`0xFE`）略過並計入「無法解讀」；回覆 Meshtastic App 使用者的私訊以 TAK 私訊送出，對方的 Meshtastic App 看不到（可讀文字副本為 Phase 0.6.6）；NexTAK 私有埠 256 尚未使用。
+
+**實機驗收步驟**（AC-04、AC-17，結果填入 TAK-COMPATIBILITY.md §4 與 TEST-PLAN.md）：
+
+1. 準備至少 2 台電台（韌體 2.8 以上；另留 1 台可刷 2.7 以測 V1）。區域設 `TW`，建立**非預設金鑰**的測試頻道（頻道網址含金鑰，不提交到倉庫）。
+2. A：Android 手機只裝 NexTAK，依上面步驟連線並掃 QR 加入頻道。
+3. B：ATAK 測試手機裝 Meshtastic App 2.8，開啟 App 的本機 TAK 伺服器並把 Data Package 匯入 ATAK，電台角色設 `TAK`；確認雙方地圖互相看到位置、All Chat Rooms 與私訊雙向。
+4. C：第二台 NexTAK（NexTAK 之間，AC-04）；V1：電台改刷 2.7 再測一次位置與聊天。
+5. 錄封包：去識別化後放 `tests/fixtures/mesh/`（AGENTS.md §5）。
 
 可讀文字副本（ADR-015，Phase 0.6.6）另需一支**只裝 Meshtastic App** 的手機加入同一頻道，確認全關時看不到內容、開啟後收到文字（AC-18）。
 
@@ -326,8 +342,14 @@ Meshtastic 的 protobuf 定義與 TAKPacket-SDK（含字典）為 GPL-3.0，NexT
 | rcgen | Rust（僅測試） | 0.14 | MIT OR Apache-2.0 | 測試時產生假 CA、伺服器與用戶端憑證 | 寬鬆授權，免核准 |
 | geolocator | Dart | 14.0.1 | MIT | 自己的位置與定位權限 | 寬鬆授權，免核准 |
 | flutter_secure_storage | Dart | 11.2.0 | BSD-3-Clause | 憑證密碼存系統安全儲存區 | 寬鬆授權，免核准 |
+| prost、prost-build | Rust（`nextak-mesh`） | 0.14 | Apache-2.0 | Meshtastic protobuf 型別與編解碼 | 寬鬆授權，免核准 |
+| protox | Rust（`nextak-mesh` 建置時） | 0.9 | MIT OR Apache-2.0 | 純 Rust 編譯 `.proto`，建置不需 protoc | 寬鬆授權，免核准 |
+| zstd（內含 zstd C 函式庫，`cc` 編譯） | Rust（`nextak-mesh`） | 0.13（zstd 1.6.0） | BSD-3-Clause（zstd-sys：BSD-3-Clause AND BSD-2-Clause） | TAK 封包 V2 字典壓縮與解壓 | 寬鬆授權，免核准 |
+| base64 | Rust（`nextak-mesh`） | 0.22 | MIT OR Apache-2.0 | 頻道網址 | 寬鬆授權，免核准 |
+| universal_ble | Dart | 3.4.2 | BSD-3-Clause | 藍牙低功耗連線 Meshtastic 電台 | 寬鬆授權，免核准 |
+| flutter_zxing（內含 zxing-cpp，以 build hook 編譯；帶入 camera 0.12、image_picker 1.2） | Dart | 4.2.0 | MIT（zxing-cpp：Apache-2.0；camera、image_picker：BSD-3-Clause） | 掃描與顯示頻道 QR code（不使用 ML Kit 或 Google Play 服務） | 寬鬆授權，免核准 |
 
-上表所有套件 iOS 皆可包含。
+上表所有套件 iOS 皆可包含。2026-12-15 加入 Meshtastic 後重新掃描 Rust 相依樹（約 256 個），新增 BSD-3-Clause、BSD-2-Clause（zstd），仍全為寬鬆授權；唯一的第三方 GPL 內容是 §7.1 的 `.proto` 與字典。
 
 ### 7.1 倉庫內的第三方程式碼與資料
 
@@ -335,7 +357,11 @@ Meshtastic 的 protobuf 定義與 TAKPacket-SDK（含字典）為 GPL-3.0，NexT
 
 | 來源（倉庫、路徑） | commit 或版本 | 授權 | 放在本倉庫哪裡 | iOS | 用途 | iOS 自有元件 |
 |---|---|---|---|---|---|---|
-| （尚無） | | | | | | |
+| `meshtastic/protobufs`（`meshtastic/` 下 13 個 `.proto`：mesh、admin、apponly、atak、channel、config、portnums、module_config、telemetry、xmodem、device_ui、connection_status、field_metadata） | `c8508268472f083a155b939e6babc9f7c49f8306`（2026-12-12） | GPL-3.0 | `third_party/meshtastic-protobufs/`（含 LICENSE） | 排除（`nextak-ffi` 只在非 iOS 平台依賴 `nextak-mesh`） | 電台協定與 TAK 封包型別 | 待做 |
+| `meshtastic/TAKPacket-SDK` 字典（`dict_non_aircraft.zstd` 512 KB、`dict_aircraft.zstd` 4 KB） | SDK 0.11.3，`8e6e29325ce2e823ef6d77a2c9a2ed4408824b2f` | GPL-3.0 | `third_party/takpacket-sdk/dictionaries/`（含 LICENSE） | 排除 | TAK 封包 V2 壓縮與解壓 | 待做（MESHTASTIC.md §3.2） |
+| `meshtastic/TAKPacket-SDK` 測試資料（`testdata/golden`、`testdata/protobuf` 中 6 組） | 同上 | GPL-3.0 | `tests/fixtures/mesh/takpacket-sdk/` | 只用於測試 | V2 解碼一致性測試 | — |
+
+更新方式：從上述倉庫取得新版本，覆蓋對應檔案，更新本表 commit，執行 `cargo test -p nextak-mesh`。
 
 **候選相依（ADR-015，尚未加入；選定後移到上表）**
 

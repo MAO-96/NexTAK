@@ -8,6 +8,7 @@
 
 import 'api/core.dart';
 import 'api/map.dart';
+import 'api/mesh.dart';
 import 'api/tak.dart';
 
 import 'dart:async';
@@ -52,6 +53,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_box_autoadd_f_64(dynamic raw);
 
   @protected
+  MeshNodeDto dco_decode_box_autoadd_mesh_node_dto(dynamic raw);
+
+  @protected
+  MeshRadioDto dco_decode_box_autoadd_mesh_radio_dto(dynamic raw);
+
+  @protected
+  MeshSelfDto dco_decode_box_autoadd_mesh_self_dto(dynamic raw);
+
+  @protected
   PositionDto dco_decode_box_autoadd_position_dto(dynamic raw);
 
   @protected
@@ -64,6 +74,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_16(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
@@ -71,6 +84,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ExtractedMapFileDto dco_decode_extracted_map_file_dto(dynamic raw);
+
+  @protected
+  double dco_decode_f_32(dynamic raw);
 
   @protected
   double dco_decode_f_64(dynamic raw);
@@ -86,6 +102,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ExtractedMapFileDto> dco_decode_list_extracted_map_file_dto(dynamic raw);
+
+  @protected
+  List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<MeshChannelDto> dco_decode_list_mesh_channel_dto(dynamic raw);
+
+  @protected
+  List<MeshEventDto> dco_decode_list_mesh_event_dto(dynamic raw);
+
+  @protected
+  List<MeshNodeDto> dco_decode_list_mesh_node_dto(dynamic raw);
 
   @protected
   Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
@@ -106,6 +134,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MapFileKindDto dco_decode_map_file_kind_dto(dynamic raw);
 
   @protected
+  MeshChannelDto dco_decode_mesh_channel_dto(dynamic raw);
+
+  @protected
+  MeshChannelUrlDto dco_decode_mesh_channel_url_dto(dynamic raw);
+
+  @protected
+  MeshEventDto dco_decode_mesh_event_dto(dynamic raw);
+
+  @protected
+  MeshEventKind dco_decode_mesh_event_kind(dynamic raw);
+
+  @protected
+  MeshNodeDto dco_decode_mesh_node_dto(dynamic raw);
+
+  @protected
+  MeshRadioDto dco_decode_mesh_radio_dto(dynamic raw);
+
+  @protected
+  MeshSelfDto dco_decode_mesh_self_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -118,10 +167,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
+  MeshNodeDto? dco_decode_opt_box_autoadd_mesh_node_dto(dynamic raw);
+
+  @protected
+  MeshRadioDto? dco_decode_opt_box_autoadd_mesh_radio_dto(dynamic raw);
+
+  @protected
   PositionDto? dco_decode_opt_box_autoadd_position_dto(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
@@ -201,6 +259,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  MeshNodeDto sse_decode_box_autoadd_mesh_node_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MeshRadioDto sse_decode_box_autoadd_mesh_radio_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MeshSelfDto sse_decode_box_autoadd_mesh_self_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PositionDto sse_decode_box_autoadd_position_dto(SseDeserializer deserializer);
 
   @protected
@@ -217,6 +290,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_16(SseDeserializer deserializer);
 
   @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
@@ -226,6 +302,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExtractedMapFileDto sse_decode_extracted_map_file_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  double sse_decode_f_32(SseDeserializer deserializer);
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
@@ -243,6 +322,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ExtractedMapFileDto> sse_decode_list_extracted_map_file_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<Uint8List> sse_decode_list_list_prim_u_8_strict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MeshChannelDto> sse_decode_list_mesh_channel_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MeshEventDto> sse_decode_list_mesh_event_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MeshNodeDto> sse_decode_list_mesh_node_dto(SseDeserializer deserializer);
 
   @protected
   Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
@@ -263,6 +360,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MapFileKindDto sse_decode_map_file_kind_dto(SseDeserializer deserializer);
 
   @protected
+  MeshChannelDto sse_decode_mesh_channel_dto(SseDeserializer deserializer);
+
+  @protected
+  MeshChannelUrlDto sse_decode_mesh_channel_url_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MeshEventDto sse_decode_mesh_event_dto(SseDeserializer deserializer);
+
+  @protected
+  MeshEventKind sse_decode_mesh_event_kind(SseDeserializer deserializer);
+
+  @protected
+  MeshNodeDto sse_decode_mesh_node_dto(SseDeserializer deserializer);
+
+  @protected
+  MeshRadioDto sse_decode_mesh_radio_dto(SseDeserializer deserializer);
+
+  @protected
+  MeshSelfDto sse_decode_mesh_self_dto(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -277,12 +397,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  MeshNodeDto? sse_decode_opt_box_autoadd_mesh_node_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MeshRadioDto? sse_decode_opt_box_autoadd_mesh_radio_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PositionDto? sse_decode_opt_box_autoadd_position_dto(
     SseDeserializer deserializer,
   );
 
   @protected
   int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
@@ -371,6 +504,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_mesh_node_dto(
+    MeshNodeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_mesh_radio_dto(
+    MeshRadioDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_mesh_self_dto(
+    MeshSelfDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_position_dto(
     PositionDto self,
     SseSerializer serializer,
@@ -392,6 +543,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
 
   @protected
@@ -402,6 +556,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ExtractedMapFileDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_f_32(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
@@ -418,6 +575,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_extracted_map_file_dto(
     List<ExtractedMapFileDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_list_prim_u_8_strict(
+    List<Uint8List> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_mesh_channel_dto(
+    List<MeshChannelDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_mesh_event_dto(
+    List<MeshEventDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_mesh_node_dto(
+    List<MeshNodeDto> self,
     SseSerializer serializer,
   );
 
@@ -455,6 +636,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_mesh_channel_dto(
+    MeshChannelDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_mesh_channel_url_dto(
+    MeshChannelUrlDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_mesh_event_dto(MeshEventDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mesh_event_kind(MeshEventKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mesh_node_dto(MeshNodeDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mesh_radio_dto(MeshRadioDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mesh_self_dto(MeshSelfDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -473,6 +681,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_mesh_node_dto(
+    MeshNodeDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_mesh_radio_dto(
+    MeshRadioDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_position_dto(
     PositionDto? self,
     SseSerializer serializer,
@@ -480,6 +700,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);

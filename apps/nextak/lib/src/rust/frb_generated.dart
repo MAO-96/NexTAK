@@ -5,6 +5,7 @@
 
 import 'api/core.dart';
 import 'api/map.dart';
+import 'api/mesh.dart';
 import 'api/tak.dart';
 
 import 'dart:async';
@@ -71,7 +72,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1418489637;
+  int get rustContentHash => 107723682;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -112,6 +113,57 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<Uint64List> crateApiMapMbtilesStats({required String path});
+
+  String? crateApiMeshMeshChannelUrl();
+
+  Future<List<Uint8List>> crateApiMeshMeshChatPackets({
+    required ChatDto message,
+    double? lat,
+    double? lon,
+  });
+
+  Uint8List? crateApiMeshMeshClose();
+
+  Future<List<MeshEventDto>> crateApiMeshMeshHandle({
+    required List<int> bytes,
+    required PlatformInt64 nowMs,
+  });
+
+  Uint8List? crateApiMeshMeshHeartbeat();
+
+  Future<List<Uint8List>> crateApiMeshMeshJoinPackets({
+    required String url,
+    required bool add,
+  });
+
+  List<MeshNodeDto> crateApiMeshMeshNodes();
+
+  Uint8List crateApiMeshMeshOpen({required MeshSelfDto me, required int seed});
+
+  Future<List<Uint8List>> crateApiMeshMeshOwnerPackets({
+    required String longName,
+    required String shortName,
+  });
+
+  MeshChannelUrlDto crateApiMeshMeshParseChannelUrl({required String url});
+
+  Future<List<Uint8List>> crateApiMeshMeshPositionPackets({
+    required PositionDto position,
+  });
+
+  MeshRadioDto? crateApiMeshMeshRadio();
+
+  Future<List<Uint8List>> crateApiMeshMeshRegionPackets({
+    required String region,
+  });
+
+  List<String> crateApiMeshMeshRegions();
+
+  Uint8List crateApiMeshMeshRestart();
+
+  void crateApiMeshMeshSetSelf({required MeshSelfDto me});
+
+  bool crateApiMeshMeshSupported();
 
   TileSourceDto crateApiMapParseAtakMapSource({required String xml});
 
@@ -417,13 +469,469 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "mbtiles_stats", argNames: ["path"]);
 
   @override
+  String? crateApiMeshMeshChannelUrl() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshChannelUrlConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshChannelUrlConstMeta =>
+      const TaskConstMeta(debugName: "mesh_channel_url", argNames: []);
+
+  @override
+  Future<List<Uint8List>> crateApiMeshMeshChatPackets({
+    required ChatDto message,
+    double? lat,
+    double? lon,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_chat_dto(message, serializer);
+          sse_encode_opt_box_autoadd_f_64(lat, serializer);
+          sse_encode_opt_box_autoadd_f_64(lon, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshChatPacketsConstMeta,
+        argValues: [message, lat, lon],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshChatPacketsConstMeta =>
+      const TaskConstMeta(
+        debugName: "mesh_chat_packets",
+        argNames: ["message", "lat", "lon"],
+      );
+
+  @override
+  Uint8List? crateApiMeshMeshClose() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshCloseConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshCloseConstMeta =>
+      const TaskConstMeta(debugName: "mesh_close", argNames: []);
+
+  @override
+  Future<List<MeshEventDto>> crateApiMeshMeshHandle({
+    required List<int> bytes,
+    required PlatformInt64 nowMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          sse_encode_i_64(nowMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_mesh_event_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshHandleConstMeta,
+        argValues: [bytes, nowMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshHandleConstMeta => const TaskConstMeta(
+    debugName: "mesh_handle",
+    argNames: ["bytes", "nowMs"],
+  );
+
+  @override
+  Uint8List? crateApiMeshMeshHeartbeat() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshHeartbeatConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshHeartbeatConstMeta =>
+      const TaskConstMeta(debugName: "mesh_heartbeat", argNames: []);
+
+  @override
+  Future<List<Uint8List>> crateApiMeshMeshJoinPackets({
+    required String url,
+    required bool add,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(url, serializer);
+          sse_encode_bool(add, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshJoinPacketsConstMeta,
+        argValues: [url, add],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshJoinPacketsConstMeta =>
+      const TaskConstMeta(
+        debugName: "mesh_join_packets",
+        argNames: ["url", "add"],
+      );
+
+  @override
+  List<MeshNodeDto> crateApiMeshMeshNodes() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_mesh_node_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshNodesConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshNodesConstMeta =>
+      const TaskConstMeta(debugName: "mesh_nodes", argNames: []);
+
+  @override
+  Uint8List crateApiMeshMeshOpen({required MeshSelfDto me, required int seed}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_mesh_self_dto(me, serializer);
+          sse_encode_u_32(seed, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshOpenConstMeta,
+        argValues: [me, seed],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshOpenConstMeta =>
+      const TaskConstMeta(debugName: "mesh_open", argNames: ["me", "seed"]);
+
+  @override
+  Future<List<Uint8List>> crateApiMeshMeshOwnerPackets({
+    required String longName,
+    required String shortName,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(longName, serializer);
+          sse_encode_String(shortName, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 18,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshOwnerPacketsConstMeta,
+        argValues: [longName, shortName],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshOwnerPacketsConstMeta =>
+      const TaskConstMeta(
+        debugName: "mesh_owner_packets",
+        argNames: ["longName", "shortName"],
+      );
+
+  @override
+  MeshChannelUrlDto crateApiMeshMeshParseChannelUrl({required String url}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(url, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mesh_channel_url_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshParseChannelUrlConstMeta,
+        argValues: [url],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshParseChannelUrlConstMeta =>
+      const TaskConstMeta(
+        debugName: "mesh_parse_channel_url",
+        argNames: ["url"],
+      );
+
+  @override
+  Future<List<Uint8List>> crateApiMeshMeshPositionPackets({
+    required PositionDto position,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_position_dto(position, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshPositionPacketsConstMeta,
+        argValues: [position],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshPositionPacketsConstMeta =>
+      const TaskConstMeta(
+        debugName: "mesh_position_packets",
+        argNames: ["position"],
+      );
+
+  @override
+  MeshRadioDto? crateApiMeshMeshRadio() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_mesh_radio_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshRadioConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshRadioConstMeta =>
+      const TaskConstMeta(debugName: "mesh_radio", argNames: []);
+
+  @override
+  Future<List<Uint8List>> crateApiMeshMeshRegionPackets({
+    required String region,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(region, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 22,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshRegionPacketsConstMeta,
+        argValues: [region],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshRegionPacketsConstMeta =>
+      const TaskConstMeta(
+        debugName: "mesh_region_packets",
+        argNames: ["region"],
+      );
+
+  @override
+  List<String> crateApiMeshMeshRegions() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshRegionsConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshRegionsConstMeta =>
+      const TaskConstMeta(debugName: "mesh_regions", argNames: []);
+
+  @override
+  Uint8List crateApiMeshMeshRestart() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiMeshMeshRestartConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshRestartConstMeta =>
+      const TaskConstMeta(debugName: "mesh_restart", argNames: []);
+
+  @override
+  void crateApiMeshMeshSetSelf({required MeshSelfDto me}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_mesh_self_dto(me, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshSetSelfConstMeta,
+        argValues: [me],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshSetSelfConstMeta =>
+      const TaskConstMeta(debugName: "mesh_set_self", argNames: ["me"]);
+
+  @override
+  bool crateApiMeshMeshSupported() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMeshMeshSupportedConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMeshMeshSupportedConstMeta =>
+      const TaskConstMeta(debugName: "mesh_supported", argNames: []);
+
+  @override
   TileSourceDto crateApiMapParseAtakMapSource({required String xml}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(xml, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_tile_source_dto,
@@ -454,7 +962,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 28,
             port: port_,
           );
         },
@@ -484,7 +992,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 29,
             port: port_,
           );
         },
@@ -515,7 +1023,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 13,
+              funcId: 30,
               port: port_,
             );
           },
@@ -546,7 +1054,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 31,
             port: port_,
           );
         },
@@ -578,7 +1086,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 32,
             port: port_,
           );
         },
@@ -612,7 +1120,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 33,
             port: port_,
           );
         },
@@ -643,7 +1151,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 34,
             port: port_,
           );
         },
@@ -674,7 +1182,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_box_autoadd_chat_dto(message, serializer);
           sse_encode_opt_box_autoadd_f_64(lat, serializer);
           sse_encode_opt_box_autoadd_f_64(lon, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -699,7 +1207,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_position_dto(position, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -776,6 +1284,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MeshNodeDto dco_decode_box_autoadd_mesh_node_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_mesh_node_dto(raw);
+  }
+
+  @protected
+  MeshRadioDto dco_decode_box_autoadd_mesh_radio_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_mesh_radio_dto(raw);
+  }
+
+  @protected
+  MeshSelfDto dco_decode_box_autoadd_mesh_self_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_mesh_self_dto(raw);
+  }
+
+  @protected
   PositionDto dco_decode_box_autoadd_position_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_position_dto(raw);
@@ -795,6 +1321,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   int dco_decode_box_autoadd_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
   }
@@ -835,6 +1367,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  double dco_decode_f_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -866,6 +1404,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return (raw as List<dynamic>)
         .map(dco_decode_extracted_map_file_dto)
         .toList();
+  }
+
+  @protected
+  List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_list_prim_u_8_strict).toList();
+  }
+
+  @protected
+  List<MeshChannelDto> dco_decode_list_mesh_channel_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_mesh_channel_dto).toList();
+  }
+
+  @protected
+  List<MeshEventDto> dco_decode_list_mesh_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_mesh_event_dto).toList();
+  }
+
+  @protected
+  List<MeshNodeDto> dco_decode_list_mesh_node_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_mesh_node_dto).toList();
   }
 
   @protected
@@ -905,6 +1467,110 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MeshChannelDto dco_decode_mesh_channel_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return MeshChannelDto(
+      name: dco_decode_String(arr[0]),
+      publicKey: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
+  MeshChannelUrlDto dco_decode_mesh_channel_url_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return MeshChannelUrlDto(
+      channels: dco_decode_list_mesh_channel_dto(arr[0]),
+      region: dco_decode_opt_String(arr[1]),
+      modemPreset: dco_decode_opt_String(arr[2]),
+      add: dco_decode_bool(arr[3]),
+    );
+  }
+
+  @protected
+  MeshEventDto dco_decode_mesh_event_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return MeshEventDto(
+      kind: dco_decode_mesh_event_kind(arr[0]),
+      node: dco_decode_opt_box_autoadd_mesh_node_dto(arr[1]),
+      position: dco_decode_opt_box_autoadd_position_dto(arr[2]),
+      isContact: dco_decode_bool(arr[3]),
+      cotType: dco_decode_opt_String(arr[4]),
+      message: dco_decode_opt_box_autoadd_chat_dto(arr[5]),
+      nativeText: dco_decode_bool(arr[6]),
+    );
+  }
+
+  @protected
+  MeshEventKind dco_decode_mesh_event_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return MeshEventKind.values[raw as int];
+  }
+
+  @protected
+  MeshNodeDto dco_decode_mesh_node_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return MeshNodeDto(
+      num: dco_decode_u_32(arr[0]),
+      id: dco_decode_String(arr[1]),
+      longName: dco_decode_String(arr[2]),
+      shortName: dco_decode_String(arr[3]),
+      lastHeard: dco_decode_u_32(arr[4]),
+      snr: dco_decode_f_32(arr[5]),
+      hopsAway: dco_decode_opt_box_autoadd_u_32(arr[6]),
+      battery: dco_decode_opt_box_autoadd_u_32(arr[7]),
+      lat: dco_decode_opt_box_autoadd_f_64(arr[8]),
+      lon: dco_decode_opt_box_autoadd_f_64(arr[9]),
+      takRole: dco_decode_bool(arr[10]),
+    );
+  }
+
+  @protected
+  MeshRadioDto dco_decode_mesh_radio_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return MeshRadioDto(
+      nodeNum: dco_decode_u_32(arr[0]),
+      longName: dco_decode_String(arr[1]),
+      shortName: dco_decode_String(arr[2]),
+      firmware: dco_decode_String(arr[3]),
+      region: dco_decode_String(arr[4]),
+      modemPreset: dco_decode_String(arr[5]),
+      primaryChannel: dco_decode_String(arr[6]),
+      publicKey: dco_decode_bool(arr[7]),
+      takVersion: dco_decode_u_8(arr[8]),
+      ready: dco_decode_bool(arr[9]),
+    );
+  }
+
+  @protected
+  MeshSelfDto dco_decode_mesh_self_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return MeshSelfDto(
+      uid: dco_decode_String(arr[0]),
+      callsign: dco_decode_String(arr[1]),
+      battery: dco_decode_opt_box_autoadd_u_32(arr[2]),
+      appVersion: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
@@ -929,6 +1595,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MeshNodeDto? dco_decode_opt_box_autoadd_mesh_node_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_mesh_node_dto(raw);
+  }
+
+  @protected
+  MeshRadioDto? dco_decode_opt_box_autoadd_mesh_radio_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_mesh_radio_dto(raw);
+  }
+
+  @protected
   PositionDto? dco_decode_opt_box_autoadd_position_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_position_dto(raw);
@@ -938,6 +1616,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_16(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
   }
 
   @protected
@@ -1192,6 +1876,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MeshNodeDto sse_decode_box_autoadd_mesh_node_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_mesh_node_dto(deserializer));
+  }
+
+  @protected
+  MeshRadioDto sse_decode_box_autoadd_mesh_radio_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_mesh_radio_dto(deserializer));
+  }
+
+  @protected
+  MeshSelfDto sse_decode_box_autoadd_mesh_self_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_mesh_self_dto(deserializer));
+  }
+
+  @protected
   PositionDto sse_decode_box_autoadd_position_dto(
     SseDeserializer deserializer,
   ) {
@@ -1219,6 +1927,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int sse_decode_box_autoadd_u_16(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_u_16(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_32(deserializer));
   }
 
   @protected
@@ -1256,6 +1970,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_path = sse_decode_String(deserializer);
     var var_kind = sse_decode_map_file_kind_dto(deserializer);
     return ExtractedMapFileDto(path: var_path, kind: var_kind);
+  }
+
+  @protected
+  double sse_decode_f_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat32();
   }
 
   @protected
@@ -1298,6 +2018,62 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ExtractedMapFileDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_extracted_map_file_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Uint8List> sse_decode_list_list_prim_u_8_strict(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Uint8List>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_list_prim_u_8_strict(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<MeshChannelDto> sse_decode_list_mesh_channel_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MeshChannelDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_mesh_channel_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<MeshEventDto> sse_decode_list_mesh_event_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MeshEventDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_mesh_event_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<MeshNodeDto> sse_decode_list_mesh_node_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MeshNodeDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_mesh_node_dto(deserializer));
     }
     return ans_;
   }
@@ -1357,6 +2133,130 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MeshChannelDto sse_decode_mesh_channel_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_publicKey = sse_decode_bool(deserializer);
+    return MeshChannelDto(name: var_name, publicKey: var_publicKey);
+  }
+
+  @protected
+  MeshChannelUrlDto sse_decode_mesh_channel_url_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_channels = sse_decode_list_mesh_channel_dto(deserializer);
+    var var_region = sse_decode_opt_String(deserializer);
+    var var_modemPreset = sse_decode_opt_String(deserializer);
+    var var_add = sse_decode_bool(deserializer);
+    return MeshChannelUrlDto(
+      channels: var_channels,
+      region: var_region,
+      modemPreset: var_modemPreset,
+      add: var_add,
+    );
+  }
+
+  @protected
+  MeshEventDto sse_decode_mesh_event_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_mesh_event_kind(deserializer);
+    var var_node = sse_decode_opt_box_autoadd_mesh_node_dto(deserializer);
+    var var_position = sse_decode_opt_box_autoadd_position_dto(deserializer);
+    var var_isContact = sse_decode_bool(deserializer);
+    var var_cotType = sse_decode_opt_String(deserializer);
+    var var_message = sse_decode_opt_box_autoadd_chat_dto(deserializer);
+    var var_nativeText = sse_decode_bool(deserializer);
+    return MeshEventDto(
+      kind: var_kind,
+      node: var_node,
+      position: var_position,
+      isContact: var_isContact,
+      cotType: var_cotType,
+      message: var_message,
+      nativeText: var_nativeText,
+    );
+  }
+
+  @protected
+  MeshEventKind sse_decode_mesh_event_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return MeshEventKind.values[inner];
+  }
+
+  @protected
+  MeshNodeDto sse_decode_mesh_node_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_num = sse_decode_u_32(deserializer);
+    var var_id = sse_decode_String(deserializer);
+    var var_longName = sse_decode_String(deserializer);
+    var var_shortName = sse_decode_String(deserializer);
+    var var_lastHeard = sse_decode_u_32(deserializer);
+    var var_snr = sse_decode_f_32(deserializer);
+    var var_hopsAway = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_battery = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_lat = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_lon = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_takRole = sse_decode_bool(deserializer);
+    return MeshNodeDto(
+      num: var_num,
+      id: var_id,
+      longName: var_longName,
+      shortName: var_shortName,
+      lastHeard: var_lastHeard,
+      snr: var_snr,
+      hopsAway: var_hopsAway,
+      battery: var_battery,
+      lat: var_lat,
+      lon: var_lon,
+      takRole: var_takRole,
+    );
+  }
+
+  @protected
+  MeshRadioDto sse_decode_mesh_radio_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_nodeNum = sse_decode_u_32(deserializer);
+    var var_longName = sse_decode_String(deserializer);
+    var var_shortName = sse_decode_String(deserializer);
+    var var_firmware = sse_decode_String(deserializer);
+    var var_region = sse_decode_String(deserializer);
+    var var_modemPreset = sse_decode_String(deserializer);
+    var var_primaryChannel = sse_decode_String(deserializer);
+    var var_publicKey = sse_decode_bool(deserializer);
+    var var_takVersion = sse_decode_u_8(deserializer);
+    var var_ready = sse_decode_bool(deserializer);
+    return MeshRadioDto(
+      nodeNum: var_nodeNum,
+      longName: var_longName,
+      shortName: var_shortName,
+      firmware: var_firmware,
+      region: var_region,
+      modemPreset: var_modemPreset,
+      primaryChannel: var_primaryChannel,
+      publicKey: var_publicKey,
+      takVersion: var_takVersion,
+      ready: var_ready,
+    );
+  }
+
+  @protected
+  MeshSelfDto sse_decode_mesh_self_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_uid = sse_decode_String(deserializer);
+    var var_callsign = sse_decode_String(deserializer);
+    var var_battery = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_appVersion = sse_decode_String(deserializer);
+    return MeshSelfDto(
+      uid: var_uid,
+      callsign: var_callsign,
+      battery: var_battery,
+      appVersion: var_appVersion,
+    );
+  }
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1403,6 +2303,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MeshNodeDto? sse_decode_opt_box_autoadd_mesh_node_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_mesh_node_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  MeshRadioDto? sse_decode_opt_box_autoadd_mesh_radio_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_mesh_radio_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PositionDto? sse_decode_opt_box_autoadd_position_dto(
     SseDeserializer deserializer,
   ) {
@@ -1421,6 +2347,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_u_16(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_32(deserializer));
     } else {
       return null;
     }
@@ -1723,6 +2660,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_mesh_node_dto(
+    MeshNodeDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_mesh_node_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_mesh_radio_dto(
+    MeshRadioDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_mesh_radio_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_mesh_self_dto(
+    MeshSelfDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_mesh_self_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_position_dto(
     PositionDto self,
     SseSerializer serializer,
@@ -1756,6 +2720,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_64(self, serializer);
@@ -1781,6 +2751,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.path, serializer);
     sse_encode_map_file_kind_dto(self.kind, serializer);
+  }
+
+  @protected
+  void sse_encode_f_32(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat32(self);
   }
 
   @protected
@@ -1819,6 +2795,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_extracted_map_file_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_list_prim_u_8_strict(
+    List<Uint8List> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_list_prim_u_8_strict(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_mesh_channel_dto(
+    List<MeshChannelDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_mesh_channel_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_mesh_event_dto(
+    List<MeshEventDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_mesh_event_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_mesh_node_dto(
+    List<MeshNodeDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_mesh_node_dto(item, serializer);
     }
   }
 
@@ -1888,6 +2912,89 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_mesh_channel_dto(
+    MeshChannelDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_bool(self.publicKey, serializer);
+  }
+
+  @protected
+  void sse_encode_mesh_channel_url_dto(
+    MeshChannelUrlDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_mesh_channel_dto(self.channels, serializer);
+    sse_encode_opt_String(self.region, serializer);
+    sse_encode_opt_String(self.modemPreset, serializer);
+    sse_encode_bool(self.add, serializer);
+  }
+
+  @protected
+  void sse_encode_mesh_event_dto(MeshEventDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_mesh_event_kind(self.kind, serializer);
+    sse_encode_opt_box_autoadd_mesh_node_dto(self.node, serializer);
+    sse_encode_opt_box_autoadd_position_dto(self.position, serializer);
+    sse_encode_bool(self.isContact, serializer);
+    sse_encode_opt_String(self.cotType, serializer);
+    sse_encode_opt_box_autoadd_chat_dto(self.message, serializer);
+    sse_encode_bool(self.nativeText, serializer);
+  }
+
+  @protected
+  void sse_encode_mesh_event_kind(
+    MeshEventKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_mesh_node_dto(MeshNodeDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.num, serializer);
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.longName, serializer);
+    sse_encode_String(self.shortName, serializer);
+    sse_encode_u_32(self.lastHeard, serializer);
+    sse_encode_f_32(self.snr, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.hopsAway, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.battery, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.lat, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.lon, serializer);
+    sse_encode_bool(self.takRole, serializer);
+  }
+
+  @protected
+  void sse_encode_mesh_radio_dto(MeshRadioDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.nodeNum, serializer);
+    sse_encode_String(self.longName, serializer);
+    sse_encode_String(self.shortName, serializer);
+    sse_encode_String(self.firmware, serializer);
+    sse_encode_String(self.region, serializer);
+    sse_encode_String(self.modemPreset, serializer);
+    sse_encode_String(self.primaryChannel, serializer);
+    sse_encode_bool(self.publicKey, serializer);
+    sse_encode_u_8(self.takVersion, serializer);
+    sse_encode_bool(self.ready, serializer);
+  }
+
+  @protected
+  void sse_encode_mesh_self_dto(MeshSelfDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.uid, serializer);
+    sse_encode_String(self.callsign, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.battery, serializer);
+    sse_encode_String(self.appVersion, serializer);
+  }
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1934,6 +3041,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_mesh_node_dto(
+    MeshNodeDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_mesh_node_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_mesh_radio_dto(
+    MeshRadioDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_mesh_radio_dto(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_position_dto(
     PositionDto? self,
     SseSerializer serializer,
@@ -1953,6 +3086,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_u_16(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_32(self, serializer);
     }
   }
 

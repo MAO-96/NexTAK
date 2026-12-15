@@ -416,6 +416,181 @@ class AppLocalizationsZh extends AppLocalizations {
   String errTakGeneric(String code) {
     return 'TAK 錯誤：$code';
   }
+
+  @override
+  String get meshRadio => 'Meshtastic 電台';
+
+  @override
+  String get meshUnsupported =>
+      '此版本不含 Meshtastic 功能（見 docs/PLATFORM-GAPS.md IOS-08）。';
+
+  @override
+  String get meshScan => '搜尋電台';
+
+  @override
+  String get meshScanning => '正在搜尋 Meshtastic 電台…';
+
+  @override
+  String get meshNoRadios => '尚未找到電台。請打開電台，並先在 Meshtastic App 中斷連線。';
+
+  @override
+  String get meshOneClientHint => '一台電台同時只能連一個藍牙 App，請先在 Meshtastic App 中斷連線。';
+
+  @override
+  String get meshConnect => '連線';
+
+  @override
+  String get meshDisconnect => '中斷連線';
+
+  @override
+  String get meshReconnect => '重新連線';
+
+  @override
+  String get meshStatusIdle => '未連線';
+
+  @override
+  String get meshStatusConnecting => '連線中…';
+
+  @override
+  String get meshStatusHandshaking => '讀取電台設定中…';
+
+  @override
+  String get meshStatusReady => '已連線';
+
+  @override
+  String get meshStatusReconnecting => '連線中斷，重試中…';
+
+  @override
+  String meshFirmware(String version) {
+    return '韌體 $version';
+  }
+
+  @override
+  String meshTakVersion(int version) {
+    return 'TAK 封包：V$version';
+  }
+
+  @override
+  String get meshRegion => 'LoRa 區域';
+
+  @override
+  String get meshRegionUnset => '尚未設定區域：選擇前電台不會發射。';
+
+  @override
+  String get meshRegionHint => '請確認區域與功率符合當地法規。';
+
+  @override
+  String meshPreset(String preset) {
+    return '調變預設值：$preset';
+  }
+
+  @override
+  String meshChannel(String name) {
+    return '頻道：$name';
+  }
+
+  @override
+  String get meshChannelDefault => '（預設）';
+
+  @override
+  String get meshPublicKeyWarning => '此頻道使用公開的預設金鑰：同頻道任何人都看得到你的位置與訊息。';
+
+  @override
+  String get meshJoinChannel => '加入頻道';
+
+  @override
+  String get meshScanQr => '掃描 QR code';
+
+  @override
+  String get meshQrFromImage => '從圖片讀取 QR code';
+
+  @override
+  String get meshPasteUrl => '貼上頻道網址';
+
+  @override
+  String get meshNoQr => '圖片中找不到 QR code。';
+
+  @override
+  String get meshJoinConfirmTitle => '加入這個頻道？';
+
+  @override
+  String get meshJoinReplace => '取代';
+
+  @override
+  String get meshJoinAdd => '加入為次要頻道';
+
+  @override
+  String meshJoinLoraWarning(String region, String preset) {
+    return '「取代」會把電台 LoRa 設定改成 $region $preset，否則聽不到對方。';
+  }
+
+  @override
+  String get meshWritten => '已寫入電台，電台可能會重新開機並自動重連。';
+
+  @override
+  String get meshShareChannel => '分享頻道';
+
+  @override
+  String get meshShareHint => '網址含頻道金鑰，只給隊友看，避免被拍照。';
+
+  @override
+  String get meshCopy => '複製網址';
+
+  @override
+  String get meshCopied => '已複製';
+
+  @override
+  String get meshSetName => '把電台名稱設成我的呼號';
+
+  @override
+  String meshNodes(int count) {
+    return 'Mesh 節點（$count）';
+  }
+
+  @override
+  String meshHops(int count) {
+    return '$count 跳';
+  }
+
+  @override
+  String meshUndecodable(int count) {
+    return '收到 $count 個無法解讀的 TAK 封包';
+  }
+
+  @override
+  String get errMeshNotReady => '電台尚未連線完成。';
+
+  @override
+  String get errMeshChannelUrlInvalid => '不是有效的 Meshtastic 頻道網址。';
+
+  @override
+  String get errMeshNoFreeChannel => '電台沒有空的頻道位置，請改用「取代」。';
+
+  @override
+  String get errMeshTooLarge => '內容太長，Mesh 單則上限 200 位元組。';
+
+  @override
+  String get errBleOff => '藍牙未開啟。';
+
+  @override
+  String get errBleUnsupported => '此裝置不支援藍牙低功耗（BLE）。';
+
+  @override
+  String get errBlePermissionDenied => '未取得藍牙權限。';
+
+  @override
+  String get errBleConnectFailed => '無法連線到電台，請確認沒有其他 App 正連著它。';
+
+  @override
+  String get errBleConnectionLost => '與電台的連線中斷。';
+
+  @override
+  String get errBleScanFailed => '藍牙搜尋失敗。';
+
+  @override
+  String errMeshGeneric(String code) {
+    return 'Mesh 錯誤：$code';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -828,5 +1003,180 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String errTakGeneric(String code) {
     return 'TAK 錯誤：$code';
+  }
+
+  @override
+  String get meshRadio => 'Meshtastic 電台';
+
+  @override
+  String get meshUnsupported =>
+      '此版本不含 Meshtastic 功能（見 docs/PLATFORM-GAPS.md IOS-08）。';
+
+  @override
+  String get meshScan => '搜尋電台';
+
+  @override
+  String get meshScanning => '正在搜尋 Meshtastic 電台…';
+
+  @override
+  String get meshNoRadios => '尚未找到電台。請打開電台，並先在 Meshtastic App 中斷連線。';
+
+  @override
+  String get meshOneClientHint => '一台電台同時只能連一個藍牙 App，請先在 Meshtastic App 中斷連線。';
+
+  @override
+  String get meshConnect => '連線';
+
+  @override
+  String get meshDisconnect => '中斷連線';
+
+  @override
+  String get meshReconnect => '重新連線';
+
+  @override
+  String get meshStatusIdle => '未連線';
+
+  @override
+  String get meshStatusConnecting => '連線中…';
+
+  @override
+  String get meshStatusHandshaking => '讀取電台設定中…';
+
+  @override
+  String get meshStatusReady => '已連線';
+
+  @override
+  String get meshStatusReconnecting => '連線中斷，重試中…';
+
+  @override
+  String meshFirmware(String version) {
+    return '韌體 $version';
+  }
+
+  @override
+  String meshTakVersion(int version) {
+    return 'TAK 封包：V$version';
+  }
+
+  @override
+  String get meshRegion => 'LoRa 區域';
+
+  @override
+  String get meshRegionUnset => '尚未設定區域：選擇前電台不會發射。';
+
+  @override
+  String get meshRegionHint => '請確認區域與功率符合當地法規。';
+
+  @override
+  String meshPreset(String preset) {
+    return '調變預設值：$preset';
+  }
+
+  @override
+  String meshChannel(String name) {
+    return '頻道：$name';
+  }
+
+  @override
+  String get meshChannelDefault => '（預設）';
+
+  @override
+  String get meshPublicKeyWarning => '此頻道使用公開的預設金鑰：同頻道任何人都看得到你的位置與訊息。';
+
+  @override
+  String get meshJoinChannel => '加入頻道';
+
+  @override
+  String get meshScanQr => '掃描 QR code';
+
+  @override
+  String get meshQrFromImage => '從圖片讀取 QR code';
+
+  @override
+  String get meshPasteUrl => '貼上頻道網址';
+
+  @override
+  String get meshNoQr => '圖片中找不到 QR code。';
+
+  @override
+  String get meshJoinConfirmTitle => '加入這個頻道？';
+
+  @override
+  String get meshJoinReplace => '取代';
+
+  @override
+  String get meshJoinAdd => '加入為次要頻道';
+
+  @override
+  String meshJoinLoraWarning(String region, String preset) {
+    return '「取代」會把電台 LoRa 設定改成 $region $preset，否則聽不到對方。';
+  }
+
+  @override
+  String get meshWritten => '已寫入電台，電台可能會重新開機並自動重連。';
+
+  @override
+  String get meshShareChannel => '分享頻道';
+
+  @override
+  String get meshShareHint => '網址含頻道金鑰，只給隊友看，避免被拍照。';
+
+  @override
+  String get meshCopy => '複製網址';
+
+  @override
+  String get meshCopied => '已複製';
+
+  @override
+  String get meshSetName => '把電台名稱設成我的呼號';
+
+  @override
+  String meshNodes(int count) {
+    return 'Mesh 節點（$count）';
+  }
+
+  @override
+  String meshHops(int count) {
+    return '$count 跳';
+  }
+
+  @override
+  String meshUndecodable(int count) {
+    return '收到 $count 個無法解讀的 TAK 封包';
+  }
+
+  @override
+  String get errMeshNotReady => '電台尚未連線完成。';
+
+  @override
+  String get errMeshChannelUrlInvalid => '不是有效的 Meshtastic 頻道網址。';
+
+  @override
+  String get errMeshNoFreeChannel => '電台沒有空的頻道位置，請改用「取代」。';
+
+  @override
+  String get errMeshTooLarge => '內容太長，Mesh 單則上限 200 位元組。';
+
+  @override
+  String get errBleOff => '藍牙未開啟。';
+
+  @override
+  String get errBleUnsupported => '此裝置不支援藍牙低功耗（BLE）。';
+
+  @override
+  String get errBlePermissionDenied => '未取得藍牙權限。';
+
+  @override
+  String get errBleConnectFailed => '無法連線到電台，請確認沒有其他 App 正連著它。';
+
+  @override
+  String get errBleConnectionLost => '與電台的連線中斷。';
+
+  @override
+  String get errBleScanFailed => '藍牙搜尋失敗。';
+
+  @override
+  String errMeshGeneric(String code) {
+    return 'Mesh 錯誤：$code';
   }
 }

@@ -2,14 +2,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import 'tak_bridge.dart';
-import 'tak_controller.dart';
+import '../chat/chat_hub.dart';
 
 /// 聊天：對話清單（所有聊天室＋私訊對象）。
 class ChatListPage extends StatelessWidget {
   const ChatListPage({super.key, required this.controller});
 
-  final TakController controller;
+  final ChatHub controller;
 
   void _open(BuildContext context, ConversationId id, String title) {
     Navigator.of(context).push(
@@ -77,7 +76,7 @@ class ConversationPage extends StatefulWidget {
     required this.title,
   });
 
-  final TakController controller;
+  final ChatHub controller;
   final ConversationId conversation;
   final String title;
 
@@ -88,7 +87,7 @@ class ConversationPage extends StatefulWidget {
 class _ConversationPageState extends State<ConversationPage> {
   final _text = TextEditingController();
 
-  TakController get _c => widget.controller;
+  ChatHub get _c => widget.controller;
 
   @override
   void initState() {
