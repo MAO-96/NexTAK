@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/mesh/mesh_bridge.dart';
+import 'package:nextak/nav/route_bridge.dart';
 import 'package:nextak/src/rust/api/core.dart';
 import 'package:nextak/src/rust/frb_generated.dart';
 import 'package:nextak/tak/tak_bridge.dart';
@@ -180,5 +181,97 @@ void main() {
       throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
     );
     expect(mesh.close(), isNotNull);
+  }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
+
+  test('路線：匯入 PBF、離線算路、導航進度、線上回應、TAK 與 Mesh 分享', () async {
+    const route = RustRouteBridge();
+    final dir = Directory.systemTemp.createTempSync('nextak-route');
+    final out = '${dir.path}/grid.nxrg';
+    const bounds = BoundsDto(
+      west: 120.999,
+      south: 24.999,
+      east: 121.008,
+      north: 25.008,
+    );
+    expect(route.checkBounds(bounds), isNull);
+    expect(
+      route.checkBounds(
+        const BoundsDto(west: 100, south: 10, east: 110, north: 11),
+      ),
+      'ROUTE_AREA_TOO_LARGE',
+    );
+    final events = await route
+        .importPbf(
+          '../../core/nextak-route/tests/fixtures/grid.osm.pbf',
+          bounds,
+          out,
+        )
+        .toList();
+    expect(events.last.done, isTrue);
+    expect(events.last.info!.nodes, 64);
+    expect((await route.graphInfo(out)).edges, 2 * 2 * 8 * 7);
+
+    final r = await route.computeOffline(
+      out,
+      const GeoPointDto(lat: 25.0, lon: 121.0),
+      const GeoPointDto(lat: 25.004, lon: 121.003),
+      TravelModeDto.drive,
+    );
+    expect(r.online, isFalse);
+    expect(r.maneuvers.first.kind, ManeuverKindDto.depart);
+    expect(r.maneuvers.last.kind, ManeuverKindDto.arrive);
+    expect(r.distanceM, closeTo(4 * 111.2 + 3 * 100.8, 5));
+
+    route.navStart(r, 30, 40);
+    final p = route.navUpdate(r.points[1].lat, r.points[1].lon, 5)!;
+    expect(p.offRoute, isFalse);
+    expect(p.remainingM, lessThan(r.distanceM));
+    expect(route.navUpdate(25.004, 121.003, 5)!.arrived, isTrue);
+    route.navStop();
+    expect(route.navUpdate(25.0, 121.0, 5), isNull);
+    route.releaseGraph(out);
+
+    await expectLater(
+      route.computeOffline(
+        out,
+        const GeoPointDto(lat: 26.0, lon: 122.0),
+        const GeoPointDto(lat: 25.004, lon: 121.003),
+        TravelModeDto.walk,
+      ),
+      throwsA(predicate((e) => routeErrorCode(e!) == 'ROUTE_NO_ROAD_NEAR')),
+    );
+    await expectLater(
+      route.parseOnline('{"code":"NoRoute"}', TravelModeDto.walk),
+      throwsA(predicate((e) => routeErrorCode(e!) == 'ROUTE_ONLINE_NO_ROUTE')),
+    );
+    expect(
+      route.onlineRequestPath(
+        const GeoPointDto(lat: 25, lon: 121.5),
+        const GeoPointDto(lat: 25.1, lon: 121.6),
+      ),
+      startsWith('route/v1/driving/121.500000,25.000000;'),
+    );
+    final simple = route.simplify(r.points, 3);
+    expect(simple.length, lessThanOrEqualTo(3));
+
+    // 沒有 TAK 連線時分享回傳 false；Mesh 未握手時回報錯誤碼。
+    final shared = SharedRouteDto(
+      uid: 'NEXTAK-1.nav.1',
+      name: 'A NAV',
+      ownerUid: 'NEXTAK-1',
+      ownerCallsign: 'A',
+      mode: TravelModeDto.drive,
+      points: simple,
+      timestampMs: 0,
+      staleMs: 1,
+    );
+    const tak = RustTakBridge();
+    expect(tak.sendRoute(shared), isFalse);
+    expect(tak.deleteRoute(shared.uid), isFalse);
+    await expectLater(
+      const RustMeshBridge().routePackets(shared),
+      throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
+    );
+    dir.deleteSync(recursive: true);
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
 }

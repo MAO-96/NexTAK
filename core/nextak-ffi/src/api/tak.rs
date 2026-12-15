@@ -11,6 +11,7 @@ use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
 
 use crate::api::core::PositionDto;
+use crate::api::route::SharedRouteDto;
 use crate::frb_generated::StreamSink;
 
 static CLIENT: Mutex<Option<TakClient>> = Mutex::new(None);
@@ -111,6 +112,8 @@ pub enum TakEventKind {
     UnitRemoved,
     /// `message`。
     Chat,
+    /// `route`：隊友分享的路線（新增或更新）。
+    Route,
 }
 
 /// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
@@ -126,6 +129,7 @@ pub struct TakEventDto {
     pub cot_type: Option<String>,
     pub uid: Option<String>,
     pub message: Option<ChatDto>,
+    pub route: Option<SharedRouteDto>,
 }
 
 impl TakEventDto {
@@ -141,6 +145,7 @@ impl TakEventDto {
             cot_type: None,
             uid: None,
             message: None,
+            route: None,
         }
     }
 }
@@ -178,6 +183,10 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Chat(m) => Self {
                 message: Some(m.into()),
                 ..Self::of(K::Chat)
+            },
+            ClientEvent::Route(r) => Self {
+                route: Some(r.into()),
+                ..Self::of(K::Route)
             },
         }
     }
@@ -291,6 +300,30 @@ pub fn tak_send_chat(message: ChatDto, lat: Option<f64>, lon: Option<f64>) -> bo
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(c) => {
             c.send_chat(message.into(), pos);
+            true
+        }
+        None => false,
+    }
+}
+
+/// 分享（或更新）路線給 TAK Server 上的所有人（斷線時暫存最新一版）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_route(route: SharedRouteDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_route(route.into());
+            true
+        }
+        None => false,
+    }
+}
+
+/// 要求所有用戶端移除路線（抵達後撤除）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_delete_route(uid: String) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.delete_route(uid);
             true
         }
         None => false,

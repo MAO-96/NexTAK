@@ -6,6 +6,7 @@
 //! iOS 建置不含 Meshtastic 協定（PLATFORM-GAPS IOS-08），所有函式回傳 `MESH_UNSUPPORTED_PLATFORM`。
 
 use crate::api::core::PositionDto;
+use crate::api::route::SharedRouteDto;
 use crate::api::tak::ChatDto;
 use crate::mesh_impl as imp;
 
@@ -86,6 +87,10 @@ pub enum MeshEventKind {
     Chat,
     /// 無法解讀的 TAK 封包。
     Undecodable,
+    /// `route`：隊友分享的路線。
+    Route,
+    /// `uid`：單位或路線被刪除。
+    Removed,
 }
 
 /// 事件。依 `kind` 只填對應欄位。
@@ -99,6 +104,8 @@ pub struct MeshEventDto {
     pub message: Option<ChatDto>,
     /// 聊天來自一般 Meshtastic 文字（埠 1），不是 TAK GeoChat。
     pub native_text: bool,
+    pub route: Option<SharedRouteDto>,
+    pub uid: Option<String>,
 }
 
 /// 這個平台的建置是否包含 Meshtastic 功能。
@@ -166,6 +173,16 @@ pub fn mesh_chat_packets(
     lon: Option<f64>,
 ) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::chat_packets(message, lat.zip(lon))
+}
+
+/// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_route_packets(route: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::route_packets(route)
+}
+
+/// 撤除路線 → 要寫入電台的封包（只有 TAK V2）。
+pub fn mesh_delete_route_packets(uid: String) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::delete_route_packets(uid)
 }
 
 /// 解析 Meshtastic 頻道網址或 QR 內容。

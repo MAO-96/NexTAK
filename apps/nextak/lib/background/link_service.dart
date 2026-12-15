@@ -9,7 +9,11 @@ import '../l10n/locale.dart';
 
 /// 要在背景維持的連線。
 class BackgroundLinks {
-  const BackgroundLinks({this.tak = false, this.mesh = false});
+  const BackgroundLinks({
+    this.tak = false,
+    this.mesh = false,
+    this.nav = false,
+  });
 
   /// TAK Server 連線中（含重連中）。
   final bool tak;
@@ -17,14 +21,20 @@ class BackgroundLinks {
   /// Meshtastic 電台連線中（含重連中）。
   final bool mesh;
 
-  bool get any => tak || mesh;
+  /// 導航中（鎖屏時繼續定位與語音提示）。
+  final bool nav;
+
+  bool get any => tak || mesh || nav;
 
   @override
   bool operator ==(Object other) =>
-      other is BackgroundLinks && other.tak == tak && other.mesh == mesh;
+      other is BackgroundLinks &&
+      other.tak == tak &&
+      other.mesh == mesh &&
+      other.nav == nav;
 
   @override
-  int get hashCode => Object.hash(tak, mesh);
+  int get hashCode => Object.hash(tak, mesh, nav);
 }
 
 /// 平台的背景常駐機制。Android 為前景服務（常駐通知）；其他平台見 PLATFORM-GAPS IOS-05、WIN-12。
@@ -50,7 +60,9 @@ class AndroidLinkService implements LinkService {
             ? t.bgNotificationBoth
             : links.tak
             ? t.bgNotificationTak
-            : t.bgNotificationMesh,
+            : links.mesh
+            ? t.bgNotificationMesh
+            : t.bgNotificationNav,
         'channel': t.bgChannelName,
         // 位置回報走 location 類型；電台藍牙連線走 connectedDevice 類型。
         'location': true,

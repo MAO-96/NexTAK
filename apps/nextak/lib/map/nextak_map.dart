@@ -20,6 +20,8 @@ class NexTakMap extends StatefulWidget {
     required this.style,
     required this.onReady,
     this.onUnitTap,
+    this.onLongPress,
+    this.onRouteTap,
   });
 
   /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
@@ -28,6 +30,12 @@ class NexTakMap extends StatefulWidget {
 
   /// 點選地圖上的單位時呼叫（參數為顯示名稱）。
   final ValueChanged<String>? onUnitTap;
+
+  /// 長按地圖（緯度, 經度），例如選導航終點。
+  final void Function(double lat, double lon)? onLongPress;
+
+  /// 點選路線時呼叫（參數為路線 id）。
+  final ValueChanged<String>? onRouteTap;
 
   @override
   State<NexTakMap> createState() => _NexTakMapState();
@@ -54,10 +62,13 @@ class _NexTakMapState extends State<NexTakMap> {
         target: LatLng(MapConfig.initialLat, MapConfig.initialLon),
         zoom: MapConfig.initialZoom,
       ),
+      onMapLongClick: (_, latLng) =>
+          widget.onLongPress?.call(latLng.latitude, latLng.longitude),
       onMapCreated: (c) {
         final ctrl = _MapLibreController(
           c,
           (label) => widget.onUnitTap?.call(label),
+          (id) => widget.onRouteTap?.call(id),
         );
         _controller = ctrl;
         widget.onReady(ctrl);
@@ -67,7 +78,27 @@ class _NexTakMapState extends State<NexTakMap> {
 }
 
 /// 地圖上的單位種類。
-enum MapUnitKind { self, contact, marker }
+enum MapUnitKind { self, contact, marker, destination }
+
+/// 地圖上的路線種類。
+enum MapRouteKind {
+  /// 自己正在導航或預覽的路線。
+  own,
+
+  /// 隊友分享的路線。
+  team,
+}
+
+/// 要畫在地圖上的路線（與地圖引擎無關）。
+class MapRoute {
+  const MapRoute({required this.id, required this.points, required this.kind});
+
+  final String id;
+
+  /// (緯度, 經度)
+  final List<(double, double)> points;
+  final MapRouteKind kind;
+}
 
 /// 要畫在地圖上的單位（與地圖引擎無關）。
 class MapUnit {
@@ -96,18 +127,31 @@ abstract class NexTakMapController {
 
   /// 目前畫面範圍（離線下載「目前畫面區域」用）。
   Future<GeoBounds> visibleBounds();
+
+  /// 以 [routes] 取代目前畫面上的所有路線。
+  Future<void> setRoutes(List<MapRoute> routes);
+
+  /// 移動視角（導航跟隨用）。
+  Future<void> moveTo(double lat, double lon, {double? zoom});
 }
 
 class _MapLibreController implements NexTakMapController {
-  _MapLibreController(this._c, this._onTap) {
+  _MapLibreController(this._c, this._onTap, this._onRouteTap) {
     _c.onCircleTapped.add((circle) {
       final label = _labels[circle.id];
       if (label != null) _onTap(label);
+    });
+    _c.onLineTapped.add((line) {
+      final id = _lineIds[line.id];
+      if (id != null) _onRouteTap(id);
     });
   }
 
   final MapLibreMapController _c;
   final ValueChanged<String> _onTap;
+  final ValueChanged<String> _onRouteTap;
+  final Map<String, Line> _lines = {};
+  final Map<String, String> _lineIds = {};
   final Map<String, Circle> _units = {};
   final Map<String, String> _labels = {};
   Future<void> _pending = Future.value();
@@ -116,6 +160,7 @@ class _MapLibreController implements NexTakMapController {
     MapUnitKind.self => '#2979FF',
     MapUnitKind.contact => '#00BCD4',
     MapUnitKind.marker => '#FFC107',
+    MapUnitKind.destination => '#E53935',
   };
 
   @override
@@ -152,6 +197,49 @@ class _MapLibreController implements NexTakMapController {
       }
     }
   }
+
+  @override
+  Future<void> setRoutes(List<MapRoute> routes) {
+    return _pending = _pending
+        .then((_) => _applyRoutes(routes))
+        .catchError((_) {});
+  }
+
+  Future<void> _applyRoutes(List<MapRoute> routes) async {
+    final wanted = {for (final r in routes) r.id: r};
+    for (final id in _lines.keys.toList()) {
+      if (!wanted.containsKey(id)) {
+        final l = _lines.remove(id)!;
+        _lineIds.remove(l.id);
+        await _c.removeLine(l);
+      }
+    }
+    for (final r in routes) {
+      if (r.points.length < 2) continue;
+      final opts = LineOptions(
+        geometry: [for (final (lat, lon) in r.points) LatLng(lat, lon)],
+        lineColor: r.kind == MapRouteKind.own ? '#2979FF' : '#AB47BC',
+        lineWidth: r.kind == MapRouteKind.own ? 6 : 4,
+        lineOpacity: 0.85,
+      );
+      final existing = _lines[r.id];
+      if (existing == null) {
+        final l = await _c.addLine(opts);
+        _lines[r.id] = l;
+        _lineIds[l.id] = r.id;
+      } else {
+        await _c.updateLine(existing, opts);
+      }
+    }
+  }
+
+  @override
+  Future<void> moveTo(double lat, double lon, {double? zoom}) =>
+      _c.animateCamera(
+        zoom == null
+            ? CameraUpdate.newLatLng(LatLng(lat, lon))
+            : CameraUpdate.newLatLngZoom(LatLng(lat, lon), zoom),
+      );
 
   Future<void> setStyle(String style) => _c.setStyle(style);
 

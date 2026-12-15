@@ -18,6 +18,7 @@ nextak-model = { path = "../nextak-model" }
 nextak-tak = { path = "../nextak-tak" }
 nextak-mapdata = { path = "../nextak-mapdata" }
 nextak-net = { path = "../nextak-net" }
+nextak-route = { path = "../nextak-route" }
 
 # Meshtastic 協定含第三方 GPL 元件，不進入 iOS 建置（AGENTS.md §4、PLATFORM-GAPS IOS-08）。
 [target.'cfg(not(target_os = "ios"))'.dependencies]

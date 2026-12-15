@@ -9,13 +9,14 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
-use nextak_model::{ChatMessage, PositionReport, UnitKind};
+use nextak_model::{ChatMessage, PositionReport, SharedRoute, UnitKind};
 use nextak_net::{ByteStream, Endpoint};
 
 use crate::chat::{chat_to_cot, cot_to_chat};
 use crate::cot::{detail_attr, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::framer::EventFramer;
 use crate::mapping::{cot_to_position, position_to_cot_with, track_between, Track};
+use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
 
 /// 斷線期間最多排隊的聊天數。
 pub const MAX_QUEUED_CHATS: usize = 100;
@@ -55,13 +56,19 @@ pub enum ClientEvent {
     },
     ServerVersion(String),
     Unit(UnitUpdate),
+    /// 單位、標記或路線被刪除（uid）。
     UnitRemoved(String),
     Chat(ChatMessage),
+    /// 隊友分享的路線（新增或更新）。
+    Route(SharedRoute),
 }
 
 enum Command {
     Position(PositionReport),
     Chat(ChatMessage, Option<(f64, f64)>),
+    Route(SharedRoute),
+    /// 刪除（target uid, target CoT type）。
+    Delete(String, String),
     Stop,
 }
 
@@ -98,6 +105,16 @@ impl TakClient {
         let _ = self.tx.send(Command::Chat(msg, position));
     }
 
+    /// 分享（或更新）路線。斷線期間只保留每條路線的最新一版。
+    pub fn send_route(&self, r: SharedRoute) {
+        let _ = self.tx.send(Command::Route(r));
+    }
+
+    /// 要求所有用戶端移除路線（例如抵達後撤除）。
+    pub fn delete_route(&self, uid: String) {
+        let _ = self.tx.send(Command::Delete(uid, ROUTE_TYPE.into()));
+    }
+
     /// 停止並等待背景執行緒結束。
     pub fn stop(mut self) {
         self.shutdown();
@@ -125,6 +142,9 @@ struct Session<F> {
     /// 上一筆送出的位置與推算的移動方向。
     last_sent: Option<(PositionReport, Option<Track>)>,
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
+    /// 待送出的路線（每個 uid 只留最新一版）。
+    pending_routes: Vec<SharedRoute>,
+    pending_deletes: Vec<(String, String)>,
     stopped: bool,
 }
 
@@ -142,6 +162,8 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             last_position: None,
             last_sent: None,
             pending_chats: Vec::new(),
+            pending_routes: Vec::new(),
+            pending_deletes: Vec::new(),
             stopped: false,
         }
     }
@@ -221,6 +243,17 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 }
                 self.pending_chats.push((m, pos));
             }
+            Command::Route(r) => {
+                self.pending_routes.retain(|x| x.uid != r.uid);
+                self.pending_deletes.retain(|(u, _)| *u != r.uid);
+                self.pending_routes.push(r);
+            }
+            Command::Delete(uid, ty) => {
+                self.pending_routes.retain(|x| x.uid != uid);
+                if !self.pending_deletes.iter().any(|(u, _)| *u == uid) {
+                    self.pending_deletes.push((uid, ty));
+                }
+            }
             Command::Stop => {
                 self.stopped = true;
                 return false;
@@ -267,6 +300,15 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 if let Ok(e) = chat_to_cot(&m, pos) {
                     out.push(e.to_xml());
                 }
+            }
+            for r in self.pending_routes.drain(..) {
+                if let Ok(e) = route_to_cot(&r) {
+                    out.push(e.to_xml());
+                }
+            }
+            let now_ms = Utc::now().timestamp_millis();
+            for (uid, ty) in self.pending_deletes.drain(..) {
+                out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms).to_xml());
             }
             if out.is_empty() && last_write.elapsed() >= PING_INTERVAL {
                 out.push(ping(&self.config.uid).to_xml());
@@ -326,6 +368,12 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
     if t == "t-x-d-d" {
         return detail_attr(&e.detail_xml, b"link", b"uid")
             .map(|u| vec![ClientEvent::UnitRemoved(u)])
+            .unwrap_or_default();
+    }
+    if t == ROUTE_TYPE {
+        return cot_to_route(e)
+            .filter(|r| r.owner_uid != own_uid)
+            .map(|r| vec![ClientEvent::Route(r)])
             .unwrap_or_default();
     }
     if t.starts_with("a-") && e.uid != own_uid {
@@ -405,6 +453,41 @@ mod tests {
         );
         // 自己的位置被伺服器回送時忽略。
         assert!(interpret(&parse(ATAK_PLI), "ANDROID-1").is_empty());
+    }
+
+    fn shared_route(owner: &str, now: i64) -> SharedRoute {
+        SharedRoute {
+            uid: format!("{owner}.nav.1"),
+            name: "ALPHA NAV".into(),
+            owner_uid: owner.into(),
+            owner_callsign: "ALPHA".into(),
+            mode: nextak_model::TravelMode::Walk,
+            points: vec![(24.0, 120.0), (24.001, 120.001)],
+            eta_ms: Some(now + 60_000),
+            remaining_m: Some(150.0),
+            timestamp_ms: now,
+            stale_ms: now + 600_000,
+        }
+    }
+
+    #[test]
+    fn interprets_routes_and_ignores_own() {
+        let now = 1_767_225_600_000;
+        let xml = route_to_cot(&shared_route("ANDROID-2", now))
+            .unwrap()
+            .to_xml();
+        match &interpret(&parse(&xml), "ME")[..] {
+            [ClientEvent::Route(r)] => assert_eq!(r.owner_callsign, "ALPHA"),
+            other => panic!("{other:?}"),
+        }
+        // 伺服器回送自己分享的路線時忽略。
+        assert!(interpret(&parse(&xml), "ANDROID-2").is_empty());
+        // 刪除路線。
+        let del = delete_cot("ANDROID-2", "ANDROID-2.nav.1", ROUTE_TYPE, now).to_xml();
+        assert_eq!(
+            interpret(&parse(&del), "ME"),
+            vec![ClientEvent::UnitRemoved("ANDROID-2.nav.1".into())]
+        );
     }
 
     fn me(now: i64) -> PositionReport {
@@ -497,6 +580,23 @@ mod tests {
         });
         assert!(got.contains("callsign=\"ALPHA\""));
         assert!(got.contains("<marti><dest callsign=\"BRAVO\"/></marti>"));
+
+        // 分享路線後撤除：送出 b-m-r，之後送 t-x-d-d。
+        let mut read_until = |needle: &str| {
+            let mut received = Vec::new();
+            wait_for(|| {
+                let mut buf = [0u8; 4096];
+                if let Ok(n) = sock.read(&mut buf) {
+                    received.extend_from_slice(&buf[..n]);
+                }
+                let s = String::from_utf8_lossy(&received).into_owned();
+                s.contains(needle).then_some(s)
+            })
+        };
+        client.send_route(shared_route("NEXTAK-TEST", now));
+        assert!(read_until("b-m-r").contains("method=\"Walking\""));
+        client.delete_route("NEXTAK-TEST.nav.1".into());
+        assert!(read_until("t-x-d-d").contains("<link uid=\"NEXTAK-TEST.nav.1\""));
 
         wait_for(|| {
             let ev = events.lock().unwrap();

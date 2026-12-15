@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../src/rust/api/core.dart' show PositionDto;
+import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/tak.dart' as rust;
 
 export '../src/rust/api/core.dart' show PositionDto;
@@ -22,6 +23,12 @@ abstract class TakBridge {
   Future<void> disconnect();
   bool sendPosition(PositionDto position);
   bool sendChat(rust.ChatDto message, {double? lat, double? lon});
+
+  /// 分享（或更新）路線；沒有連線設定時回傳 false。
+  bool sendRoute(SharedRouteDto route);
+
+  /// 要求所有用戶端移除路線。
+  bool deleteRoute(String uid);
 }
 
 /// 透過 flutter_rust_bridge 呼叫 core/nextak-ffi。
@@ -54,6 +61,12 @@ class RustTakBridge implements TakBridge {
   @override
   bool sendChat(rust.ChatDto message, {double? lat, double? lon}) =>
       rust.takSendChat(message: message, lat: lat, lon: lon);
+
+  @override
+  bool sendRoute(SharedRouteDto route) => rust.takSendRoute(route: route);
+
+  @override
+  bool deleteRoute(String uid) => rust.takDeleteRoute(uid: uid);
 }
 
 /// 從例外訊息取出穩定錯誤碼（`TAK_*`、`TLS_*`、`NET_*`）。

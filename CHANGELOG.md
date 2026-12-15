@@ -5,6 +5,11 @@
 ## [Unreleased]
 
 ### Added
+- 導航與分享行程（ADR-023）：
+  - 新 Rust crate `core/nextak-route`：OSM PBF 轉成離線路網檔、開車與步行最快路線、逐步指示（轉彎、圓環、匝道、岔路）、導航追蹤（抵達、偏航）、線上路線回應解析、路線簡化、下載區域挑選；錯誤只回傳錯誤碼。
+  - App：地圖長按選目的地→開車或步行路線預覽→導航（下一個動作、剩餘距離與時間、預計抵達、語音提示、偏航自動重算）；導航設定（交通方式、抵達半徑 20／50／100／200 m、抵達自動移除、分享給隊友、語音、只用離線路線）；離線道路資料（下載目前畫面範圍或匯入 `.osm.pbf`）。沒有離線資料時用 FOSSGIS 公益路線服務。介面字串中英兩版。
+  - 分享：路線以 CoT `b-m-r` 經 TAK Server（每 30 秒更新）與 Mesh V2（每 5 分鐘更新）送給隊友，含 ETA 與剩餘距離；隊友的路線顯示在地圖上；抵達時自動刪除。
+  - 新增相依：osmpbf、serde_json、flutter_tts；SETUP §1、§4、§6.1、§7；PLATFORM-GAPS IOS-14、WIN-13；ARCHITECTURE §4.10；ROADMAP 1.3；TEST-PLAN AC-29；TAK-COMPATIBILITY #35、#36。Android 實機尚未驗證。
 - Android 背景連線（ADR-022）：TAK Server 或 Meshtastic 電台連線時啟動前景服務（常駐通知），App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。新增權限 `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`。SETUP §4.2、§5.1、§5.5；PLATFORM-GAPS IOS-05、WIN-12；ROADMAP 0.4、0.6.2。Android 實機尚未驗證。
 - 經 TAK Server 送出的自己位置帶齊使用者欄位（`__group` Cyan／Team Member、`takv`、`uid Droid`、`precisionlocation`、`track` 方向與速度），讓 ATAK 把 NexTAK 列為使用者與聯絡人，而不是一般移動標記（TAK-COMPATIBILITY #34，待實機確認）。
 - App 連線 Meshtastic 電台並與 ATAK 互通（ROADMAP 0.6 第一版，ADR-013）：

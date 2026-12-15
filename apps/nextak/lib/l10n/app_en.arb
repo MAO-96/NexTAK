@@ -396,5 +396,219 @@
         "type": "String"
       }
     }
+  },
+  "navigation": "Navigation",
+  "navHere": "Navigate here",
+  "navModeDrive": "Drive",
+  "navModeWalk": "Walk",
+  "navPlanning": "Finding a route…",
+  "navStart": "Start",
+  "navStop": "End",
+  "navClose": "Close",
+  "navArrivedTitle": "You have arrived",
+  "navSummary": "{distance} · {duration}",
+  "@navSummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "navEta": "ETA {time}",
+  "@navEta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "navSourceOffline": "Offline road data",
+  "navSourceOnline": "Online route · © OpenStreetMap contributors · FOSSGIS routing service",
+  "navSharing": "Shared with team",
+  "navShareToggle": "Share route and ETA with team",
+  "navShareHint": "Sent over TAK Server and Mesh; ATAK users see it as a route.",
+  "navAutoRemove": "Remove from team maps on arrival or when ended",
+  "navArriveRadius": "Arrival distance",
+  "navVoice": "Voice guidance",
+  "navOfflineOnly": "Offline routing only",
+  "navOfflineOnlyHint": "Never use the online routing service, even when no offline road data covers the route.",
+  "navLongPressHint": "Long-press the map to pick a destination.",
+  "navRerouted": "Rerouting",
+  "navArrived": "You have arrived",
+  "navActionDepart": "head out",
+  "navActionArrive": "arrive at destination",
+  "navActionRoundabout": "at the roundabout, take exit {exit}",
+  "@navActionRoundabout": {
+    "placeholders": {
+      "exit": {
+        "type": "int"
+      }
+    }
+  },
+  "navActionRampOn": "take the ramp",
+  "navActionRampOff": "take the exit",
+  "navActionMerge": "merge",
+  "navActionKeepLeft": "keep left",
+  "navActionKeepRight": "keep right",
+  "navActionContinue": "continue straight",
+  "navActionSlightLeft": "bear left",
+  "navActionLeft": "turn left",
+  "navActionSharpLeft": "turn sharp left",
+  "navActionSlightRight": "bear right",
+  "navActionRight": "turn right",
+  "navActionSharpRight": "turn sharp right",
+  "navActionUTurn": "make a U-turn",
+  "navOnto": "{action} onto {road}",
+  "@navOnto": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "road": {
+        "type": "String"
+      }
+    }
+  },
+  "navInDistance": "in {distance}, {instruction}",
+  "@navInDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "instruction": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceMeters": "{meters} m",
+  "@distanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "teamRouteInfo": "{name}: ETA {time}, {distance} left",
+  "@teamRouteInfo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRouteNoProgress": "{name} (route)",
+  "@teamRouteNoProgress": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routingData": "Offline road data",
+  "routingDataHint": "Road data on the phone lets you plan drive and walk routes without internet.",
+  "routingDownloadView": "Download roads for current map view",
+  "routingImportPbf": "Import .osm.pbf file",
+  "routingImportPbfHint": "For fully offline use: a PBF file you already have is cut to the current map view.",
+  "routingAreaName": "Area name",
+  "routingDefaultName": "Roads {date}",
+  "@routingDefaultName": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routingPhaseIndex": "Finding download region…",
+  "routingPhaseDownload": "Downloading {source} road data…",
+  "@routingPhaseDownload": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "routingPhaseWays": "Reading roads…",
+  "routingPhaseNodes": "Reading coordinates…",
+  "routingPhaseBuild": "Building route data…",
+  "routingAreaInfo": "{size} · {source}",
+  "@routingAreaInfo": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "routingNoAreas": "No offline road data yet.",
+  "routingDownloadNote": "Road data © OpenStreetMap contributors (ODbL), from Geofabrik. The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view's roads and deletes the rest. Use Wi-Fi.",
+  "routingDeleteConfirm": "Delete road data \"{name}\"?",
+  "@routingDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bgNotificationNav": "Navigating: following your route.",
+  "errRouteNoLocation": "Your location is not available. Turn on location and try again.",
+  "errRouteNoData": "No offline road data covers this route. Download road data or turn off \"Offline routing only\".",
+  "errRouteNoRoadNear": "No road near the start or destination.",
+  "errRouteNotFound": "No route found between these points.",
+  "errRouteOnlineFailed": "Cannot reach the online routing service.",
+  "errRouteOnlineNoRoute": "The online routing service found no route.",
+  "errRouteOnlineInvalid": "The online routing service returned invalid data.",
+  "errRouteAreaTooLarge": "Area too large (at most 3° × 3°). Zoom in and try again.",
+  "errRouteEmptyArea": "No roads in this area.",
+  "errRouteNoRegion": "No downloadable region covers this area.",
+  "errRouteDownloadFailed": "Download failed. Check the connection and try again.",
+  "errRouteCancelled": "Cancelled.",
+  "errRoutePbfInvalid": "Not a valid .osm.pbf file.",
+  "errRouteDataInvalid": "The road data file is damaged. Delete it and download again.",
+  "errRouteIo": "Cannot read or write road data on this device.",
+  "errRouteGeneric": "Routing error ({code})",
+  "@errRouteGeneric": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

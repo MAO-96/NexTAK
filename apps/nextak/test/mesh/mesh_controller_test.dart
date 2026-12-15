@@ -9,6 +9,7 @@ import 'package:nextak/mesh/mesh_controller.dart';
 import 'package:nextak/mesh/mesh_link.dart';
 import 'package:nextak/mesh/mesh_settings.dart';
 import 'package:nextak/src/rust/api/core.dart' show PositionDto;
+import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
 import 'package:nextak/tak/location_source.dart';
 
 import '../tak/fake_tak.dart' show FakeLocation;
@@ -152,6 +153,25 @@ class FakeMeshBridge implements MeshBridge {
   String? channelUrl() => 'https://meshtastic.org/e/#x';
   @override
   List<String> regions() => const ['TW', 'US'];
+
+  final sharedRoutes = <SharedRouteDto>[];
+  final deletedRoutes = <String>[];
+
+  @override
+  Future<List<Uint8List>> routePackets(SharedRouteDto route) async {
+    sharedRoutes.add(route);
+    return [
+      Uint8List.fromList([0xA0]),
+    ];
+  }
+
+  @override
+  Future<List<Uint8List>> deleteRoutePackets(String uid) async {
+    deletedRoutes.add(uid);
+    return [
+      Uint8List.fromList([0xA1]),
+    ];
+  }
 }
 
 MeshEventDto _ev(

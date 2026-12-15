@@ -66,6 +66,100 @@ pub enum UnitKind {
     Marker,
 }
 
+/// 移動方式（導航與分享路線用）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TravelMode {
+    /// 開車。
+    Drive,
+    /// 步行。
+    Walk,
+}
+
+/// 分享給隊友的導航路線與即時進度。
+///
+/// 路線由導航中的成員送出，抵達終點後可自動撤除（傳送刪除）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct SharedRoute {
+    /// 路線識別碼（跨裝置唯一）。
+    pub uid: String,
+    /// 路線名稱（顯示用）。
+    pub name: String,
+    /// 送出者 uid；未知為空字串。
+    pub owner_uid: String,
+    /// 送出者呼號；未知為空字串。
+    pub owner_callsign: String,
+    pub mode: TravelMode,
+    /// 路線點（緯度, 經度），第一點為起點、最後一點為終點。
+    pub points: Vec<(f64, f64)>,
+    /// 預計抵達時間，Unix 毫秒（UTC）；未知為 None。
+    pub eta_ms: Option<i64>,
+    /// 剩餘距離，公尺；未知為 None。
+    pub remaining_m: Option<f64>,
+    /// 送出時間，Unix 毫秒（UTC）。
+    pub timestamp_ms: i64,
+    /// 有效期限，Unix 毫秒（UTC）。
+    pub stale_ms: i64,
+}
+
+impl SharedRoute {
+    /// 終點。
+    pub fn destination(&self) -> Option<(f64, f64)> {
+        self.points.last().copied()
+    }
+}
+
+/// 分享路線的進度說明文字（固定英文，對方 App 不論語系都看得懂，ADR-017）：
+/// `ETA 13:42Z, 3.2 km left`。時間為 UTC 時:分。
+pub fn route_progress_remarks(eta_ms: Option<i64>, remaining_m: Option<f64>) -> String {
+    let mut parts = Vec::new();
+    if let Some(eta) = eta_ms {
+        let mins = eta.div_euclid(60_000);
+        let hh = (mins.div_euclid(60)).rem_euclid(24);
+        let mm = mins.rem_euclid(60);
+        parts.push(format!("ETA {hh:02}:{mm:02}Z"));
+    }
+    if let Some(m) = remaining_m.filter(|m| m.is_finite() && *m >= 0.0) {
+        parts.push(if m >= 1000.0 {
+            format!("{:.1} km left", m / 1000.0)
+        } else {
+            format!("{} m left", m.round() as i64)
+        });
+    }
+    parts.join(", ")
+}
+
+/// 解析 [`route_progress_remarks`] 產生的文字。`now_ms` 用來決定 ETA 的日期
+///（取最接近 `now_ms` 的那一天，前後 12 小時內）。
+pub fn parse_route_progress_remarks(text: &str, now_ms: i64) -> (Option<i64>, Option<f64>) {
+    let mut eta = None;
+    let mut remaining = None;
+    for part in text.split(',') {
+        let p = part.trim();
+        if let Some(t) = p.strip_prefix("ETA ").and_then(|t| t.strip_suffix('Z')) {
+            let mut it = t.split(':');
+            if let (Some(Ok(h)), Some(Ok(m))) = (
+                it.next().map(str::parse::<i64>),
+                it.next().map(str::parse::<i64>),
+            ) {
+                if (0..24).contains(&h) && (0..60).contains(&m) {
+                    let day = 86_400_000;
+                    let base = now_ms.div_euclid(day) * day + (h * 60 + m) * 60_000;
+                    let best = [base - day, base, base + day]
+                        .into_iter()
+                        .min_by_key(|c| (c - now_ms).abs())
+                        .unwrap();
+                    eta = Some(best);
+                }
+            }
+        } else if let Some(v) = p.strip_suffix(" km left") {
+            remaining = v.trim().parse::<f64>().ok().map(|k| k * 1000.0);
+        } else if let Some(v) = p.strip_suffix(" m left") {
+            remaining = v.trim().parse::<f64>().ok();
+        }
+    }
+    (eta, remaining)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -101,5 +195,22 @@ mod tests {
             ..sample()
         }
         .is_valid());
+    }
+
+    #[test]
+    fn route_progress_text_roundtrip() {
+        // 2026-01-01T13:42:00Z
+        let eta = 1_767_274_920_000;
+        let t = route_progress_remarks(Some(eta), Some(3240.0));
+        assert_eq!(t, "ETA 13:42Z, 3.2 km left");
+        let (e, r) = parse_route_progress_remarks(&t, eta - 20 * 60_000);
+        assert_eq!(e, Some(eta));
+        assert_eq!(r, Some(3200.0));
+        // 跨午夜：現在 23:50，ETA 00:10 是隔天。
+        let now = 1_767_311_400_000; // 2026-01-01T23:50:00Z
+        let (e, _) = parse_route_progress_remarks("ETA 00:10Z", now);
+        assert_eq!(e, Some(now + 20 * 60_000));
+        assert_eq!(route_progress_remarks(None, Some(80.4)), "80 m left");
+        assert_eq!(parse_route_progress_remarks("hello", now), (None, None));
     }
 }

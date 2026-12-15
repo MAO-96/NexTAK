@@ -1169,6 +1169,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mesh error: {code}'**
   String errMeshGeneric(String code);
+
+  /// No description provided for @navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get navigation;
+
+  /// No description provided for @navHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate here'**
+  String get navHere;
+
+  /// No description provided for @navModeDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive'**
+  String get navModeDrive;
+
+  /// No description provided for @navModeWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get navModeWalk;
+
+  /// No description provided for @navPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding a route…'**
+  String get navPlanning;
+
+  /// No description provided for @navStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get navStart;
+
+  /// No description provided for @navStop.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get navStop;
+
+  /// No description provided for @navClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get navClose;
+
+  /// No description provided for @navArrivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have arrived'**
+  String get navArrivedTitle;
+
+  /// No description provided for @navSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {duration}'**
+  String navSummary(String distance, String duration);
+
+  /// No description provided for @navEta.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA {time}'**
+  String navEta(String time);
+
+  /// No description provided for @navSourceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline road data'**
+  String get navSourceOffline;
+
+  /// No description provided for @navSourceOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online route · © OpenStreetMap contributors · FOSSGIS routing service'**
+  String get navSourceOnline;
+
+  /// No description provided for @navSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with team'**
+  String get navSharing;
+
+  /// No description provided for @navShareToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share route and ETA with team'**
+  String get navShareToggle;
+
+  /// No description provided for @navShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent over TAK Server and Mesh; ATAK users see it as a route.'**
+  String get navShareHint;
+
+  /// No description provided for @navAutoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from team maps on arrival or when ended'**
+  String get navAutoRemove;
+
+  /// No description provided for @navArriveRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival distance'**
+  String get navArriveRadius;
+
+  /// No description provided for @navVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice guidance'**
+  String get navVoice;
+
+  /// No description provided for @navOfflineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline routing only'**
+  String get navOfflineOnly;
+
+  /// No description provided for @navOfflineOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Never use the online routing service, even when no offline road data covers the route.'**
+  String get navOfflineOnlyHint;
+
+  /// No description provided for @navLongPressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the map to pick a destination.'**
+  String get navLongPressHint;
+
+  /// No description provided for @navRerouted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rerouting'**
+  String get navRerouted;
+
+  /// No description provided for @navArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'You have arrived'**
+  String get navArrived;
+
+  /// No description provided for @navActionDepart.
+  ///
+  /// In en, this message translates to:
+  /// **'head out'**
+  String get navActionDepart;
+
+  /// No description provided for @navActionArrive.
+  ///
+  /// In en, this message translates to:
+  /// **'arrive at destination'**
+  String get navActionArrive;
+
+  /// No description provided for @navActionRoundabout.
+  ///
+  /// In en, this message translates to:
+  /// **'at the roundabout, take exit {exit}'**
+  String navActionRoundabout(int exit);
+
+  /// No description provided for @navActionRampOn.
+  ///
+  /// In en, this message translates to:
+  /// **'take the ramp'**
+  String get navActionRampOn;
+
+  /// No description provided for @navActionRampOff.
+  ///
+  /// In en, this message translates to:
+  /// **'take the exit'**
+  String get navActionRampOff;
+
+  /// No description provided for @navActionMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'merge'**
+  String get navActionMerge;
+
+  /// No description provided for @navActionKeepLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'keep left'**
+  String get navActionKeepLeft;
+
+  /// No description provided for @navActionKeepRight.
+  ///
+  /// In en, this message translates to:
+  /// **'keep right'**
+  String get navActionKeepRight;
+
+  /// No description provided for @navActionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'continue straight'**
+  String get navActionContinue;
+
+  /// No description provided for @navActionSlightLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'bear left'**
+  String get navActionSlightLeft;
+
+  /// No description provided for @navActionLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'turn left'**
+  String get navActionLeft;
+
+  /// No description provided for @navActionSharpLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'turn sharp left'**
+  String get navActionSharpLeft;
+
+  /// No description provided for @navActionSlightRight.
+  ///
+  /// In en, this message translates to:
+  /// **'bear right'**
+  String get navActionSlightRight;
+
+  /// No description provided for @navActionRight.
+  ///
+  /// In en, this message translates to:
+  /// **'turn right'**
+  String get navActionRight;
+
+  /// No description provided for @navActionSharpRight.
+  ///
+  /// In en, this message translates to:
+  /// **'turn sharp right'**
+  String get navActionSharpRight;
+
+  /// No description provided for @navActionUTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'make a U-turn'**
+  String get navActionUTurn;
+
+  /// No description provided for @navOnto.
+  ///
+  /// In en, this message translates to:
+  /// **'{action} onto {road}'**
+  String navOnto(String action, String road);
+
+  /// No description provided for @navInDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'in {distance}, {instruction}'**
+  String navInDistance(String distance, String instruction);
+
+  /// No description provided for @distanceMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'{meters} m'**
+  String distanceMeters(int meters);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(String km);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @teamRouteInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: ETA {time}, {distance} left'**
+  String teamRouteInfo(String name, String time, String distance);
+
+  /// No description provided for @teamRouteNoProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (route)'**
+  String teamRouteNoProgress(String name);
+
+  /// No description provided for @routingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline road data'**
+  String get routingData;
+
+  /// No description provided for @routingDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Road data on the phone lets you plan drive and walk routes without internet.'**
+  String get routingDataHint;
+
+  /// No description provided for @routingDownloadView.
+  ///
+  /// In en, this message translates to:
+  /// **'Download roads for current map view'**
+  String get routingDownloadView;
+
+  /// No description provided for @routingImportPbf.
+  ///
+  /// In en, this message translates to:
+  /// **'Import .osm.pbf file'**
+  String get routingImportPbf;
+
+  /// No description provided for @routingImportPbfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For fully offline use: a PBF file you already have is cut to the current map view.'**
+  String get routingImportPbfHint;
+
+  /// No description provided for @routingAreaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Area name'**
+  String get routingAreaName;
+
+  /// No description provided for @routingDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Roads {date}'**
+  String routingDefaultName(String date);
+
+  /// No description provided for @routingPhaseIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding download region…'**
+  String get routingPhaseIndex;
+
+  /// No description provided for @routingPhaseDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {source} road data…'**
+  String routingPhaseDownload(String source);
+
+  /// No description provided for @routingPhaseWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading roads…'**
+  String get routingPhaseWays;
+
+  /// No description provided for @routingPhaseNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading coordinates…'**
+  String get routingPhaseNodes;
+
+  /// No description provided for @routingPhaseBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Building route data…'**
+  String get routingPhaseBuild;
+
+  /// No description provided for @routingAreaInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} · {source}'**
+  String routingAreaInfo(String size, String source);
+
+  /// No description provided for @routingNoAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'No offline road data yet.'**
+  String get routingNoAreas;
+
+  /// No description provided for @routingDownloadNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Road data © OpenStreetMap contributors (ODbL), from Geofabrik. The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view\'s roads and deletes the rest. Use Wi-Fi.'**
+  String get routingDownloadNote;
+
+  /// No description provided for @routingDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete road data \"{name}\"?'**
+  String routingDeleteConfirm(String name);
+
+  /// No description provided for @bgNotificationNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigating: following your route.'**
+  String get bgNotificationNav;
+
+  /// No description provided for @errRouteNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is not available. Turn on location and try again.'**
+  String get errRouteNoLocation;
+
+  /// No description provided for @errRouteNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No offline road data covers this route. Download road data or turn off \"Offline routing only\".'**
+  String get errRouteNoData;
+
+  /// No description provided for @errRouteNoRoadNear.
+  ///
+  /// In en, this message translates to:
+  /// **'No road near the start or destination.'**
+  String get errRouteNoRoadNear;
+
+  /// No description provided for @errRouteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No route found between these points.'**
+  String get errRouteNotFound;
+
+  /// No description provided for @errRouteOnlineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the online routing service.'**
+  String get errRouteOnlineFailed;
+
+  /// No description provided for @errRouteOnlineNoRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'The online routing service found no route.'**
+  String get errRouteOnlineNoRoute;
+
+  /// No description provided for @errRouteOnlineInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The online routing service returned invalid data.'**
+  String get errRouteOnlineInvalid;
+
+  /// No description provided for @errRouteAreaTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Area too large (at most 3° × 3°). Zoom in and try again.'**
+  String get errRouteAreaTooLarge;
+
+  /// No description provided for @errRouteEmptyArea.
+  ///
+  /// In en, this message translates to:
+  /// **'No roads in this area.'**
+  String get errRouteEmptyArea;
+
+  /// No description provided for @errRouteNoRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloadable region covers this area.'**
+  String get errRouteNoRegion;
+
+  /// No description provided for @errRouteDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check the connection and try again.'**
+  String get errRouteDownloadFailed;
+
+  /// No description provided for @errRouteCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled.'**
+  String get errRouteCancelled;
+
+  /// No description provided for @errRoutePbfInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid .osm.pbf file.'**
+  String get errRoutePbfInvalid;
+
+  /// No description provided for @errRouteDataInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The road data file is damaged. Delete it and download again.'**
+  String get errRouteDataInvalid;
+
+  /// No description provided for @errRouteIo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read or write road data on this device.'**
+  String get errRouteIo;
+
+  /// No description provided for @errRouteGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing error ({code})'**
+  String errRouteGeneric(String code);
 }
 
 class _AppLocalizationsDelegate

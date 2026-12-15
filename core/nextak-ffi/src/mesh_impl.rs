@@ -18,6 +18,7 @@ mod real {
 
     use crate::api::core::PositionDto;
     use crate::api::mesh::*;
+    use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
 
     pub const SUPPORTED: bool = true;
@@ -94,6 +95,8 @@ mod real {
             cot_type: None,
             message: None,
             native_text: false,
+            route: None,
+            uid: None,
         }
     }
 
@@ -121,6 +124,14 @@ mod real {
             MeshEvent::Tak(TakItem::Chat(m)) => MeshEventDto {
                 message: Some(m.into()),
                 ..event(K::Chat)
+            },
+            MeshEvent::Tak(TakItem::Route(r)) => MeshEventDto {
+                route: Some(r.into()),
+                ..event(K::Route)
+            },
+            MeshEvent::Tak(TakItem::Removed(uid)) => MeshEventDto {
+                uid: Some(uid),
+                ..event(K::Removed)
             },
             MeshEvent::Text {
                 from,
@@ -214,6 +225,14 @@ mod real {
         with(|s| s.chat_packets(&m.into(), pos))
     }
 
+    pub fn route_packets(r: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.route_packets(&r.into()))
+    }
+
+    pub fn delete_route_packets(uid: String) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.delete_packets(&uid, "b-m-r"))
+    }
+
     pub fn parse_channel_url(url: String) -> anyhow::Result<MeshChannelUrlDto> {
         let u = channel_url::parse(&url).map_err(err)?;
         let lora = u.set.lora_config.as_ref();
@@ -270,6 +289,7 @@ mod real {
 mod stub {
     use crate::api::core::PositionDto;
     use crate::api::mesh::*;
+    use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
 
     pub const SUPPORTED: bool = false;
@@ -306,6 +326,12 @@ mod stub {
         unsupported()
     }
     pub fn chat_packets(_: ChatDto, _: Option<(f64, f64)>) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn route_packets(_: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn delete_route_packets(_: String) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn parse_channel_url(_: String) -> anyhow::Result<MeshChannelUrlDto> {

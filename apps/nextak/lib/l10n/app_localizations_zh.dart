@@ -610,6 +610,282 @@ class AppLocalizationsZh extends AppLocalizations {
   String errMeshGeneric(String code) {
     return 'Mesh 錯誤：$code';
   }
+
+  @override
+  String get navigation => '導航';
+
+  @override
+  String get navHere => '導航到這裡';
+
+  @override
+  String get navModeDrive => '開車';
+
+  @override
+  String get navModeWalk => '步行';
+
+  @override
+  String get navPlanning => '規劃路線中…';
+
+  @override
+  String get navStart => '開始導航';
+
+  @override
+  String get navStop => '結束導航';
+
+  @override
+  String get navClose => '關閉';
+
+  @override
+  String get navArrivedTitle => '已抵達目的地';
+
+  @override
+  String navSummary(String distance, String duration) {
+    return '$distance · $duration';
+  }
+
+  @override
+  String navEta(String time) {
+    return '預計 $time 抵達';
+  }
+
+  @override
+  String get navSourceOffline => '離線道路資料';
+
+  @override
+  String get navSourceOnline => '線上路線 · © OpenStreetMap 貢獻者 · FOSSGIS 路線服務';
+
+  @override
+  String get navSharing => '已分享給隊友';
+
+  @override
+  String get navShareToggle => '分享路線與預計抵達時間給隊友';
+
+  @override
+  String get navShareHint => '經 TAK Server 與 Mesh 送出；ATAK 使用者看到的是一條路線。';
+
+  @override
+  String get navAutoRemove => '抵達或結束導航後，從隊友地圖撤除路線';
+
+  @override
+  String get navArriveRadius => '抵達判定距離';
+
+  @override
+  String get navVoice => '語音提示';
+
+  @override
+  String get navOfflineOnly => '只用離線道路資料';
+
+  @override
+  String get navOfflineOnlyHint => '即使沒有涵蓋路線的離線道路資料，也不使用線上路線服務。';
+
+  @override
+  String get navLongPressHint => '在地圖上長按即可選擇目的地。';
+
+  @override
+  String get navRerouted => '已重新規劃路線';
+
+  @override
+  String get navArrived => '已抵達目的地';
+
+  @override
+  String get navActionDepart => '出發';
+
+  @override
+  String get navActionArrive => '抵達目的地';
+
+  @override
+  String navActionRoundabout(int exit) {
+    return '在圓環從第 $exit 個出口離開';
+  }
+
+  @override
+  String get navActionRampOn => '駛入匝道';
+
+  @override
+  String get navActionRampOff => '駛離出口匝道';
+
+  @override
+  String get navActionMerge => '匯入主線';
+
+  @override
+  String get navActionKeepLeft => '靠左';
+
+  @override
+  String get navActionKeepRight => '靠右';
+
+  @override
+  String get navActionContinue => '直行';
+
+  @override
+  String get navActionSlightLeft => '稍微向左';
+
+  @override
+  String get navActionLeft => '左轉';
+
+  @override
+  String get navActionSharpLeft => '向左急轉';
+
+  @override
+  String get navActionSlightRight => '稍微向右';
+
+  @override
+  String get navActionRight => '右轉';
+
+  @override
+  String get navActionSharpRight => '向右急轉';
+
+  @override
+  String get navActionUTurn => '迴轉';
+
+  @override
+  String navOnto(String action, String road) {
+    return '$action進入$road';
+  }
+
+  @override
+  String navInDistance(String distance, String instruction) {
+    return '$distance後$instruction';
+  }
+
+  @override
+  String distanceMeters(int meters) {
+    return '$meters 公尺';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km 公里';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours 小時 $minutes 分';
+  }
+
+  @override
+  String teamRouteInfo(String name, String time, String distance) {
+    return '$name：預計 $time 抵達，剩 $distance';
+  }
+
+  @override
+  String teamRouteNoProgress(String name) {
+    return '$name（路線）';
+  }
+
+  @override
+  String get routingData => '離線道路資料';
+
+  @override
+  String get routingDataHint => '手機內的道路資料可在沒有網路時規劃開車與步行路線。';
+
+  @override
+  String get routingDownloadView => '下載目前地圖畫面的道路';
+
+  @override
+  String get routingImportPbf => '匯入 .osm.pbf 檔';
+
+  @override
+  String get routingImportPbfHint => '完全離線時使用：把手邊的 PBF 檔裁切成目前地圖畫面的範圍。';
+
+  @override
+  String get routingAreaName => '區域名稱';
+
+  @override
+  String routingDefaultName(String date) {
+    return '道路 $date';
+  }
+
+  @override
+  String get routingPhaseIndex => '尋找下載區域…';
+
+  @override
+  String routingPhaseDownload(String source) {
+    return '下載 $source 道路資料…';
+  }
+
+  @override
+  String get routingPhaseWays => '讀取道路…';
+
+  @override
+  String get routingPhaseNodes => '讀取座標…';
+
+  @override
+  String get routingPhaseBuild => '建立路線資料…';
+
+  @override
+  String routingAreaInfo(String size, String source) {
+    return '$size · $source';
+  }
+
+  @override
+  String get routingNoAreas => '尚未下載離線道路資料。';
+
+  @override
+  String get routingDownloadNote =>
+      '道路資料 © OpenStreetMap 貢獻者（ODbL），由 Geofabrik 提供。手機會下載包含畫面的整個區域（例如整個國家，數百 MB），只留下畫面內的道路，其餘刪除。建議使用 Wi-Fi。';
+
+  @override
+  String routingDeleteConfirm(String name) {
+    return '刪除道路資料「$name」？';
+  }
+
+  @override
+  String get bgNotificationNav => '導航中：持續追蹤路線。';
+
+  @override
+  String get errRouteNoLocation => '無法取得目前位置，請開啟定位後再試。';
+
+  @override
+  String get errRouteNoData => '沒有涵蓋這條路線的離線道路資料。請下載道路資料，或關閉「只用離線道路資料」。';
+
+  @override
+  String get errRouteNoRoadNear => '起點或終點附近沒有道路。';
+
+  @override
+  String get errRouteNotFound => '找不到兩點之間的路線。';
+
+  @override
+  String get errRouteOnlineFailed => '連不上線上路線服務。';
+
+  @override
+  String get errRouteOnlineNoRoute => '線上路線服務找不到路線。';
+
+  @override
+  String get errRouteOnlineInvalid => '線上路線服務回傳的資料無效。';
+
+  @override
+  String get errRouteAreaTooLarge => '範圍太大（最多 3°×3°），請放大地圖後再試。';
+
+  @override
+  String get errRouteEmptyArea => '這個範圍內沒有道路。';
+
+  @override
+  String get errRouteNoRegion => '沒有可下載的區域涵蓋這個範圍。';
+
+  @override
+  String get errRouteDownloadFailed => '下載失敗，請檢查網路後再試。';
+
+  @override
+  String get errRouteCancelled => '已取消。';
+
+  @override
+  String get errRoutePbfInvalid => '不是有效的 .osm.pbf 檔。';
+
+  @override
+  String get errRouteDataInvalid => '道路資料檔已損壞，請刪除後重新下載。';
+
+  @override
+  String get errRouteIo => '無法在手機上讀寫道路資料。';
+
+  @override
+  String errRouteGeneric(String code) {
+    return '路線錯誤（$code）';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1216,5 +1492,281 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String errMeshGeneric(String code) {
     return 'Mesh 錯誤：$code';
+  }
+
+  @override
+  String get navigation => '導航';
+
+  @override
+  String get navHere => '導航到這裡';
+
+  @override
+  String get navModeDrive => '開車';
+
+  @override
+  String get navModeWalk => '步行';
+
+  @override
+  String get navPlanning => '規劃路線中…';
+
+  @override
+  String get navStart => '開始導航';
+
+  @override
+  String get navStop => '結束導航';
+
+  @override
+  String get navClose => '關閉';
+
+  @override
+  String get navArrivedTitle => '已抵達目的地';
+
+  @override
+  String navSummary(String distance, String duration) {
+    return '$distance · $duration';
+  }
+
+  @override
+  String navEta(String time) {
+    return '預計 $time 抵達';
+  }
+
+  @override
+  String get navSourceOffline => '離線道路資料';
+
+  @override
+  String get navSourceOnline => '線上路線 · © OpenStreetMap 貢獻者 · FOSSGIS 路線服務';
+
+  @override
+  String get navSharing => '已分享給隊友';
+
+  @override
+  String get navShareToggle => '分享路線與預計抵達時間給隊友';
+
+  @override
+  String get navShareHint => '經 TAK Server 與 Mesh 送出；ATAK 使用者看到的是一條路線。';
+
+  @override
+  String get navAutoRemove => '抵達或結束導航後，從隊友地圖撤除路線';
+
+  @override
+  String get navArriveRadius => '抵達判定距離';
+
+  @override
+  String get navVoice => '語音提示';
+
+  @override
+  String get navOfflineOnly => '只用離線道路資料';
+
+  @override
+  String get navOfflineOnlyHint => '即使沒有涵蓋路線的離線道路資料，也不使用線上路線服務。';
+
+  @override
+  String get navLongPressHint => '在地圖上長按即可選擇目的地。';
+
+  @override
+  String get navRerouted => '已重新規劃路線';
+
+  @override
+  String get navArrived => '已抵達目的地';
+
+  @override
+  String get navActionDepart => '出發';
+
+  @override
+  String get navActionArrive => '抵達目的地';
+
+  @override
+  String navActionRoundabout(int exit) {
+    return '在圓環從第 $exit 個出口離開';
+  }
+
+  @override
+  String get navActionRampOn => '駛入匝道';
+
+  @override
+  String get navActionRampOff => '駛離出口匝道';
+
+  @override
+  String get navActionMerge => '匯入主線';
+
+  @override
+  String get navActionKeepLeft => '靠左';
+
+  @override
+  String get navActionKeepRight => '靠右';
+
+  @override
+  String get navActionContinue => '直行';
+
+  @override
+  String get navActionSlightLeft => '稍微向左';
+
+  @override
+  String get navActionLeft => '左轉';
+
+  @override
+  String get navActionSharpLeft => '向左急轉';
+
+  @override
+  String get navActionSlightRight => '稍微向右';
+
+  @override
+  String get navActionRight => '右轉';
+
+  @override
+  String get navActionSharpRight => '向右急轉';
+
+  @override
+  String get navActionUTurn => '迴轉';
+
+  @override
+  String navOnto(String action, String road) {
+    return '$action進入$road';
+  }
+
+  @override
+  String navInDistance(String distance, String instruction) {
+    return '$distance後$instruction';
+  }
+
+  @override
+  String distanceMeters(int meters) {
+    return '$meters 公尺';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km 公里';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours 小時 $minutes 分';
+  }
+
+  @override
+  String teamRouteInfo(String name, String time, String distance) {
+    return '$name：預計 $time 抵達，剩 $distance';
+  }
+
+  @override
+  String teamRouteNoProgress(String name) {
+    return '$name（路線）';
+  }
+
+  @override
+  String get routingData => '離線道路資料';
+
+  @override
+  String get routingDataHint => '手機內的道路資料可在沒有網路時規劃開車與步行路線。';
+
+  @override
+  String get routingDownloadView => '下載目前地圖畫面的道路';
+
+  @override
+  String get routingImportPbf => '匯入 .osm.pbf 檔';
+
+  @override
+  String get routingImportPbfHint => '完全離線時使用：把手邊的 PBF 檔裁切成目前地圖畫面的範圍。';
+
+  @override
+  String get routingAreaName => '區域名稱';
+
+  @override
+  String routingDefaultName(String date) {
+    return '道路 $date';
+  }
+
+  @override
+  String get routingPhaseIndex => '尋找下載區域…';
+
+  @override
+  String routingPhaseDownload(String source) {
+    return '下載 $source 道路資料…';
+  }
+
+  @override
+  String get routingPhaseWays => '讀取道路…';
+
+  @override
+  String get routingPhaseNodes => '讀取座標…';
+
+  @override
+  String get routingPhaseBuild => '建立路線資料…';
+
+  @override
+  String routingAreaInfo(String size, String source) {
+    return '$size · $source';
+  }
+
+  @override
+  String get routingNoAreas => '尚未下載離線道路資料。';
+
+  @override
+  String get routingDownloadNote =>
+      '道路資料 © OpenStreetMap 貢獻者（ODbL），由 Geofabrik 提供。手機會下載包含畫面的整個區域（例如整個國家，數百 MB），只留下畫面內的道路，其餘刪除。建議使用 Wi-Fi。';
+
+  @override
+  String routingDeleteConfirm(String name) {
+    return '刪除道路資料「$name」？';
+  }
+
+  @override
+  String get bgNotificationNav => '導航中：持續追蹤路線。';
+
+  @override
+  String get errRouteNoLocation => '無法取得目前位置，請開啟定位後再試。';
+
+  @override
+  String get errRouteNoData => '沒有涵蓋這條路線的離線道路資料。請下載道路資料，或關閉「只用離線道路資料」。';
+
+  @override
+  String get errRouteNoRoadNear => '起點或終點附近沒有道路。';
+
+  @override
+  String get errRouteNotFound => '找不到兩點之間的路線。';
+
+  @override
+  String get errRouteOnlineFailed => '連不上線上路線服務。';
+
+  @override
+  String get errRouteOnlineNoRoute => '線上路線服務找不到路線。';
+
+  @override
+  String get errRouteOnlineInvalid => '線上路線服務回傳的資料無效。';
+
+  @override
+  String get errRouteAreaTooLarge => '範圍太大（最多 3°×3°），請放大地圖後再試。';
+
+  @override
+  String get errRouteEmptyArea => '這個範圍內沒有道路。';
+
+  @override
+  String get errRouteNoRegion => '沒有可下載的區域涵蓋這個範圍。';
+
+  @override
+  String get errRouteDownloadFailed => '下載失敗，請檢查網路後再試。';
+
+  @override
+  String get errRouteCancelled => '已取消。';
+
+  @override
+  String get errRoutePbfInvalid => '不是有效的 .osm.pbf 檔。';
+
+  @override
+  String get errRouteDataInvalid => '道路資料檔已損壞，請刪除後重新下載。';
+
+  @override
+  String get errRouteIo => '無法在手機上讀寫道路資料。';
+
+  @override
+  String errRouteGeneric(String code) {
+    return '路線錯誤（$code）';
   }
 }

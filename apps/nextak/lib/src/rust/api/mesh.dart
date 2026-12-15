@@ -8,6 +8,7 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'route.dart';
 import 'tak.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
@@ -58,6 +59,14 @@ Future<List<Uint8List>> meshChatPackets({
   lat: lat,
   lon: lon,
 );
+
+/// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+Future<List<Uint8List>> meshRoutePackets({required SharedRouteDto route}) =>
+    RustLib.instance.api.crateApiMeshMeshRoutePackets(route: route);
+
+/// 撤除路線 → 要寫入電台的封包（只有 TAK V2）。
+Future<List<Uint8List>> meshDeleteRoutePackets({required String uid}) =>
+    RustLib.instance.api.crateApiMeshMeshDeleteRoutePackets(uid: uid);
 
 /// 解析 Meshtastic 頻道網址或 QR 內容。
 MeshChannelUrlDto meshParseChannelUrl({required String url}) =>
@@ -151,6 +160,8 @@ class MeshEventDto {
 
   /// 聊天來自一般 Meshtastic 文字（埠 1），不是 TAK GeoChat。
   final bool nativeText;
+  final SharedRouteDto? route;
+  final String? uid;
 
   const MeshEventDto({
     required this.kind,
@@ -160,6 +171,8 @@ class MeshEventDto {
     this.cotType,
     this.message,
     required this.nativeText,
+    this.route,
+    this.uid,
   });
 
   @override
@@ -170,7 +183,9 @@ class MeshEventDto {
       isContact.hashCode ^
       cotType.hashCode ^
       message.hashCode ^
-      nativeText.hashCode;
+      nativeText.hashCode ^
+      route.hashCode ^
+      uid.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -183,7 +198,9 @@ class MeshEventDto {
           isContact == other.isContact &&
           cotType == other.cotType &&
           message == other.message &&
-          nativeText == other.nativeText;
+          nativeText == other.nativeText &&
+          route == other.route &&
+          uid == other.uid;
 }
 
 /// 事件種類。
@@ -208,6 +225,12 @@ enum MeshEventKind {
 
   /// 無法解讀的 TAK 封包。
   undecodable,
+
+  /// `route`：隊友分享的路線。
+  route,
+
+  /// `uid`：單位或路線被刪除。
+  removed,
 }
 
 /// Mesh 節點。

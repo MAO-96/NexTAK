@@ -8,6 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'route.dart';
+
 // These functions are ignored because they are not marked as `pub`: `of`, `terr`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 
@@ -46,6 +48,14 @@ bool takSendChat({required ChatDto message, double? lat, double? lon}) =>
       lat: lat,
       lon: lon,
     );
+
+/// 分享（或更新）路線給 TAK Server 上的所有人（斷線時暫存最新一版）。沒有連線設定時回傳 false。
+bool takSendRoute({required SharedRouteDto route}) =>
+    RustLib.instance.api.crateApiTakTakSendRoute(route: route);
+
+/// 要求所有用戶端移除路線（抵達後撤除）。沒有連線設定時回傳 false。
+bool takDeleteRoute({required String uid}) =>
+    RustLib.instance.api.crateApiTakTakDeleteRoute(uid: uid);
 
 /// 聊天訊息。`to_uid` 為 None 表示公開聊天室（All Chat Rooms）。
 class ChatDto {
@@ -159,6 +169,7 @@ class TakEventDto {
   final String? cotType;
   final String? uid;
   final ChatDto? message;
+  final SharedRouteDto? route;
 
   const TakEventDto({
     required this.kind,
@@ -171,6 +182,7 @@ class TakEventDto {
     this.cotType,
     this.uid,
     this.message,
+    this.route,
   });
 
   @override
@@ -184,7 +196,8 @@ class TakEventDto {
       isContact.hashCode ^
       cotType.hashCode ^
       uid.hashCode ^
-      message.hashCode;
+      message.hashCode ^
+      route.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -200,7 +213,8 @@ class TakEventDto {
           isContact == other.isContact &&
           cotType == other.cotType &&
           uid == other.uid &&
-          message == other.message;
+          message == other.message &&
+          route == other.route;
 }
 
 /// 連線事件種類。
@@ -222,6 +236,9 @@ enum TakEventKind {
 
   /// `message`。
   chat,
+
+  /// `route`：隊友分享的路線（新增或更新）。
+  route,
 }
 
 /// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。

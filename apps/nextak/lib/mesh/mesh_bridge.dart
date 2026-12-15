@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../src/rust/api/core.dart' show PositionDto;
 import '../src/rust/api/mesh.dart' as rust;
+import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/tak.dart' show ChatDto;
 
 export '../src/rust/api/mesh.dart'
@@ -31,6 +32,8 @@ abstract class MeshBridge {
     double? lat,
     double? lon,
   });
+  Future<List<Uint8List>> routePackets(SharedRouteDto route);
+  Future<List<Uint8List>> deleteRoutePackets(String uid);
   rust.MeshChannelUrlDto parseChannelUrl(String url);
   Future<List<Uint8List>> joinPackets(String url, {required bool add});
   Future<List<Uint8List>> regionPackets(String region);
@@ -82,6 +85,14 @@ class RustMeshBridge implements MeshBridge {
     double? lat,
     double? lon,
   }) => rust.meshChatPackets(message: message, lat: lat, lon: lon);
+
+  @override
+  Future<List<Uint8List>> routePackets(SharedRouteDto route) =>
+      rust.meshRoutePackets(route: route);
+
+  @override
+  Future<List<Uint8List>> deleteRoutePackets(String uid) =>
+      rust.meshDeleteRoutePackets(uid: uid);
 
   @override
   rust.MeshChannelUrlDto parseChannelUrl(String url) =>

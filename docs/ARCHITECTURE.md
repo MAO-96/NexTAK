@@ -182,6 +182,12 @@ Meshtastic 的三種 Adapter（BLE、USB 序列、TCP 4403）只交出原始位�
 - **協定資料不翻譯**：CoT type、聊天室 id、Meshtastic、MeshCore、Reticulum 的欄位一律原樣。
 - **平台**：Android `locales_config.xml`（個別 App 語言）、iOS Info.plist `CFBundleLocalizations`；Windows 只用 App 內切換。
 
+### 4.10 導航與路線分享（ADR-023）
+
+- `core/nextak-route`：OSM PBF 兩階段讀取（先道路、再用到的節點），裁切到選定範圍後建成 `.nxrg` 路網檔（雙向有向邊、各方向的車速、步行與圓環旗標、0.01° 格網索引）；A* 依時間計算；逐步指示；導航追蹤（抵達、偏航）；線上路線（OSRM 格式）回應解析；路線簡化；Geofabrik 區域挑選。錯誤只回傳錯誤碼。不依賴 MapLibre 或 CoT。
+- 共用模型 `nextak-model::SharedRoute`（擁有者、交通方式、點列、ETA、剩餘距離、過期時間）；CoT `b-m-r` 與刪除只在 `nextak-tak::route`；Mesh V2 路線在 `nextak-mesh::tak`。
+- App `lib/nav/`：路線來源選擇（離線優先，否則線上）、導航狀態機、語音、經 `RouteSharer` 介面同時交給 TAK 與 Mesh 控制器分享（各自控制更新頻率與點數）；地圖只收到點列與顏色。
+
 ## 5. 伺服器端（Phase 2 之後）
 
 NexTAK Server 三種模式（同一支程式，官方雲端與自架相同）：

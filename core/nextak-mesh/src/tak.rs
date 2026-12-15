@@ -3,12 +3,15 @@
 //! V1 只有位置（PLI）與 GeoChat；V2 另有標記、圖形等，本版把有座標的 V2 物件顯示為地圖單位，
 //! 聊天回條與分段封包略過。
 
-use nextak_model::{ChatMessage, ChatTarget, PositionReport};
+use nextak_model::{
+    parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, PositionReport,
+    SharedRoute, TravelMode,
+};
 
 use crate::error::MeshError;
 use crate::proto::{
-    geo_chat::ReceiptType, tak_packet, tak_packet_v2, Contact, CotHow, CotType, GeoChat,
-    GeoPointSource, Group, MemberRole, Pli, Status, TakPacket, TakPacketV2, Team,
+    geo_chat::ReceiptType, route, tak_packet, tak_packet_v2, Contact, CotGeoPoint, CotHow, CotType,
+    GeoChat, GeoPointSource, Group, MemberRole, Pli, Route, Status, TakPacket, TakPacketV2, Team,
 };
 use crate::v2;
 
@@ -33,7 +36,16 @@ pub enum TakItem {
         cot_type: String,
     },
     Chat(ChatMessage),
+    /// 隊友分享的路線（V2）。
+    Route(SharedRoute),
+    /// 刪除單位或路線（uid）。
+    Removed(String),
 }
+
+/// V2 路線最多的點數（起點在封包本身，其餘最多 16 個 link）。
+pub const MAX_ROUTE_POINTS: usize = 17;
+/// 路線名稱上限（位元組），控制封包大小。
+const MAX_ROUTE_NAME_BYTES: usize = 24;
 
 /// 自己送出時附帶的身分與狀態。
 #[derive(Debug, Clone, PartialEq)]
@@ -156,10 +168,175 @@ pub fn chat_to_v2(
     v2::encode(&packet, "b-t-f")
 }
 
-/// V2 封包 → NexTAK 內容。不支援或不需顯示的內容（回條、刪除、沒有座標的物件）回傳 None。
+fn truncate_utf8(s: &str, max: usize) -> String {
+    if s.len() <= max {
+        return s.to_string();
+    }
+    let mut end = max;
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    s[..end].to_string()
+}
+
+fn route_packet(r: &SharedRoute, points: &[(f64, f64)], truncated: bool) -> TakPacketV2 {
+    let (lat0, lon0) = (to_e7(points[0].0), to_e7(points[0].1));
+    let last = points.len() - 1;
+    let links = points[1..]
+        .iter()
+        .enumerate()
+        .map(|(i, (lat, lon))| route::Link {
+            point: Some(CotGeoPoint {
+                lat_delta_i: to_e7(*lat) - lat0,
+                lon_delta_i: to_e7(*lon) - lon0,
+            }),
+            // 0 = 航點（終點），1 = 控制點。
+            link_type: if i + 1 == last { 0 } else { 1 },
+            ..Default::default()
+        })
+        .collect();
+    TakPacketV2 {
+        cot_type_id: CotType::BMR as i32,
+        how: CotHow::HE as i32,
+        callsign: truncate_utf8(&r.name, MAX_ROUTE_NAME_BYTES),
+        latitude_i: lat0,
+        longitude_i: lon0,
+        uid: r.uid.clone(),
+        device_callsign: r.owner_uid.clone(),
+        stale_seconds: ((r.stale_ms - r.timestamp_ms).max(0) / 1000) as u32,
+        remarks: route_progress_remarks(r.eta_ms, r.remaining_m),
+        payload_variant: Some(tak_packet_v2::PayloadVariant::Route(Route {
+            method: match r.mode {
+                TravelMode::Drive => route::Method::Driving,
+                TravelMode::Walk => route::Method::Walking,
+            } as i32,
+            direction: route::Direction::Infil as i32,
+            prefix: "CP".into(),
+            links,
+            truncated,
+            ..Default::default()
+        })),
+        ..Default::default()
+    }
+}
+
+/// 分享路線 → V2 封包。路線點先由呼叫端簡化；超過封包大小時再平均抽掉中間點，
+/// 直到放得下（至少保留起終點）。
+pub fn route_to_v2(r: &SharedRoute) -> Result<Vec<u8>, MeshError> {
+    if r.points.len() < 2 {
+        return Err(MeshError::Malformed("route needs two points"));
+    }
+    let mut n = r.points.len().min(MAX_ROUTE_POINTS);
+    loop {
+        let pts = sample(&r.points, n);
+        let truncated = n < r.points.len();
+        match v2::encode(&route_packet(r, &pts, truncated), "b-m-r") {
+            Ok(w) => return Ok(w),
+            Err(MeshError::TooLarge(_)) if n > 2 => n -= 1,
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// 平均取 `n` 個點（含起終點）。
+fn sample(points: &[(f64, f64)], n: usize) -> Vec<(f64, f64)> {
+    if points.len() <= n {
+        return points.to_vec();
+    }
+    let step = (points.len() - 1) as f64 / (n - 1) as f64;
+    (0..n)
+        .map(|i| points[((i as f64 * step).round() as usize).min(points.len() - 1)])
+        .collect()
+}
+
+/// 刪除（例如抵達後撤除路線）→ V2 封包。`target_type` 為被刪除物件的 CoT 類型。
+pub fn delete_to_v2(
+    own_uid: &str,
+    target_uid: &str,
+    target_type: &str,
+) -> Result<Vec<u8>, MeshError> {
+    let detail = format!(
+        "<link uid=\"{target_uid}\" relation=\"none\" type=\"{target_type}\"/><__forcedelete/>"
+    );
+    let packet = TakPacketV2 {
+        cot_type_id: CotType::TXDD as i32,
+        how: CotHow::HGIGO as i32,
+        uid: format!("{own_uid}-del-{target_uid}"),
+        stale_seconds: 20,
+        payload_variant: Some(tak_packet_v2::PayloadVariant::RawDetail(
+            detail.into_bytes(),
+        )),
+        ..Default::default()
+    };
+    v2::encode(&packet, "t-x-d-d")
+}
+
+fn link_uid_in(detail: &[u8]) -> Option<String> {
+    let s = std::str::from_utf8(detail).ok()?;
+    let i = s.find("<link ")?;
+    let rest = &s[i..];
+    let j = rest.find("uid=")? + 4;
+    let q = rest[j..].chars().next()?;
+    if q != '"' && q != '\'' {
+        return None;
+    }
+    let body = &rest[j + 1..];
+    let end = body.find(q)?;
+    Some(body[..end].to_string())
+}
+
+fn route_from_v2(p: &TakPacketV2, r: &Route, now_ms: i64) -> Option<SharedRoute> {
+    if p.uid.is_empty() {
+        return None;
+    }
+    let mut points = vec![(from_e7(p.latitude_i), from_e7(p.longitude_i))];
+    for l in &r.links {
+        let g = l.point.as_ref()?;
+        points.push((
+            from_e7(p.latitude_i.saturating_add(g.lat_delta_i)),
+            from_e7(p.longitude_i.saturating_add(g.lon_delta_i)),
+        ));
+    }
+    if points.len() < 2
+        || points
+            .iter()
+            .any(|(la, lo)| la.abs() > 90.0 || lo.abs() > 180.0)
+    {
+        return None;
+    }
+    let (eta_ms, remaining_m) = parse_route_progress_remarks(&p.remarks, now_ms);
+    Some(SharedRoute {
+        uid: p.uid.clone(),
+        name: p.callsign.clone(),
+        owner_uid: p.device_callsign.clone(),
+        owner_callsign: String::new(),
+        mode: if r.method == route::Method::Driving as i32 {
+            TravelMode::Drive
+        } else {
+            TravelMode::Walk
+        },
+        points,
+        eta_ms,
+        remaining_m,
+        timestamp_ms: now_ms,
+        stale_ms: stale_ms(now_ms, p.stale_seconds),
+    })
+}
+
+/// V2 封包 → NexTAK 內容。不支援或不需顯示的內容（回條、沒有座標的物件）回傳 None。
 pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
     let cot_type = cot_type_string(p);
+    if cot_type == "t-x-d-d" {
+        let target = match &p.payload_variant {
+            Some(tak_packet_v2::PayloadVariant::RawDetail(d)) => link_uid_in(d),
+            _ => None,
+        };
+        return target.filter(|u| !u.is_empty()).map(TakItem::Removed);
+    }
     match &p.payload_variant {
+        Some(tak_packet_v2::PayloadVariant::Route(r)) => {
+            route_from_v2(p, r, now_ms).map(TakItem::Route)
+        }
         Some(tak_packet_v2::PayloadVariant::Chat(c)) => {
             if c.receipt_type != ReceiptType::None as i32 || c.message.is_empty() {
                 return None;
@@ -357,5 +534,72 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
             }))
         }
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn route(n: usize) -> SharedRoute {
+        SharedRoute {
+            uid: "NEXTAK-ROUTE-0123456789abcdef".into(),
+            name: "ALPHA nav".into(),
+            owner_uid: "NEXTAK-0123456789abcdef".into(),
+            owner_callsign: "ALPHA".into(),
+            mode: TravelMode::Drive,
+            points: (0..n)
+                .map(|i| (25.0 + i as f64 * 0.0013, 121.5 + (i % 3) as f64 * 0.0021))
+                .collect(),
+            eta_ms: Some(1_767_274_920_000),
+            remaining_m: Some(3240.0),
+            timestamp_ms: 1_767_273_000_000,
+            stale_ms: 1_767_276_000_000,
+        }
+    }
+
+    #[test]
+    fn route_roundtrip_v2_fits_one_packet() {
+        let r = route(40);
+        let wire = route_to_v2(&r).unwrap();
+        assert!(wire.len() <= v2::MAX_WIRE_BYTES);
+        let p = v2::decode(&wire).unwrap();
+        let Some(TakItem::Route(back)) = from_v2(&p, r.timestamp_ms) else {
+            panic!("not a route");
+        };
+        assert_eq!(back.uid, r.uid);
+        assert_eq!(back.mode, TravelMode::Drive);
+        assert!(back.points.len() >= 2 && back.points.len() <= MAX_ROUTE_POINTS);
+        let (a, b) = (back.points[0], *back.points.last().unwrap());
+        assert!((a.0 - r.points[0].0).abs() < 1e-6);
+        assert!((b.0 - r.points.last().unwrap().0).abs() < 1e-6);
+        assert_eq!(back.eta_ms, r.eta_ms);
+        assert_eq!(back.remaining_m, Some(3200.0));
+        assert_eq!(back.owner_uid, r.owner_uid);
+        let Some(tak_packet_v2::PayloadVariant::Route(rt)) = &p.payload_variant else {
+            panic!()
+        };
+        assert!(rt.truncated);
+    }
+
+    #[test]
+    fn short_route_not_truncated() {
+        let r = route(3);
+        let p = v2::decode(&route_to_v2(&r).unwrap()).unwrap();
+        let Some(TakItem::Route(back)) = from_v2(&p, r.timestamp_ms) else {
+            panic!()
+        };
+        assert_eq!(back.points.len(), 3);
+        assert!(route_to_v2(&route(1)).is_err());
+    }
+
+    #[test]
+    fn delete_roundtrip_v2() {
+        let wire = delete_to_v2("NEXTAK-ME", "NEXTAK-ROUTE-1", "b-m-r").unwrap();
+        let p = v2::decode(&wire).unwrap();
+        assert_eq!(
+            from_v2(&p, 0),
+            Some(TakItem::Removed("NEXTAK-ROUTE-1".into()))
+        );
     }
 }

@@ -13,6 +13,7 @@ pub mod error;
 pub mod framer;
 pub mod mapping;
 pub mod package;
+pub mod route;
 
 pub use cot::{CotEvent, CotPoint};
 pub use error::CotError;

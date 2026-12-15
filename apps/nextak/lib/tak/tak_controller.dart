@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../nav/nav_controller.dart' show RouteSharer;
+import '../src/rust/api/route.dart' show SharedRouteDto;
 
 import 'location_source.dart';
 import 'tak_bridge.dart';
@@ -65,6 +67,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   LocationFix? _fix;
   LocationAccess? _locationAccess;
   final Map<String, TakUnit> _units = {};
+  final Map<String, SharedRouteDto> _routes = {};
   StreamSubscription<TakEventDto>? _events;
   StreamSubscription<LocationFix>? _fixes;
   Timer? _timer;
@@ -82,6 +85,12 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   @override
   bool get active => _status != TakStatus.idle;
   List<TakUnit> get units => _units.values.toList(growable: false);
+
+  /// 隊友分享的路線（含 ATAK 使用者畫的路線）。
+  List<SharedRouteDto> get routes => _routes.values.toList(growable: false);
+
+  /// 把路線分享到 TAK Server 的通道（給導航用）。
+  late final RouteSharer routeSharer = _TakRouteSharer(this);
 
   String? _clientSubject;
   int? _caCount;
@@ -204,6 +213,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     if (_status != TakStatus.idle) {
       _status = TakStatus.idle;
       _units.clear();
+      _routes.clear();
       notifyListeners();
     }
   }
@@ -253,9 +263,10 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
 
   void _pruneStale() {
     final now = _clock().toUtc().millisecondsSinceEpoch;
-    final before = _units.length;
+    final before = _units.length + _routes.length;
     _units.removeWhere((_, u) => u.staleMs + staleGrace.inMilliseconds < now);
-    if (_units.length != before) notifyListeners();
+    _routes.removeWhere((_, r) => r.staleMs + staleGrace.inMilliseconds < now);
+    if (_units.length + _routes.length != before) notifyListeners();
   }
 
   void _onEvent(TakEventDto e) {
@@ -288,8 +299,12 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         );
       case TakEventKind.unitRemoved:
         _units.remove(e.uid);
+        _routes.remove(e.uid);
       case TakEventKind.chat:
         addMessage(e.message!, incoming: true);
+      case TakEventKind.route:
+        final r = e.route!;
+        _routes[r.uid] = r;
     }
     notifyListeners();
   }
@@ -333,4 +348,25 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(disconnect());
     super.dispose();
   }
+}
+
+class _TakRouteSharer implements RouteSharer {
+  _TakRouteSharer(this._c);
+
+  final TakController _c;
+
+  @override
+  bool get canShare => _c.active;
+
+  @override
+  Duration get updateInterval => const Duration(seconds: 30);
+
+  @override
+  int get maxPoints => 100;
+
+  @override
+  void share(SharedRouteDto route) => _c.bridge.sendRoute(route);
+
+  @override
+  void remove(String uid) => _c.bridge.deleteRoute(uid);
 }

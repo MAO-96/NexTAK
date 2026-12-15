@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:nextak/tak/location_source.dart';
+import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
 import 'package:nextak/tak/tak_bridge.dart';
 
 /// 不載入原生函式庫的假 TAK 閘道：記錄送出的資料，事件由測試注入。
@@ -10,6 +11,8 @@ class FakeTakBridge implements TakBridge {
   TakConnectDto? lastConfig;
   final positions = <PositionDto>[];
   final chats = <ChatDto>[];
+  final routes = <SharedRouteDto>[];
+  final deletedRoutes = <String>[];
   TakPackageDto? package;
 
   /// 正確的憑證密碼。
@@ -58,6 +61,18 @@ class FakeTakBridge implements TakBridge {
   }
 
   void emit(TakEventDto e) => events!.add(e);
+
+  @override
+  bool sendRoute(SharedRouteDto route) {
+    routes.add(route);
+    return events != null;
+  }
+
+  @override
+  bool deleteRoute(String uid) {
+    deletedRoutes.add(uid);
+    return events != null;
+  }
 }
 
 TakEventDto ev(
@@ -69,6 +84,7 @@ TakEventDto ev(
   bool isContact = false,
   String? uid,
   ChatDto? message,
+  SharedRouteDto? route,
 }) => TakEventDto(
   kind: kind,
   code: code,
@@ -79,6 +95,7 @@ TakEventDto ev(
   cotType: position == null ? null : 'a-f-G-U-C',
   uid: uid,
   message: message,
+  route: route,
 );
 
 class FakeLocation implements LocationSource {

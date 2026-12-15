@@ -647,4 +647,292 @@ class AppLocalizationsEn extends AppLocalizations {
   String errMeshGeneric(String code) {
     return 'Mesh error: $code';
   }
+
+  @override
+  String get navigation => 'Navigation';
+
+  @override
+  String get navHere => 'Navigate here';
+
+  @override
+  String get navModeDrive => 'Drive';
+
+  @override
+  String get navModeWalk => 'Walk';
+
+  @override
+  String get navPlanning => 'Finding a route…';
+
+  @override
+  String get navStart => 'Start';
+
+  @override
+  String get navStop => 'End';
+
+  @override
+  String get navClose => 'Close';
+
+  @override
+  String get navArrivedTitle => 'You have arrived';
+
+  @override
+  String navSummary(String distance, String duration) {
+    return '$distance · $duration';
+  }
+
+  @override
+  String navEta(String time) {
+    return 'ETA $time';
+  }
+
+  @override
+  String get navSourceOffline => 'Offline road data';
+
+  @override
+  String get navSourceOnline =>
+      'Online route · © OpenStreetMap contributors · FOSSGIS routing service';
+
+  @override
+  String get navSharing => 'Shared with team';
+
+  @override
+  String get navShareToggle => 'Share route and ETA with team';
+
+  @override
+  String get navShareHint =>
+      'Sent over TAK Server and Mesh; ATAK users see it as a route.';
+
+  @override
+  String get navAutoRemove => 'Remove from team maps on arrival or when ended';
+
+  @override
+  String get navArriveRadius => 'Arrival distance';
+
+  @override
+  String get navVoice => 'Voice guidance';
+
+  @override
+  String get navOfflineOnly => 'Offline routing only';
+
+  @override
+  String get navOfflineOnlyHint =>
+      'Never use the online routing service, even when no offline road data covers the route.';
+
+  @override
+  String get navLongPressHint => 'Long-press the map to pick a destination.';
+
+  @override
+  String get navRerouted => 'Rerouting';
+
+  @override
+  String get navArrived => 'You have arrived';
+
+  @override
+  String get navActionDepart => 'head out';
+
+  @override
+  String get navActionArrive => 'arrive at destination';
+
+  @override
+  String navActionRoundabout(int exit) {
+    return 'at the roundabout, take exit $exit';
+  }
+
+  @override
+  String get navActionRampOn => 'take the ramp';
+
+  @override
+  String get navActionRampOff => 'take the exit';
+
+  @override
+  String get navActionMerge => 'merge';
+
+  @override
+  String get navActionKeepLeft => 'keep left';
+
+  @override
+  String get navActionKeepRight => 'keep right';
+
+  @override
+  String get navActionContinue => 'continue straight';
+
+  @override
+  String get navActionSlightLeft => 'bear left';
+
+  @override
+  String get navActionLeft => 'turn left';
+
+  @override
+  String get navActionSharpLeft => 'turn sharp left';
+
+  @override
+  String get navActionSlightRight => 'bear right';
+
+  @override
+  String get navActionRight => 'turn right';
+
+  @override
+  String get navActionSharpRight => 'turn sharp right';
+
+  @override
+  String get navActionUTurn => 'make a U-turn';
+
+  @override
+  String navOnto(String action, String road) {
+    return '$action onto $road';
+  }
+
+  @override
+  String navInDistance(String distance, String instruction) {
+    return 'in $distance, $instruction';
+  }
+
+  @override
+  String distanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String teamRouteInfo(String name, String time, String distance) {
+    return '$name: ETA $time, $distance left';
+  }
+
+  @override
+  String teamRouteNoProgress(String name) {
+    return '$name (route)';
+  }
+
+  @override
+  String get routingData => 'Offline road data';
+
+  @override
+  String get routingDataHint =>
+      'Road data on the phone lets you plan drive and walk routes without internet.';
+
+  @override
+  String get routingDownloadView => 'Download roads for current map view';
+
+  @override
+  String get routingImportPbf => 'Import .osm.pbf file';
+
+  @override
+  String get routingImportPbfHint =>
+      'For fully offline use: a PBF file you already have is cut to the current map view.';
+
+  @override
+  String get routingAreaName => 'Area name';
+
+  @override
+  String routingDefaultName(String date) {
+    return 'Roads $date';
+  }
+
+  @override
+  String get routingPhaseIndex => 'Finding download region…';
+
+  @override
+  String routingPhaseDownload(String source) {
+    return 'Downloading $source road data…';
+  }
+
+  @override
+  String get routingPhaseWays => 'Reading roads…';
+
+  @override
+  String get routingPhaseNodes => 'Reading coordinates…';
+
+  @override
+  String get routingPhaseBuild => 'Building route data…';
+
+  @override
+  String routingAreaInfo(String size, String source) {
+    return '$size · $source';
+  }
+
+  @override
+  String get routingNoAreas => 'No offline road data yet.';
+
+  @override
+  String get routingDownloadNote =>
+      'Road data © OpenStreetMap contributors (ODbL), from Geofabrik. The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view\'s roads and deletes the rest. Use Wi-Fi.';
+
+  @override
+  String routingDeleteConfirm(String name) {
+    return 'Delete road data \"$name\"?';
+  }
+
+  @override
+  String get bgNotificationNav => 'Navigating: following your route.';
+
+  @override
+  String get errRouteNoLocation =>
+      'Your location is not available. Turn on location and try again.';
+
+  @override
+  String get errRouteNoData =>
+      'No offline road data covers this route. Download road data or turn off \"Offline routing only\".';
+
+  @override
+  String get errRouteNoRoadNear => 'No road near the start or destination.';
+
+  @override
+  String get errRouteNotFound => 'No route found between these points.';
+
+  @override
+  String get errRouteOnlineFailed => 'Cannot reach the online routing service.';
+
+  @override
+  String get errRouteOnlineNoRoute =>
+      'The online routing service found no route.';
+
+  @override
+  String get errRouteOnlineInvalid =>
+      'The online routing service returned invalid data.';
+
+  @override
+  String get errRouteAreaTooLarge =>
+      'Area too large (at most 3° × 3°). Zoom in and try again.';
+
+  @override
+  String get errRouteEmptyArea => 'No roads in this area.';
+
+  @override
+  String get errRouteNoRegion => 'No downloadable region covers this area.';
+
+  @override
+  String get errRouteDownloadFailed =>
+      'Download failed. Check the connection and try again.';
+
+  @override
+  String get errRouteCancelled => 'Cancelled.';
+
+  @override
+  String get errRoutePbfInvalid => 'Not a valid .osm.pbf file.';
+
+  @override
+  String get errRouteDataInvalid =>
+      'The road data file is damaged. Delete it and download again.';
+
+  @override
+  String get errRouteIo => 'Cannot read or write road data on this device.';
+
+  @override
+  String errRouteGeneric(String code) {
+    return 'Routing error ($code)';
+  }
 }

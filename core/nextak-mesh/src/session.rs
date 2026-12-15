@@ -16,7 +16,7 @@ use crate::proto::{
 };
 use crate::tak::{self, SelfInfo, TakItem};
 use crate::v2;
-use nextak_model::{ChatMessage, PositionReport};
+use nextak_model::{ChatMessage, PositionReport, SharedRoute};
 
 /// 廣播位址。
 pub const BROADCAST: u32 = 0xFFFF_FFFF;
@@ -483,6 +483,47 @@ impl MeshSession {
             out.push(self.data_packet(PortNum::AtakPlugin, wire, BROADCAST, ch));
         }
         Ok(out)
+    }
+
+    /// 分享路線 → 要寫入電台的封包。只有 V2（電台 2.8 以上）能送路線；V1 網路回傳空清單。
+    pub fn route_packets(&mut self, r: &SharedRoute) -> Result<Vec<Vec<u8>>, MeshError> {
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        if self.tak_version() != 2 {
+            return Ok(Vec::new());
+        }
+        let ch = self.tak_channel;
+        let wire = tak::route_to_v2(r)?;
+        Ok(vec![self.data_packet(
+            PortNum::AtakPluginV2,
+            wire,
+            BROADCAST,
+            ch,
+        )])
+    }
+
+    /// 刪除路線（抵達後撤除）→ 要寫入電台的封包（只有 V2）。
+    pub fn delete_packets(
+        &mut self,
+        target_uid: &str,
+        target_type: &str,
+    ) -> Result<Vec<Vec<u8>>, MeshError> {
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        if self.tak_version() != 2 {
+            return Ok(Vec::new());
+        }
+        let ch = self.tak_channel;
+        let uid = self.me.uid.clone();
+        let wire = tak::delete_to_v2(&uid, target_uid, target_type)?;
+        Ok(vec![self.data_packet(
+            PortNum::AtakPluginV2,
+            wire,
+            BROADCAST,
+            ch,
+        )])
     }
 
     // ------------------------------------------------------------ 電台設定

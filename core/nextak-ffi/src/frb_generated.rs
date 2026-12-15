@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 107723682;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -988658860;
 
 // Section: executor
 
@@ -451,6 +451,41 @@ fn wire__crate__api__mesh__mesh_close_impl(
         },
     )
 }
+fn wire__crate__api__mesh__mesh_delete_route_packets_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "mesh_delete_route_packets",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_uid = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::mesh::mesh_delete_route_packets(api_uid)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__mesh__mesh_handle_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -841,6 +876,41 @@ fn wire__crate__api__mesh__mesh_restart_impl(
         },
     )
 }
+fn wire__crate__api__mesh__mesh_route_packets_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "mesh_route_packets",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_route = <crate::api::route::SharedRouteDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::mesh::mesh_route_packets(api_route)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__mesh__mesh_set_self_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -897,6 +967,107 @@ fn wire__crate__api__mesh__mesh_supported_impl(
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
                 let output_ok = Ok::<_, ()>(crate::api::mesh::mesh_supported())?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__nav_start_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "nav_start",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_route = <crate::api::route::RouteDto>::sse_decode(&mut deserializer);
+            let api_arrive_radius_m = <f64>::sse_decode(&mut deserializer);
+            let api_off_route_m = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::route::nav_start(api_route, api_arrive_radius_m, api_off_route_m);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__nav_stop_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "nav_stop",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::route::nav_stop();
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__nav_update_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "nav_update",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_lat = <f64>::sse_decode(&mut deserializer);
+            let api_lon = <f64>::sse_decode(&mut deserializer);
+            let api_accuracy_m = <Option<f64>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::route::nav_update(
+                    api_lat,
+                    api_lon,
+                    api_accuracy_m,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -1004,6 +1175,363 @@ fn wire__crate__api__map__read_pmtiles_info_impl(
         },
     )
 }
+fn wire__crate__api__route__route_check_bounds_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_check_bounds",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_bounds = <crate::api::map::BoundsDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::route::route_check_bounds(api_bounds))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__route_compute_offline_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_compute_offline",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_graph_path = <String>::sse_decode(&mut deserializer);
+            let api_from = <crate::api::route::GeoPointDto>::sse_decode(&mut deserializer);
+            let api_to = <crate::api::route::GeoPointDto>::sse_decode(&mut deserializer);
+            let api_mode = <crate::api::route::TravelModeDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::route::route_compute_offline(
+                            api_graph_path,
+                            api_from,
+                            api_to,
+                            api_mode,
+                        )?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__route__route_graph_info_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_graph_info",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::route::route_graph_info(api_path)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__route__route_graph_release_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_graph_release",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::route::route_graph_release(api_path);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__route_import_cancel_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_import_cancel",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::route::route_import_cancel();
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__route_import_pbf_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_import_pbf",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_pbf_path = <String>::sse_decode(&mut deserializer);
+            let api_bounds = <crate::api::map::BoundsDto>::sse_decode(&mut deserializer);
+            let api_out_path = <String>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::api::route::RouteImportEventDto,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::route::route_import_pbf(
+                            api_pbf_path,
+                            api_bounds,
+                            api_out_path,
+                            api_sink,
+                        )?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__route__route_online_request_path_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_online_request_path",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_from = <crate::api::route::GeoPointDto>::sse_decode(&mut deserializer);
+            let api_to = <crate::api::route::GeoPointDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::route::route_online_request_path(
+                    api_from, api_to,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__route__route_parse_online_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_parse_online",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_json = <String>::sse_decode(&mut deserializer);
+            let api_mode = <crate::api::route::TravelModeDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::route::route_parse_online(api_json, api_mode)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__route__route_regions_covering_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_regions_covering",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_index_path = <String>::sse_decode(&mut deserializer);
+            let api_bounds = <crate::api::map::BoundsDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok =
+                            crate::api::route::route_regions_covering(api_index_path, api_bounds)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__route__route_simplify_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "route_simplify",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_points = <Vec<crate::api::route::GeoPointDto>>::sse_decode(&mut deserializer);
+            let api_max_points = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::route::route_simplify(
+                    api_points,
+                    api_max_points,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__tak__tak_connect_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1040,6 +1568,36 @@ fn wire__crate__api__tak__tak_connect_impl(
                     })(),
                 )
             }
+        },
+    )
+}
+fn wire__crate__api__tak__tak_delete_route_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "tak_delete_route",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_uid = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::tak::tak_delete_route(api_uid))?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -1251,6 +1809,36 @@ fn wire__crate__api__tak__tak_send_position_impl(
         },
     )
 }
+fn wire__crate__api__tak__tak_send_route_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "tak_send_route",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_route = <crate::api::route::SharedRouteDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::tak::tak_send_route(api_route))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -1259,6 +1847,19 @@ impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <String>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::anyhow::anyhow!("{}", inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::api::route::RouteImportEventDto,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
     }
 }
 
@@ -1351,6 +1952,18 @@ impl SseDecode for f64 {
     }
 }
 
+impl SseDecode for crate::api::route::GeoPointDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_lat = <f64>::sse_decode(deserializer);
+        let mut var_lon = <f64>::sse_decode(deserializer);
+        return crate::api::route::GeoPointDto {
+            lat: var_lat,
+            lon: var_lon,
+        };
+    }
+}
+
 impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1391,6 +2004,18 @@ impl SseDecode for Vec<crate::api::map::ExtractedMapFileDto> {
     }
 }
 
+impl SseDecode for Vec<crate::api::route::GeoPointDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::route::GeoPointDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<Vec<u8>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1398,6 +2023,18 @@ impl SseDecode for Vec<Vec<u8>> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<Vec<u8>>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::route::ManeuverDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::route::ManeuverDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -1439,6 +2076,18 @@ impl SseDecode for Vec<crate::api::mesh::MeshNodeDto> {
     }
 }
 
+impl SseDecode for Vec<f64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<f64>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1458,6 +2107,20 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::route::RouteRegionDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::route::RouteRegionDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -1484,6 +2147,45 @@ impl SseDecode for Vec<crate::api::map::TileIdDto> {
             ans_.push(<crate::api::map::TileIdDto>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::api::route::ManeuverDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::route::ManeuverKindDto>::sse_decode(deserializer);
+        let mut var_modifier = <crate::api::route::ModifierDto>::sse_decode(deserializer);
+        let mut var_road = <Option<String>>::sse_decode(deserializer);
+        let mut var_exit = <Option<u32>>::sse_decode(deserializer);
+        let mut var_pointIndex = <u32>::sse_decode(deserializer);
+        let mut var_distanceM = <f64>::sse_decode(deserializer);
+        return crate::api::route::ManeuverDto {
+            kind: var_kind,
+            modifier: var_modifier,
+            road: var_road,
+            exit: var_exit,
+            point_index: var_pointIndex,
+            distance_m: var_distanceM,
+        };
+    }
+}
+
+impl SseDecode for crate::api::route::ManeuverKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::route::ManeuverKindDto::Depart,
+            1 => crate::api::route::ManeuverKindDto::Turn,
+            2 => crate::api::route::ManeuverKindDto::Continue,
+            3 => crate::api::route::ManeuverKindDto::Roundabout,
+            4 => crate::api::route::ManeuverKindDto::RampOn,
+            5 => crate::api::route::ManeuverKindDto::RampOff,
+            6 => crate::api::route::ManeuverKindDto::Merge,
+            7 => crate::api::route::ManeuverKindDto::Fork,
+            8 => crate::api::route::ManeuverKindDto::Arrive,
+            _ => unreachable!("Invalid variant for ManeuverKindDto: {}", inner),
+        };
     }
 }
 
@@ -1538,6 +2240,8 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
         let mut var_cotType = <Option<String>>::sse_decode(deserializer);
         let mut var_message = <Option<crate::api::tak::ChatDto>>::sse_decode(deserializer);
         let mut var_nativeText = <bool>::sse_decode(deserializer);
+        let mut var_route = <Option<crate::api::route::SharedRouteDto>>::sse_decode(deserializer);
+        let mut var_uid = <Option<String>>::sse_decode(deserializer);
         return crate::api::mesh::MeshEventDto {
             kind: var_kind,
             node: var_node,
@@ -1546,6 +2250,8 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
             cot_type: var_cotType,
             message: var_message,
             native_text: var_nativeText,
+            route: var_route,
+            uid: var_uid,
         };
     }
 }
@@ -1562,6 +2268,8 @@ impl SseDecode for crate::api::mesh::MeshEventKind {
             4 => crate::api::mesh::MeshEventKind::Unit,
             5 => crate::api::mesh::MeshEventKind::Chat,
             6 => crate::api::mesh::MeshEventKind::Undecodable,
+            7 => crate::api::mesh::MeshEventKind::Route,
+            8 => crate::api::mesh::MeshEventKind::Removed,
             _ => unreachable!("Invalid variant for MeshEventKind: {}", inner),
         };
     }
@@ -1641,6 +2349,51 @@ impl SseDecode for crate::api::mesh::MeshSelfDto {
     }
 }
 
+impl SseDecode for crate::api::route::ModifierDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::route::ModifierDto::None,
+            1 => crate::api::route::ModifierDto::Straight,
+            2 => crate::api::route::ModifierDto::SlightLeft,
+            3 => crate::api::route::ModifierDto::Left,
+            4 => crate::api::route::ModifierDto::SharpLeft,
+            5 => crate::api::route::ModifierDto::SlightRight,
+            6 => crate::api::route::ModifierDto::Right,
+            7 => crate::api::route::ModifierDto::SharpRight,
+            8 => crate::api::route::ModifierDto::UTurn,
+            _ => unreachable!("Invalid variant for ModifierDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::route::NavProgressDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_snapped = <crate::api::route::GeoPointDto>::sse_decode(deserializer);
+        let mut var_alongM = <f64>::sse_decode(deserializer);
+        let mut var_remainingM = <f64>::sse_decode(deserializer);
+        let mut var_remainingS = <f64>::sse_decode(deserializer);
+        let mut var_nextManeuver = <Option<u32>>::sse_decode(deserializer);
+        let mut var_distanceToNextM = <f64>::sse_decode(deserializer);
+        let mut var_deviationM = <f64>::sse_decode(deserializer);
+        let mut var_offRoute = <bool>::sse_decode(deserializer);
+        let mut var_arrived = <bool>::sse_decode(deserializer);
+        return crate::api::route::NavProgressDto {
+            snapped: var_snapped,
+            along_m: var_alongM,
+            remaining_m: var_remainingM,
+            remaining_s: var_remainingS,
+            next_maneuver: var_nextManeuver,
+            distance_to_next_m: var_distanceToNextM,
+            deviation_m: var_deviationM,
+            off_route: var_offRoute,
+            arrived: var_arrived,
+        };
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1685,6 +2438,17 @@ impl SseDecode for Option<f64> {
     }
 }
 
+impl SseDecode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<i64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::mesh::MeshNodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1707,11 +2471,50 @@ impl SseDecode for Option<crate::api::mesh::MeshRadioDto> {
     }
 }
 
+impl SseDecode for Option<crate::api::route::NavProgressDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::route::NavProgressDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::core::PositionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::PositionDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::route::RouteGraphInfoDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::route::RouteGraphInfoDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::route::SharedRouteDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::route::SharedRouteDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -1786,6 +2589,102 @@ impl SseDecode for crate::api::core::PositionDto {
     }
 }
 
+impl SseDecode for crate::api::route::RouteDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mode = <crate::api::route::TravelModeDto>::sse_decode(deserializer);
+        let mut var_online = <bool>::sse_decode(deserializer);
+        let mut var_points = <Vec<crate::api::route::GeoPointDto>>::sse_decode(deserializer);
+        let mut var_cumDistM = <Vec<f64>>::sse_decode(deserializer);
+        let mut var_cumTimeS = <Vec<f64>>::sse_decode(deserializer);
+        let mut var_maneuvers = <Vec<crate::api::route::ManeuverDto>>::sse_decode(deserializer);
+        let mut var_distanceM = <f64>::sse_decode(deserializer);
+        let mut var_durationS = <f64>::sse_decode(deserializer);
+        return crate::api::route::RouteDto {
+            mode: var_mode,
+            online: var_online,
+            points: var_points,
+            cum_dist_m: var_cumDistM,
+            cum_time_s: var_cumTimeS,
+            maneuvers: var_maneuvers,
+            distance_m: var_distanceM,
+            duration_s: var_durationS,
+        };
+    }
+}
+
+impl SseDecode for crate::api::route::RouteGraphInfoDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_bounds = <crate::api::map::BoundsDto>::sse_decode(deserializer);
+        let mut var_nodes = <u32>::sse_decode(deserializer);
+        let mut var_edges = <u32>::sse_decode(deserializer);
+        return crate::api::route::RouteGraphInfoDto {
+            bounds: var_bounds,
+            nodes: var_nodes,
+            edges: var_edges,
+        };
+    }
+}
+
+impl SseDecode for crate::api::route::RouteImportEventDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_stage = <u8>::sse_decode(deserializer);
+        let mut var_fraction = <f64>::sse_decode(deserializer);
+        let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_info = <Option<crate::api::route::RouteGraphInfoDto>>::sse_decode(deserializer);
+        return crate::api::route::RouteImportEventDto {
+            stage: var_stage,
+            fraction: var_fraction,
+            done: var_done,
+            info: var_info,
+        };
+    }
+}
+
+impl SseDecode for crate::api::route::RouteRegionDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_pbfUrl = <String>::sse_decode(deserializer);
+        return crate::api::route::RouteRegionDto {
+            id: var_id,
+            name: var_name,
+            pbf_url: var_pbfUrl,
+        };
+    }
+}
+
+impl SseDecode for crate::api::route::SharedRouteDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_uid = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_ownerUid = <String>::sse_decode(deserializer);
+        let mut var_ownerCallsign = <String>::sse_decode(deserializer);
+        let mut var_mode = <crate::api::route::TravelModeDto>::sse_decode(deserializer);
+        let mut var_points = <Vec<crate::api::route::GeoPointDto>>::sse_decode(deserializer);
+        let mut var_etaMs = <Option<i64>>::sse_decode(deserializer);
+        let mut var_remainingM = <Option<f64>>::sse_decode(deserializer);
+        let mut var_timestampMs = <i64>::sse_decode(deserializer);
+        let mut var_staleMs = <i64>::sse_decode(deserializer);
+        return crate::api::route::SharedRouteDto {
+            uid: var_uid,
+            name: var_name,
+            owner_uid: var_ownerUid,
+            owner_callsign: var_ownerCallsign,
+            mode: var_mode,
+            points: var_points,
+            eta_ms: var_etaMs,
+            remaining_m: var_remainingM,
+            timestamp_ms: var_timestampMs,
+            stale_ms: var_staleMs,
+        };
+    }
+}
+
 impl SseDecode for crate::api::tak::TakConnectDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1825,6 +2724,7 @@ impl SseDecode for crate::api::tak::TakEventDto {
         let mut var_cotType = <Option<String>>::sse_decode(deserializer);
         let mut var_uid = <Option<String>>::sse_decode(deserializer);
         let mut var_message = <Option<crate::api::tak::ChatDto>>::sse_decode(deserializer);
+        let mut var_route = <Option<crate::api::route::SharedRouteDto>>::sse_decode(deserializer);
         return crate::api::tak::TakEventDto {
             kind: var_kind,
             code: var_code,
@@ -1836,6 +2736,7 @@ impl SseDecode for crate::api::tak::TakEventDto {
             cot_type: var_cotType,
             uid: var_uid,
             message: var_message,
+            route: var_route,
         };
     }
 }
@@ -1852,6 +2753,7 @@ impl SseDecode for crate::api::tak::TakEventKind {
             4 => crate::api::tak::TakEventKind::Unit,
             5 => crate::api::tak::TakEventKind::UnitRemoved,
             6 => crate::api::tak::TakEventKind::Chat,
+            7 => crate::api::tak::TakEventKind::Route,
             _ => unreachable!("Invalid variant for TakEventKind: {}", inner),
         };
     }
@@ -1970,6 +2872,18 @@ impl SseDecode for crate::api::map::TileSourceDto {
     }
 }
 
+impl SseDecode for crate::api::route::TravelModeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::route::TravelModeDto::Drive,
+            1 => crate::api::route::TravelModeDto::Walk,
+            _ => unreachable!("Invalid variant for TravelModeDto: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for u16 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2019,18 +2933,34 @@ fn pde_ffi_dispatcher_primary_impl(
         8 => wire__crate__api__map__mbtiles_put_tiles_impl(port, ptr, rust_vec_len, data_len),
         9 => wire__crate__api__map__mbtiles_stats_impl(port, ptr, rust_vec_len, data_len),
         11 => wire__crate__api__mesh__mesh_chat_packets_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__mesh__mesh_handle_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__mesh__mesh_join_packets_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__mesh__mesh_delete_route_packets_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        14 => wire__crate__api__mesh__mesh_handle_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__mesh__mesh_join_packets_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        36 => {
+            wire__crate__api__route__route_compute_offline_impl(port, ptr, rust_vec_len, data_len)
+        }
+        37 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
+        43 => {
+            wire__crate__api__route__route_regions_covering_impl(port, ptr, rust_vec_len, data_len)
+        }
+        45 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2048,18 +2978,28 @@ fn pde_ffi_dispatcher_sync_impl(
         3 => wire__crate__api__core__encode_position_cot_impl(ptr, rust_vec_len, data_len),
         10 => wire__crate__api__mesh__mesh_channel_url_impl(ptr, rust_vec_len, data_len),
         12 => wire__crate__api__mesh__mesh_close_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__mesh__mesh_heartbeat_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__mesh__mesh_nodes_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__mesh__mesh_heartbeat_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__mesh__mesh_nodes_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2123,6 +3063,80 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::map::ExtractedMapFileDto>
     for crate::api::map::ExtractedMapFileDto
 {
     fn into_into_dart(self) -> crate::api::map::ExtractedMapFileDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::GeoPointDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.lat.into_into_dart().into_dart(),
+            self.lon.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::GeoPointDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::GeoPointDto>
+    for crate::api::route::GeoPointDto
+{
+    fn into_into_dart(self) -> crate::api::route::GeoPointDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::ManeuverDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.modifier.into_into_dart().into_dart(),
+            self.road.into_into_dart().into_dart(),
+            self.exit.into_into_dart().into_dart(),
+            self.point_index.into_into_dart().into_dart(),
+            self.distance_m.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::ManeuverDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::ManeuverDto>
+    for crate::api::route::ManeuverDto
+{
+    fn into_into_dart(self) -> crate::api::route::ManeuverDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::ManeuverKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Depart => 0.into_dart(),
+            Self::Turn => 1.into_dart(),
+            Self::Continue => 2.into_dart(),
+            Self::Roundabout => 3.into_dart(),
+            Self::RampOn => 4.into_dart(),
+            Self::RampOff => 5.into_dart(),
+            Self::Merge => 6.into_dart(),
+            Self::Fork => 7.into_dart(),
+            Self::Arrive => 8.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::ManeuverKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::ManeuverKindDto>
+    for crate::api::route::ManeuverKindDto
+{
+    fn into_into_dart(self) -> crate::api::route::ManeuverKindDto {
         self
     }
 }
@@ -2203,6 +3217,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventDto {
             self.cot_type.into_into_dart().into_dart(),
             self.message.into_into_dart().into_dart(),
             self.native_text.into_into_dart().into_dart(),
+            self.route.into_into_dart().into_dart(),
+            self.uid.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2229,6 +3245,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventKind {
             Self::Unit => 4.into_dart(),
             Self::Chat => 5.into_dart(),
             Self::Undecodable => 6.into_dart(),
+            Self::Route => 7.into_dart(),
+            Self::Removed => 8.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2321,6 +3339,62 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mesh::MeshSelfDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::ModifierDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::None => 0.into_dart(),
+            Self::Straight => 1.into_dart(),
+            Self::SlightLeft => 2.into_dart(),
+            Self::Left => 3.into_dart(),
+            Self::SharpLeft => 4.into_dart(),
+            Self::SlightRight => 5.into_dart(),
+            Self::Right => 6.into_dart(),
+            Self::SharpRight => 7.into_dart(),
+            Self::UTurn => 8.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::ModifierDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::ModifierDto>
+    for crate::api::route::ModifierDto
+{
+    fn into_into_dart(self) -> crate::api::route::ModifierDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::NavProgressDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.snapped.into_into_dart().into_dart(),
+            self.along_m.into_into_dart().into_dart(),
+            self.remaining_m.into_into_dart().into_dart(),
+            self.remaining_s.into_into_dart().into_dart(),
+            self.next_maneuver.into_into_dart().into_dart(),
+            self.distance_to_next_m.into_into_dart().into_dart(),
+            self.deviation_m.into_into_dart().into_dart(),
+            self.off_route.into_into_dart().into_dart(),
+            self.arrived.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::NavProgressDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::NavProgressDto>
+    for crate::api::route::NavProgressDto
+{
+    fn into_into_dart(self) -> crate::api::route::NavProgressDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::PositionDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2341,6 +3415,126 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PositionDto>
     for crate::api::core::PositionDto
 {
     fn into_into_dart(self) -> crate::api::core::PositionDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::RouteDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.mode.into_into_dart().into_dart(),
+            self.online.into_into_dart().into_dart(),
+            self.points.into_into_dart().into_dart(),
+            self.cum_dist_m.into_into_dart().into_dart(),
+            self.cum_time_s.into_into_dart().into_dart(),
+            self.maneuvers.into_into_dart().into_dart(),
+            self.distance_m.into_into_dart().into_dart(),
+            self.duration_s.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::route::RouteDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::RouteDto>
+    for crate::api::route::RouteDto
+{
+    fn into_into_dart(self) -> crate::api::route::RouteDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::RouteGraphInfoDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.bounds.into_into_dart().into_dart(),
+            self.nodes.into_into_dart().into_dart(),
+            self.edges.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::RouteGraphInfoDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::RouteGraphInfoDto>
+    for crate::api::route::RouteGraphInfoDto
+{
+    fn into_into_dart(self) -> crate::api::route::RouteGraphInfoDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::RouteImportEventDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.stage.into_into_dart().into_dart(),
+            self.fraction.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.info.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::RouteImportEventDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::RouteImportEventDto>
+    for crate::api::route::RouteImportEventDto
+{
+    fn into_into_dart(self) -> crate::api::route::RouteImportEventDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::RouteRegionDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.pbf_url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::RouteRegionDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::RouteRegionDto>
+    for crate::api::route::RouteRegionDto
+{
+    fn into_into_dart(self) -> crate::api::route::RouteRegionDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::SharedRouteDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.uid.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.owner_uid.into_into_dart().into_dart(),
+            self.owner_callsign.into_into_dart().into_dart(),
+            self.mode.into_into_dart().into_dart(),
+            self.points.into_into_dart().into_dart(),
+            self.eta_ms.into_into_dart().into_dart(),
+            self.remaining_m.into_into_dart().into_dart(),
+            self.timestamp_ms.into_into_dart().into_dart(),
+            self.stale_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::SharedRouteDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::SharedRouteDto>
+    for crate::api::route::SharedRouteDto
+{
+    fn into_into_dart(self) -> crate::api::route::SharedRouteDto {
         self
     }
 }
@@ -2386,6 +3580,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventDto {
             self.cot_type.into_into_dart().into_dart(),
             self.uid.into_into_dart().into_dart(),
             self.message.into_into_dart().into_dart(),
+            self.route.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2409,6 +3604,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventKind {
             Self::Unit => 4.into_dart(),
             Self::UnitRemoved => 5.into_dart(),
             Self::Chat => 6.into_dart(),
+            Self::Route => 7.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2561,11 +3757,44 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::map::TileSourceDto>
         self
     }
 }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::route::TravelModeDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Drive => 0.into_dart(),
+            Self::Walk => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::route::TravelModeDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::route::TravelModeDto>
+    for crate::api::route::TravelModeDto
+{
+    fn into_into_dart(self) -> crate::api::route::TravelModeDto {
+        self
+    }
+}
 
 impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(format!("{:?}", self), serializer);
+    }
+}
+
+impl SseEncode
+    for StreamSink<
+        crate::api::route::RouteImportEventDto,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
     }
 }
 
@@ -2637,6 +3866,14 @@ impl SseEncode for f64 {
     }
 }
 
+impl SseEncode for crate::api::route::GeoPointDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f64>::sse_encode(self.lat, serializer);
+        <f64>::sse_encode(self.lon, serializer);
+    }
+}
+
 impl SseEncode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2671,12 +3908,32 @@ impl SseEncode for Vec<crate::api::map::ExtractedMapFileDto> {
     }
 }
 
+impl SseEncode for Vec<crate::api::route::GeoPointDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::route::GeoPointDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<Vec<u8>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <Vec<u8>>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::route::ManeuverDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::route::ManeuverDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -2711,6 +3968,16 @@ impl SseEncode for Vec<crate::api::mesh::MeshNodeDto> {
     }
 }
 
+impl SseEncode for Vec<f64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <f64>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2727,6 +3994,16 @@ impl SseEncode for Vec<u8> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::route::RouteRegionDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::route::RouteRegionDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -2748,6 +4025,41 @@ impl SseEncode for Vec<crate::api::map::TileIdDto> {
         for item in self {
             <crate::api::map::TileIdDto>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::route::ManeuverDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::route::ManeuverKindDto>::sse_encode(self.kind, serializer);
+        <crate::api::route::ModifierDto>::sse_encode(self.modifier, serializer);
+        <Option<String>>::sse_encode(self.road, serializer);
+        <Option<u32>>::sse_encode(self.exit, serializer);
+        <u32>::sse_encode(self.point_index, serializer);
+        <f64>::sse_encode(self.distance_m, serializer);
+    }
+}
+
+impl SseEncode for crate::api::route::ManeuverKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::route::ManeuverKindDto::Depart => 0,
+                crate::api::route::ManeuverKindDto::Turn => 1,
+                crate::api::route::ManeuverKindDto::Continue => 2,
+                crate::api::route::ManeuverKindDto::Roundabout => 3,
+                crate::api::route::ManeuverKindDto::RampOn => 4,
+                crate::api::route::ManeuverKindDto::RampOff => 5,
+                crate::api::route::ManeuverKindDto::Merge => 6,
+                crate::api::route::ManeuverKindDto::Fork => 7,
+                crate::api::route::ManeuverKindDto::Arrive => 8,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -2796,6 +4108,8 @@ impl SseEncode for crate::api::mesh::MeshEventDto {
         <Option<String>>::sse_encode(self.cot_type, serializer);
         <Option<crate::api::tak::ChatDto>>::sse_encode(self.message, serializer);
         <bool>::sse_encode(self.native_text, serializer);
+        <Option<crate::api::route::SharedRouteDto>>::sse_encode(self.route, serializer);
+        <Option<String>>::sse_encode(self.uid, serializer);
     }
 }
 
@@ -2811,6 +4125,8 @@ impl SseEncode for crate::api::mesh::MeshEventKind {
                 crate::api::mesh::MeshEventKind::Unit => 4,
                 crate::api::mesh::MeshEventKind::Chat => 5,
                 crate::api::mesh::MeshEventKind::Undecodable => 6,
+                crate::api::mesh::MeshEventKind::Route => 7,
+                crate::api::mesh::MeshEventKind::Removed => 8,
                 _ => {
                     unimplemented!("");
                 }
@@ -2863,6 +4179,44 @@ impl SseEncode for crate::api::mesh::MeshSelfDto {
     }
 }
 
+impl SseEncode for crate::api::route::ModifierDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::route::ModifierDto::None => 0,
+                crate::api::route::ModifierDto::Straight => 1,
+                crate::api::route::ModifierDto::SlightLeft => 2,
+                crate::api::route::ModifierDto::Left => 3,
+                crate::api::route::ModifierDto::SharpLeft => 4,
+                crate::api::route::ModifierDto::SlightRight => 5,
+                crate::api::route::ModifierDto::Right => 6,
+                crate::api::route::ModifierDto::SharpRight => 7,
+                crate::api::route::ModifierDto::UTurn => 8,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::route::NavProgressDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::route::GeoPointDto>::sse_encode(self.snapped, serializer);
+        <f64>::sse_encode(self.along_m, serializer);
+        <f64>::sse_encode(self.remaining_m, serializer);
+        <f64>::sse_encode(self.remaining_s, serializer);
+        <Option<u32>>::sse_encode(self.next_maneuver, serializer);
+        <f64>::sse_encode(self.distance_to_next_m, serializer);
+        <f64>::sse_encode(self.deviation_m, serializer);
+        <bool>::sse_encode(self.off_route, serializer);
+        <bool>::sse_encode(self.arrived, serializer);
+    }
+}
+
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2903,6 +4257,16 @@ impl SseEncode for Option<f64> {
     }
 }
 
+impl SseEncode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <i64>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::mesh::MeshNodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2923,12 +4287,42 @@ impl SseEncode for Option<crate::api::mesh::MeshRadioDto> {
     }
 }
 
+impl SseEncode for Option<crate::api::route::NavProgressDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::route::NavProgressDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::core::PositionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::PositionDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::route::RouteGraphInfoDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::route::RouteGraphInfoDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::route::SharedRouteDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::route::SharedRouteDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -2987,6 +4381,64 @@ impl SseEncode for crate::api::core::PositionDto {
     }
 }
 
+impl SseEncode for crate::api::route::RouteDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::route::TravelModeDto>::sse_encode(self.mode, serializer);
+        <bool>::sse_encode(self.online, serializer);
+        <Vec<crate::api::route::GeoPointDto>>::sse_encode(self.points, serializer);
+        <Vec<f64>>::sse_encode(self.cum_dist_m, serializer);
+        <Vec<f64>>::sse_encode(self.cum_time_s, serializer);
+        <Vec<crate::api::route::ManeuverDto>>::sse_encode(self.maneuvers, serializer);
+        <f64>::sse_encode(self.distance_m, serializer);
+        <f64>::sse_encode(self.duration_s, serializer);
+    }
+}
+
+impl SseEncode for crate::api::route::RouteGraphInfoDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::map::BoundsDto>::sse_encode(self.bounds, serializer);
+        <u32>::sse_encode(self.nodes, serializer);
+        <u32>::sse_encode(self.edges, serializer);
+    }
+}
+
+impl SseEncode for crate::api::route::RouteImportEventDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u8>::sse_encode(self.stage, serializer);
+        <f64>::sse_encode(self.fraction, serializer);
+        <bool>::sse_encode(self.done, serializer);
+        <Option<crate::api::route::RouteGraphInfoDto>>::sse_encode(self.info, serializer);
+    }
+}
+
+impl SseEncode for crate::api::route::RouteRegionDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.pbf_url, serializer);
+    }
+}
+
+impl SseEncode for crate::api::route::SharedRouteDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.uid, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.owner_uid, serializer);
+        <String>::sse_encode(self.owner_callsign, serializer);
+        <crate::api::route::TravelModeDto>::sse_encode(self.mode, serializer);
+        <Vec<crate::api::route::GeoPointDto>>::sse_encode(self.points, serializer);
+        <Option<i64>>::sse_encode(self.eta_ms, serializer);
+        <Option<f64>>::sse_encode(self.remaining_m, serializer);
+        <i64>::sse_encode(self.timestamp_ms, serializer);
+        <i64>::sse_encode(self.stale_ms, serializer);
+    }
+}
+
 impl SseEncode for crate::api::tak::TakConnectDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3015,6 +4467,7 @@ impl SseEncode for crate::api::tak::TakEventDto {
         <Option<String>>::sse_encode(self.cot_type, serializer);
         <Option<String>>::sse_encode(self.uid, serializer);
         <Option<crate::api::tak::ChatDto>>::sse_encode(self.message, serializer);
+        <Option<crate::api::route::SharedRouteDto>>::sse_encode(self.route, serializer);
     }
 }
 
@@ -3030,6 +4483,7 @@ impl SseEncode for crate::api::tak::TakEventKind {
                 crate::api::tak::TakEventKind::Unit => 4,
                 crate::api::tak::TakEventKind::UnitRemoved => 5,
                 crate::api::tak::TakEventKind::Chat => 6,
+                crate::api::tak::TakEventKind::Route => 7,
                 _ => {
                     unimplemented!("");
                 }
@@ -3114,6 +4568,22 @@ impl SseEncode for crate::api::map::TileSourceDto {
         <Option<String>>::sse_encode(self.background_color, serializer);
         <Option<crate::api::map::BoundsDto>>::sse_encode(self.bounds, serializer);
         <bool>::sse_encode(self.is_wms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::route::TravelModeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::route::TravelModeDto::Drive => 0,
+                crate::api::route::TravelModeDto::Walk => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

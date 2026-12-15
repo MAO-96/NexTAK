@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-15（Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-15（導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -20,6 +20,7 @@
 | App 連線 TAK Server（伺服器資訊＋資料包／`.p12` 匯入、位置、聊天） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust 新增 26 項，含本機產生憑證的 TLS 雙向驗證；Flutter 新增 10 項，含 Dart→Rust→本機 TCP 伺服器端對端）；Android 實機對 TAK Server 與 ATAK 尚未驗證（AC-05，§5.5） |
 | 自架 OSM 圖源 | 暫不架設：OpenFreeMap 條款允許單次 3,000 張／50 MB 的離線下載（ADR-021）；需要更大範圍時再自架 PMTiles |
 | App 連線 Meshtastic 電台（BLE、頻道 QR、TAK 位置與聊天 V1／V2） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust 新增 21 項，含 TAKPacket-SDK 測試資料解碼；Flutter 新增 8 項）；Android 實機對電台與 ATAK 尚未驗證（AC-04、AC-17，§5.1） |
+| 導航（開車、步行；離線路網與線上路線；語音；分享路線給隊友、抵達自動移除） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust：`nextak-route` 24 項（含合成 OSM PBF 匯入與路線計算），另加 CoT、Mesh V2、FFI 路線往返測試；Flutter 新增 13 項，含 Dart→Rust 以測試路網計算路線）；Android 實機尚未驗證（AC-29） |
 | Meshtastic 測試環境（實機） | 尚未建立（步驟見 §5.1，ADR-013） |
 | MeshCore、Reticulum 測試環境 | 尚未建立（計畫見 §5.2，ADR-015） |
 | 類比對講機測試環境 | 尚未建立（計畫見 §5.3，ADR-016） |
@@ -78,7 +79,7 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 
 | 路徑 | 內容 |
 |---|---|
-| `core/` | Rust workspace：`nextak-model`（自有模型）、`nextak-tak`（CoT 閘道：CoT、GeoChat、連線資料包、TAK Server 串流工作階段）、`nextak-net`（TCP／TLS Transport Adapter：TCP／TLS、`.p12` 與 CA 載入，不解析 CoT）、`nextak-mapdata`（ATAK 地圖來源 XML、MBTiles 讀寫、PMTiles 檔頭、ZIP 地圖包）、`nextak-mesh`（Meshtastic 電台協定：握手、頻道網址、TAK 封包 V1／V2；不做 I/O，iOS 建置不含）、`nextak-ffi` 目錄（Flutter 綁定；package 與函式庫名皆為 `nextak_ffi`，Cargokit 要求兩者相同） |
+| `core/` | Rust workspace：`nextak-model`（自有模型）、`nextak-tak`（CoT 閘道：CoT、GeoChat、連線資料包、TAK Server 串流工作階段）、`nextak-net`（TCP／TLS Transport Adapter：TCP／TLS、`.p12` 與 CA 載入，不解析 CoT）、`nextak-mapdata`（ATAK 地圖來源 XML、MBTiles 讀寫、PMTiles 檔頭、ZIP 地圖包）、`nextak-mesh`（Meshtastic 電台協定：握手、頻道網址、TAK 封包 V1／V2；不做 I/O，iOS 建置不含）、`nextak-route`（OSM PBF 轉路網、路線計算、逐步指示、導航追蹤、線上路線回應解析）、`nextak-ffi` 目錄（Flutter 綁定；package 與函式庫名皆為 `nextak_ffi`，Cargokit 要求兩者相同） |
 | `apps/nextak/` | Flutter App（Android、iOS、Windows） |
 | `apps/nextak/rust_builder/` | 把 `core/nextak-ffi` 編進 App 的 Flutter FFI 外掛（Cargokit） |
 | `apps/nextak/lib/src/rust/` | 自動產生的 Dart 綁定（勿手改） |
@@ -88,6 +89,8 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | `apps/nextak/lib/tak/` | TAK Server 設定頁、連線控制（`tak_controller.dart`）、聊天頁、定位來源 |
 | `apps/nextak/lib/mesh/` | Meshtastic 電台頁、BLE 連線（`mesh_link.dart`）、連線控制（`mesh_controller.dart`） |
 | `apps/nextak/lib/chat/` | 聊天來源介面與 TAK＋Mesh 合併聊天（`chat_hub.dart`） |
+| `apps/nextak/lib/nav/` | 導航：路線來源選擇（`routing_service.dart`）、離線道路資料下載與管理（`routing_data.dart`）、導航流程與分享（`nav_controller.dart`）、導航面板、設定頁、語音 |
+| `core/nextak-route/tests/fixtures/grid.osm.pbf` | 合成 8×8 格狀道路 PBF（947 位元組，不是真實地區），Rust 與 Dart 綁定測試共用；改格式後以 `NEXTAK_WRITE_FIXTURES=1 cargo test -p nextak-route` 重新產生 |
 | `third_party/meshtastic-protobufs/` | Meshtastic `.proto`（GPL-3.0，`nextak-mesh` 建置時以 protox 產生 Rust 型別，不需安裝 protoc） |
 | `third_party/takpacket-sdk/dictionaries/` | TAK 封包 V2 的 zstd 字典（GPL-3.0，編進 Android／Windows 的 App） |
 | `tests/fixtures/mesh/takpacket-sdk/` | V2 線上格式測試資料（`.bin` 線上封包、`.pb` 對應 protobuf） |
@@ -125,8 +128,8 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 
 - applicationId／namespace：`app.nextak.nextak`（**暫定**，網域與商標檢索 ROADMAP 0.9 完成後再定案；上架後不可更改）。
 - minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
-- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。
-- **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
+- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。語音導航：`<queries>` 宣告 `android.intent.action.TTS_SERVICE`（Android 11 起才能找到系統 TTS 引擎），不需權限；手機沒有中文語音資料時改用英文或不發聲，到系統設定 → 文字轉語音下載。
+- **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。導航中也會啟動此服務（通知文字改為「導航中」），螢幕關閉時語音提示照常。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
 - **省電設定（實機必做）**：部分廠牌（例如小米、華為、OPPO、vivo、三星）會在背景強制停止前景服務。測試前把 NexTAK 的電池設定改為「不限制」或「不最佳化」（設定 → 應用程式 → NexTAK → 電池），三星另需從「深度睡眠應用程式」移除。耗電：GPS 持續定位（每 10 秒回報 TAK Server、60 秒回報 Mesh）加上 wake lock，量測結果待實機補上。
 - 簽署：release 目前沿用 debug 金鑰（Flutter 模板預設），**不可用於發布**。release keystore 不進倉庫，存放位置與取得流程待定（見 SECURITY.md）。
 
@@ -310,6 +313,26 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 
 地圖右下角的 (i) 按鈕顯示樣式內建的出處標示，不可關閉。
 
+#### 6.1 導航路線資料（ADR-023）
+
+| 來源 | 用途 | 條款與限制（2026-12-15 查證） | App 做法 |
+|---|---|---|---|
+| FOSSGIS 路線服務 `https://routing.openstreetmap.de/routed-car/`、`/routed-foot/`（OSRM 相容） | 沒有離線路網時的線上路線（開車、步行） | 公益服務；每秒最多 1 次、不可大量使用、須標示來源、User-Agent 可辨識（見 [routing.openstreetmap.de](https://routing.openstreetmap.de/) 說明） | 請求間隔 ≥ 1.1 秒、逾時 20 秒、偏航重算間隔 ≥ 15 秒；路線預覽顯示「© OpenStreetMap contributors · FOSSGIS」；網址可在導航設定改成自架 OSRM |
+| Geofabrik 區域下載 `https://download.geofabrik.de/`（`index-v1.json` 與 `*-latest.osm.pbf`） | 離線路網 | 免費，請使用者自行節制下載；資料 ODbL | 只在使用者按下後下載、失敗不自動重試；區域清單快取 30 天；挑涵蓋範圍的最小區域；轉換後刪除 PBF |
+| 使用者匯入的 `.osm.pbf` | 離線路網 | 使用者負責 | 同樣裁切成選定範圍 |
+
+路線與路網衍生自 OSM，ODbL 要求標示「© OpenStreetMap contributors」：線上路線預覽與離線資料頁都有顯示。
+
+資料存放位置（App 私有）：
+
+| 內容 | 位置 |
+|---|---|
+| 離線路網（`.nxrg`）與區域清單 `areas.json` | `<ApplicationSupport>/routing/` |
+| 下載中的 PBF（轉換後刪除）、Geofabrik 區域清單快取 `region-index.json` | `<ApplicationSupport>/routing/` |
+| 導航設定（交通方式、抵達半徑、自動移除、分享、語音、路線來源） | `<ApplicationSupport>/nav/settings.json` |
+
+下載的 PBF 暫時需要與區域等量的空間（台灣約 320 MB）；裁切後的路網通常只有幾 MB 到幾十 MB。單次範圍上限 3°×3°。
+
 ## 7. 相依套件與授權
 
 專案授權為 GPL-3.0-or-later（ADR-014）。每新增一個相依套件就在此加一列。授權規則（AGENTS.md §4、ADR-014 §4）：
@@ -350,6 +373,9 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 | base64 | Rust（`nextak-mesh`） | 0.22 | MIT OR Apache-2.0 | 頻道網址 | 寬鬆授權，免核准 |
 | universal_ble | Dart | 3.4.2 | BSD-3-Clause | 藍牙低功耗連線 Meshtastic 電台 | 寬鬆授權，免核准 |
 | flutter_zxing（內含 zxing-cpp，以 build hook 編譯；帶入 camera 0.12、image_picker 1.2） | Dart | 4.2.0 | MIT（zxing-cpp：Apache-2.0；camera、image_picker：BSD-3-Clause） | 掃描與顯示頻道 QR code（不使用 ML Kit 或 Google Play 服務） | 寬鬆授權，免核准 |
+| osmpbf（關閉預設功能，只開 `rust-zlib`） | Rust（`nextak-route`） | 0.3.8 | MIT OR Apache-2.0 | 讀取 OSM PBF 道路資料 | 寬鬆授權，免核准 |
+| serde_json | Rust（`nextak-route`） | 1 | MIT OR Apache-2.0 | 解析線上路線回應、區域清單 | 寬鬆授權，免核准 |
+| flutter_tts | Dart | 4.2.5 | MIT | 語音導航（系統 TTS） | 寬鬆授權，免核准 |
 
 上表所有套件 iOS 皆可包含。2026-12-15 加入 Meshtastic 後重新掃描 Rust 相依樹（約 256 個），新增 BSD-3-Clause、BSD-2-Clause（zstd），仍全為寬鬆授權；唯一的第三方 GPL 內容是 §7.1 的 `.proto` 與字典。
 
@@ -428,3 +454,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-15 | App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`（rustls、p12-keystore 由測試工具改為產品相依）、Dart 相依 geolocator、flutter_secure_storage；Android 定位權限、iOS `NSLocationWhenInUseUsageDescription`；§5.5 連線步驟與資料位置 | 本 PR |
 | 2026-12-15 | 倉庫改為公開：§2 改為 HTTPS clone、說明公開倉庫的 Actions 免費額度；新增根目錄 `SECURITY.md`（私密漏洞回報） | 本 PR |
 | 2026-12-15 | Android 背景連線前景服務（ADR-022）：§4.2 新增前景服務、wake lock、通知權限與省電設定；§5.5、§5.1 限制更新 | 本 PR |
+| 2026-12-15 | 導航與分享行程（ADR-023）：新 crate `nextak-route`（osmpbf、serde_json）、Dart 相依 flutter_tts；Android `<queries>` TTS；§6.1 路線資料來源、條款與存放位置；導航中使用前景服務 | 本 PR |

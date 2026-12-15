@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../nav/nav_controller.dart' show RouteSharer;
+import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/core.dart' show PositionDto;
 import '../tak/location_source.dart';
 import '../tak/tak_controller.dart' show TakUnit;
@@ -74,6 +76,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   int _undecodable = 0;
   int _reconnectAttempt = 0;
   final Map<String, TakUnit> _units = {};
+  final Map<String, SharedRouteDto> _routes = {};
   StreamSubscription<void>? _dataSub;
   StreamSubscription<void>? _lostSub;
   StreamSubscription<LocationFix>? _fixes;
@@ -98,6 +101,12 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 收到但無法解讀的 TAK 封包數。
   int get undecodable => _undecodable;
   List<TakUnit> get units => _units.values.toList(growable: false);
+
+  /// 隊友經 Mesh 分享的路線。
+  List<SharedRouteDto> get routes => _routes.values.toList(growable: false);
+
+  /// 把路線分享到 Mesh 的通道（給導航用）。LoRa 頻寬小：最多 17 點、5 分鐘更新一次。
+  late final RouteSharer routeSharer = _MeshRouteSharer(this);
 
   @override
   String? get uid => _me?.uid;
@@ -250,6 +259,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
       await link.disconnect();
       _status = MeshStatus.idle;
       _units.clear();
+      _routes.clear();
       _radio = null;
       if (remember && _saved != null) {
         _saved = MeshSavedRadio(
@@ -337,6 +347,12 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
         addMessage(e.message!, incoming: true);
       case MeshEventKind.undecodable:
         _undecodable++;
+      case MeshEventKind.route:
+        final r = e.route!;
+        _routes[r.uid] = r;
+      case MeshEventKind.removed:
+        _units.remove(e.uid);
+        _routes.remove(e.uid);
     }
   }
 
@@ -353,9 +369,10 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   void _tick() {
     _sendPosition();
     final now = _clock().toUtc().millisecondsSinceEpoch;
-    final before = _units.length;
+    final before = _units.length + _routes.length;
     _units.removeWhere((_, u) => u.staleMs + staleGrace.inMilliseconds < now);
-    if (_units.length != before) notifyListeners();
+    _routes.removeWhere((_, r) => r.staleMs + staleGrace.inMilliseconds < now);
+    if (_units.length + _routes.length != before) notifyListeners();
   }
 
   void _sendPosition() {
@@ -420,6 +437,21 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     return true;
   }
 
+  void _shareRoute(SharedRouteDto r) {
+    if (!active) return;
+    unawaited(bridge.routePackets(r).then(_write, onError: _fail));
+  }
+
+  void _removeRoute(String uid) {
+    if (!active) return;
+    // 刪除封包送兩次，降低 LoRa 掉包造成路線殘留的機會。
+    unawaited(
+      bridge
+          .deleteRoutePackets(uid)
+          .then((p) => _write([...p, ...p]), onError: _fail),
+    );
+  }
+
   /// 解析頻道網址（給確認畫面）；格式錯誤時丟出含 `MESH_*` 錯誤碼的例外。
   MeshChannelUrlDto parseChannelUrl(String url) => bridge.parseChannelUrl(url);
 
@@ -466,4 +498,25 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(disconnect(remember: false));
     super.dispose();
   }
+}
+
+class _MeshRouteSharer implements RouteSharer {
+  _MeshRouteSharer(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get canShare => _c.active;
+
+  @override
+  Duration get updateInterval => const Duration(minutes: 5);
+
+  @override
+  int get maxPoints => 17;
+
+  @override
+  void share(SharedRouteDto route) => _c._shareRoute(route);
+
+  @override
+  void remove(String uid) => _c._removeRoute(uid);
 }
