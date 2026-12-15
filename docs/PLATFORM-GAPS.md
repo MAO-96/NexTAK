@@ -3,7 +3,7 @@
 > Android 是主要平台與基準實作。本文件記錄 iOS 與 Windows 相對 Android 的每一項功能缺口或行為差異。
 > 規則：任何造成平台差異的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 
-最後更新：2026-12-15（離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
+最後更新：2026-12-15（App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
 
 > Phase 0 原型目前只在 Linux 主機跑過單元與 widget 測試；Android、iOS、Windows 三平台已在 CI 建置成功（2026-12-13），尚未在實機執行（見 SETUP.md §1）。
 
@@ -46,6 +46,7 @@
 | WIN-07 | 手機相機直播（ADR-020） | Windows 以 webcam 或擷取卡取代手機相機；沒有鏡頭方向感測，地圖上只顯示位置 | 硬體 | 輕微 | 預期 | 可手動設定方向 |
 | WIN-08 | 遙控器 HDMI 擷取（ADR-020） | 反過來是 Windows 較完整：擷取卡在 Windows 最穩定；Android 需支援 UVC 的擷取卡（待實測）；iOS 只支援 iPadOS 17 起的外接 UVC 裝置 | 平台 USB 視訊支援 | 輕微 | 預期 | 主要方式（DJI App 區網 RTMP 推流）三平台一致 |
 | WIN-09 | 離線地圖（ADR-021） | 底圖清單、匯入 ATAK 地圖來源與 MBTiles／PMTiles、ATAK 圖源下載成 MBTiles 都可用，但看不到地圖（WIN-04），也不能下載 OpenFreeMap 離線區域（MapLibre 原生離線 API） | 同 WIN-04 | 阻礙 | 預期 | 隨 WIN-04 的地圖方案一起補；屆時改用該方案的離線機制或統一由 NexTAK 下載成 MBTiles |
+| WIN-10 | TAK Server 連線（ROADMAP 0.4） | 可匯入資料包與憑證、連線、收發聊天；但看不到地圖上的單位（WIN-04）；自己的位置依 Windows 定位服務，多數桌機沒有 GPS 時不送位置（WIN-03），ATAK 端看不到這台 Windows | 同 WIN-03、WIN-04 | 降級 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上單位顯示；手動設定位置隨 WIN-03 補上 |
 
 ## 網頁指揮所（ADR-020）
 

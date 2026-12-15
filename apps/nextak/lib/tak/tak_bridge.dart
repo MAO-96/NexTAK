@@ -1,0 +1,63 @@
+import 'dart:typed_data';
+
+import '../src/rust/api/core.dart' show PositionDto;
+import '../src/rust/api/tak.dart' as rust;
+
+export '../src/rust/api/core.dart' show PositionDto;
+export '../src/rust/api/tak.dart'
+    show ChatDto, TakConnectDto, TakEventDto, TakEventKind, TakPackageDto;
+
+/// UI 與 Rust TAK 閘道之間的介面。測試時可替換為假實作，不需載入原生函式庫。
+abstract class TakBridge {
+  Future<rust.TakPackageDto> readPackage(String path);
+
+  /// 回傳憑證主體（例如 `CN=user1`）。密碼錯誤時丟出含 `TLS_*` 錯誤碼的例外。
+  Future<String> inspectIdentity(Uint8List p12, String password);
+
+  /// 回傳 CA 憑證數量。
+  Future<int> inspectCa(Uint8List ca, String password);
+
+  /// 開始連線；事件串流直到 [disconnect]。
+  Stream<rust.TakEventDto> connect(rust.TakConnectDto config);
+  Future<void> disconnect();
+  bool sendPosition(PositionDto position);
+  bool sendChat(rust.ChatDto message, {double? lat, double? lon});
+}
+
+/// 透過 flutter_rust_bridge 呼叫 core/nextak-ffi。
+class RustTakBridge implements TakBridge {
+  const RustTakBridge();
+
+  @override
+  Future<rust.TakPackageDto> readPackage(String path) =>
+      rust.takReadPackage(path: path);
+
+  @override
+  Future<String> inspectIdentity(Uint8List p12, String password) =>
+      rust.takInspectIdentity(p12: p12, password: password);
+
+  @override
+  Future<int> inspectCa(Uint8List ca, String password) =>
+      rust.takInspectCa(ca: ca, password: password);
+
+  @override
+  Stream<rust.TakEventDto> connect(rust.TakConnectDto config) =>
+      rust.takConnect(config: config);
+
+  @override
+  Future<void> disconnect() => rust.takDisconnect();
+
+  @override
+  bool sendPosition(PositionDto position) =>
+      rust.takSendPosition(position: position);
+
+  @override
+  bool sendChat(rust.ChatDto message, {double? lat, double? lon}) =>
+      rust.takSendChat(message: message, lat: lat, lon: lon);
+}
+
+/// 從例外訊息取出穩定錯誤碼（`TAK_*`、`TLS_*`、`NET_*`）。
+String? takErrorCode(Object error) {
+  final m = RegExp(r'(TAK|TLS|NET)_[A-Z_]+').firstMatch(error.toString());
+  return m?.group(0);
+}

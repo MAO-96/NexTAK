@@ -1,0 +1,336 @@
+//! TAK Server 連線 API：讀取連線資料包、檢查憑證、連線、收發位置與聊天。
+//!
+//! 同一時間只有一條 TAK Server 連線（Phase 0.4）。錯誤以 `anyhow` 回傳，訊息開頭是穩定錯誤碼
+//! （`TAK_*`、`TLS_*`、`NET_*`），App 據此顯示 ARB 文字（ADR-017）。
+
+use std::sync::Mutex;
+
+use nextak_model::{ChatMessage, ChatTarget, UnitKind};
+use nextak_net::{Endpoint, TlsSettings, TransportError};
+use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
+use nextak_tak::package::{read_server_package, StreamProtocol};
+
+use crate::api::core::PositionDto;
+use crate::frb_generated::StreamSink;
+
+static CLIENT: Mutex<Option<TakClient>> = Mutex::new(None);
+
+/// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。
+#[derive(Debug, Clone, PartialEq)]
+pub struct TakPackageDto {
+    pub description: Option<String>,
+    pub host: Option<String>,
+    pub port: Option<u16>,
+    /// `ssl`、`tcp` 或 `quic`。
+    pub protocol: Option<String>,
+    pub ca: Option<Vec<u8>>,
+    pub ca_password: Option<String>,
+    pub client_cert: Option<Vec<u8>>,
+    pub client_password: Option<String>,
+    pub needs_enrollment: bool,
+}
+
+/// 連線設定。
+#[derive(Debug, Clone, PartialEq)]
+pub struct TakConnectDto {
+    pub host: String,
+    pub port: u16,
+    /// false 為明文 TCP（只限測試網路）。
+    pub tls: bool,
+    pub client_p12: Vec<u8>,
+    pub client_password: String,
+    pub ca: Vec<u8>,
+    pub ca_password: String,
+    pub verify_hostname: bool,
+    /// 自己的 uid。
+    pub uid: String,
+}
+
+/// 聊天訊息。`to_uid` 為 None 表示公開聊天室（All Chat Rooms）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatDto {
+    pub message_id: String,
+    pub sender_uid: String,
+    pub sender_callsign: String,
+    pub to_uid: Option<String>,
+    pub to_callsign: Option<String>,
+    pub text: String,
+    pub timestamp_ms: i64,
+}
+
+impl From<ChatMessage> for ChatDto {
+    fn from(m: ChatMessage) -> Self {
+        let (to_uid, to_callsign) = match m.target {
+            ChatTarget::All => (None, None),
+            ChatTarget::Direct { uid, callsign } => (Some(uid), Some(callsign)),
+        };
+        Self {
+            message_id: m.message_id,
+            sender_uid: m.sender_uid,
+            sender_callsign: m.sender_callsign,
+            to_uid,
+            to_callsign,
+            text: m.text,
+            timestamp_ms: m.timestamp_ms,
+        }
+    }
+}
+
+impl From<ChatDto> for ChatMessage {
+    fn from(d: ChatDto) -> Self {
+        let target = match d.to_uid {
+            Some(uid) => ChatTarget::Direct {
+                callsign: d.to_callsign.unwrap_or_else(|| uid.clone()),
+                uid,
+            },
+            None => ChatTarget::All,
+        };
+        Self {
+            message_id: d.message_id,
+            sender_uid: d.sender_uid,
+            sender_callsign: d.sender_callsign,
+            target,
+            text: d.text,
+            timestamp_ms: d.timestamp_ms,
+        }
+    }
+}
+
+/// 連線事件種類。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TakEventKind {
+    Connecting,
+    Connected,
+    /// `code`、`detail`、`retry_in_ms`（None 表示已停止，不再重連）。
+    Disconnected,
+    /// `version`。
+    ServerVersion,
+    /// `position`、`is_contact`、`cot_type`。
+    Unit,
+    /// `uid`。
+    UnitRemoved,
+    /// `message`。
+    Chat,
+}
+
+/// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct TakEventDto {
+    pub kind: TakEventKind,
+    pub code: Option<String>,
+    pub detail: Option<String>,
+    pub retry_in_ms: Option<u64>,
+    pub version: Option<String>,
+    pub position: Option<PositionDto>,
+    pub is_contact: bool,
+    pub cot_type: Option<String>,
+    pub uid: Option<String>,
+    pub message: Option<ChatDto>,
+}
+
+impl TakEventDto {
+    fn of(kind: TakEventKind) -> Self {
+        Self {
+            kind,
+            code: None,
+            detail: None,
+            retry_in_ms: None,
+            version: None,
+            position: None,
+            is_contact: false,
+            cot_type: None,
+            uid: None,
+            message: None,
+        }
+    }
+}
+
+impl From<ClientEvent> for TakEventDto {
+    fn from(e: ClientEvent) -> Self {
+        use TakEventKind as K;
+        match e {
+            ClientEvent::Connecting => Self::of(K::Connecting),
+            ClientEvent::Connected => Self::of(K::Connected),
+            ClientEvent::Disconnected {
+                code,
+                detail,
+                retry_in_ms,
+            } => Self {
+                code: Some(code),
+                detail: Some(detail),
+                retry_in_ms,
+                ..Self::of(K::Disconnected)
+            },
+            ClientEvent::ServerVersion(version) => Self {
+                version: Some(version),
+                ..Self::of(K::ServerVersion)
+            },
+            ClientEvent::Unit(u) => Self {
+                position: Some(u.report.into()),
+                is_contact: u.kind == UnitKind::Contact,
+                cot_type: Some(u.cot_type),
+                ..Self::of(K::Unit)
+            },
+            ClientEvent::UnitRemoved(uid) => Self {
+                uid: Some(uid),
+                ..Self::of(K::UnitRemoved)
+            },
+            ClientEvent::Chat(m) => Self {
+                message: Some(m.into()),
+                ..Self::of(K::Chat)
+            },
+        }
+    }
+}
+
+fn terr(e: TransportError) -> anyhow::Error {
+    anyhow::anyhow!("{}: {}", e.code(), e)
+}
+
+/// 讀取 TAK Server 連線資料包（ZIP）。
+pub fn tak_read_package(path: String) -> anyhow::Result<TakPackageDto> {
+    let file =
+        std::fs::File::open(&path).map_err(|e| anyhow::anyhow!("TAK_PACKAGE_INVALID: {e}"))?;
+    let p = read_server_package(std::io::BufReader::new(file))
+        .map_err(|e| anyhow::anyhow!("{}: {}", e.code(), e))?;
+    Ok(TakPackageDto {
+        description: p.description,
+        host: p.host,
+        port: p.port,
+        protocol: p.protocol.map(|p| {
+            match p {
+                StreamProtocol::Ssl => "ssl",
+                StreamProtocol::Tcp => "tcp",
+                StreamProtocol::Quic => "quic",
+            }
+            .to_string()
+        }),
+        ca: p.ca,
+        ca_password: p.ca_password,
+        client_cert: p.client_cert,
+        client_password: p.client_password,
+        needs_enrollment: p.needs_enrollment,
+    })
+}
+
+/// 檢查用戶端 `.p12` 與密碼，回傳憑證主體（例如 `CN=user1`）。
+pub fn tak_inspect_identity(p12: Vec<u8>, password: String) -> anyhow::Result<String> {
+    nextak_net::inspect_identity(&p12, &password)
+        .map(|i| i.subject)
+        .map_err(terr)
+}
+
+/// 檢查伺服器 CA（truststore `.p12` 或 PEM），回傳憑證數量。
+pub fn tak_inspect_ca(ca: Vec<u8>, password: String) -> anyhow::Result<u32> {
+    nextak_net::inspect_ca(&ca, &password)
+        .map(|n| n as u32)
+        .map_err(terr)
+}
+
+/// 開始連線（已有連線時先中斷）。事件經 `sink` 回傳，直到 [`tak_disconnect`]。
+pub fn tak_connect(config: TakConnectDto, sink: StreamSink<TakEventDto>) -> anyhow::Result<()> {
+    if config.host.trim().is_empty() || config.port == 0 {
+        anyhow::bail!("TAK_CONFIG_INVALID: 缺少伺服器位址或埠");
+    }
+    let tls = if config.tls {
+        // 先檢查憑證，錯誤立即回報，不進入重連迴圈。
+        nextak_net::inspect_identity(&config.client_p12, &config.client_password).map_err(terr)?;
+        nextak_net::inspect_ca(&config.ca, &config.ca_password).map_err(terr)?;
+        Some(TlsSettings {
+            client_p12: config.client_p12,
+            client_password: config.client_password,
+            ca: config.ca,
+            ca_password: config.ca_password,
+            verify_hostname: config.verify_hostname,
+        })
+    } else {
+        None
+    };
+    tak_disconnect();
+    let client = TakClient::start(
+        ClientConfig {
+            endpoint: Endpoint {
+                host: config.host.trim().to_string(),
+                port: config.port,
+                tls,
+            },
+            uid: config.uid,
+        },
+        move |e| {
+            let _ = sink.add(e.into());
+        },
+    );
+    *CLIENT.lock().unwrap_or_else(|e| e.into_inner()) = Some(client);
+    Ok(())
+}
+
+/// 中斷連線（沒有連線時不做事）。
+pub fn tak_disconnect() {
+    let old = CLIENT.lock().unwrap_or_else(|e| e.into_inner()).take();
+    if let Some(c) = old {
+        c.stop();
+    }
+}
+
+/// 送出自己的位置。沒有連線時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_position(position: PositionDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_position(position.into());
+            true
+        }
+        None => false,
+    }
+}
+
+/// 送出聊天（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_chat(message: ChatDto, lat: Option<f64>, lon: Option<f64>) -> bool {
+    let pos = lat.zip(lon);
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_chat(message.into(), pos);
+            true
+        }
+        None => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chat_dto_roundtrip() {
+        let d = ChatDto {
+            message_id: "m".into(),
+            sender_uid: "a".into(),
+            sender_callsign: "A".into(),
+            to_uid: Some("b".into()),
+            to_callsign: Some("B".into()),
+            text: "t".into(),
+            timestamp_ms: 1,
+        };
+        let m: ChatMessage = d.clone().into();
+        assert_eq!(ChatDto::from(m), d);
+    }
+
+    #[test]
+    fn errors_carry_code_prefix() {
+        let e = tak_read_package("/nonexistent/x.zip".into()).unwrap_err();
+        assert!(e.to_string().starts_with("TAK_PACKAGE_INVALID"));
+        let e = tak_inspect_identity(b"bad".to_vec(), "x".into()).unwrap_err();
+        assert!(e.to_string().starts_with("TLS_CLIENT_CERT_UNREADABLE"));
+        assert!(!tak_send_position(PositionDto {
+            uid: "u".into(),
+            callsign: "c".into(),
+            lat: 0.0,
+            lon: 0.0,
+            hae_m: None,
+            accuracy_m: None,
+            timestamp_ms: 0,
+            stale_ms: 1,
+        }));
+    }
+}

@@ -17,6 +17,7 @@ anyhow = "1"
 nextak-model = { path = "../nextak-model" }
 nextak-tak = { path = "../nextak-tak" }
 nextak-mapdata = { path = "../nextak-mapdata" }
+nextak-net = { path = "../nextak-net" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

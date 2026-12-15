@@ -1,0 +1,17 @@
+[package]
+name = "nextak-net"
+version = "0.1.0"
+description = "NexTAK Transport Adapter：TCP／TLS 連線與憑證載入（只處理位元組，不解析 CoT）"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+# ring 供應器：Android、iOS、Windows 都不需 cmake／NASM。
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+p12-keystore = "0.4"
+
+[dev-dependencies]
+rcgen = "0.14"

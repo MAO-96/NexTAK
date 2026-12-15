@@ -224,6 +224,198 @@ class AppLocalizationsZh extends AppLocalizations {
   String errMapGeneric(String detail) {
     return '地圖檔案錯誤：$detail';
   }
+
+  @override
+  String get takServer => 'TAK Server';
+
+  @override
+  String get takHost => '伺服器位址';
+
+  @override
+  String get takPort => '埠';
+
+  @override
+  String get takUseTls => 'TLS（憑證）';
+
+  @override
+  String get takPlainWarning => '明文 TCP 沒有加密，只能在測試網路使用。';
+
+  @override
+  String get takVerifyHostname => '比對伺服器名稱';
+
+  @override
+  String get takVerifyHostnameHint => '伺服器憑證只含 IP 或其他名稱時關閉；仍會驗證 CA。';
+
+  @override
+  String get takCallsign => '呼號';
+
+  @override
+  String get takImportPackage => '匯入資料包（.zip）';
+
+  @override
+  String get takImportClientCert => '匯入使用者憑證（.p12）';
+
+  @override
+  String get takImportCa => '匯入伺服器 CA（truststore .p12 或 .pem）';
+
+  @override
+  String takClientCertOk(String subject) {
+    return '使用者憑證：$subject';
+  }
+
+  @override
+  String get takClientCertMissing => '尚未匯入使用者憑證';
+
+  @override
+  String takCaOk(int count) {
+    return '伺服器 CA：$count 張憑證';
+  }
+
+  @override
+  String get takCaMissing => '尚未匯入伺服器 CA';
+
+  @override
+  String takPasswordFor(String name) {
+    return '$name 的密碼';
+  }
+
+  @override
+  String get takPassword => '密碼';
+
+  @override
+  String get ok => '確定';
+
+  @override
+  String get takPackageImported => '已匯入資料包';
+
+  @override
+  String get takNeedsEnrollment =>
+      '此資料包要求以帳號密碼註冊憑證，NexTAK 尚未支援。請向伺服器管理者索取含使用者憑證（.p12）的資料包。';
+
+  @override
+  String get takQuicUnsupported => '資料包指定 QUIC，NexTAK 尚未支援，改用 TLS 串流；請確認埠號。';
+
+  @override
+  String get takConnect => '連線';
+
+  @override
+  String get takDisconnect => '中斷連線';
+
+  @override
+  String get takStatusIdle => '未連線';
+
+  @override
+  String get takStatusConnecting => '連線中…';
+
+  @override
+  String get takStatusConnected => '已連線';
+
+  @override
+  String get takStatusRetrying => '連線中斷，重新連線中…';
+
+  @override
+  String takServerVersion(String version) {
+    return '伺服器版本：$version';
+  }
+
+  @override
+  String takUnitsOnMap(int count) {
+    return '地圖上 $count 個單位';
+  }
+
+  @override
+  String get takLocationDenied => '未取得定位權限，其他人看不到你的位置。';
+
+  @override
+  String get takLocationOff => '定位已關閉，其他人看不到你的位置。';
+
+  @override
+  String get takForegroundOnly => '只在 NexTAK 開啟時回報位置。';
+
+  @override
+  String get chat => '聊天';
+
+  @override
+  String get chatAllRooms => '所有聊天室';
+
+  @override
+  String get chatHint => '訊息';
+
+  @override
+  String get chatSend => '送出';
+
+  @override
+  String get chatNotConnected => '連上 TAK Server 才能聊天。';
+
+  @override
+  String get chatEmpty => '還沒有訊息';
+
+  @override
+  String chatDirectWith(String callsign) {
+    return '私訊：$callsign';
+  }
+
+  @override
+  String get errTakConfigInvalid => '請輸入伺服器位址與埠。';
+
+  @override
+  String get errTakNoClientCert => '請先匯入使用者憑證。';
+
+  @override
+  String get errTakNoCa => '請先匯入伺服器 CA。';
+
+  @override
+  String get errTakPackageInvalid => '不是有效的資料包。';
+
+  @override
+  String get errTakPackageNoServer => '資料包內沒有伺服器設定或憑證。';
+
+  @override
+  String get errTlsClientCertUnreadable => '無法開啟使用者憑證：密碼錯誤或格式不支援。';
+
+  @override
+  String get errTlsClientCertNoKey => '此檔案沒有私鑰，不是使用者憑證。';
+
+  @override
+  String get errTlsCaUnreadable => '無法開啟伺服器 CA：密碼錯誤或格式不支援。';
+
+  @override
+  String get errTlsCaEmpty => 'CA 檔內沒有憑證。';
+
+  @override
+  String get errTlsServerUntrusted => '伺服器憑證不是由匯入的 CA 簽發。';
+
+  @override
+  String get errTlsServerNameMismatch => '伺服器名稱與憑證不符。可關閉「比對伺服器名稱」，或改用憑證上的名稱。';
+
+  @override
+  String get errTlsServerCertExpired => '伺服器憑證已過期或尚未生效，請檢查本機時間。';
+
+  @override
+  String get errTlsClientCertRejected => '伺服器拒絕使用者憑證，可能已撤銷、過期或屬於其他伺服器。';
+
+  @override
+  String get errTlsHandshake => 'TLS 交握失敗。';
+
+  @override
+  String get errNetResolve => '找不到伺服器位址。';
+
+  @override
+  String get errNetConnect => '無法連上伺服器，請檢查位址、埠與網路。';
+
+  @override
+  String get errNetTimeout => '連線逾時。';
+
+  @override
+  String get errNetClosed => '伺服器關閉了連線。';
+
+  @override
+  String get errNetIo => '連線中斷。';
+
+  @override
+  String errTakGeneric(String code) {
+    return 'TAK 錯誤：$code';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -444,5 +636,197 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String errMapGeneric(String detail) {
     return '地圖檔案錯誤：$detail';
+  }
+
+  @override
+  String get takServer => 'TAK Server';
+
+  @override
+  String get takHost => '伺服器位址';
+
+  @override
+  String get takPort => '埠';
+
+  @override
+  String get takUseTls => 'TLS（憑證）';
+
+  @override
+  String get takPlainWarning => '明文 TCP 沒有加密，只能在測試網路使用。';
+
+  @override
+  String get takVerifyHostname => '比對伺服器名稱';
+
+  @override
+  String get takVerifyHostnameHint => '伺服器憑證只含 IP 或其他名稱時關閉；仍會驗證 CA。';
+
+  @override
+  String get takCallsign => '呼號';
+
+  @override
+  String get takImportPackage => '匯入資料包（.zip）';
+
+  @override
+  String get takImportClientCert => '匯入使用者憑證（.p12）';
+
+  @override
+  String get takImportCa => '匯入伺服器 CA（truststore .p12 或 .pem）';
+
+  @override
+  String takClientCertOk(String subject) {
+    return '使用者憑證：$subject';
+  }
+
+  @override
+  String get takClientCertMissing => '尚未匯入使用者憑證';
+
+  @override
+  String takCaOk(int count) {
+    return '伺服器 CA：$count 張憑證';
+  }
+
+  @override
+  String get takCaMissing => '尚未匯入伺服器 CA';
+
+  @override
+  String takPasswordFor(String name) {
+    return '$name 的密碼';
+  }
+
+  @override
+  String get takPassword => '密碼';
+
+  @override
+  String get ok => '確定';
+
+  @override
+  String get takPackageImported => '已匯入資料包';
+
+  @override
+  String get takNeedsEnrollment =>
+      '此資料包要求以帳號密碼註冊憑證，NexTAK 尚未支援。請向伺服器管理者索取含使用者憑證（.p12）的資料包。';
+
+  @override
+  String get takQuicUnsupported => '資料包指定 QUIC，NexTAK 尚未支援，改用 TLS 串流；請確認埠號。';
+
+  @override
+  String get takConnect => '連線';
+
+  @override
+  String get takDisconnect => '中斷連線';
+
+  @override
+  String get takStatusIdle => '未連線';
+
+  @override
+  String get takStatusConnecting => '連線中…';
+
+  @override
+  String get takStatusConnected => '已連線';
+
+  @override
+  String get takStatusRetrying => '連線中斷，重新連線中…';
+
+  @override
+  String takServerVersion(String version) {
+    return '伺服器版本：$version';
+  }
+
+  @override
+  String takUnitsOnMap(int count) {
+    return '地圖上 $count 個單位';
+  }
+
+  @override
+  String get takLocationDenied => '未取得定位權限，其他人看不到你的位置。';
+
+  @override
+  String get takLocationOff => '定位已關閉，其他人看不到你的位置。';
+
+  @override
+  String get takForegroundOnly => '只在 NexTAK 開啟時回報位置。';
+
+  @override
+  String get chat => '聊天';
+
+  @override
+  String get chatAllRooms => '所有聊天室';
+
+  @override
+  String get chatHint => '訊息';
+
+  @override
+  String get chatSend => '送出';
+
+  @override
+  String get chatNotConnected => '連上 TAK Server 才能聊天。';
+
+  @override
+  String get chatEmpty => '還沒有訊息';
+
+  @override
+  String chatDirectWith(String callsign) {
+    return '私訊：$callsign';
+  }
+
+  @override
+  String get errTakConfigInvalid => '請輸入伺服器位址與埠。';
+
+  @override
+  String get errTakNoClientCert => '請先匯入使用者憑證。';
+
+  @override
+  String get errTakNoCa => '請先匯入伺服器 CA。';
+
+  @override
+  String get errTakPackageInvalid => '不是有效的資料包。';
+
+  @override
+  String get errTakPackageNoServer => '資料包內沒有伺服器設定或憑證。';
+
+  @override
+  String get errTlsClientCertUnreadable => '無法開啟使用者憑證：密碼錯誤或格式不支援。';
+
+  @override
+  String get errTlsClientCertNoKey => '此檔案沒有私鑰，不是使用者憑證。';
+
+  @override
+  String get errTlsCaUnreadable => '無法開啟伺服器 CA：密碼錯誤或格式不支援。';
+
+  @override
+  String get errTlsCaEmpty => 'CA 檔內沒有憑證。';
+
+  @override
+  String get errTlsServerUntrusted => '伺服器憑證不是由匯入的 CA 簽發。';
+
+  @override
+  String get errTlsServerNameMismatch => '伺服器名稱與憑證不符。可關閉「比對伺服器名稱」，或改用憑證上的名稱。';
+
+  @override
+  String get errTlsServerCertExpired => '伺服器憑證已過期或尚未生效，請檢查本機時間。';
+
+  @override
+  String get errTlsClientCertRejected => '伺服器拒絕使用者憑證，可能已撤銷、過期或屬於其他伺服器。';
+
+  @override
+  String get errTlsHandshake => 'TLS 交握失敗。';
+
+  @override
+  String get errNetResolve => '找不到伺服器位址。';
+
+  @override
+  String get errNetConnect => '無法連上伺服器，請檢查位址、埠與網路。';
+
+  @override
+  String get errNetTimeout => '連線逾時。';
+
+  @override
+  String get errNetClosed => '伺服器關閉了連線。';
+
+  @override
+  String get errNetIo => '連線中斷。';
+
+  @override
+  String errTakGeneric(String code) {
+    return 'TAK 錯誤：$code';
   }
 }

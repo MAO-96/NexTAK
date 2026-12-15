@@ -8,6 +8,7 @@
 
 import 'api/core.dart';
 import 'api/map.dart';
+import 'api/tak.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -28,6 +29,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
   @protected
+  RustStreamSink<TakEventDto> dco_decode_StreamSink_tak_event_dto_Sse(
+    dynamic raw,
+  );
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
@@ -40,13 +46,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BoundsDto dco_decode_box_autoadd_bounds_dto(dynamic raw);
 
   @protected
+  ChatDto dco_decode_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
 
   @protected
   PositionDto dco_decode_box_autoadd_position_dto(dynamic raw);
 
   @protected
+  TakConnectDto dco_decode_box_autoadd_tak_connect_dto(dynamic raw);
+
+  @protected
   TilePackageInfoDto dco_decode_box_autoadd_tile_package_info_dto(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_16(dynamic raw);
+
+  @protected
+  BigInt dco_decode_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  ChatDto dco_decode_chat_dto(dynamic raw);
 
   @protected
   ExtractedMapFileDto dco_decode_extracted_map_file_dto(dynamic raw);
@@ -70,6 +91,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
 
   @protected
+  List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
@@ -88,10 +112,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BoundsDto? dco_decode_opt_box_autoadd_bounds_dto(dynamic raw);
 
   @protected
+  ChatDto? dco_decode_opt_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
+  PositionDto? dco_decode_opt_box_autoadd_position_dto(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
+
+  @protected
+  BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
   PositionDto dco_decode_position_dto(dynamic raw);
+
+  @protected
+  TakConnectDto dco_decode_tak_connect_dto(dynamic raw);
+
+  @protected
+  TakEventDto dco_decode_tak_event_dto(dynamic raw);
+
+  @protected
+  TakEventKind dco_decode_tak_event_kind(dynamic raw);
+
+  @protected
+  TakPackageDto dco_decode_tak_package_dto(dynamic raw);
 
   @protected
   TileDataDto dco_decode_tile_data_dto(dynamic raw);
@@ -109,6 +160,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TileSourceDto dco_decode_tile_source_dto(dynamic raw);
 
   @protected
+  int dco_decode_u_16(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -124,6 +178,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
   @protected
+  RustStreamSink<TakEventDto> sse_decode_StreamSink_tak_event_dto_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
@@ -136,15 +195,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BoundsDto sse_decode_box_autoadd_bounds_dto(SseDeserializer deserializer);
 
   @protected
+  ChatDto sse_decode_box_autoadd_chat_dto(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
   PositionDto sse_decode_box_autoadd_position_dto(SseDeserializer deserializer);
 
   @protected
+  TakConnectDto sse_decode_box_autoadd_tak_connect_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TilePackageInfoDto sse_decode_box_autoadd_tile_package_info_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int sse_decode_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  ChatDto sse_decode_chat_dto(SseDeserializer deserializer);
 
   @protected
   ExtractedMapFileDto sse_decode_extracted_map_file_dto(
@@ -172,6 +248,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
 
   @protected
+  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
@@ -192,10 +271,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ChatDto? sse_decode_opt_box_autoadd_chat_dto(SseDeserializer deserializer);
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  PositionDto? sse_decode_opt_box_autoadd_position_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
+  BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
   PositionDto sse_decode_position_dto(SseDeserializer deserializer);
+
+  @protected
+  TakConnectDto sse_decode_tak_connect_dto(SseDeserializer deserializer);
+
+  @protected
+  TakEventDto sse_decode_tak_event_dto(SseDeserializer deserializer);
+
+  @protected
+  TakEventKind sse_decode_tak_event_kind(SseDeserializer deserializer);
+
+  @protected
+  TakPackageDto sse_decode_tak_package_dto(SseDeserializer deserializer);
 
   @protected
   TileDataDto sse_decode_tile_data_dto(SseDeserializer deserializer);
@@ -213,6 +321,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TileSourceDto sse_decode_tile_source_dto(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_16(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -233,6 +344,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_tak_event_dto_Sse(
+    RustStreamSink<TakEventDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
@@ -248,6 +365,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_chat_dto(ChatDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -257,10 +377,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_tak_connect_dto(
+    TakConnectDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_tile_package_info_dto(
     TilePackageInfoDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_chat_dto(ChatDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_extracted_map_file_dto(
@@ -291,6 +426,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Uint64List self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(
@@ -326,10 +464,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_chat_dto(
+    ChatDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_position_dto(
+    PositionDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_position_dto(PositionDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tak_connect_dto(TakConnectDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tak_event_dto(TakEventDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tak_event_kind(TakEventKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tak_package_dto(TakPackageDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_tile_data_dto(TileDataDto self, SseSerializer serializer);
@@ -348,6 +522,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_tile_source_dto(TileSourceDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

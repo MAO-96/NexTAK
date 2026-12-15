@@ -164,5 +164,113 @@
         "type": "String"
       }
     }
+  },
+  "takServer": "TAK Server",
+  "takHost": "Server address",
+  "takPort": "Port",
+  "takUseTls": "TLS with certificate",
+  "takPlainWarning": "Plain TCP is not encrypted. Use it only on a test network.",
+  "takVerifyHostname": "Check server name",
+  "takVerifyHostnameHint": "Turn off if the server certificate lists only an IP or another name. The CA is still verified.",
+  "takCallsign": "Callsign",
+  "takImportPackage": "Import data package (.zip)",
+  "takImportClientCert": "Import user certificate (.p12)",
+  "takImportCa": "Import server CA (truststore .p12 or .pem)",
+  "takClientCertOk": "User certificate: {subject}",
+  "@takClientCertOk": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "takClientCertMissing": "No user certificate yet",
+  "takCaOk": "Server CA: {count} certificate(s)",
+  "@takCaOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takCaMissing": "No server CA yet",
+  "takPasswordFor": "Password for {name}",
+  "@takPasswordFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takPassword": "Password",
+  "ok": "OK",
+  "takPackageImported": "Data package imported",
+  "takNeedsEnrollment": "This package asks to enroll with a username and password, which NexTAK does not support yet. Ask the server admin for a package that includes a user certificate (.p12).",
+  "takQuicUnsupported": "The package asks for QUIC, which NexTAK does not support yet. TLS streaming is used instead; check the port.",
+  "takConnect": "Connect",
+  "takDisconnect": "Disconnect",
+  "takStatusIdle": "Not connected",
+  "takStatusConnecting": "Connecting…",
+  "takStatusConnected": "Connected",
+  "takStatusRetrying": "Connection lost, retrying…",
+  "takServerVersion": "Server version: {version}",
+  "@takServerVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "takUnitsOnMap": "{count} unit(s) on the map",
+  "@takUnitsOnMap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takLocationDenied": "Location permission denied. Others cannot see your position.",
+  "takLocationOff": "Location is turned off. Others cannot see your position.",
+  "takForegroundOnly": "Your position is sent only while NexTAK is open.",
+  "chat": "Chat",
+  "chatAllRooms": "All Chat Rooms",
+  "chatHint": "Message",
+  "chatSend": "Send",
+  "chatNotConnected": "Connect to a TAK Server to chat.",
+  "chatEmpty": "No messages yet",
+  "chatDirectWith": "Direct: {callsign}",
+  "@chatDirectWith": {
+    "placeholders": {
+      "callsign": {
+        "type": "String"
+      }
+    }
+  },
+  "errTakConfigInvalid": "Enter the server address and port.",
+  "errTakNoClientCert": "Import a user certificate first.",
+  "errTakNoCa": "Import the server CA first.",
+  "errTakPackageInvalid": "This is not a valid data package.",
+  "errTakPackageNoServer": "The package has no server settings or certificates.",
+  "errTlsClientCertUnreadable": "Cannot open the user certificate: wrong password or unsupported format.",
+  "errTlsClientCertNoKey": "This file has no private key, so it is not a user certificate.",
+  "errTlsCaUnreadable": "Cannot open the server CA: wrong password or unsupported format.",
+  "errTlsCaEmpty": "The CA file has no certificates.",
+  "errTlsServerUntrusted": "The server certificate is not signed by the imported CA.",
+  "errTlsServerNameMismatch": "The server name does not match its certificate. Turn off “Check server name” or use the name in the certificate.",
+  "errTlsServerCertExpired": "The server certificate has expired or is not valid yet. Check this device's clock.",
+  "errTlsClientCertRejected": "The server rejected the user certificate. It may be revoked, expired or from another server.",
+  "errTlsHandshake": "TLS handshake failed.",
+  "errNetResolve": "Cannot find the server address.",
+  "errNetConnect": "Cannot reach the server. Check the address, port and network.",
+  "errNetTimeout": "The connection timed out.",
+  "errNetClosed": "The server closed the connection.",
+  "errNetIo": "The connection was interrupted.",
+  "errTakGeneric": "TAK error: {code}",
+  "@errTakGeneric": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

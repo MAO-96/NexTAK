@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 線上圖磚。離線圖資與定位權限在 Phase 0.5 加入，同步更新 docs/SETUP.md。 -->
+    <!-- 線上圖磚與 TAK Server 連線。權限變更須同步更新 docs/SETUP.md §4.3。 -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 自己的位置（只在 App 前景時回報給 TAK Server，ROADMAP 0.4）。 -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="NexTAK"
         android:name="${applicationName}"
