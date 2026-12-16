@@ -33,6 +33,7 @@
 | IOS-14 | 導航（ADR-023） | 路線計算、離線路網、語音與經 TAK Server 分享路線可用；但 iOS 版只在前景導航（未開啟 location／audio 背景模式，同 IOS-05），鎖屏後語音與分享更新停止；經 Mesh 分享路線不可用（Meshtastic 功能排除，IOS-08） | iOS 背景執行限制；IOS-08 | 降級 | 預期（尚未實機驗證） | 隨 IOS-05 開啟 location 背景模式時一起補；Mesh 隨 ROADMAP 0.11 自有元件補上 |
 
 另外：iOS 鎖屏後持續回報位置需「永遠允許」與「精確位置」（見 IOS-05）；雲端場次加入前的「出發前檢查」會提示（CLOUD.md §4）。
+| IOS-15 | App 內更新（ADR-024） | iOS 沒有 App 內檢查、下載、安裝新版；「關於與更新」頁只顯示版本與 Releases 頁網址 | iOS 不允許 App 自行下載安裝程式；只能經 App Store 或 TestFlight 更新 | 輕微 | 預期 | 上架 App Store 或 TestFlight 後由系統更新，不補 |
 
 ## Windows
 
@@ -51,6 +52,7 @@
 | WIN-12 | 背景連線（ADR-022） | 視窗最小化時 TAK Server 連線照常，但系統睡眠或休眠時中斷，喚醒後自動重連；沒有常駐通知 | 桌機電源管理；Windows 沒有對應 Android 前景服務的機制 | 輕微 | 預期 | 不補；需要時改用不睡眠的電源設定 |
 | WIN-13 | 導航（ADR-023） | 看不到地圖（WIN-04），無法長按選目的地，導航畫面不可用；離線道路資料頁與設定可用；多數桌機沒有 GPS（WIN-03） | 同 WIN-03、WIN-04 | 阻礙 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上 |
 | WIN-10 | TAK Server 連線（ROADMAP 0.4） | 可匯入資料包與憑證、連線、收發聊天；但看不到地圖上的單位（WIN-04）；自己的位置依 Windows 定位服務，多數桌機沒有 GPS 時不送位置（WIN-03），ATAK 端看不到這台 Windows | 同 WIN-03、WIN-04 | 降級 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上單位顯示；手動設定位置隨 WIN-03 補上 |
+| WIN-14 | App 內更新（ADR-024） | Windows 沒有 App 內檢查與安裝新版；Release workflow 目前也不發佈 Windows 安裝檔 | 尚未建立 Windows 安裝檔與程式碼簽章（MSIX 或安裝程式） | 輕微 | 預期 | 開始發佈 Windows 版時一併評估 MSIX＋App Installer 自動更新 |
 
 ## 網頁指揮所（ADR-020）
 

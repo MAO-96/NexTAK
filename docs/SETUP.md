@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-15（導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-16（App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -21,6 +21,7 @@
 | 自架 OSM 圖源 | 暫不架設：OpenFreeMap 條款允許單次 3,000 張／50 MB 的離線下載（ADR-021）；需要更大範圍時再自架 PMTiles |
 | App 連線 Meshtastic 電台（BLE、頻道 QR、TAK 位置與聊天 V1／V2） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust 新增 21 項，含 TAKPacket-SDK 測試資料解碼；Flutter 新增 8 項）；Android 實機對電台與 ATAK 尚未驗證（AC-04、AC-17，§5.1） |
 | 導航（開車、步行；離線路網與線上路線；語音；分享路線給隊友、抵達自動移除） | 主機測試已驗證（2026-12-15，Linux 雲端開發機：Rust：`nextak-route` 24 項（含合成 OSM PBF 匯入與路線計算），另加 CoT、Mesh V2、FFI 路線往返測試；Flutter 新增 13 項，含 Dart→Rust 以測試路網計算路線）；Android 實機尚未驗證（AC-29） |
+| App 內更新與正式版發佈（GitHub Releases、發佈金鑰簽署、啟動時檢查、下載後驗證安裝） | 主機測試已驗證（2026-12-16，Linux 雲端開發機：Flutter 新增 10 項，含模擬 GitHub 回應的下載與校驗流程）；Release workflow 與 Android 實機安裝尚未驗證（需先設定發佈金鑰，§4.6；AC-30） |
 | Meshtastic 測試環境（實機） | 尚未建立（步驟見 §5.1，ADR-013） |
 | MeshCore、Reticulum 測試環境 | 尚未建立（計畫見 §5.2，ADR-015） |
 | 類比對講機測試環境 | 尚未建立（計畫見 §5.3，ADR-016） |
@@ -131,7 +132,8 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 - 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。語音導航：`<queries>` 宣告 `android.intent.action.TTS_SERVICE`（Android 11 起才能找到系統 TTS 引擎），不需權限；手機沒有中文語音資料時改用英文或不發聲，到系統設定 → 文字轉語音下載。
 - **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。導航中也會啟動此服務（通知文字改為「導航中」），螢幕關閉時語音提示照常。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
 - **省電設定（實機必做）**：部分廠牌（例如小米、華為、OPPO、vivo、三星）會在背景強制停止前景服務。測試前把 NexTAK 的電池設定改為「不限制」或「不最佳化」（設定 → 應用程式 → NexTAK → 電池），三星另需從「深度睡眠應用程式」移除。耗電：GPS 持續定位（每 10 秒回報 TAK Server、60 秒回報 Mesh）加上 wake lock，量測結果待實機補上。
-- 簽署：release 目前沿用 debug 金鑰（Flutter 模板預設），**不可用於發布**。release keystore 不進倉庫，存放位置與取得流程待定（見 SECURITY.md）。
+- 簽署：正式版由 CI 以發佈金鑰簽署（§4.6）；金鑰只存在 GitHub Secrets 與產品負責人的備份，不進倉庫。本機 `flutter build apk --release` 沒有設定 `NEXTAK_KEYSTORE_BASE64`、`NEXTAK_KEYSTORE_PASSWORD` 環境變數時改用 debug 金鑰，只能自己測試，**不可發佈**，也無法透過 App 內更新升級。
+- App 內更新（ADR-024）：`REQUEST_INSTALL_PACKAGES`（下載的新版 APK 交給系統安裝程式；第一次更新時系統會要求使用者允許「安裝不明應用程式」）；`FileProvider`（`.UpdateFileProvider`，authority `app.nextak.nextak.updates`，只開放 `cacheDir/updates/`，`res/xml/update_paths.xml`）。程式：`lib/update/`、`android/app/src/main/kotlin/app/nextak/nextak/UpdateInstaller.kt`（MethodChannel `app.nextak/updater`）。
 
 ### 4.3 iOS
 
@@ -173,9 +175,59 @@ flutter build windows --debug
 | `windows` | windows-latest | 以 `git clone` 安裝 Flutter（映像缺 unzip，無法用 flutter-action），再 `flutter build windows --debug` |
 | `ios` | macos-latest | `flutter build ios --debug --no-codesign`。**PR 上不執行**，只在推送 `main` 與手動執行（Actions → CI → Run workflow）時建置 |
 
+另一個設定檔 `.github/workflows/release.yml`（Release）：`main` 上的 `apps/nextak/pubspec.yaml` 改變時，或手動執行時，建置並發佈正式版，見 §4.6。
+
 2026-12-14 起 `ios` 不在 PR 上執行：GitHub macOS runner 容量不足，PR 的 iOS 建置連續兩次排隊 15 分鐘後被取消、讓 PR 顯示失敗。代價是 iOS 建置問題要到合併進 `main` 後才會發現；需要時可在 PR 分支手動觸發。
 
 注意：私有倉庫的 macOS runner 以 10 倍計費、Windows 以 2 倍計費。若 Actions 額度不足，可把 `ios`、`windows` 改為只在 `main` 與手動觸發時執行。
+
+### 4.6 正式版發佈與 App 內更新（ADR-024）
+
+**流程**：在 PR 裡把 `apps/nextak/pubspec.yaml` 的版本號改大，並在 `CHANGELOG.md` 加一段 `## [新版本] - 日期`（就是發佈說明）→ PR 合併進 `main` → Release workflow 自動：
+
+1. 檢查版本號格式 `主.次.修+build`，build 必須等於 `主×1000000＋次×1000＋修`（例如 `0.2.0+2000`、`1.4.12+1004012`），新版本必須大於目前最新的 Release；tag `v<版本>` 已存在時略過（只改 pubspec 其他內容不會重複發佈）。
+2. 用發佈金鑰建置 `flutter build apk --release --target-platform android-arm64`，以 `apksigner` 確認不是 debug 金鑰。
+3. 建立 GitHub Release `v<版本>`（指向該次 commit，也就是 GPL 要求的原始碼對應，§7.2），附檔 `nextak-<版本>-arm64-v8a.apk` 與 `nextak-<版本>-arm64-v8a.apk.sha256`。
+
+versionCode 由版本號推算，所以新版本一定比舊版大，Android 不會拒絕升級。
+
+**App 端**：
+- 啟動時（設定可關閉）向 `https://api.github.com/repos/MAO-96/NexTAK/releases/latest` 查詢一次（未登入，每個 IP 每小時 60 次上限，足夠）；離線或失敗不提示。有新版時跳出提示，顯示更新內容。只看正式版，不看 draft、prerelease。
+- 主畫面右上「關於與更新」：版本、手動檢查、下載進度、自動檢查開關、開放原始碼授權頁。有新版時圖示出現紅點。
+- 下載到 App 快取的 `updates/`，大小與 GitHub 的 `sha256:` 摘要（沒有時讀 `.sha256` 附檔）必須相符；兩者都沒有就不安裝。
+- 交給系統前 Android 端再檢查：SHA-256、套件名稱 `app.nextak.nextak`、versionCode 比目前大、簽章憑證與目前安裝的 App 相同。全部通過才開啟系統安裝畫面。
+- 第一次更新時 Android 會開啟「安裝不明應用程式」設定，使用者允許 NexTAK 後回到 App 再按「安裝」。
+
+**發佈金鑰（產品負責人做一次）**：
+
+金鑰一旦遺失或更換，所有已安裝的使用者都要解除安裝重裝（資料會清除），所以務必備份。
+
+1. 在自己的電腦產生 PKCS12 金鑰，別名必須是 `nextak`、金鑰密碼與 keystore 密碼相同。Windows PowerShell，有 Android Studio 時：
+   ```powershell
+   cd $HOME\Documents
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -storetype PKCS12 -keystore nextak-release.p12 -alias nextak -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=NexTAK Release"
+   ```
+   會詢問兩次密碼（建議 20 字以上英數）。沒有 Android Studio 但有 Git for Windows 時，可用 OpenSSL：
+   ```powershell
+   cd $HOME\Documents
+   $openssl = "C:\Program Files\Git\usr\bin\openssl.exe"
+   & $openssl req -x509 -newkey rsa:4096 -sha256 -days 36500 -nodes -subj "/CN=NexTAK Release" -keyout nextak-key.pem -out nextak-cert.pem
+   & $openssl pkcs12 -export -name nextak -inkey nextak-key.pem -in nextak-cert.pem -out nextak-release.p12
+   Remove-Item nextak-key.pem
+   ```
+2. 把 keystore 轉成 Base64 並複製到剪貼簿：
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\nextak-release.p12")) | Set-Clipboard
+   ```
+3. GitHub 倉庫 → Settings → Secrets and variables → Actions → New repository secret，新增兩個：
+   - `NEXTAK_KEYSTORE_BASE64`：貼上剪貼簿內容。
+   - `NEXTAK_KEYSTORE_PASSWORD`：上面設定的密碼。
+4. 把 `nextak-release.p12` 與密碼備份到安全的地方（例如密碼管理器加上離線隨身碟），不要放進倉庫或雲端共用資料夾。
+5. 若 Release workflow 因為尚未設定金鑰而失敗：設定後到 Actions → Release → Run workflow（分支選 `main`）重新執行。
+
+**從測試版改用正式版**：之前從 Actions artifact 下載的 debug APK 與正式版簽章不同，Android 不允許直接覆蓋。第一次要先解除安裝 NexTAK（設定、匯入的地圖與憑證會清除），再從 Releases 頁安裝正式版；之後都可以在 App 內更新。App 偵測到簽章不同時會顯示這段說明。
+
+**限制**：只發佈 arm64 APK（32 位元或 x86 裝置會顯示「沒有適用這台裝置的安裝檔」）；iOS、Windows 沒有 App 內更新（PLATFORM-GAPS IOS-15、WIN-14）。
 
 ## 5. TAK 測試床
 
@@ -418,8 +470,8 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 
 | 步驟 | 內容 | 狀態 |
 |---|---|---|
-| 原始碼對應 | 每個對外版本以 git tag 標記完全一致的原始碼；App「關於」頁與商店說明附原始碼連結 | 尚未建立 |
-| App 內授權頁 | 列出 NexTAK GPL 授權與所有第三方授權（Flutter `showLicensePage` ＋ Rust 相依清單，例如以 `cargo about` 產生） | 尚未建立 |
+| 原始碼對應 | 每個對外版本以 git tag 標記完全一致的原始碼；App「關於」頁與商店說明附原始碼連結 | Android：Release workflow 為每個版本建立 tag `v<版本>` 並指向建置的 commit，App「關於與更新」頁附倉庫連結（§4.6，2026-12-16）；商店上架時再補商店說明 |
+| App 內授權頁 | 列出 NexTAK GPL 授權與所有第三方授權（Flutter `showLicensePage` ＋ Rust 相依清單，例如以 `cargo about` 產生） | 部分：「關於與更新」頁可開啟 Flutter `showLicensePage`（Dart 套件授權）；NexTAK 本身的 GPL 條款與 Rust 相依清單尚未加入 |
 | iOS 建置檢查 | 確認 iOS 建置未包含 §7 與 §7.1 中標記「排除」的程式碼 | 尚未建立 |
 | CLA | 外部貢獻者簽署 CLA（ADR-014 §6，待產品負責人確認） | 尚未建立 |
 ## 8. 測試裝置
@@ -455,3 +507,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-15 | 倉庫改為公開：§2 改為 HTTPS clone、說明公開倉庫的 Actions 免費額度；新增根目錄 `SECURITY.md`（私密漏洞回報） | 本 PR |
 | 2026-12-15 | Android 背景連線前景服務（ADR-022）：§4.2 新增前景服務、wake lock、通知權限與省電設定；§5.5、§5.1 限制更新 | 本 PR |
 | 2026-12-15 | 導航與分享行程（ADR-023）：新 crate `nextak-route`（osmpbf、serde_json）、Dart 相依 flutter_tts；Android `<queries>` TTS；§6.1 路線資料來源、條款與存放位置；導航中使用前景服務 | 本 PR |
+| 2026-12-16 | App 內更新與正式版發佈（ADR-024）：Release workflow（版本號改變時發佈發佈金鑰簽署的 APK 到 GitHub Releases）、release 簽署設定讀 `NEXTAK_KEYSTORE_*`、Android `REQUEST_INSTALL_PACKAGES` 與 FileProvider；§1、§4.2、§4.5、§4.6、§7.2 | 本 PR |

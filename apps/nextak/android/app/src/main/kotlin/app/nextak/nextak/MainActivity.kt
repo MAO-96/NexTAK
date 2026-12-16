@@ -34,6 +34,27 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // App 內更新（lib/update/，ADR-024）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/updater")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "info" -> result.success(UpdateInstaller.info(applicationContext))
+                    "install" -> {
+                        val path = call.argument<String>("path")
+                        val sha256 = call.argument<String>("sha256")
+                        if (path == null || sha256 == null) {
+                            result.error("bad_args", null, null)
+                        } else {
+                            // 計算 SHA-256 與讀取 APK 需要時間，不佔用主執行緒。
+                            Thread {
+                                val status = UpdateInstaller.install(this, path, sha256)
+                                runOnUiThread { result.success(status) }
+                            }.start()
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     override fun onDestroy() {

@@ -1655,6 +1655,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Routing error ({code})'**
   String errRouteGeneric(String code);
+
+  /// No description provided for @aboutAndUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'About & updates'**
+  String get aboutAndUpdates;
+
+  /// No description provided for @updVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String updVersion(String version);
+
+  /// No description provided for @updVersionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Version unknown'**
+  String get updVersionUnknown;
+
+  /// No description provided for @updCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updCheckNow;
+
+  /// No description provided for @updChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updChecking;
+
+  /// No description provided for @updUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get updUpToDate;
+
+  /// No description provided for @updAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updAvailableTitle;
+
+  /// No description provided for @updAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'NexTAK {version} is available (you have {current}).'**
+  String updAvailable(String version, String current);
+
+  /// No description provided for @updDownloadInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updDownloadInstall;
+
+  /// No description provided for @updLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updLater;
+
+  /// No description provided for @updDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String updDownloading(String percent);
+
+  /// No description provided for @updDownloadingUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get updDownloadingUnknown;
+
+  /// No description provided for @updInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updInstall;
+
+  /// No description provided for @updInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the Android installer to finish. NexTAK restarts after the update.'**
+  String get updInstalling;
+
+  /// No description provided for @updNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow NexTAK to install apps in the screen that opened, then come back and tap Install.'**
+  String get updNeedsPermission;
+
+  /// No description provided for @updAutoCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates when the app starts'**
+  String get updAutoCheck;
+
+  /// No description provided for @updAutoCheckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses one small request to GitHub. Failures while offline are ignored.'**
+  String get updAutoCheckHint;
+
+  /// No description provided for @updLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked {time}'**
+  String updLastChecked(String time);
+
+  /// No description provided for @updReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updReleaseNotes;
+
+  /// No description provided for @updSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates and source code: {url}'**
+  String updSource(String url);
+
+  /// No description provided for @updUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app updates are only available on Android. Get new versions from {url}.'**
+  String updUnsupported(String url);
+
+  /// No description provided for @updLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get updLicenses;
+
+  /// No description provided for @updErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach GitHub. Check the connection and try again.'**
+  String get updErrNetwork;
+
+  /// No description provided for @updErrNoRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'No release has been published yet.'**
+  String get updErrNoRelease;
+
+  /// No description provided for @updErrNoCompatibleBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} has no build for this device.'**
+  String updErrNoCompatibleBuild(String version);
+
+  /// No description provided for @updErrNoChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'This release has no checksum, so it will not be installed.'**
+  String get updErrNoChecksum;
+
+  /// No description provided for @updErrDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check the connection and try again.'**
+  String get updErrDownload;
+
+  /// No description provided for @updErrHashMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is damaged or was altered. It was deleted; try again.'**
+  String get updErrHashMismatch;
+
+  /// No description provided for @updErrNotApk.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not a valid NexTAK app.'**
+  String get updErrNotApk;
+
+  /// No description provided for @updErrWrongPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is a different app. It was not installed.'**
+  String get updErrWrongPackage;
+
+  /// No description provided for @updErrNotNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded version is not newer than the installed one.'**
+  String get updErrNotNewer;
+
+  /// No description provided for @updErrSignatureMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of NexTAK was not signed with the release key (for example a test build), so Android cannot update it. Uninstall NexTAK once, then install the latest version from {url}. Settings and imported files are lost.'**
+  String updErrSignatureMismatch(String url);
+
+  /// No description provided for @updErrInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open the Android installer.'**
+  String get updErrInstallFailed;
 }
 
 class _AppLocalizationsDelegate

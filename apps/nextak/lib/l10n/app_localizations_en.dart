@@ -935,4 +935,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String errRouteGeneric(String code) {
     return 'Routing error ($code)';
   }
+
+  @override
+  String get aboutAndUpdates => 'About & updates';
+
+  @override
+  String updVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get updVersionUnknown => 'Version unknown';
+
+  @override
+  String get updCheckNow => 'Check for updates';
+
+  @override
+  String get updChecking => 'Checking for updates…';
+
+  @override
+  String get updUpToDate => 'You have the latest version.';
+
+  @override
+  String get updAvailableTitle => 'Update available';
+
+  @override
+  String updAvailable(String version, String current) {
+    return 'NexTAK $version is available (you have $current).';
+  }
+
+  @override
+  String get updDownloadInstall => 'Download and install';
+
+  @override
+  String get updLater => 'Later';
+
+  @override
+  String updDownloading(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get updDownloadingUnknown => 'Downloading…';
+
+  @override
+  String get updInstall => 'Install';
+
+  @override
+  String get updInstalling =>
+      'Follow the Android installer to finish. NexTAK restarts after the update.';
+
+  @override
+  String get updNeedsPermission =>
+      'Allow NexTAK to install apps in the screen that opened, then come back and tap Install.';
+
+  @override
+  String get updAutoCheck => 'Check for updates when the app starts';
+
+  @override
+  String get updAutoCheckHint =>
+      'Uses one small request to GitHub. Failures while offline are ignored.';
+
+  @override
+  String updLastChecked(String time) {
+    return 'Last checked $time';
+  }
+
+  @override
+  String get updReleaseNotes => 'What\'s new';
+
+  @override
+  String updSource(String url) {
+    return 'Updates and source code: $url';
+  }
+
+  @override
+  String updUnsupported(String url) {
+    return 'In-app updates are only available on Android. Get new versions from $url.';
+  }
+
+  @override
+  String get updLicenses => 'Open source licenses';
+
+  @override
+  String get updErrNetwork =>
+      'Cannot reach GitHub. Check the connection and try again.';
+
+  @override
+  String get updErrNoRelease => 'No release has been published yet.';
+
+  @override
+  String updErrNoCompatibleBuild(String version) {
+    return 'Version $version has no build for this device.';
+  }
+
+  @override
+  String get updErrNoChecksum =>
+      'This release has no checksum, so it will not be installed.';
+
+  @override
+  String get updErrDownload =>
+      'Download failed. Check the connection and try again.';
+
+  @override
+  String get updErrHashMismatch =>
+      'The downloaded file is damaged or was altered. It was deleted; try again.';
+
+  @override
+  String get updErrNotApk => 'The downloaded file is not a valid NexTAK app.';
+
+  @override
+  String get updErrWrongPackage =>
+      'The downloaded file is a different app. It was not installed.';
+
+  @override
+  String get updErrNotNewer =>
+      'The downloaded version is not newer than the installed one.';
+
+  @override
+  String updErrSignatureMismatch(String url) {
+    return 'This copy of NexTAK was not signed with the release key (for example a test build), so Android cannot update it. Uninstall NexTAK once, then install the latest version from $url. Settings and imported files are lost.';
+  }
+
+  @override
+  String get updErrInstallFailed => 'Cannot open the Android installer.';
 }

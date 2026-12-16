@@ -610,5 +610,97 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aboutAndUpdates": "About & updates",
+  "updVersion": "Version {version}",
+  "@updVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updVersionUnknown": "Version unknown",
+  "updCheckNow": "Check for updates",
+  "updChecking": "Checking for updates…",
+  "updUpToDate": "You have the latest version.",
+  "updAvailableTitle": "Update available",
+  "updAvailable": "NexTAK {version} is available (you have {current}).",
+  "@updAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updDownloadInstall": "Download and install",
+  "updLater": "Later",
+  "updDownloading": "Downloading… {percent}%",
+  "@updDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "updDownloadingUnknown": "Downloading…",
+  "updInstall": "Install",
+  "updInstalling": "Follow the Android installer to finish. NexTAK restarts after the update.",
+  "updNeedsPermission": "Allow NexTAK to install apps in the screen that opened, then come back and tap Install.",
+  "updAutoCheck": "Check for updates when the app starts",
+  "updAutoCheckHint": "Uses one small request to GitHub. Failures while offline are ignored.",
+  "updLastChecked": "Last checked {time}",
+  "@updLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updReleaseNotes": "What's new",
+  "updSource": "Updates and source code: {url}",
+  "@updSource": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "updUnsupported": "In-app updates are only available on Android. Get new versions from {url}.",
+  "@updUnsupported": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "updLicenses": "Open source licenses",
+  "updErrNetwork": "Cannot reach GitHub. Check the connection and try again.",
+  "updErrNoRelease": "No release has been published yet.",
+  "updErrNoCompatibleBuild": "Version {version} has no build for this device.",
+  "@updErrNoCompatibleBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updErrNoChecksum": "This release has no checksum, so it will not be installed.",
+  "updErrDownload": "Download failed. Check the connection and try again.",
+  "updErrHashMismatch": "The downloaded file is damaged or was altered. It was deleted; try again.",
+  "updErrNotApk": "The downloaded file is not a valid NexTAK app.",
+  "updErrWrongPackage": "The downloaded file is a different app. It was not installed.",
+  "updErrNotNewer": "The downloaded version is not newer than the installed one.",
+  "updErrSignatureMismatch": "This copy of NexTAK was not signed with the release key (for example a test build), so Android cannot update it. Uninstall NexTAK once, then install the latest version from {url}. Settings and imported files are lost.",
+  "@updErrSignatureMismatch": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "updErrInstallFailed": "Cannot open the Android installer."
 }

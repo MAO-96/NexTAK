@@ -25,6 +25,8 @@ import 'tak/location_source.dart';
 import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_settings.dart';
+import 'update/update_controller.dart';
+import 'update/update_platform.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +84,13 @@ Future<void> main() async {
     voice: SystemVoicePrompter(),
   );
   await nav.init();
+  // App 內更新：查詢 GitHub Releases 的正式版（ADR-024，只有 Android）。
+  final updates = UpdateController(
+    platform: platformUpdater(),
+    settingsDir: Directory('${support.path}/update'),
+    cacheDir: await getApplicationCacheDirectory(),
+  );
+  await updates.init();
   // TAK Server 或電台連線、或導航中時常駐背景（Android 前景服務），App 進背景或鎖屏後仍持續收發與導航。
   BackgroundKeeper(
     service: platformLinkService(),
@@ -100,6 +109,7 @@ Future<void> main() async {
       mesh: mesh,
       nav: nav,
       routingData: routingData,
+      updates: updates,
     ),
   );
 }
@@ -113,6 +123,7 @@ class NexTakApp extends StatelessWidget {
     this.mesh,
     this.nav,
     this.routingData,
+    this.updates,
   });
 
   final CoreBridge core;
@@ -121,6 +132,7 @@ class NexTakApp extends StatelessWidget {
   final MeshController? mesh;
   final NavController? nav;
   final RoutingDataController? routingData;
+  final UpdateController? updates;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +158,7 @@ class NexTakApp extends StatelessWidget {
         mesh: mesh,
         nav: nav,
         routingData: routingData,
+        updates: updates,
       ),
     );
   }

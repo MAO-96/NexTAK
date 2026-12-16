@@ -4,7 +4,18 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+第一個正式測試版。之後的版本可以在 App 內更新（主畫面右上「關於與更新」）。
+
+- 地圖：離線地圖下載、匯入 ATAK 地圖來源與 MBTiles／PMTiles。
+- 連線 TAK Server 並與 ATAK 互通：位置、標記、聊天；背景持續連線。
+- 連線 Meshtastic 電台並與 ATAK 互通。
+- 導航（開車、步行）與分享行程給隊友。
+- App 內更新：啟動時檢查新版，一鍵下載安裝。
+
 ### Added
+- App 內更新與正式版發佈（ADR-024）：`pubspec.yaml` 版本號改變並合併進 `main` 時，Release workflow 以發佈金鑰簽署 arm64 APK、建立 GitHub Release `v<版本>`（附 SHA-256）。App 啟動時（可關閉）查詢最新正式版並提示，「關於與更新」頁可手動檢查、看下載進度、開啟授權頁；下載後驗證 SHA-256、套件名稱、版本與簽章才交給系統安裝。新增權限 `REQUEST_INSTALL_PACKAGES`、FileProvider；版本改為 0.2.0（versionCode 2000）。SETUP §1、§4.2、§4.5、§4.6、§7.2；PLATFORM-GAPS IOS-15、WIN-14；TEST-PLAN AC-30。Release workflow 與 Android 實機安裝尚未驗證。
 - 導航與分享行程（ADR-023）：
   - 新 Rust crate `core/nextak-route`：OSM PBF 轉成離線路網檔、開車與步行最快路線、逐步指示（轉彎、圓環、匝道、岔路）、導航追蹤（抵達、偏航）、線上路線回應解析、路線簡化、下載區域挑選；錯誤只回傳錯誤碼。
   - App：地圖長按選目的地→開車或步行路線預覽→導航（下一個動作、剩餘距離與時間、預計抵達、語音提示、偏航自動重算）；導航設定（交通方式、抵達半徑 20／50／100／200 m、抵達自動移除、分享給隊友、語音、只用離線路線）；離線道路資料（下載目前畫面範圍或匯入 `.osm.pbf`）。沒有離線資料時用 FOSSGIS 公益路線服務。介面字串中英兩版。

@@ -19,6 +19,8 @@ import 'nav/routing_data.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
+import 'update/update_controller.dart';
+import 'update/update_page.dart';
 
 /// 主畫面：地圖（可換底圖、匯入、離線下載）、TAK Server 與 Meshtastic 連線、聊天、CoT 編解碼測試。
 class HomePage extends StatefulWidget {
@@ -30,6 +32,7 @@ class HomePage extends StatefulWidget {
     this.mesh,
     this.nav,
     this.routingData,
+    this.updates,
   });
 
   final CoreBridge core;
@@ -44,6 +47,9 @@ class HomePage extends StatefulWidget {
   /// 導航；null 時不顯示導航功能（測試用）。
   final NavController? nav;
   final RoutingDataController? routingData;
+
+  /// App 內更新；null 時不顯示（測試用）。
+  final UpdateController? updates;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -68,6 +74,18 @@ class _HomePageState extends State<HomePage> {
       1 => hubs.single,
       _ => CombinedChat(hubs),
     };
+    if (widget.updates != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+    }
+  }
+
+  /// 啟動時檢查新版；有新版才跳提示，離線或失敗不打擾。
+  Future<void> _checkUpdate() async {
+    final updates = widget.updates;
+    if (updates == null) return;
+    if (await updates.checkOnLaunch() && mounted) {
+      await showUpdatePrompt(context, updates);
+    }
   }
 
   @override
@@ -342,7 +360,7 @@ class _HomePageState extends State<HomePage> {
           ),
           Center(
             child: Padding(
-              padding: const EdgeInsets.only(right: 16),
+              padding: const EdgeInsets.only(right: 4),
               child: Text(
                 widget.core.coreVersion(),
                 key: const Key('core-version'),
@@ -350,6 +368,25 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+          if (widget.updates case final updates?)
+            ListenableBuilder(
+              listenable: updates,
+              builder: (context, _) => IconButton(
+                key: const Key('open-about'),
+                tooltip: t.aboutAndUpdates,
+                icon: Badge(
+                  isLabelVisible: updates.hasUpdate,
+                  smallSize: 8,
+                  child: const Icon(Icons.info_outline),
+                ),
+                onPressed: () => _open(
+                  AboutUpdatePage(
+                    controller: updates,
+                    coreVersion: widget.core.coreVersion(),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
       body: Column(

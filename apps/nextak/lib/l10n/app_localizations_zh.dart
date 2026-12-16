@@ -886,6 +886,121 @@ class AppLocalizationsZh extends AppLocalizations {
   String errRouteGeneric(String code) {
     return '路線錯誤（$code）';
   }
+
+  @override
+  String get aboutAndUpdates => '關於與更新';
+
+  @override
+  String updVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get updVersionUnknown => '版本不明';
+
+  @override
+  String get updCheckNow => '檢查更新';
+
+  @override
+  String get updChecking => '正在檢查更新…';
+
+  @override
+  String get updUpToDate => '已是最新版。';
+
+  @override
+  String get updAvailableTitle => '有新版本';
+
+  @override
+  String updAvailable(String version, String current) {
+    return 'NexTAK $version 已發佈（目前是 $current）。';
+  }
+
+  @override
+  String get updDownloadInstall => '下載並安裝';
+
+  @override
+  String get updLater => '稍後';
+
+  @override
+  String updDownloading(String percent) {
+    return '下載中… $percent%';
+  }
+
+  @override
+  String get updDownloadingUnknown => '下載中…';
+
+  @override
+  String get updInstall => '安裝';
+
+  @override
+  String get updInstalling => '請依 Android 安裝畫面完成更新，更新後 NexTAK 會重新開啟。';
+
+  @override
+  String get updNeedsPermission => '請在剛開啟的畫面允許 NexTAK 安裝應用程式，回來後再按「安裝」。';
+
+  @override
+  String get updAutoCheck => 'App 啟動時檢查更新';
+
+  @override
+  String get updAutoCheckHint => '只向 GitHub 送一個小請求；離線時失敗不會提示。';
+
+  @override
+  String updLastChecked(String time) {
+    return '上次檢查：$time';
+  }
+
+  @override
+  String get updReleaseNotes => '更新內容';
+
+  @override
+  String updSource(String url) {
+    return '新版與原始碼：$url';
+  }
+
+  @override
+  String updUnsupported(String url) {
+    return 'App 內更新目前只支援 Android，請到 $url 取得新版。';
+  }
+
+  @override
+  String get updLicenses => '開放原始碼授權';
+
+  @override
+  String get updErrNetwork => '連不到 GitHub，請檢查網路後再試。';
+
+  @override
+  String get updErrNoRelease => '還沒有發佈任何正式版。';
+
+  @override
+  String updErrNoCompatibleBuild(String version) {
+    return '$version 版沒有適用這台裝置的安裝檔。';
+  }
+
+  @override
+  String get updErrNoChecksum => '這個版本沒有提供校驗值，為了安全不安裝。';
+
+  @override
+  String get updErrDownload => '下載失敗，請檢查網路後再試。';
+
+  @override
+  String get updErrHashMismatch => '下載的檔案損壞或被竄改，已刪除，請再試一次。';
+
+  @override
+  String get updErrNotApk => '下載的檔案不是有效的 NexTAK 安裝檔。';
+
+  @override
+  String get updErrWrongPackage => '下載的檔案是別的 App，沒有安裝。';
+
+  @override
+  String get updErrNotNewer => '下載的版本沒有比目前安裝的新。';
+
+  @override
+  String updErrSignatureMismatch(String url) {
+    return '目前這個 NexTAK 不是用正式發佈金鑰簽署的（例如測試版），Android 無法直接更新。請先解除安裝 NexTAK 一次，再從 $url 安裝最新版。設定與匯入的檔案會清除。';
+  }
+
+  @override
+  String get updErrInstallFailed => '無法開啟 Android 安裝畫面。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1769,4 +1884,119 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String errRouteGeneric(String code) {
     return '路線錯誤（$code）';
   }
+
+  @override
+  String get aboutAndUpdates => '關於與更新';
+
+  @override
+  String updVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get updVersionUnknown => '版本不明';
+
+  @override
+  String get updCheckNow => '檢查更新';
+
+  @override
+  String get updChecking => '正在檢查更新…';
+
+  @override
+  String get updUpToDate => '已是最新版。';
+
+  @override
+  String get updAvailableTitle => '有新版本';
+
+  @override
+  String updAvailable(String version, String current) {
+    return 'NexTAK $version 已發佈（目前是 $current）。';
+  }
+
+  @override
+  String get updDownloadInstall => '下載並安裝';
+
+  @override
+  String get updLater => '稍後';
+
+  @override
+  String updDownloading(String percent) {
+    return '下載中… $percent%';
+  }
+
+  @override
+  String get updDownloadingUnknown => '下載中…';
+
+  @override
+  String get updInstall => '安裝';
+
+  @override
+  String get updInstalling => '請依 Android 安裝畫面完成更新，更新後 NexTAK 會重新開啟。';
+
+  @override
+  String get updNeedsPermission => '請在剛開啟的畫面允許 NexTAK 安裝應用程式，回來後再按「安裝」。';
+
+  @override
+  String get updAutoCheck => 'App 啟動時檢查更新';
+
+  @override
+  String get updAutoCheckHint => '只向 GitHub 送一個小請求；離線時失敗不會提示。';
+
+  @override
+  String updLastChecked(String time) {
+    return '上次檢查：$time';
+  }
+
+  @override
+  String get updReleaseNotes => '更新內容';
+
+  @override
+  String updSource(String url) {
+    return '新版與原始碼：$url';
+  }
+
+  @override
+  String updUnsupported(String url) {
+    return 'App 內更新目前只支援 Android，請到 $url 取得新版。';
+  }
+
+  @override
+  String get updLicenses => '開放原始碼授權';
+
+  @override
+  String get updErrNetwork => '連不到 GitHub，請檢查網路後再試。';
+
+  @override
+  String get updErrNoRelease => '還沒有發佈任何正式版。';
+
+  @override
+  String updErrNoCompatibleBuild(String version) {
+    return '$version 版沒有適用這台裝置的安裝檔。';
+  }
+
+  @override
+  String get updErrNoChecksum => '這個版本沒有提供校驗值，為了安全不安裝。';
+
+  @override
+  String get updErrDownload => '下載失敗，請檢查網路後再試。';
+
+  @override
+  String get updErrHashMismatch => '下載的檔案損壞或被竄改，已刪除，請再試一次。';
+
+  @override
+  String get updErrNotApk => '下載的檔案不是有效的 NexTAK 安裝檔。';
+
+  @override
+  String get updErrWrongPackage => '下載的檔案是別的 App，沒有安裝。';
+
+  @override
+  String get updErrNotNewer => '下載的版本沒有比目前安裝的新。';
+
+  @override
+  String updErrSignatureMismatch(String url) {
+    return '目前這個 NexTAK 不是用正式發佈金鑰簽署的（例如測試版），Android 無法直接更新。請先解除安裝 NexTAK 一次，再從 $url 安裝最新版。設定與匯入的檔案會清除。';
+  }
+
+  @override
+  String get updErrInstallFailed => '無法開啟 Android 安裝畫面。';
 }

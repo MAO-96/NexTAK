@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -15,7 +17,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "app.nextak.nextak"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -29,11 +30,29 @@ android {
         versionName = flutter.versionName
     }
 
+    // 正式發佈簽章（ADR-024，docs/SETUP.md §4.6）：金鑰只在 CI 由 GitHub Secrets 提供，不進倉庫。
+    // NEXTAK_KEYSTORE_BASE64：PKCS12 keystore 的 Base64；NEXTAK_KEYSTORE_PASSWORD：keystore 與金鑰共用的密碼；
+    // 金鑰別名固定為 nextak。沒有設定時 release 改用 debug 金鑰（只能自己測試，不能發佈，也收不到 App 內更新）。
+    val releaseKeystore = System.getenv("NEXTAK_KEYSTORE_BASE64")?.trim()?.takeIf { it.isNotEmpty() }
+    val releasePassword = System.getenv("NEXTAK_KEYSTORE_PASSWORD")
+    signingConfigs {
+        if (releaseKeystore != null && releasePassword != null) {
+            create("release") {
+                val file = layout.buildDirectory.file("nextak-release.p12").get().asFile
+                file.parentFile.mkdirs()
+                file.writeBytes(Base64.getMimeDecoder().decode(releaseKeystore))
+                storeFile = file
+                storeType = "PKCS12"
+                storePassword = releasePassword
+                keyAlias = "nextak"
+                keyPassword = releasePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

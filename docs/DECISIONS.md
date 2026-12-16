@@ -26,6 +26,7 @@ Accepted 決策只能由產品負責人（Mao）確認。AI 代理只能新增 P
 | 018 | 可選的內建雲端場次伺服器（NexTAK Cloud），每場次選端對端加密或 TAK 相容，不做聯邦 | Proposed | 2026-12-14 |
 | 019 | 訂閱方案：只對官方雲端資源收費，組織者付費 | Proposed | 2026-12-14 |
 | 020 | 手錶、網頁指揮所、即時影像 | Proposed | 2026-12-14 |
+| 024 | Android App 內更新：GitHub Releases ＋ 固定發佈金鑰 | Accepted（Mao 2026-12-16 同意實作） | 2026-12-16 |
 
 ---
 
@@ -431,3 +432,20 @@ NexTAK 商標（衍生版本不得使用 NexTAK 名稱與標誌，`NOTICE.md`）
   - 自架路線伺服器：有持續伺服器成本，延後。
 - 驗證條件：AC-29 在 Android 實機通過；TAK-COMPATIBILITY #35、#36 實測。
 - 影響：SETUP §1、§4.0、§4.2、§6、§7；PLATFORM-GAPS IOS-14、WIN-13；ARCHITECTURE §4.10；ROADMAP 1.3；TEST-PLAN AC-29；TAK-COMPATIBILITY #35、#36。
+
+## ADR-024：Android App 內更新：GitHub Releases ＋ 固定發佈金鑰
+
+- 狀態：Accepted（實作，2026-12-16，Mao 同意開始寫程式）。Android 實機從一版更新到下一版（AC-30）通過後標示完成。
+- 背景：測試者原本要從 GitHub Actions 下載 debug APK 手動安裝，每次 CI 的 debug 金鑰都不同，常需解除安裝重裝。Mao 希望 App 能自己檢查新版、一鍵下載安裝。
+- 決策：
+  1. **發佈管道：GitHub Releases**（公開倉庫，不需另外的伺服器與費用）。`pubspec.yaml` 版本號改變並合併進 `main` 時，Release workflow 建置、簽署、建立 tag `v<版本>` 與 Release（SETUP §4.6）。只看正式版，不看 draft、prerelease。
+  2. **固定發佈金鑰**：PKCS12、別名 `nextak`，只存在 GitHub Secrets 與產品負責人的離線備份。Android 只接受相同簽章的更新，所以金鑰就是更新的信任根。
+  3. **versionCode 由版本號推算**（主×1,000,000＋次×1,000＋修），保證新版永遠比較大；workflow 拒絕不大於最新 Release 的版本。
+  4. **App 端驗證**：下載大小、SHA-256（GitHub 摘要或 `.sha256` 附檔，兩者都沒有就不安裝）、套件名稱、versionCode、簽章憑證都必須相符，才交給系統安裝程式（`ACTION_VIEW`＋FileProvider，`REQUEST_INSTALL_PACKAGES`）。系統安裝程式會再驗一次簽章；App 先檢查是為了在簽章不同時顯示看得懂的說明。
+  5. **檢查時機**：啟動時檢查一次（可在「關於與更新」關閉），離線或失敗不提示；也可手動檢查。不在背景定時檢查、不自動下載（使用者常在行動網路或離線環境）。
+- 替代方案：
+  - Google Play 內部測試或 Firebase App Distribution：需要 Google 帳號與上架設定，測試者也要加入名單；之後上架 Play 時可並行，不取代本方案。
+  - 自架更新伺服器：有持續成本，GitHub Releases 已足夠。
+  - PackageInstaller Session API：可做到更少點擊，但仍需使用者確認，程式較複雜；目前用 `ACTION_VIEW` 即可。
+- 尚未支援：差量更新、強制更新、多 ABI（目前只有 arm64）、測試頻道（prerelease）切換。
+- 影響：SETUP §1、§4.2、§4.5、§4.6、§7.2；PLATFORM-GAPS IOS-15、WIN-14；TEST-PLAN AC-30。
