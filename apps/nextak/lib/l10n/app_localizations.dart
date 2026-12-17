@@ -3239,6 +3239,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not export the track'**
   String get trackExportFailed;
+
+  /// No description provided for @measureFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure distance and bearing from here'**
+  String get measureFromHere;
+
+  /// No description provided for @measureInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {bearing} · walk {eta}'**
+  String measureInfo(String distance, String bearing, String eta);
+
+  /// No description provided for @measurePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get measurePin;
+
+  /// No description provided for @measureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get measureRemove;
+
+  /// No description provided for @houndStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get houndStart;
+
+  /// No description provided for @houndStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get houndStop;
+
+  /// No description provided for @houndLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: position lost'**
+  String houndLost(String name);
+
+  /// No description provided for @houndNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no own position'**
+  String houndNoFix(String name);
+
+  /// No description provided for @houndArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived near {name}'**
+  String houndArrived(String name);
 }
 
 class _AppLocalizationsDelegate

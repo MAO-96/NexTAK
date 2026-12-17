@@ -1751,6 +1751,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trackExportFailed => '無法匯出軌跡';
+
+  @override
+  String get measureFromHere => '從這裡量測距離方位';
+
+  @override
+  String measureInfo(String distance, String bearing, String eta) {
+    return '$distance・$bearing・步行 $eta';
+  }
+
+  @override
+  String get measurePin => '固定';
+
+  @override
+  String get measureRemove => '移除';
+
+  @override
+  String get houndStart => '追蹤';
+
+  @override
+  String get houndStop => '停止';
+
+  @override
+  String houndLost(String name) {
+    return '$name：位置已消失';
+  }
+
+  @override
+  String houndNoFix(String name) {
+    return '$name：沒有自己的位置';
+  }
+
+  @override
+  String houndArrived(String name) {
+    return '已接近 $name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3499,4 +3534,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get trackExportFailed => '無法匯出軌跡';
+
+  @override
+  String get measureFromHere => '從這裡量測距離方位';
+
+  @override
+  String measureInfo(String distance, String bearing, String eta) {
+    return '$distance・$bearing・步行 $eta';
+  }
+
+  @override
+  String get measurePin => '固定';
+
+  @override
+  String get measureRemove => '移除';
+
+  @override
+  String get houndStart => '追蹤';
+
+  @override
+  String get houndStop => '停止';
+
+  @override
+  String houndLost(String name) {
+    return '$name：位置已消失';
+  }
+
+  @override
+  String houndNoFix(String name) {
+    return '$name：沒有自己的位置';
+  }
+
+  @override
+  String houndArrived(String name) {
+    return '已接近 $name';
+  }
 }

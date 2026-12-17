@@ -105,6 +105,12 @@ enum MapRouteKind {
 
   /// 移動軌跡（ROADMAP 1.7）。
   track,
+
+  /// 距離方位線（ROADMAP 1.10）。
+  measure,
+
+  /// 追蹤線（bloodhound，ROADMAP 1.10）。
+  hound,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
@@ -287,11 +293,14 @@ class _MapLibreController implements NexTakMapController {
               MapRouteKind.own => '#2979FF',
               MapRouteKind.team => '#AB47BC',
               MapRouteKind.track => '#64B5F6',
+              MapRouteKind.measure => '#FFEB3B',
+              MapRouteKind.hound => '#FF7043',
             },
         lineWidth: switch (r.kind) {
           MapRouteKind.own => 6,
           MapRouteKind.team => 4,
           MapRouteKind.track => 3,
+          MapRouteKind.measure || MapRouteKind.hound => 3,
         },
         lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );

@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
-
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'chat/chat_hub.dart';
@@ -33,6 +32,7 @@ import 'settings/wipe.dart';
 import 'tracks/track_controller.dart';
 import 'tracks/tracks_page.dart';
 import 'map/coords.dart';
+import 'map/measure.dart';
 import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
 import 'tak/location_source.dart';
@@ -152,6 +152,7 @@ class _HomePageState extends State<HomePage> {
     widget.emergency?.addListener(_syncUnits);
     widget.displaySettings?.addListener(_syncUnits);
     widget.tracks?.addListener(_onTracks);
+    _measure.addListener(_onMeasure);
     _lifecycle = AppLifecycleListener(
       onHide: () => unawaited(widget.tracks?.flush()),
       onDetach: () => unawaited(widget.tracks?.flush()),
@@ -242,7 +243,119 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _updateCenter() async {
     final c = await _map?.center();
-    if (c != null && mounted && c != _center) setState(() => _center = c);
+    if (c != null && mounted && c != _center) {
+      setState(() => _center = c);
+      if (_measure.from != null) _syncRoutes();
+    }
+  }
+
+  /// 距離方位線與追蹤線（ROADMAP 1.10）。
+  final _measure = MeasureController();
+
+  void _onMeasure() {
+    if (!mounted) return;
+    setState(() {});
+    _syncRoutes();
+  }
+
+  /// 追蹤目標目前位置（隊友或標記）；目標消失時為 null。
+  (double, double)? _houndTarget() {
+    final uid = _measure.houndUid;
+    if (uid == null) return null;
+    final u = _mergedUnits()[uid];
+    return u == null ? null : (u.lat, u.lon);
+  }
+
+  String _rbText(AppLocalizations t, double m, double bearing) => t.measureInfo(
+    formatDistance(m),
+    formatBearing(bearing),
+    _etaText(walkingEta(m)),
+  );
+
+  String _etaText(Duration d) => d.inHours >= 1
+      ? '${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, '0')} h'
+      : '${d.inMinutes.clamp(1, 59)} min';
+
+  Widget? _measurePanel(AppLocalizations t) {
+    final from = _measure.from;
+    final center = _center;
+    String? text;
+    final actions = <Widget>[];
+    if (from != null && center != null) {
+      final m = distanceMeters(from.$1, from.$2, center.$1, center.$2);
+      text = _rbText(
+        t,
+        m,
+        bearingDegrees(from.$1, from.$2, center.$1, center.$2),
+      );
+      actions.addAll([
+        TextButton(
+          key: const Key('measure-pin'),
+          onPressed: () => _measure.pin(center),
+          child: Text(t.measurePin),
+        ),
+        TextButton(
+          key: const Key('measure-cancel'),
+          onPressed: _measure.cancelMeasure,
+          child: Text(t.cancel),
+        ),
+      ]);
+    } else if (_measure.houndUid != null) {
+      final target = _houndTarget();
+      final fix = _fix;
+      if (target == null) {
+        text = t.houndLost(_measure.houndName);
+      } else if (fix == null) {
+        text = t.houndNoFix(_measure.houndName);
+      } else {
+        final m = distanceMeters(fix.lat, fix.lon, target.$1, target.$2);
+        text =
+            '${_measure.houndName}：${_rbText(t, m, bearingDegrees(fix.lat, fix.lon, target.$1, target.$2))}';
+      }
+      actions.add(
+        TextButton(
+          key: const Key('hound-stop'),
+          onPressed: _measure.stopHound,
+          child: Text(t.houndStop),
+        ),
+      );
+    }
+    if (text == null) return null;
+    return Material(
+      key: const Key('measure-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(text)),
+            ...actions,
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _onRouteTap(String id) {
+    final line = _measure.pinnedById(id);
+    if (line == null) {
+      _showTeamRoute(id);
+      return;
+    }
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_rbText(t, line.distanceM, line.bearing)),
+        action: SnackBarAction(
+          label: t.measureRemove,
+          onPressed: () => _measure.removePinned(id),
+        ),
+      ),
+    );
   }
 
   String? _coordText((double, double) p) {
@@ -326,6 +439,9 @@ class _HomePageState extends State<HomePage> {
     widget.emergency?.removeListener(_syncUnits);
     widget.displaySettings?.removeListener(_syncUnits);
     widget.tracks?.removeListener(_onTracks);
+    _measure
+      ..removeListener(_onMeasure)
+      ..dispose();
     _lifecycle?.dispose();
     _tracksTimer?.cancel();
     _fadeTimer?.cancel();
@@ -356,6 +472,21 @@ class _HomePageState extends State<HomePage> {
               receivedMs: u.receivedMs,
             ),
       ]);
+    }
+    // 追蹤中：面板上的距離方位跟著雙方位置更新。
+    if (_measure.houndUid != null && mounted) setState(() {});
+    if ((fix, _houndTarget()) case (final f?, final target?)) {
+      final m = distanceMeters(f.lat, f.lon, target.$1, target.$2);
+      if (_measure.checkArrival(m)) {
+        unawaited(HapticFeedback.vibrate());
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).houndArrived(_measure.houndName),
+            ),
+          ),
+        );
+      }
     }
     final map = _map;
     if (map == null) return;
@@ -491,8 +622,17 @@ class _HomePageState extends State<HomePage> {
         : (_fix == null ? null : (_fix!.lat, _fix!.lon));
     final coord = pos == null ? null : _coordText(pos);
     final lines = [label, ?extra, ?coord, ?age];
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(lines.join('\n'))));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(lines.join('\n')),
+        action: unit == null
+            ? null
+            : SnackBarAction(
+                label: t.houndStart,
+                onPressed: () => _measure.startHound(unit.uid, label),
+              ),
+      ),
+    );
   }
 
   /// 「3 分鐘前更新」或「已過期（5 分鐘前）」；剛更新時不顯示。
@@ -647,6 +787,16 @@ class _HomePageState extends State<HomePage> {
           points: [for (final p in r.points) (p.lat, p.lon)],
           kind: MapRouteKind.team,
         ),
+      if ((_measure.from, _center) case (final f?, final c?))
+        MapRoute(id: 'rb:live', points: [f, c], kind: MapRouteKind.measure),
+      for (final l in _measure.pinned)
+        MapRoute(id: l.id, points: [l.from, l.to], kind: MapRouteKind.measure),
+      if ((_fix, _houndTarget()) case (final f?, final target?))
+        MapRoute(
+          id: 'hound',
+          points: [(f.lat, f.lon), target],
+          kind: MapRouteKind.hound,
+        ),
       if (widget.tracks case final tr? when tr.visible)
         for (final t in tr.tracks)
           MapRoute(
@@ -691,7 +841,6 @@ class _HomePageState extends State<HomePage> {
   Future<void> _onLongPress(double lat, double lon) async {
     final nav = widget.nav;
     final markers = widget.markers;
-    if (nav == null && markers == null) return;
     final t = AppLocalizations.of(context);
     final choice = await showModalBottomSheet<Object>(
       context: context,
@@ -701,8 +850,15 @@ class _HomePageState extends State<HomePage> {
           children: [
             ListTile(
               title: Text(
-                '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
+                _coordText((lat, lon)) ??
+                    '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
               ),
+            ),
+            ListTile(
+              key: const Key('measure-from-here'),
+              leading: const Icon(Icons.straighten),
+              title: Text(t.measureFromHere),
+              onTap: () => Navigator.pop(c, 'measure'),
             ),
             if (markers != null)
               ListTile(
@@ -732,6 +888,10 @@ class _HomePageState extends State<HomePage> {
     switch (choice) {
       case 'marker':
         await _addMarker(lat, lon);
+      case 'measure':
+        _measure.startMeasure(lat, lon);
+        // 準星還沒有位置時先記下，讓線馬上出現。
+        await _updateCenter();
       case final TravelModeDto mode:
         await nav?.planTo(
           GeoPointDto(lat: lat, lon: lon),
@@ -1196,11 +1356,12 @@ class _HomePageState extends State<HomePage> {
                 onTiltChanged: (v) {
                   if (mounted && v != _tilted) setState(() => _tilted = v);
                 },
-                onRouteTap: _showTeamRoute,
+                onRouteTap: _onRouteTap,
               ),
             ),
           ),
-          if (widget.markers != null) const Crosshair(),
+          if (widget.markers != null || _measure.from != null)
+            const Crosshair(),
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1236,6 +1397,8 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+          if (_measurePanel(t) case final panel?)
+            Positioned(left: 12, right: 84, bottom: 104, child: panel),
           if (widget.coords != null && _center != null)
             // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
             Positioned(

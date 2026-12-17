@@ -1120,5 +1120,18 @@
   "trackExport": "Export GPX",
   "trackClear": "Clear track",
   "trackExported": "Track exported",
-  "trackExportFailed": "Could not export the track"
+  "trackExportFailed": "Could not export the track",
+  "measureFromHere": "Measure distance and bearing from here",
+  "measureInfo": "{distance} · {bearing} · walk {eta}",
+  "@measureInfo": {"placeholders": {"distance": {"type": "String"}, "bearing": {"type": "String"}, "eta": {"type": "String"}}},
+  "measurePin": "Pin",
+  "measureRemove": "Remove",
+  "houndStart": "Track",
+  "houndStop": "Stop",
+  "houndLost": "{name}: position lost",
+  "@houndLost": {"placeholders": {"name": {"type": "String"}}},
+  "houndNoFix": "{name}: no own position",
+  "@houndNoFix": {"placeholders": {"name": {"type": "String"}}},
+  "houndArrived": "Arrived near {name}",
+  "@houndArrived": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -523,5 +523,14 @@
   "trackExport": "匯出 GPX",
   "trackClear": "清除軌跡",
   "trackExported": "已匯出軌跡",
-  "trackExportFailed": "無法匯出軌跡"
+  "trackExportFailed": "無法匯出軌跡",
+  "measureFromHere": "從這裡量測距離方位",
+  "measureInfo": "{distance}・{bearing}・步行 {eta}",
+  "measurePin": "固定",
+  "measureRemove": "移除",
+  "houndStart": "追蹤",
+  "houndStop": "停止",
+  "houndLost": "{name}：位置已消失",
+  "houndNoFix": "{name}：沒有自己的位置",
+  "houndArrived": "已接近 {name}"
 }

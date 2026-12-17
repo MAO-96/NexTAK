@@ -1845,4 +1845,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackExportFailed => 'Could not export the track';
+
+  @override
+  String get measureFromHere => 'Measure distance and bearing from here';
+
+  @override
+  String measureInfo(String distance, String bearing, String eta) {
+    return '$distance · $bearing · walk $eta';
+  }
+
+  @override
+  String get measurePin => 'Pin';
+
+  @override
+  String get measureRemove => 'Remove';
+
+  @override
+  String get houndStart => 'Track';
+
+  @override
+  String get houndStop => 'Stop';
+
+  @override
+  String houndLost(String name) {
+    return '$name: position lost';
+  }
+
+  @override
+  String houndNoFix(String name) {
+    return '$name: no own position';
+  }
+
+  @override
+  String houndArrived(String name) {
+    return 'Arrived near $name';
+  }
 }
