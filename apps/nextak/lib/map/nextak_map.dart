@@ -7,6 +7,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../l10n/app_localizations.dart';
 import 'geo.dart';
 import 'map_config.dart';
+import 'unit_symbols.dart';
 
 /// 地圖引擎是否支援目前平台。maplibre_gl 0.28 只支援 Android、iOS、Web；
 /// Windows 缺口見 docs/PLATFORM-GAPS.md WIN-04。
@@ -84,6 +85,8 @@ class _NexTakMapState extends State<NexTakMap> {
         if (c != null) widget.onTiltChanged?.call(c.tilted);
         widget.onIdle?.call();
       },
+      // 換底圖時 MapLibre 會清掉所有圖示、圓點與線，樣式載入後重畫。
+      onStyleLoadedCallback: () => _controller?.onStyleLoaded(),
       onMapLongClick: (_, latLng) =>
           widget.onLongPress?.call(latLng.latitude, latLng.longitude),
       onMapCreated: (c) {
@@ -164,6 +167,7 @@ class MapUnit {
     required this.kind,
     this.color,
     this.opacity = 1,
+    this.frame,
   });
 
   final String id;
@@ -177,6 +181,9 @@ class MapUnit {
 
   /// 不透明度（0–1）；久未更新或已過期的單位淡化（ROADMAP 1.8）。
   final double opacity;
+
+  /// 敵我框形（ROADMAP 1.16）；有值時畫成框形圖示加名稱，否則畫圓點。
+  final UnitFrame? frame;
 }
 
 /// 與地圖引擎無關的地圖操作介面。
@@ -222,6 +229,75 @@ class _MapLibreController implements NexTakMapController {
       final id = _fillIds[fill.id];
       if (id != null) _onRouteTap(id);
     });
+    _c.onSymbolTapped.add((symbol) {
+      final id = _symbolIds[symbol.id];
+      if (id != null) _onTap(id);
+    });
+  }
+
+  /// 框形標記（ROADMAP 1.16）：單位 id → 圖示；圖示 id → 單位 id。
+  final Map<String, Symbol> _symbols = {};
+  final Map<String, String> _symbolIds = {};
+
+  /// 已加進目前樣式的圖示：「框形|名稱」→ 圖示名稱。
+  final Map<String, String> _images = {};
+  int _imageSeq = 0;
+
+  /// 最後一次要求畫的單位與路線，樣式重新載入後重畫用。
+  List<MapUnit> _lastUnits = const [];
+  List<MapRoute> _lastRoutes = const [];
+
+  /// 樣式載入（首次或換底圖）後，MapLibre 已清空所有註記與圖片：
+  /// 清掉本地對照表，再把最後一次的單位與路線重畫一次。
+  void onStyleLoaded() {
+    _pending = _pending
+        .then((_) async {
+          _units.clear();
+          _unitIds.clear();
+          _symbols.clear();
+          _symbolIds.clear();
+          _images.clear();
+          _lines.clear();
+          _lineSigs.clear();
+          _lineIds.clear();
+          _fills.clear();
+          _fillSigs.clear();
+          _fillIds.clear();
+          // 樣式載入前已排隊的更新可能把舊物件寫進新的註記管理器，
+          // 先全部清掉，避免留下沒人追蹤、永遠不會移除的殘影。
+          for (final clear in [
+            _c.clearCircles,
+            _c.clearSymbols,
+            _c.clearLines,
+            _c.clearFills,
+          ]) {
+            try {
+              await clear();
+            } catch (_) {}
+          }
+          try {
+            await _c.setSymbolIconAllowOverlap(true);
+            await _c.setSymbolIconIgnorePlacement(true);
+          } catch (_) {}
+          try {
+            await _apply(_lastUnits);
+          } catch (_) {}
+          try {
+            await _applyRoutes(_lastRoutes);
+          } catch (_) {}
+        })
+        .catchError((_) {});
+  }
+
+  Future<String> _imageFor(UnitFrame frame, String label) async {
+    final key = '${frame.name}|${unitLabelText(label)}';
+    final have = _images[key];
+    if (have != null) return have;
+    final img = await renderUnitSymbol(frame, label);
+    final name = 'nx-unit-${_imageSeq++}';
+    await _c.addImage(name, img.png, false, img.pixelRatio);
+    _images[key] = name;
+    return name;
   }
 
   /// 圖形填色（ROADMAP 1.14）：路線 id → 填色、內容摘要；填色 id → 路線 id。
@@ -254,46 +330,87 @@ class _MapLibreController implements NexTakMapController {
   @override
   Future<void> setUnits(List<MapUnit> units) {
     // 依序執行，避免兩次更新交錯造成重複的圓點。
+    _lastUnits = units;
     return _pending = _pending.then((_) => _apply(units)).catchError((_) {});
   }
 
   Future<void> _apply(List<MapUnit> units) async {
+    // 先依 id 去重（同 id 以最後一筆為準），再分成圓點與框形。
     final wanted = {for (final u in units) u.id: u};
+    final circles = {
+      for (final u in wanted.values)
+        if (u.frame == null) u.id: u,
+    };
+    final framed = {
+      for (final u in wanted.values)
+        if (u.frame != null) u.id: u,
+    };
     for (final id in _units.keys.toList()) {
-      if (!wanted.containsKey(id)) {
+      if (!circles.containsKey(id)) {
         final c = _units.remove(id)!;
         _unitIds.remove(c.id);
         await _c.removeCircle(c);
       }
     }
-    for (final u in units) {
-      final opts = CircleOptions(
-        geometry: LatLng(u.lat, u.lon),
-        circleRadius: switch (u.kind) {
-          MapUnitKind.emergency => 11,
-          MapUnitKind.self => 9,
-          _ => 7,
-        },
-        circleColor: u.color ?? _color(u.kind),
-        circleStrokeWidth: u.kind == MapUnitKind.emergency ? 4 : 2,
-        circleStrokeColor: '#FFFFFF',
-        circleOpacity: u.opacity,
-        circleStrokeOpacity: u.opacity,
-      );
-      final existing = _units[u.id];
-      if (existing == null) {
-        final c = await _c.addCircle(opts);
-        _units[u.id] = c;
-        _unitIds[c.id] = u.id;
-      } else {
-        await _c.updateCircle(existing, opts);
-        _unitIds[existing.id] = u.id;
+    for (final id in _symbols.keys.toList()) {
+      if (!framed.containsKey(id)) {
+        final s = _symbols.remove(id)!;
+        _symbolIds.remove(s.id);
+        await _c.removeSymbol(s);
+      }
+    }
+    for (final u in framed.values) {
+      try {
+        final opts = SymbolOptions(
+          geometry: LatLng(u.lat, u.lon),
+          iconImage: await _imageFor(u.frame!, u.label),
+          iconOpacity: u.opacity,
+        );
+        final existing = _symbols[u.id];
+        if (existing == null) {
+          final s = await _c.addSymbol(opts);
+          _symbols[u.id] = s;
+          _symbolIds[s.id] = u.id;
+        } else {
+          await _c.updateSymbol(existing, opts);
+        }
+      } catch (_) {
+        // 單一圖示失敗不影響其他單位。
+      }
+    }
+    for (final u in circles.values) {
+      try {
+        final opts = CircleOptions(
+          geometry: LatLng(u.lat, u.lon),
+          circleRadius: switch (u.kind) {
+            MapUnitKind.emergency => 11,
+            MapUnitKind.self => 9,
+            _ => 7,
+          },
+          circleColor: u.color ?? _color(u.kind),
+          circleStrokeWidth: u.kind == MapUnitKind.emergency ? 4 : 2,
+          circleStrokeColor: '#FFFFFF',
+          circleOpacity: u.opacity,
+          circleStrokeOpacity: u.opacity,
+        );
+        final existing = _units[u.id];
+        if (existing == null) {
+          final c = await _c.addCircle(opts);
+          _units[u.id] = c;
+          _unitIds[c.id] = u.id;
+        } else {
+          await _c.updateCircle(existing, opts);
+          _unitIds[existing.id] = u.id;
+        }
+      } catch (_) {
+        // 單一圓點失敗不影響其他單位。
       }
     }
   }
 
   @override
   Future<void> setRoutes(List<MapRoute> routes) {
+    _lastRoutes = routes;
     return _pending = _pending
         .then((_) => _applyRoutes(routes))
         .catchError((_) {});

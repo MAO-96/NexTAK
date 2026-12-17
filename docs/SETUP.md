@@ -583,4 +583,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 拍照標記（ROADMAP 1.13）：Dart 直接相依 image_picker（§7）；iOS `NSPhotoLibraryUsageDescription`（§4.3）；§5.5 新增 `markers/photos/`；nextak-model `photo` 模組（EXIF GPS）、FFI `photo_gps`，資料包可帶照片附件 | PR #25 |
 | 2026-12-17 | 傷患回報（ROADMAP 1.2）：nextak-model `casualty` 模組、FFI `casualty_*`；§5.5 新增 `casualty/`；清除本機資料含 `casualty/`；無新相依 | PR #26 |
 | 2026-12-17 | 繪圖與圖形分享（ROADMAP 1.14）：nextak-model `shape`、nextak-tak `shape`、Mesh `DrawnShape`、FFI `shape_*`／`tak_send_shape`／`mesh_shape_packets`；§5.5 新增 `shapes/`；清除本機資料含 `shapes/`；無新相依 | PR #27 |
-| 2026-12-17 | 範圍環與靶心（ROADMAP 1.15）：§5.5 新增 `shapes/range_rings.json`（清除本機資料已含 `shapes/`）；純 Dart，無新相依 | 本 PR |
+| 2026-12-17 | 範圍環與靶心（ROADMAP 1.15）：§5.5 新增 `shapes/range_rings.json`（清除本機資料已含 `shapes/`）；純 Dart，無新相依 | PR #30 |
+| 2026-12-17 | 敵我框形標記（ROADMAP 1.16）：地圖框形圖示由 App 以 Flutter 繪製後加入 MapLibre（`addImage`），無新相依、無新檔案；換底圖後重畫所有註記 | 本 PR |

@@ -44,6 +44,7 @@ import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
 import 'map/range_ring_dialog.dart';
 import 'map/range_rings.dart';
+import 'map/unit_symbols.dart';
 import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
@@ -887,6 +888,7 @@ class _HomePageState extends State<HomePage> {
           label: _withCasualty(u.uid, u.callsign),
           kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
           color: u.isContact ? teamColorHex(u.team) : markerColorHex(u.cotType),
+          frame: u.isContact ? null : unitFrameForCot(u.cotType),
           opacity: unitOpacity(
             unitFreshness(
               nowMs: now,
@@ -906,6 +908,7 @@ class _HomePageState extends State<HomePage> {
             label: m.name,
             kind: MapUnitKind.marker,
             color: markerColorHex(markerCotType(m.affiliation)),
+            frame: unitFrameForCot(markerCotType(m.affiliation)),
           ),
       for (final a in [...?widget.emergency?.incoming])
         if (EmergencyController.hasPosition(a))
