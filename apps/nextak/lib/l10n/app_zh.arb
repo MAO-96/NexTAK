@@ -498,5 +498,19 @@
   "keepStaleHint": "久未更新的單位逐漸淡化，過期後再保留這段時間才移除",
   "durationHours": "{n} 小時",
   "unitUpdatedAgo": "{minutes} 分鐘前更新",
-  "unitStale": "已過期（{minutes} 分鐘前更新）"
+  "unitStale": "已過期（{minutes} 分鐘前更新）",
+  "coordDegrees": "十進位度",
+  "coordDegreesMinutes": "度、分",
+  "coordDegreesMinutesSeconds": "度、分、秒",
+  "coordTwd97": "TWD97（二度分帶）",
+  "coordFormat": "座標格式",
+  "coordNotAvailable": "此位置不適用",
+  "crosshairCoordinates": "準星座標（點一列改為顯示格式）",
+  "gotoCoordinate": "前往座標",
+  "gotoCoordinateHint": "經緯度、MGRS、UTM 或 TWD97",
+  "gotoCoordinateInvalid": "無法辨識的座標",
+  "gotoAction": "前往",
+  "markHere": "在這裡放標記",
+  "copy": "複製",
+  "copied": "已複製"
 }

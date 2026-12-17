@@ -1765,4 +1765,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String unitStale(int minutes) {
     return 'Stale (last update $minutes min ago)';
   }
+
+  @override
+  String get coordDegrees => 'Decimal degrees';
+
+  @override
+  String get coordDegreesMinutes => 'Degrees, decimal minutes';
+
+  @override
+  String get coordDegreesMinutesSeconds => 'Degrees, minutes, seconds';
+
+  @override
+  String get coordTwd97 => 'TWD97 (TM2)';
+
+  @override
+  String get coordFormat => 'Coordinate format';
+
+  @override
+  String get coordNotAvailable => 'Not available at this location';
+
+  @override
+  String get crosshairCoordinates =>
+      'Crosshair coordinates (tap a row to display it)';
+
+  @override
+  String get gotoCoordinate => 'Go to coordinate';
+
+  @override
+  String get gotoCoordinateHint => 'Lat/lon, MGRS, UTM or TWD97';
+
+  @override
+  String get gotoCoordinateInvalid => 'Not a recognised coordinate';
+
+  @override
+  String get gotoAction => 'Go';
+
+  @override
+  String get markHere => 'Mark here';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
 }

@@ -1094,5 +1094,19 @@
   "unitUpdatedAgo": "Updated {minutes} min ago",
   "@unitUpdatedAgo": {"placeholders": {"minutes": {"type": "int"}}},
   "unitStale": "Stale (last update {minutes} min ago)",
-  "@unitStale": {"placeholders": {"minutes": {"type": "int"}}}
+  "@unitStale": {"placeholders": {"minutes": {"type": "int"}}},
+  "coordDegrees": "Decimal degrees",
+  "coordDegreesMinutes": "Degrees, decimal minutes",
+  "coordDegreesMinutesSeconds": "Degrees, minutes, seconds",
+  "coordTwd97": "TWD97 (TM2)",
+  "coordFormat": "Coordinate format",
+  "coordNotAvailable": "Not available at this location",
+  "crosshairCoordinates": "Crosshair coordinates (tap a row to display it)",
+  "gotoCoordinate": "Go to coordinate",
+  "gotoCoordinateHint": "Lat/lon, MGRS, UTM or TWD97",
+  "gotoCoordinateInvalid": "Not a recognised coordinate",
+  "gotoAction": "Go",
+  "markHere": "Mark here",
+  "copy": "Copy",
+  "copied": "Copied"
 }

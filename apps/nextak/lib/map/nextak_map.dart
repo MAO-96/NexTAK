@@ -23,6 +23,7 @@ class NexTakMap extends StatefulWidget {
     this.onLongPress,
     this.onRouteTap,
     this.onTiltChanged,
+    this.onIdle,
   });
 
   /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
@@ -40,6 +41,9 @@ class NexTakMap extends StatefulWidget {
 
   /// 畫面停止移動後回報是否為傾斜（3D）視角，包含使用者以兩指手勢傾斜。
   final ValueChanged<bool>? onTiltChanged;
+
+  /// 畫面停止移動後呼叫（更新準星座標等）。
+  final VoidCallback? onIdle;
 
   @override
   State<NexTakMap> createState() => _NexTakMapState();
@@ -71,6 +75,7 @@ class _NexTakMapState extends State<NexTakMap> {
       onCameraIdle: () {
         final c = _controller;
         if (c != null) widget.onTiltChanged?.call(c.tilted);
+        widget.onIdle?.call();
       },
       onMapLongClick: (_, latLng) =>
           widget.onLongPress?.call(latLng.latitude, latLng.longitude),

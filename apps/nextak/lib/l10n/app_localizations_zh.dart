@@ -1674,6 +1674,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String unitStale(int minutes) {
     return '已過期（$minutes 分鐘前更新）';
   }
+
+  @override
+  String get coordDegrees => '十進位度';
+
+  @override
+  String get coordDegreesMinutes => '度、分';
+
+  @override
+  String get coordDegreesMinutesSeconds => '度、分、秒';
+
+  @override
+  String get coordTwd97 => 'TWD97（二度分帶）';
+
+  @override
+  String get coordFormat => '座標格式';
+
+  @override
+  String get coordNotAvailable => '此位置不適用';
+
+  @override
+  String get crosshairCoordinates => '準星座標（點一列改為顯示格式）';
+
+  @override
+  String get gotoCoordinate => '前往座標';
+
+  @override
+  String get gotoCoordinateHint => '經緯度、MGRS、UTM 或 TWD97';
+
+  @override
+  String get gotoCoordinateInvalid => '無法辨識的座標';
+
+  @override
+  String get gotoAction => '前往';
+
+  @override
+  String get markHere => '在這裡放標記';
+
+  @override
+  String get copy => '複製';
+
+  @override
+  String get copied => '已複製';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3345,4 +3387,46 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String unitStale(int minutes) {
     return '已過期（$minutes 分鐘前更新）';
   }
+
+  @override
+  String get coordDegrees => '十進位度';
+
+  @override
+  String get coordDegreesMinutes => '度、分';
+
+  @override
+  String get coordDegreesMinutesSeconds => '度、分、秒';
+
+  @override
+  String get coordTwd97 => 'TWD97（二度分帶）';
+
+  @override
+  String get coordFormat => '座標格式';
+
+  @override
+  String get coordNotAvailable => '此位置不適用';
+
+  @override
+  String get crosshairCoordinates => '準星座標（點一列改為顯示格式）';
+
+  @override
+  String get gotoCoordinate => '前往座標';
+
+  @override
+  String get gotoCoordinateHint => '經緯度、MGRS、UTM 或 TWD97';
+
+  @override
+  String get gotoCoordinateInvalid => '無法辨識的座標';
+
+  @override
+  String get gotoAction => '前往';
+
+  @override
+  String get markHere => '在這裡放標記';
+
+  @override
+  String get copy => '複製';
+
+  @override
+  String get copied => '已複製';
 }

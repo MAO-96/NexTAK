@@ -3089,6 +3089,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stale (last update {minutes} min ago)'**
   String unitStale(int minutes);
+
+  /// No description provided for @coordDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal degrees'**
+  String get coordDegrees;
+
+  /// No description provided for @coordDegreesMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Degrees, decimal minutes'**
+  String get coordDegreesMinutes;
+
+  /// No description provided for @coordDegreesMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Degrees, minutes, seconds'**
+  String get coordDegreesMinutesSeconds;
+
+  /// No description provided for @coordTwd97.
+  ///
+  /// In en, this message translates to:
+  /// **'TWD97 (TM2)'**
+  String get coordTwd97;
+
+  /// No description provided for @coordFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate format'**
+  String get coordFormat;
+
+  /// No description provided for @coordNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available at this location'**
+  String get coordNotAvailable;
+
+  /// No description provided for @crosshairCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Crosshair coordinates (tap a row to display it)'**
+  String get crosshairCoordinates;
+
+  /// No description provided for @gotoCoordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to coordinate'**
+  String get gotoCoordinate;
+
+  /// No description provided for @gotoCoordinateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lat/lon, MGRS, UTM or TWD97'**
+  String get gotoCoordinateHint;
+
+  /// No description provided for @gotoCoordinateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a recognised coordinate'**
+  String get gotoCoordinateInvalid;
+
+  /// No description provided for @gotoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get gotoAction;
+
+  /// No description provided for @markHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark here'**
+  String get markHere;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/ui/unit_age.dart';
+import 'package:nextak/ui/display_settings.dart';
 
 void main() {
   const min = 60000;
@@ -53,12 +54,12 @@ void main() {
   test('保留時間存檔，重開後讀回；不在選項內的值不接受', () async {
     final dir = await Directory.systemTemp.createTemp('units');
     addTearDown(() => dir.delete(recursive: true));
-    final s = UnitDisplaySettings(rootDir: dir);
+    final s = DisplaySettings(rootDir: dir);
     await s.init();
-    expect(s.keepStale, UnitDisplaySettings.defaultKeepStale);
+    expect(s.keepStale, DisplaySettings.defaultKeepStale);
     await s.setKeepStale(const Duration(hours: 1));
     await s.setKeepStale(const Duration(minutes: 7));
-    final again = UnitDisplaySettings(rootDir: dir);
+    final again = DisplaySettings(rootDir: dir);
     await again.init();
     expect(again.keepStale, const Duration(hours: 1));
   });

@@ -8,7 +8,8 @@ import '../l10n/locale.dart';
 import '../update/update_controller.dart';
 import '../update/update_page.dart';
 import '../ui/theme.dart';
-import '../ui/unit_age.dart';
+import '../map/coords.dart';
+import '../ui/display_settings.dart';
 import 'dev_tools_page.dart';
 import 'wipe.dart';
 import 'wipe_page.dart';
@@ -41,7 +42,7 @@ class SettingsPage extends StatelessWidget {
     this.links = const [],
     this.maps = const [],
     this.wiper,
-    this.unitDisplay,
+    this.displaySettings,
   });
 
   final LocaleController locale;
@@ -64,7 +65,7 @@ class SettingsPage extends StatelessWidget {
   final DataWiper? wiper;
 
   /// 過期單位保留時間（ROADMAP 1.8）；null 時不顯示。
-  final UnitDisplaySettings? unitDisplay;
+  final DisplaySettings? displaySettings;
 
   String _name(AppLocalizations t, Locale l) =>
       l.languageCode == 'zh' ? t.languageTraditionalChinese : t.languageEnglish;
@@ -86,7 +87,10 @@ class SettingsPage extends StatelessWidget {
             if (maps.isNotEmpty) ...[
               _Header(t.settingsMap),
               for (final l in maps) _linkTile(l),
-              if (unitDisplay case final u?) _keepStaleTile(t, u),
+              if (displaySettings case final u?) ...[
+                _keepStaleTile(t, u),
+                _coordFormatTile(t, u),
+              ],
               const Divider(),
             ],
             _Header(t.language),
@@ -201,7 +205,7 @@ class SettingsPage extends StatelessWidget {
       ? t.durationHours(d.inHours)
       : t.durationMinutes(d.inMinutes);
 
-  Widget _keepStaleTile(AppLocalizations t, UnitDisplaySettings u) =>
+  Widget _keepStaleTile(AppLocalizations t, DisplaySettings u) =>
       ListenableBuilder(
         listenable: u,
         builder: (context, _) => ListTile(
@@ -215,8 +219,28 @@ class SettingsPage extends StatelessWidget {
               if (d != null) unawaited(u.setKeepStale(d));
             },
             items: [
-              for (final d in UnitDisplaySettings.choices)
+              for (final d in DisplaySettings.choices)
                 DropdownMenuItem(value: d, child: Text(_durationLabel(t, d))),
+            ],
+          ),
+        ),
+      );
+
+  Widget _coordFormatTile(AppLocalizations t, DisplaySettings u) =>
+      ListenableBuilder(
+        listenable: u,
+        builder: (context, _) => ListTile(
+          leading: const Icon(Icons.my_location_outlined),
+          title: Text(t.coordFormat),
+          trailing: DropdownButton<CoordFormatDto>(
+            key: const Key('settings-coord-format'),
+            value: u.coordFormat,
+            onChanged: (f) {
+              if (f != null) unawaited(u.setCoordFormat(f));
+            },
+            items: [
+              for (final f in CoordFormatDto.values)
+                DropdownMenuItem(value: f, child: Text(coordFormatLabel(t, f))),
             ],
           ),
         ),

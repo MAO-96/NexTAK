@@ -1,8 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
-
 /// 地圖單位的新舊程度（ROADMAP 1.8）：依最後收到時間與 CoT stale 時間淡化。
 enum UnitFreshness {
   /// 最近有更新。
@@ -11,7 +6,7 @@ enum UnitFreshness {
   /// 超過 [defaultAgingAfter]（或單位自己的門檻）沒收到更新，但還沒過期。
   aging,
 
-  /// 已超過對方宣告的 stale 時間，保留到 [UnitDisplaySettings.keepStale] 後移除。
+  /// 已超過對方宣告的 stale 時間，保留到 [DisplaySettings.keepStale] 後移除。
   stale,
 }
 
@@ -57,53 +52,3 @@ double unitOpacity(UnitFreshness f) => switch (f) {
 /// 距離最後更新幾分鐘（無條件捨去）；未滿 1 分鐘回傳 0。
 int minutesSince({required int nowMs, required int receivedMs}) =>
     nowMs <= receivedMs ? 0 : (nowMs - receivedMs) ~/ 60000;
-
-/// 過期單位保留時間的設定（「設定」→ 地圖），存於 `<ApplicationSupport>/ui/units.json`。
-class UnitDisplaySettings extends ChangeNotifier {
-  UnitDisplaySettings({this.rootDir});
-
-  final Directory? rootDir;
-
-  /// 可選的保留時間。
-  static const choices = [
-    Duration(seconds: 30),
-    Duration(minutes: 5),
-    Duration(minutes: 15),
-    Duration(hours: 1),
-  ];
-
-  static const defaultKeepStale = Duration(minutes: 5);
-
-  Duration _keepStale = defaultKeepStale;
-
-  /// 單位過期後還留在地圖上（淡化顯示）多久才移除。
-  Duration get keepStale => _keepStale;
-
-  File? get _file =>
-      rootDir == null ? null : File('${rootDir!.path}/units.json');
-
-  Future<void> init() async {
-    final f = _file;
-    if (f == null || !await f.exists()) return;
-    try {
-      final j = jsonDecode(await f.readAsString());
-      final s = j is Map ? j['keepStaleSeconds'] : null;
-      if (s is int) {
-        final d = Duration(seconds: s);
-        if (choices.contains(d)) _keepStale = d;
-      }
-    } on FormatException {
-      // 檔案損壞時用預設值。
-    }
-  }
-
-  Future<void> setKeepStale(Duration d) async {
-    if (!choices.contains(d) || d == _keepStale) return;
-    _keepStale = d;
-    notifyListeners();
-    final f = _file;
-    if (f == null) return;
-    await f.parent.create(recursive: true);
-    await f.writeAsString(jsonEncode({'keepStaleSeconds': d.inSeconds}));
-  }
-}

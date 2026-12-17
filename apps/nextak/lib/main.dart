@@ -28,13 +28,14 @@ import 'nav/routing_service.dart';
 import 'nav/voice.dart';
 import 'src/rust/frb_generated.dart';
 import 'settings/wipe.dart';
+import 'map/coords.dart';
 import 'tak/location_source.dart';
 import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_settings.dart';
 import 'tak/team.dart';
 import 'ui/theme.dart';
-import 'ui/unit_age.dart';
+import 'ui/display_settings.dart';
 import 'update/update_controller.dart';
 import 'update/update_platform.dart';
 
@@ -49,10 +50,10 @@ Future<void> main() async {
   );
   await locale.init();
   // 過期單位保留時間（ROADMAP 1.8）。
-  final unitDisplay = UnitDisplaySettings(
+  final displaySettings = DisplaySettings(
     rootDir: Directory('${support.path}/${AppDataDirs.ui}'),
   );
-  await unitDisplay.init();
+  await displaySettings.init();
   final tak = TakController(
     bridge: const RustTakBridge(),
     settingsStore: TakSettingsStore(
@@ -60,7 +61,7 @@ Future<void> main() async {
       secrets: const SecureSecretStore(),
     ),
     location: const DeviceLocationSource(),
-    keepStale: () => unitDisplay.keepStale,
+    keepStale: () => displaySettings.keepStale,
   );
   await tak.init();
   // Meshtastic 與 TAK Server 共用 uid 與呼號，ATAK 端看到的是同一個人。
@@ -71,7 +72,7 @@ Future<void> main() async {
     settingsStore: MeshSettingsStore(
       rootDir: Directory('${support.path}/${AppDataDirs.mesh}'),
     ),
-    keepStale: () => unitDisplay.keepStale,
+    keepStale: () => displaySettings.keepStale,
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final s = tak.settings;
@@ -178,7 +179,8 @@ Future<void> main() async {
       updates: updates,
       location: const DeviceLocationSource(),
       shareInbox: platformShareInbox(),
-      unitDisplay: unitDisplay,
+      displaySettings: displaySettings,
+      coords: const RustCoordBridge(),
       wiper: LocalDataWiper(
         supportDir: support,
         cacheDir: await getApplicationCacheDirectory(),
@@ -213,7 +215,8 @@ class NexTakApp extends StatefulWidget {
     this.location,
     this.shareInbox,
     this.wiper,
-    this.unitDisplay,
+    this.displaySettings,
+    this.coords,
   });
 
   final CoreBridge core;
@@ -238,7 +241,10 @@ class NexTakApp extends StatefulWidget {
   final DataWiper? wiper;
 
   /// 過期單位保留時間；null 時用預設值、設定頁不顯示。
-  final UnitDisplaySettings? unitDisplay;
+  final DisplaySettings? displaySettings;
+
+  /// 座標格式與前往座標；null 時不顯示。
+  final CoordBridge? coords;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -280,7 +286,8 @@ class _NexTakAppState extends State<NexTakApp> {
           location: widget.location,
           shareInbox: widget.shareInbox,
           wiper: widget.wiper,
-          unitDisplay: widget.unitDisplay,
+          displaySettings: widget.displaySettings,
+          coords: widget.coords,
         ),
       ),
     );

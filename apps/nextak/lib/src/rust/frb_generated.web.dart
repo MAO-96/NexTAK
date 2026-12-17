@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/coords.dart';
 import 'api/core.dart';
 import 'api/emergency.dart';
 import 'api/exercise.dart';
@@ -121,6 +122,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto dco_decode_chat_dto(dynamic raw);
+
+  @protected
+  CoordFormatDto dco_decode_coord_format_dto(dynamic raw);
 
   @protected
   EmergencyAlertDto dco_decode_emergency_alert_dto(dynamic raw);
@@ -261,6 +265,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  GeoPointDto? dco_decode_opt_box_autoadd_geo_point_dto(dynamic raw);
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
@@ -485,6 +492,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChatDto sse_decode_chat_dto(SseDeserializer deserializer);
 
   @protected
+  CoordFormatDto sse_decode_coord_format_dto(SseDeserializer deserializer);
+
+  @protected
   EmergencyAlertDto sse_decode_emergency_alert_dto(
     SseDeserializer deserializer,
   );
@@ -649,6 +659,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  GeoPointDto? sse_decode_opt_box_autoadd_geo_point_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
@@ -921,6 +936,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_chat_dto(ChatDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_coord_format_dto(
+    CoordFormatDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_emergency_alert_dto(
     EmergencyAlertDto self,
     SseSerializer serializer,
@@ -1144,6 +1165,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_geo_point_dto(
+    GeoPointDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(

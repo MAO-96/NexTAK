@@ -30,7 +30,9 @@ import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
 import 'settings/settings_page.dart';
 import 'settings/wipe.dart';
+import 'map/coords.dart';
 import 'ui/unit_age.dart';
+import 'ui/display_settings.dart';
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
@@ -60,7 +62,8 @@ class HomePage extends StatefulWidget {
     this.location,
     this.shareInbox,
     this.wiper,
-    this.unitDisplay,
+    this.displaySettings,
+    this.coords,
   });
 
   final CoreBridge core;
@@ -99,7 +102,10 @@ class HomePage extends StatefulWidget {
   final DataWiper? wiper;
 
   /// 過期單位保留時間；null 時設定頁不顯示。
-  final UnitDisplaySettings? unitDisplay;
+  final DisplaySettings? displaySettings;
+
+  /// 座標格式與前往座標（ROADMAP 1.9）；null 時不顯示準星座標。
+  final CoordBridge? coords;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -127,7 +133,7 @@ class _HomePageState extends State<HomePage> {
     widget.markers?.addListener(_syncUnits);
     widget.exercise?.addListener(_syncUnits);
     widget.emergency?.addListener(_syncUnits);
-    widget.unitDisplay?.addListener(_syncUnits);
+    widget.displaySettings?.addListener(_syncUnits);
     // 久未更新的隊友逐步淡化（ROADMAP 1.8）：沒有新事件時也定期重畫。
     _fadeTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if ((widget.tak?.units.isNotEmpty ?? false) ||
@@ -208,6 +214,55 @@ class _HomePageState extends State<HomePage> {
         _ownFix;
   }
 
+  /// 準星（畫面中心）位置，顯示座標用。
+  (double, double)? _center;
+
+  Future<void> _updateCenter() async {
+    final c = await _map?.center();
+    if (c != null && mounted && c != _center) setState(() => _center = c);
+  }
+
+  String? _coordText((double, double) p) {
+    final coords = widget.coords;
+    if (coords == null) return null;
+    final f =
+        widget.displaySettings?.coordFormat ??
+        DisplaySettings.defaultCoordFormat;
+    return coords.format(p.$1, p.$2, f) ??
+        coords.format(p.$1, p.$2, CoordFormatDto.degreesMinutesSeconds);
+  }
+
+  /// 準星座標的各種格式與「前往座標」；前往時移動地圖並可在該處放標記。
+  Future<void> _openCoords({bool focusInput = false}) async {
+    final coords = widget.coords;
+    if (coords == null) return;
+    final c = _center ?? await _map?.center();
+    if (c == null || !mounted) return;
+    final target = await CoordSheet.show(
+      context,
+      lat: c.$1,
+      lon: c.$2,
+      coords: coords,
+      settings: widget.displaySettings,
+      focusInput: focusInput,
+    );
+    if (target == null || !mounted) return;
+    await _map?.moveTo(target.$1, target.$2, zoom: 16);
+    if (!mounted) return;
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_coordText(target) ?? ''),
+        action: widget.markers == null
+            ? null
+            : SnackBarAction(
+                label: t.markHere,
+                onPressed: () => unawaited(_addMarker(target.$1, target.$2)),
+              ),
+      ),
+    );
+  }
+
   /// 地圖目前是否為傾斜（3D）視角。
   bool _tilted = false;
 
@@ -246,7 +301,7 @@ class _HomePageState extends State<HomePage> {
     widget.markers?.removeListener(_syncUnits);
     widget.exercise?.removeListener(_syncUnits);
     widget.emergency?.removeListener(_syncUnits);
-    widget.unitDisplay?.removeListener(_syncUnits);
+    widget.displaySettings?.removeListener(_syncUnits);
     _fadeTimer?.cancel();
     unawaited(_fixSub?.cancel());
     unawaited(_shareSub?.cancel());
@@ -330,6 +385,8 @@ class _HomePageState extends State<HomePage> {
     return out;
   }
 
+  static final _noListen = ChangeNotifier();
+
   static const _ownMarkerPrefix = 'own-marker:';
   static const _emergencyPrefix = 'emergency:';
 
@@ -386,7 +443,11 @@ class _HomePageState extends State<HomePage> {
           )
         : unit.remarks;
     final age = unit == null ? null : _ageText(t, unit);
-    final lines = [label, ?extra, ?age];
+    final pos = unit != null
+        ? (unit.lat, unit.lon)
+        : (_fix == null ? null : (_fix!.lat, _fix!.lon));
+    final coord = pos == null ? null : _coordText(pos);
+    final lines = [label, ?extra, ?coord, ?age];
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(lines.join('\n'))));
   }
@@ -872,7 +933,7 @@ class _HomePageState extends State<HomePage> {
       core: widget.core,
       mapCenter: () async => _map?.center(),
       wiper: widget.wiper,
-      unitDisplay: widget.unitDisplay,
+      displaySettings: widget.displaySettings,
       links: [
         if (widget.tak != null)
           SettingsLink(
@@ -945,6 +1006,13 @@ class _HomePageState extends State<HomePage> {
               onTap: () => go(
                 () => _open(ExercisePage(controller: ex, names: _contactNames)),
               ),
+            ),
+          if (widget.coords != null)
+            ToolTile(
+              key: const Key('open-goto'),
+              icon: Icons.travel_explore,
+              label: t.gotoCoordinate,
+              onTap: () => go(() => unawaited(_openCoords(focusInput: true))),
             ),
           ToolTile(
             key: const Key('open-offline'),
@@ -1056,6 +1124,7 @@ class _HomePageState extends State<HomePage> {
                 },
                 onUnitTap: _onUnitTap,
                 onLongPress: _onLongPress,
+                onIdle: () => unawaited(_updateCenter()),
                 onTiltChanged: (v) {
                   if (mounted && v != _tilted) setState(() => _tilted = v);
                 },
@@ -1099,6 +1168,38 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+          if (widget.coords != null && _center != null)
+            Positioned(
+              left: 12,
+              bottom: 16,
+              child: ListenableBuilder(
+                listenable: widget.displaySettings ?? _noListen,
+                builder: (context, _) => Material(
+                  color: NexTakColors.hud,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: NexTakColors.hudBorder),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: const Key('center-coord'),
+                    onTap: () => unawaited(_openCoords()),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        _coordText(_center!) ?? '',
+                        style: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             right: 12,
             bottom: 16,

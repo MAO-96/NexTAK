@@ -86,7 +86,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
 
   static const defaultStaleGrace = Duration(seconds: 30);
 
-  /// 使用者設定的保留時間（UnitDisplaySettings）；null 時用 [defaultStaleGrace]。
+  /// 使用者設定的保留時間（DisplaySettings）；null 時用 [defaultStaleGrace]。
   final Duration Function()? keepStale;
 
   TakServerSettings? _settings;

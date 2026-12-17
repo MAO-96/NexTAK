@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/exercise/exercise_controller.dart';
+import 'package:nextak/map/coords.dart';
 import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/mesh/mesh_bridge.dart';
 import 'package:nextak/nav/route_bridge.dart';
@@ -32,6 +33,18 @@ void main() {
 
   setUpAll(() async {
     if (lib != null) await RustLib.init();
+  });
+
+  test('座標格式：MGRS、TWD97 顯示與解析經 Rust', () {
+    const c = RustCoordBridge();
+    expect(
+      c.format(25.033964, 121.564468, CoordFormatDto.mgrs),
+      '51R UH 55170 69476',
+    );
+    expect(c.format(35, 139, CoordFormatDto.twd97), isNull);
+    final p = c.parse('TWD97 306962 2769658')!;
+    expect((p.$1 - 25.033964).abs() < 1e-4, isTrue);
+    expect(c.parse('not a place'), isNull);
   });
 
   test('Dart → Rust → Dart CoT 往返', () {

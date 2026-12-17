@@ -75,7 +75,7 @@ NexTAK（Next Generation Tactical Awareness Kit，*Any Device. Any Network. Anyw
 - GRG 疊加圖。
 - 地圖圖層管理、多團隊圖層疊加。
 - 地圖物件搜尋與篩選。
-- 座標系統轉換（WGS84、MGRS、UTM 等）。
+- 座標系統轉換：十進位度、度分、度分秒、MGRS、UTM、TWD97（二度分帶）顯示與輸入，前往座標（2026-12-17，ROADMAP 1.9；不含兩極 UPS、TWD97 澎湖金馬分帶）。
 - 距離、面積、方向測量。
 - 標記、文字、圖片、自由繪圖。
 - 路線與區域編輯。
