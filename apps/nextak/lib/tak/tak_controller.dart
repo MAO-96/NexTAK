@@ -454,5 +454,6 @@ class _TakEmergencyLink implements EmergencyLink {
   Stream<EmergencyAlertDto> get alerts => _c._emergencies.stream;
 
   @override
-  void send(EmergencyAlertDto alert) => _c.bridge.sendEmergency(alert);
+  Future<bool> send(EmergencyAlertDto alert) async =>
+      _c.bridge.sendEmergency(alert);
 }

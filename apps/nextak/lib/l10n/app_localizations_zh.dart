@@ -1450,6 +1450,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emergencyNone => '目前沒有警報。';
+
+  @override
+  String get emergencyNotDelivered => '警報沒有送到任何網路。Mesh 需要 TAK（V2）網路，請檢查連線。';
+
+  @override
+  String get emergencyNoPosition => '位置不明';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2897,4 +2903,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get emergencyNone => '目前沒有警報。';
+
+  @override
+  String get emergencyNotDelivered => '警報沒有送到任何網路。Mesh 需要 TAK（V2）網路，請檢查連線。';
+
+  @override
+  String get emergencyNoPosition => '位置不明';
 }

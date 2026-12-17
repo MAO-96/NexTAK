@@ -142,11 +142,11 @@ mod tests {
     #[test]
     fn parses_atak_alert() {
         // ATAK 格式：沒有 link 時由 uid 推回發出者。
-        let xml = r#"<event version="2.0" uid="ANDROID-abc-9-1-1" type="b-a-o-tbl" how="m-g" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2026-01-01T00:00:10Z"><point lat="25.0" lon="121.5" hae="0" ce="10" le="9999999"/><detail><contact callsign="MAO-S24-Alert"/><emergency type="911 Alert">MAO-S24</emergency></detail></event>"#;
+        let xml = r#"<event version="2.0" uid="ANDROID-abc-9-1-1" type="b-a-o-tbl" how="m-g" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2026-01-01T00:00:10Z"><point lat="25.0" lon="121.5" hae="0" ce="10" le="9999999"/><detail><contact callsign="ATAK-1-Alert"/><emergency type="911 Alert">ATAK-1</emergency></detail></event>"#;
         let a = cot_emergency(&CotEvent::from_xml(xml).unwrap()).unwrap();
         assert_eq!(a.kind, EmergencyKind::Alert911);
         assert_eq!(a.author_uid, "ANDROID-abc");
-        assert_eq!(a.callsign, "MAO-S24");
+        assert_eq!(a.callsign, "ATAK-1");
         assert!(!a.cancelled);
 
         let other = xml.replace("b-a-o-tbl", "a-f-G");

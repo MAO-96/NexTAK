@@ -2681,6 +2681,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No alerts.'**
   String get emergencyNone;
+
+  /// No description provided for @emergencyNotDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'The alert reached no network. Mesh needs a TAK (V2) network; check the link.'**
+  String get emergencyNotDelivered;
+
+  /// No description provided for @emergencyNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position unknown'**
+  String get emergencyNoPosition;
 }
 
 class _AppLocalizationsDelegate

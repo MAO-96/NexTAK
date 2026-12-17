@@ -971,5 +971,7 @@
   },
   "emergencyNoLink": "Not connected. The alert is sent as soon as TAK Server or Mesh connects.",
   "emergencyDismiss": "Dismiss",
-  "emergencyNone": "No alerts."
+  "emergencyNone": "No alerts.",
+  "emergencyNotDelivered": "The alert reached no network. Mesh needs a TAK (V2) network; check the link.",
+  "emergencyNoPosition": "Position unknown"
 }

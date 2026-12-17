@@ -756,3 +756,28 @@ fn v2_emergency_roundtrip() {
     assert!(d.cancelled);
     assert_eq!(d.uid, a.uid);
 }
+
+#[test]
+fn v2_emergency_long_callsign_fits() {
+    use nextak_model::emergency::{EmergencyAlert, EmergencyKind};
+    for cancelled in [false, true] {
+        let a = EmergencyAlert {
+            uid: "NEXTAK-0123456789abcdef-9-1-1".into(),
+            author_uid: "NEXTAK-0123456789abcdef".into(),
+            callsign: "長".repeat(60),
+            kind: EmergencyKind::InContact,
+            cancelled,
+            lat: 25.0331,
+            lon: 121.5651,
+            timestamp_ms: NOW,
+            stale_ms: NOW + 120_000,
+        };
+        let wire = tak::emergency_to_v2(&a).expect("long callsign must still fit");
+        let p = v2::decode(&wire).unwrap();
+        let Some(TakItem::Emergency(b)) = tak::from_v2(&p, NOW) else {
+            panic!("expected emergency")
+        };
+        assert_eq!(b.uid, a.uid);
+        assert_eq!(b.cancelled, cancelled);
+    }
+}

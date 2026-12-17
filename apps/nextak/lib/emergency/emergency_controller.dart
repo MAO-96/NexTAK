@@ -16,7 +16,9 @@ abstract class EmergencyLink {
   /// 連線狀態改變時通知（重新連上後立刻重送進行中的警報）。
   Listenable get changes;
   Stream<EmergencyAlertDto> get alerts;
-  void send(EmergencyAlertDto alert);
+
+  /// 送出；回傳是否真的交給網路（例如 Mesh 不是 TAK V2 網路時為 false）。
+  Future<bool> send(EmergencyAlertDto alert);
 }
 
 /// 發出警報時的身分與位置。
@@ -58,12 +60,29 @@ class EmergencyController extends ChangeNotifier {
   final Map<String, EmergencyAlertDto> _incoming = {};
   final List<StreamSubscription<EmergencyAlertDto>> _subs = [];
   final Map<EmergencyLink, bool> _wasUp = {};
+
+  /// 收到的警報在本機的過期時間（以收到時間計，不依賴對方的 stale 與時鐘）。
+  final Map<String, DateTime> _expires = {};
+
+  /// 本機關閉的警報 uid → 當時的種類；同種類重送不再顯示，取消或改種類時解除。
+  final Map<String, EmergencyKindDto> _dismissed = {};
+  bool _delivered = true;
+  bool _ticking = false;
   Timer? _timer;
   String? _uid;
   String _callsign = '';
 
   /// 自己目前發出中的警報；null 表示沒有。
   EmergencyKindDto? get active => _active;
+
+  /// 目前有沒有可用的連線。
+  bool get reachable => links.any((l) => l.active);
+
+  /// 上一次發出（或取消）是否至少送到一個網路。
+  bool get delivered => _delivered;
+
+  /// 隊友警報是否帶有位置（0,0 表示對方沒有定位）。
+  static bool hasPosition(EmergencyAlertDto a) => a.lat != 0 || a.lon != 0;
 
   /// 隊友發出、尚未取消或過期的警報（新的在前）。
   List<EmergencyAlertDto> get incoming =>
@@ -85,6 +104,8 @@ class EmergencyController extends ChangeNotifier {
         _active = EmergencyKindDto.values
             .where((k) => k.name == j['active'])
             .firstOrNull;
+        final cancels = j['cancels'];
+        if (_active == null && cancels is int) _cancelsLeft = cancels;
         final lat = j['lat'], lon = j['lon'];
         if (lat is num && lon is num) {
           _lastPosition = (lat: lat.toDouble(), lon: lon.toDouble());
@@ -92,7 +113,13 @@ class EmergencyController extends ChangeNotifier {
       }
     } catch (_) {}
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
-    if (_active != null) await _send(cancelled: false);
+    final kind = _active;
+    if (kind != null) {
+      _lastKind = kind;
+      await _send(kind, cancelled: false);
+    } else if (_cancelsLeft > 0) {
+      await _sendCancel();
+    }
     notifyListeners();
   }
 
@@ -103,6 +130,7 @@ class EmergencyController extends ChangeNotifier {
     await f.writeAsString(
       jsonEncode({
         'active': ?_active?.name,
+        'cancels': _cancelsLeft,
         'lat': ?_lastPosition?.lat,
         'lon': ?_lastPosition?.lon,
       }),
@@ -114,31 +142,46 @@ class EmergencyController extends ChangeNotifier {
   /// 發出警報（已在發出中時改為新的種類）。
   Future<void> raise(EmergencyKindDto kind) async {
     _active = kind;
+    _lastKind = kind;
     _cancelsLeft = 0;
-    await _send(cancelled: false);
+    await _send(kind, cancelled: false);
     await _save();
     notifyListeners();
   }
 
-  /// 取消自己的警報。
+  /// 取消自己的警報；之後再補送，沒有連線時等連上再送。
   Future<void> cancel() async {
-    if (_active == null) return;
-    await _send(cancelled: true);
+    final kind = _active;
+    if (kind == null) return;
+    // 先清掉狀態，避免正在進行的重送在取消之後才送出。
     _active = null;
-    _cancelsLeft = cancelRepeats - 1;
+    _cancelsLeft = cancelRepeats;
+    notifyListeners();
+    if (await _send(kind, cancelled: true)) _cancelsLeft--;
     await _save();
     notifyListeners();
   }
 
-  /// 在地圖上清掉一則收到的警報（只影響本機）。
+  /// 在地圖上清掉一則收到的警報（只影響本機；對方改種類或取消後解除）。
   void dismiss(String uid) {
-    if (_incoming.remove(uid) != null) notifyListeners();
+    final a = _incoming.remove(uid);
+    _expires.remove(uid);
+    if (a != null) {
+      _dismissed[uid] = a.kind;
+      notifyListeners();
+    }
   }
 
-  Future<void> _send({required bool cancelled}) async {
+  /// 本機定位更新（沒有任何連線時也記住最後位置，發出警報時使用）。
+  void notePosition(double lat, double lon) =>
+      _lastPosition = (lat: lat, lon: lon);
+
+  /// 送出；回傳是否至少送到一個網路。發出中的警報在身分查詢期間被取消時不送。
+  Future<bool> _send(EmergencyKindDto kind, {required bool cancelled}) async {
     final id = await identity();
     _uid = id.uid;
     _callsign = id.callsign;
+    if (!cancelled && _active != kind) return false;
     final p = position() ?? _lastPosition;
     if (p != null) _lastPosition = p;
     final now = _clock().toUtc();
@@ -146,7 +189,7 @@ class EmergencyController extends ChangeNotifier {
       uid: '${id.uid}-9-1-1',
       authorUid: id.uid,
       callsign: id.callsign,
-      kind: _active ?? EmergencyKindDto.alert911,
+      kind: kind,
       cancelled: cancelled,
       lat: p?.lat ?? 0,
       lon: p?.lon ?? 0,
@@ -154,15 +197,38 @@ class EmergencyController extends ChangeNotifier {
       staleMs: now.add(alertLifetime).millisecondsSinceEpoch,
     );
     _lastSent = now;
+    var any = false;
     for (final l in links) {
-      if (l.active) l.send(alert);
+      if (l.active && await l.send(alert)) any = true;
     }
+    if (_delivered != any) {
+      _delivered = any;
+      notifyListeners();
+    }
+    return any;
   }
+
+  EmergencyKindDto _lastKind = EmergencyKindDto.alert911;
 
   void _onLinkChange(EmergencyLink l) {
     final up = l.active, was = _wasUp[l] ?? false;
     _wasUp[l] = up;
-    if (up && !was && _active != null) unawaited(_send(cancelled: false));
+    if (up && !was) {
+      final kind = _active;
+      if (kind != null) {
+        unawaited(_send(kind, cancelled: false));
+      } else if (_cancelsLeft > 0) {
+        unawaited(_sendCancel());
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> _sendCancel() async {
+    if (await _send(_lastKind, cancelled: true)) {
+      _cancelsLeft--;
+      await _save();
+    }
   }
 
   void _onAlert(EmergencyAlertDto a) => handle(a);
@@ -171,9 +237,15 @@ class EmergencyController extends ChangeNotifier {
   void handle(EmergencyAlertDto a) {
     if (_uid != null && a.authorUid == _uid) return;
     if (a.cancelled) {
+      _dismissed.remove(a.uid);
+      _expires.remove(a.uid);
       if (_incoming.remove(a.uid) != null) notifyListeners();
       return;
     }
+    final dismissedKind = _dismissed[a.uid];
+    if (dismissedKind == a.kind) return;
+    _dismissed.remove(a.uid);
+    _expires[a.uid] = _clock().toUtc().add(alertLifetime);
     final isNew =
         !_incoming.containsKey(a.uid) || _incoming[a.uid]!.kind != a.kind;
     // 對方沒有位置時（0,0）沿用上一筆位置。
@@ -198,24 +270,38 @@ class EmergencyController extends ChangeNotifier {
   /// 每秒：重送自己的警報、補送取消、移除過期的警報（測試也直接呼叫）。
   Future<void> tick() async {
     final now = _clock().toUtc();
+    final before = _incoming.length;
+    _expires.removeWhere((uid, at) {
+      if (!at.isBefore(now)) return false;
+      _incoming.remove(uid);
+      return true;
+    });
+    if (_incoming.length != before) notifyListeners();
+    // 前一次還在送時不重疊。
+    if (_ticking) return;
     final due =
         _lastSent == null || now.difference(_lastSent!) >= resendInterval;
-    if (_active != null && due) {
-      await _send(cancelled: false);
-    } else if (_active == null && _cancelsLeft > 0 && due) {
-      _cancelsLeft--;
-      await _send(cancelled: true);
+    if (!due) return;
+    _ticking = true;
+    _lastSent = now;
+    try {
+      final kind = _active;
+      if (kind != null) {
+        await _send(kind, cancelled: false);
+      } else if (_cancelsLeft > 0) {
+        await _sendCancel();
+      }
+    } finally {
+      _ticking = false;
     }
-    final ms = now.millisecondsSinceEpoch;
-    final before = _incoming.length;
-    _incoming.removeWhere((_, a) => a.staleMs < ms);
-    if (_incoming.length != before) notifyListeners();
   }
 
   /// 清除所有資料時呼叫：取消並刪除存檔。
   Future<void> clear() async {
     await cancel();
     _incoming.clear();
+    _expires.clear();
+    _dismissed.clear();
     final f = _file;
     if (f != null && await f.exists()) await f.delete();
     notifyListeners();

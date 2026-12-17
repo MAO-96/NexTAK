@@ -22,7 +22,10 @@ class FakeEmergencyLink extends ChangeNotifier implements EmergencyLink {
   @override
   Stream<EmergencyAlertDto> get alerts => incoming.stream;
   @override
-  void send(EmergencyAlertDto alert) => sent.add(alert);
+  Future<bool> send(EmergencyAlertDto alert) async {
+    sent.add(alert);
+    return true;
+  }
 
   void setUp(bool v) {
     up = v;
@@ -115,6 +118,48 @@ void main() {
     c.dispose();
   });
 
+  test('斷線時取消，連上後補送；重送進行中取消不會再送出警報', () async {
+    final c = make();
+    await c.init();
+    await c.raise(EmergencyKindDto.alert911);
+    link.setUp(false);
+    await c.cancel();
+    expect(c.delivered, isFalse);
+    final n = link.sent.length;
+    link.setUp(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(link.sent, hasLength(n + 1));
+    expect(link.sent.last.cancelled, isTrue);
+    c.dispose();
+
+    // 身分查詢較慢時：重送與取消交錯，最後送出的一定是取消。
+    final gate = Completer<void>();
+    var slow = false;
+    final d = EmergencyController(
+      rootDir: Directory.systemTemp.createTempSync('nextak-emergency'),
+      identity: () async {
+        if (slow) await gate.future;
+        return (uid: 'ME', callsign: 'ALPHA');
+      },
+      position: () => (lat: 1.0, lon: 2.0),
+      links: [link],
+      clock: () => now,
+    );
+    await d.init();
+    final m = link.sent.length;
+    await d.raise(EmergencyKindDto.alert911);
+    slow = true;
+    now = now.add(EmergencyController.resendInterval);
+    final pending = d.tick();
+    final cancelling = d.cancel();
+    gate.complete();
+    await pending;
+    await cancelling;
+    expect(link.sent.last.cancelled, isTrue);
+    expect(link.sent.skip(m).where((a) => !a.cancelled), hasLength(1));
+    d.dispose();
+  });
+
   test('收到隊友警報、重送不重複提醒、取消與過期移除、忽略自己的', () async {
     final seen = <EmergencyAlertDto>[];
     final c = make(onIncoming: seen.add);
@@ -135,11 +180,26 @@ void main() {
     c.handle(_alert('BOB', cancelled: true));
     expect(c.incoming, isEmpty);
 
+    // 過期以收到時間計（對方 stale 很短或時鐘不準也不會閃爍）。
     c.handle(_alert('CAROL', stale: now.millisecondsSinceEpoch + 1000));
     expect(c.incoming, hasLength(1));
-    now = now.add(const Duration(seconds: 2));
+    now = now.add(const Duration(seconds: 20));
+    await c.tick();
+    expect(c.incoming, hasLength(1));
+    now = now.add(EmergencyController.alertLifetime);
     await c.tick();
     expect(c.incoming, isEmpty);
+
+    // 關閉後同種類重送不再出現、不再震動；改種類才再出現。
+    seen.clear();
+    c.handle(_alert('DAVE'));
+    c.dismiss('DAVE-9-1-1');
+    c.handle(_alert('DAVE'));
+    expect(c.incoming, isEmpty);
+    expect(seen, hasLength(1));
+    c.handle(_alert('DAVE', kind: EmergencyKindDto.inContact));
+    expect(c.incoming, hasLength(1));
+    expect(seen, hasLength(2));
     c.dispose();
   });
 
@@ -155,10 +215,14 @@ void main() {
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: EmergencyPage(controller: c, connected: () => false),
+        home: EmergencyPage(controller: c),
       ),
     );
+    link.setUp(false);
+    await tester.pump();
     expect(find.textContaining('Not connected'), findsOneWidget);
+    link.setUp(true);
+    await tester.pump();
     await tester.tap(find.byKey(const Key('emergency-alert911')));
     await tester.pump();
     expect(c.active, isNull, reason: '點一下不會送出');

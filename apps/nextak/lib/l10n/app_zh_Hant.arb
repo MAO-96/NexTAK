@@ -430,5 +430,7 @@
   "emergencyFrom": "{callsign}：{kind}",
   "emergencyNoLink": "目前沒有連線，連上 TAK Server 或 Mesh 後立刻送出。",
   "emergencyDismiss": "清除",
-  "emergencyNone": "目前沒有警報。"
+  "emergencyNone": "目前沒有警報。",
+  "emergencyNotDelivered": "警報沒有送到任何網路。Mesh 需要 TAK（V2）網路，請檢查連線。",
+  "emergencyNoPosition": "位置不明"
 }

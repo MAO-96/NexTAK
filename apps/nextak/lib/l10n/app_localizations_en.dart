@@ -1523,4 +1523,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyNone => 'No alerts.';
+
+  @override
+  String get emergencyNotDelivered =>
+      'The alert reached no network. Mesh needs a TAK (V2) network; check the link.';
+
+  @override
+  String get emergencyNoPosition => 'Position unknown';
 }

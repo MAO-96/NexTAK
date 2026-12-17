@@ -15,17 +15,9 @@ String emergencyLabel(AppLocalizations t, EmergencyKindDto k) => switch (k) {
 
 /// 緊急求救頁（ADR-027）：長按發出、取消、隊友警報清單。
 class EmergencyPage extends StatelessWidget {
-  const EmergencyPage({
-    super.key,
-    required this.controller,
-    required this.connected,
-    this.onShowOnMap,
-  });
+  const EmergencyPage({super.key, required this.controller, this.onShowOnMap});
 
   final EmergencyController controller;
-
-  /// 目前是否有任何連線（TAK Server 或 Mesh）。
-  final bool Function() connected;
 
   /// 點隊友警報：在地圖上顯示該位置。
   final void Function(EmergencyAlertDto alert)? onShowOnMap;
@@ -90,11 +82,13 @@ class EmergencyPage extends StatelessWidget {
                   ),
                 Text(t.emergencyHint),
               ],
-              if (!connected())
+              if (!controller.reachable || !controller.delivered)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    t.emergencyNoLink,
+                    controller.reachable
+                        ? t.emergencyNotDelivered
+                        : t.emergencyNoLink,
                     style: TextStyle(color: scheme.error),
                   ),
                 ),
@@ -112,9 +106,14 @@ class EmergencyPage extends StatelessWidget {
                     t.emergencyFrom(a.callsign, emergencyLabel(t, a.kind)),
                   ),
                   subtitle: Text(
-                    '${a.lat.toStringAsFixed(5)}, ${a.lon.toStringAsFixed(5)}',
+                    EmergencyController.hasPosition(a)
+                        ? '${a.lat.toStringAsFixed(5)}, ${a.lon.toStringAsFixed(5)}'
+                        : t.emergencyNoPosition,
                   ),
-                  onTap: onShowOnMap == null ? null : () => onShowOnMap!(a),
+                  onTap:
+                      onShowOnMap == null || !EmergencyController.hasPosition(a)
+                      ? null
+                      : () => onShowOnMap!(a),
                   trailing: IconButton(
                     tooltip: t.emergencyDismiss,
                     icon: const Icon(Icons.close),
@@ -150,7 +149,9 @@ class EmergencyBanner extends StatelessWidget {
           key: const Key('emergency-banner'),
           color: scheme.error,
           child: InkWell(
-            onTap: onTap == null ? null : () => onTap!(a),
+            onTap: onTap == null || !EmergencyController.hasPosition(a)
+                ? null
+                : () => onTap!(a),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(

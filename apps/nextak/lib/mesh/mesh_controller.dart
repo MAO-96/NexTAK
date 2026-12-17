@@ -504,9 +504,18 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(bridge.markerPackets(m).then(_write, onError: _fail));
   }
 
-  void _sendEmergency(EmergencyAlertDto a) {
-    if (!active) return;
-    unawaited(bridge.emergencyPackets(a).then(_write, onError: _fail));
+  /// 送出警報；不是 TAK V2 網路（沒有封包）或失敗時回傳 false。
+  Future<bool> _sendEmergency(EmergencyAlertDto a) async {
+    if (!active) return false;
+    try {
+      final packets = await bridge.emergencyPackets(a);
+      if (packets.isEmpty) return false;
+      await _write(packets);
+      return true;
+    } catch (e) {
+      _fail(e);
+      return false;
+    }
   }
 
   void _sendExercise(ExerciseEventDto e) {
@@ -677,5 +686,5 @@ class _MeshEmergencyLink implements EmergencyLink {
   Stream<EmergencyAlertDto> get alerts => _c._emergencies.stream;
 
   @override
-  void send(EmergencyAlertDto alert) => _c._sendEmergency(alert);
+  Future<bool> send(EmergencyAlertDto alert) => _c._sendEmergency(alert);
 }

@@ -359,7 +359,8 @@ pub fn emergency_to_v2(a: &EmergencyAlert) -> Result<Vec<u8>, MeshError> {
             String::new()
         },
         how: CotHow::MG as i32,
-        callsign: a.callsign.clone(),
+        // 長呼號截短，確保求救一定放得進一個 LoRa 封包。
+        callsign: truncate_utf8(&a.callsign, 40),
         latitude_i: to_e7(a.lat),
         longitude_i: to_e7(a.lon),
         uid: a.uid.clone(),
@@ -368,11 +369,8 @@ pub fn emergency_to_v2(a: &EmergencyAlert) -> Result<Vec<u8>, MeshError> {
             crate::proto::EmergencyAlert {
                 r#type: emergency_type(a.kind, a.cancelled) as i32,
                 authoring_uid: a.author_uid.clone(),
-                cancel_reference_uid: if a.cancelled {
-                    a.uid.clone()
-                } else {
-                    String::new()
-                },
+                // 取消對象就是封包 uid，不重複帶（省空間）。
+                cancel_reference_uid: String::new(),
             },
         )),
         ..Default::default()

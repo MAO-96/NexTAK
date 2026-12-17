@@ -127,6 +127,7 @@ class _HomePageState extends State<HomePage> {
     if (await loc.ensureAccess() != LocationAccess.granted || !mounted) return;
     _fixSub = loc.fixes().listen((f) {
       _ownFix = f;
+      widget.emergency?.notePosition(f.lat, f.lon);
       if (!_centered && _map != null) {
         _centered = true;
         unawaited(_map!.moveTo(f.lat, f.lon, zoom: 15));
@@ -220,13 +221,14 @@ class _HomePageState extends State<HomePage> {
           color: markerColorHex(markerCotType(m.affiliation)),
         ),
       for (final a in [...?widget.emergency?.incoming])
-        MapUnit(
-          id: '$_emergencyPrefix${a.uid}',
-          lat: a.lat,
-          lon: a.lon,
-          label: 'SOS ${a.callsign}',
-          kind: MapUnitKind.emergency,
-        ),
+        if (EmergencyController.hasPosition(a))
+          MapUnit(
+            id: '$_emergencyPrefix${a.uid}',
+            lat: a.lat,
+            lon: a.lon,
+            label: 'SOS ${a.callsign}',
+            kind: MapUnitKind.emergency,
+          ),
       if (dest != null)
         MapUnit(
           id: '__destination',
@@ -256,8 +258,6 @@ class _HomePageState extends State<HomePage> {
     _open(
       EmergencyPage(
         controller: em,
-        connected: () =>
-            widget.tak?.active == true || widget.mesh?.active == true,
         onShowOnMap: (a) {
           Navigator.of(context).pop();
           unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16));
