@@ -95,6 +95,11 @@ Future<List<Uint8List>> meshJoinPackets({
 Future<List<Uint8List>> meshRegionPackets({required String region}) =>
     RustLib.instance.api.crateApiMeshMeshRegionPackets(region: region);
 
+/// 設定電台角色（`CLIENT`、`CLIENT_MUTE`、`TAK`、`TAK_TRACKER`…）；
+/// TAK 類角色會一併寫入電台的隊伍色與職務。電台寫入後會重開機。
+Future<List<Uint8List>> meshRolePackets({required String role}) =>
+    RustLib.instance.api.crateApiMeshMeshRolePackets(role: role);
+
 /// 把電台名稱設成呼號。
 Future<List<Uint8List>> meshOwnerPackets({
   required String longName,
@@ -337,6 +342,9 @@ class MeshRadioDto {
   /// 主頻道金鑰等同公開。
   final bool publicKey;
   final int takVersion;
+
+  /// 電台角色代碼（例如 `CLIENT`、`TAK`）；未知時為空字串。
+  final String deviceRole;
   final bool ready;
 
   const MeshRadioDto({
@@ -349,6 +357,7 @@ class MeshRadioDto {
     required this.primaryChannel,
     required this.publicKey,
     required this.takVersion,
+    required this.deviceRole,
     required this.ready,
   });
 
@@ -363,6 +372,7 @@ class MeshRadioDto {
       primaryChannel.hashCode ^
       publicKey.hashCode ^
       takVersion.hashCode ^
+      deviceRole.hashCode ^
       ready.hashCode;
 
   @override
@@ -379,6 +389,7 @@ class MeshRadioDto {
           primaryChannel == other.primaryChannel &&
           publicKey == other.publicKey &&
           takVersion == other.takVersion &&
+          deviceRole == other.deviceRole &&
           ready == other.ready;
 }
 

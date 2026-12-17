@@ -39,6 +39,7 @@ abstract class MeshBridge {
   rust.MeshChannelUrlDto parseChannelUrl(String url);
   Future<List<Uint8List>> joinPackets(String url, {required bool add});
   Future<List<Uint8List>> regionPackets(String region);
+  Future<List<Uint8List>> rolePackets(String role);
   Future<List<Uint8List>> ownerPackets(String longName, String shortName);
   String? channelUrl();
   List<String> regions();
@@ -115,6 +116,10 @@ class RustMeshBridge implements MeshBridge {
   @override
   Future<List<Uint8List>> regionPackets(String region) =>
       rust.meshRegionPackets(region: region);
+
+  @override
+  Future<List<Uint8List>> rolePackets(String role) =>
+      rust.meshRolePackets(role: role);
 
   @override
   Future<List<Uint8List>> ownerPackets(String longName, String shortName) =>

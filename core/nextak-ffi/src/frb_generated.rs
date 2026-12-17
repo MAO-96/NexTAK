@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1132347371;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1870040937;
 
 // Section: executor
 
@@ -945,6 +945,41 @@ fn wire__crate__api__mesh__mesh_restart_impl(
                     std::result::Result::Ok(output_ok)
                 })(),
             )
+        },
+    )
+}
+fn wire__crate__api__mesh__mesh_role_packets_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "mesh_role_packets",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_role = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::mesh::mesh_role_packets(api_role)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
         },
     )
 }
@@ -2506,6 +2541,7 @@ impl SseDecode for crate::api::mesh::MeshRadioDto {
         let mut var_primaryChannel = <String>::sse_decode(deserializer);
         let mut var_publicKey = <bool>::sse_decode(deserializer);
         let mut var_takVersion = <u8>::sse_decode(deserializer);
+        let mut var_deviceRole = <String>::sse_decode(deserializer);
         let mut var_ready = <bool>::sse_decode(deserializer);
         return crate::api::mesh::MeshRadioDto {
             node_num: var_nodeNum,
@@ -2517,6 +2553,7 @@ impl SseDecode for crate::api::mesh::MeshRadioDto {
             primary_channel: var_primaryChannel,
             public_key: var_publicKey,
             tak_version: var_takVersion,
+            device_role: var_deviceRole,
             ready: var_ready,
         };
     }
@@ -3150,23 +3187,24 @@ fn pde_ffi_dispatcher_primary_impl(
         21 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
         23 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
         25 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        38 => {
+        28 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        39 => {
             wire__crate__api__route__route_compute_offline_impl(port, ptr, rust_vec_len, data_len)
         }
-        39 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
-        45 => {
+        40 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
+        46 => {
             wire__crate__api__route__route_regions_covering_impl(port, ptr, rust_vec_len, data_len)
         }
-        47 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3191,23 +3229,23 @@ fn pde_ffi_dispatcher_sync_impl(
         24 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
         26 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
         27 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3565,6 +3603,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshRadioDto {
             self.primary_channel.into_into_dart().into_dart(),
             self.public_key.into_into_dart().into_dart(),
             self.tak_version.into_into_dart().into_dart(),
+            self.device_role.into_into_dart().into_dart(),
             self.ready.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -4470,6 +4509,7 @@ impl SseEncode for crate::api::mesh::MeshRadioDto {
         <String>::sse_encode(self.primary_channel, serializer);
         <bool>::sse_encode(self.public_key, serializer);
         <u8>::sse_encode(self.tak_version, serializer);
+        <String>::sse_encode(self.device_role, serializer);
         <bool>::sse_encode(self.ready, serializer);
     }
 }

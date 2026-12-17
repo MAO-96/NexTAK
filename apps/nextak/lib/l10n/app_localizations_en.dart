@@ -530,6 +530,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Make sure the region and power follow local regulations.';
 
   @override
+  String get meshDeviceRole => 'Radio role';
+
+  @override
+  String get meshRoleClient => 'Client (default)';
+
+  @override
+  String get meshRoleClientMute => 'Client, no relaying';
+
+  @override
+  String get meshRoleTak => 'TAK (with ATAK teammates)';
+
+  @override
+  String get meshRoleTakTracker => 'TAK tracker (vehicle or beacon)';
+
+  @override
+  String get meshRoleHint =>
+      'The radio restarts after a role change. TAK roles also write your team color and role to the radio.';
+
+  @override
+  String get meshReportInterval => 'Position broadcast interval';
+
+  @override
+  String meshIntervalSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String meshIntervalMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get meshReportHint =>
+      'Shorter intervals use more airtime and battery.';
+
+  @override
   String meshPreset(String preset) {
     return 'Modem preset: $preset';
   }

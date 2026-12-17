@@ -42,7 +42,7 @@
 | 0.6.2 | 電台連線 | Android BLE、USB 序列、TCP；前景服務；斷線重連 | AC-04 | In Progress（BLE、斷線重連、前景服務（ADR-022）完成，待實機；USB、TCP 未做） |
 | 0.6.3 | 頻道與節點 | 掃 QR、讀圖、貼上 Meshtastic 頻道網址加入（取代或加入）；產生 QR；節點清單；以 Meshtastic App 產生的網址實測（TAK-COMPATIBILITY #20） | AC-04 | Testing（功能完成，待實測） |
 | 0.6.4 | TAK V1／V2 互通（A 階段） | 用官方 SDK 收發 V1、V2；與 ATAK＋Meshtastic App 2.8 及舊外掛實測位置、聊天、標記（#21–#23）；錄下實機封包（去識別化）作為 B 階段比對基準 | AC-17 | In Progress（位置、GeoChat 收發完成；標記收發完成（2026-12-17，V2）；待實測） |
-| 0.6.5 | 電台設定 | 區域、頻道、名稱、角色、TAK 模組隊伍顏色與職務、廣播間隔 | AC-04 | In Progress（區域、頻道、名稱完成；2026-12-17 TAK 模組隊伍顏色與職務完成（與 TAK Server 共用設定，主機測試通過）；電台角色、廣播間隔未做） |
+| 0.6.5 | 電台設定 | 區域、頻道、名稱、角色、TAK 模組隊伍顏色與職務、廣播間隔 | AC-04 | Done（主機測試通過，2026-12-17；區域、頻道、名稱、TAK 模組隊伍顏色與職務、電台角色（CLIENT／CLIENT_MUTE／TAK／TAK_TRACKER）、位置廣播間隔；Android 實機未驗證，AC-04） |
 | 0.6.6 | Meshtastic 可讀文字副本（ADR-015） | Meshtastic 設定頁逐項開關（聊天、標記、傷患回報、緊急求救），預設關閉；接收原生使用者文字顯示在「Mesh 使用者」；NexTAK 之間去重；與只裝 Meshtastic App 的手機實測（TAK-COMPATIBILITY #25） | AC-18 | Backlog（設計完成：COMMS.md §4） |
 | 0.7 | 三平台建置 | Android 完整運作；iOS、Windows 可建置啟動，缺口寫入 PLATFORM-GAPS.md | AC-01 | In Progress（三平台專案與 CI 已建立，待 CI 與實機驗證） |
 | 0.8 | iOS 背景行為量測 | AccessorySetupKit 配對；鎖屏、強制關閉、重開機三情境結果寫入 PLATFORM-GAPS.md；提出 multicast entitlement 申請 | — | Backlog |

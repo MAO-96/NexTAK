@@ -972,6 +972,66 @@ abstract class AppLocalizations {
   /// **'Make sure the region and power follow local regulations.'**
   String get meshRegionHint;
 
+  /// No description provided for @meshDeviceRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio role'**
+  String get meshDeviceRole;
+
+  /// No description provided for @meshRoleClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client (default)'**
+  String get meshRoleClient;
+
+  /// No description provided for @meshRoleClientMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Client, no relaying'**
+  String get meshRoleClientMute;
+
+  /// No description provided for @meshRoleTak.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK (with ATAK teammates)'**
+  String get meshRoleTak;
+
+  /// No description provided for @meshRoleTakTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK tracker (vehicle or beacon)'**
+  String get meshRoleTakTracker;
+
+  /// No description provided for @meshRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio restarts after a role change. TAK roles also write your team color and role to the radio.'**
+  String get meshRoleHint;
+
+  /// No description provided for @meshReportInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Position broadcast interval'**
+  String get meshReportInterval;
+
+  /// No description provided for @meshIntervalSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String meshIntervalSeconds(int count);
+
+  /// No description provided for @meshIntervalMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String meshIntervalMinutes(int count);
+
+  /// No description provided for @meshReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter intervals use more airtime and battery.'**
+  String get meshReportHint;
+
   /// No description provided for @meshPreset.
   ///
   /// In en, this message translates to:

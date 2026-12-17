@@ -312,6 +312,30 @@
   "meshRegion": "LoRa region",
   "meshRegionUnset": "Region not set: the radio will not transmit until you choose one.",
   "meshRegionHint": "Make sure the region and power follow local regulations.",
+  "meshDeviceRole": "Radio role",
+  "meshRoleClient": "Client (default)",
+  "meshRoleClientMute": "Client, no relaying",
+  "meshRoleTak": "TAK (with ATAK teammates)",
+  "meshRoleTakTracker": "TAK tracker (vehicle or beacon)",
+  "meshRoleHint": "The radio restarts after a role change. TAK roles also write your team color and role to the radio.",
+  "meshReportInterval": "Position broadcast interval",
+  "meshIntervalSeconds": "{count} s",
+  "@meshIntervalSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meshIntervalMinutes": "{count} min",
+  "@meshIntervalMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meshReportHint": "Shorter intervals use more airtime and battery.",
   "meshPreset": "Modem preset: {preset}",
   "@meshPreset": {
     "placeholders": {

@@ -54,4 +54,22 @@ class MeshSettingsStore {
     await rootDir.create(recursive: true);
     await _file.writeAsString(jsonEncode(r.toJson()));
   }
+
+  File get _prefsFile => File('${rootDir.path}/prefs.json');
+
+  /// 使用者選的位置廣播間隔（秒）；沒設定時為 null。
+  Future<int?> loadReportSeconds() async {
+    try {
+      final j = jsonDecode(await _prefsFile.readAsString());
+      final v = j is Map ? j['reportSeconds'] : null;
+      return v is int && v > 0 ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveReportSeconds(int seconds) async {
+    await rootDir.create(recursive: true);
+    await _prefsFile.writeAsString(jsonEncode({'reportSeconds': seconds}));
+  }
 }

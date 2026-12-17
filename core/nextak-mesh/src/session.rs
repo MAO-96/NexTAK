@@ -11,8 +11,8 @@ use crate::error::MeshError;
 use crate::proto::{
     admin_message, channel::Role as ChannelRole, config, config::lo_ra_config::ModemPreset,
     config::lo_ra_config::RegionCode, from_radio, mesh_packet, to_radio, AdminMessage, Channel,
-    ChannelSet, ChannelSettings, Config, Data, FromRadio, Heartbeat, MeshPacket, NodeInfo, PortNum,
-    TakPacket, ToRadio, User,
+    ChannelSet, ChannelSettings, Config, Data, FromRadio, Heartbeat, MeshPacket, ModuleConfig,
+    NodeInfo, PortNum, TakPacket, ToRadio, User,
 };
 use crate::tak::{self, SelfInfo, TakItem};
 use crate::v2;
@@ -41,6 +41,8 @@ pub struct RadioInfo {
     pub public_key: bool,
     /// 送出 TAK 資料用的版本（1 或 2）。
     pub tak_version: u8,
+    /// 電台角色，例如 `CLIENT`、`TAK`；尚未收到設定時為空字串。
+    pub device_role: String,
     /// 握手完成。
     pub ready: bool,
 }
@@ -108,6 +110,7 @@ pub struct MeshSession {
     my_node: Option<u32>,
     firmware: Option<String>,
     lora: Option<config::LoRaConfig>,
+    device: Option<config::DeviceConfig>,
     channels: BTreeMap<i32, Channel>,
     nodes: HashMap<u32, NodeInfo>,
     ready: bool,
@@ -145,6 +148,7 @@ impl MeshSession {
             my_node: None,
             firmware: None,
             lora: None,
+            device: None,
             channels: BTreeMap::new(),
             nodes: HashMap::new(),
             ready: false,
@@ -260,6 +264,10 @@ impl MeshSession {
             Some(P::Config(c)) => match c.payload_variant {
                 Some(config::PayloadVariant::Lora(l)) => {
                     self.lora = Some(l);
+                    vec![MeshEvent::RadioChanged]
+                }
+                Some(config::PayloadVariant::Device(d)) => {
+                    self.device = Some(d);
                     vec![MeshEvent::RadioChanged]
                 }
                 _ => vec![],
@@ -439,6 +447,12 @@ impl MeshSession {
             primary_channel: primary.name.clone(),
             public_key: channel_url::is_public_key(&primary.psk),
             tak_version: self.tak_version(),
+            device_role: self
+                .device
+                .as_ref()
+                .and_then(|d| config::device_config::Role::try_from(d.role).ok())
+                .map(|r| r.as_str_name().to_string())
+                .unwrap_or_default(),
             ready: self.ready,
         }
     }
@@ -675,6 +689,41 @@ impl MeshSession {
         }))?;
         self.lora = Some(l);
         Ok(vec![p])
+    }
+
+    /// 設定電台角色（例如 `CLIENT`、`TAK`、`TAK_TRACKER`）。角色為 `TAK` 或 `TAK_TRACKER` 時，
+    /// 同時把電台 TAK 模組的隊伍顏色與職務設成自己的設定。電台收到後會重新開機。
+    pub fn role_packets(&mut self, role: &str) -> Result<Vec<Vec<u8>>, MeshError> {
+        use config::device_config::Role;
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        let r = Role::from_str_name(role).ok_or(MeshError::Unsupported("role"))?;
+        let mut d = self.device.clone().unwrap_or_default();
+        d.role = r as i32;
+        let mut out = Vec::new();
+        if matches!(r, Role::Tak | Role::TakTracker) {
+            out.push(
+                self.admin_packet(admin_message::PayloadVariant::SetModuleConfig(
+                    ModuleConfig {
+                        payload_variant: Some(crate::proto::module_config::PayloadVariant::Tak(
+                            crate::proto::module_config::TakConfig {
+                                team: self.me.group.team.mesh_code(),
+                                role: self.me.group.role.mesh_code(),
+                            },
+                        )),
+                    },
+                ))?,
+            );
+        }
+        // 角色最後送：電台套用角色後會重新開機。
+        out.push(
+            self.admin_packet(admin_message::PayloadVariant::SetConfig(Config {
+                payload_variant: Some(config::PayloadVariant::Device(d.clone())),
+            }))?,
+        );
+        self.device = Some(d);
+        Ok(out)
     }
 
     /// 把電台名稱設成呼號（長名稱）與 4 字元短名稱。

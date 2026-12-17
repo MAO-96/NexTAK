@@ -499,6 +499,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get meshRegionHint => '請確認區域與功率符合當地法規。';
 
   @override
+  String get meshDeviceRole => '電台角色';
+
+  @override
+  String get meshRoleClient => '一般（預設）';
+
+  @override
+  String get meshRoleClientMute => '一般，不轉發';
+
+  @override
+  String get meshRoleTak => 'TAK（有 ATAK 隊友時）';
+
+  @override
+  String get meshRoleTakTracker => 'TAK 追蹤器（車輛、信標）';
+
+  @override
+  String get meshRoleHint => '更改角色後電台會重新開機。TAK 角色會一併寫入你的隊伍色與職務。';
+
+  @override
+  String get meshReportInterval => '位置廣播間隔';
+
+  @override
+  String meshIntervalSeconds(int count) {
+    return '$count 秒';
+  }
+
+  @override
+  String meshIntervalMinutes(int count) {
+    return '$count 分鐘';
+  }
+
+  @override
+  String get meshReportHint => '間隔越短，越佔用頻道也越耗電。';
+
+  @override
   String meshPreset(String preset) {
     return '調變預設值：$preset';
   }
@@ -1670,6 +1704,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get meshRegionHint => '請確認區域與功率符合當地法規。';
+
+  @override
+  String get meshDeviceRole => '電台角色';
+
+  @override
+  String get meshRoleClient => '一般（預設）';
+
+  @override
+  String get meshRoleClientMute => '一般，不轉發';
+
+  @override
+  String get meshRoleTak => 'TAK（有 ATAK 隊友時）';
+
+  @override
+  String get meshRoleTakTracker => 'TAK 追蹤器（車輛、信標）';
+
+  @override
+  String get meshRoleHint => '更改角色後電台會重新開機。TAK 角色會一併寫入你的隊伍色與職務。';
+
+  @override
+  String get meshReportInterval => '位置廣播間隔';
+
+  @override
+  String meshIntervalSeconds(int count) {
+    return '$count 秒';
+  }
+
+  @override
+  String meshIntervalMinutes(int count) {
+    return '$count 分鐘';
+  }
+
+  @override
+  String get meshReportHint => '間隔越短，越佔用頻道也越耗電。';
 
   @override
   String meshPreset(String preset) {

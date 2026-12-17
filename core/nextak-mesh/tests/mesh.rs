@@ -636,6 +636,35 @@ fn region_and_owner() {
 }
 
 #[test]
+fn device_role_and_tak_module() {
+    let mut s = handshake("2.8.1");
+    assert_eq!(s.radio_info().device_role, "");
+    // 一般角色只送裝置設定。
+    let out = s.role_packets("CLIENT_MUTE").unwrap();
+    assert_eq!(out.len(), 1);
+    assert_eq!(s.radio_info().device_role, "CLIENT_MUTE");
+    // TAK 角色先送 TAK 模組（自己的隊伍與職務），最後送角色（電台會重開機）。
+    let out = s.role_packets("TAK").unwrap();
+    assert_eq!(out.len(), 2);
+    let admin_message::PayloadVariant::SetModuleConfig(m) = admin_of(&out[0]) else {
+        panic!()
+    };
+    let Some(proto::module_config::PayloadVariant::Tak(t)) = m.payload_variant else {
+        panic!()
+    };
+    assert_eq!(t.team, proto::Team::Green as i32);
+    assert_eq!(t.role, proto::MemberRole::TeamLead as i32);
+    let admin_message::PayloadVariant::SetConfig(cfg) = admin_of(&out[1]) else {
+        panic!()
+    };
+    let Some(config::PayloadVariant::Device(d)) = cfg.payload_variant else {
+        panic!()
+    };
+    assert_eq!(d.role, config::device_config::Role::Tak as i32);
+    assert!(s.role_packets("NOPE").is_err());
+}
+
+#[test]
 fn v2_marker_roundtrip() {
     let m = nextak_model::MapMarker {
         uid: "NEXTAK-MARKER-1".into(),

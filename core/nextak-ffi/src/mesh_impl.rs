@@ -210,6 +210,7 @@ mod real {
             primary_channel: r.primary_channel,
             public_key: r.public_key,
             tak_version: r.tak_version,
+            device_role: r.device_role,
             ready: r.ready,
         }
     }
@@ -292,6 +293,10 @@ mod real {
         with(|s| s.region_packets(&region))
     }
 
+    pub fn role_packets(role: String) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.role_packets(&role))
+    }
+
     pub fn owner_packets(long_name: String, short_name: String) -> anyhow::Result<Vec<Vec<u8>>> {
         with(|s| s.owner_packets(&long_name, &short_name))
     }
@@ -367,6 +372,9 @@ mod stub {
         unsupported()
     }
     pub fn region_packets(_: String) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn role_packets(_: String) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn owner_packets(_: String, _: String) -> anyhow::Result<Vec<Vec<u8>>> {

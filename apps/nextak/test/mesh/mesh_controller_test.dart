@@ -68,6 +68,7 @@ class FakeMeshBridge implements MeshBridge {
     primaryChannel: '',
     publicKey: true,
     takVersion: 2,
+    deviceRole: 'CLIENT',
     ready: true,
   );
 
@@ -80,7 +81,7 @@ class FakeMeshBridge implements MeshBridge {
   @override
   Uint8List? close() => Uint8List.fromList([0xA2]);
   @override
-  void setSelf(MeshSelfDto me) {}
+  void setSelf(MeshSelfDto me) => self = me;
   @override
   Future<List<MeshEventDto>> handle(Uint8List bytes, int nowMs) async =>
       scripted[bytes.first] ?? const [];
@@ -138,10 +139,22 @@ class FakeMeshBridge implements MeshBridge {
       primaryChannel: '',
       publicKey: true,
       takVersion: 2,
+      deviceRole: 'CLIENT',
       ready: true,
     );
     return [
       Uint8List.fromList([0xC1]),
+    ];
+  }
+
+  final roles = <String>[];
+  MeshSelfDto? self;
+
+  @override
+  Future<List<Uint8List>> rolePackets(String role) async {
+    roles.add(role);
+    return [
+      Uint8List.fromList([0xC3]),
     ];
   }
 
@@ -262,6 +275,30 @@ void main() {
     expect(link.written.last, [0xA2], reason: '告知電台斷線');
     expect(c.status, MeshStatus.idle);
     expect((await store.load())!.autoConnect, isFalse);
+  });
+
+  test('電台角色：寫入前先帶入目前隊伍；廣播間隔會保存並在重開後沿用', () async {
+    await connectReady();
+    await c.setDeviceRole('TAK');
+    expect(bridge.roles, ['TAK']);
+    expect(bridge.self?.uid, 'NEXTAK-0000000000000001');
+    expect(link.written.last, [0xC3]);
+
+    expect(c.reportInterval, MeshController.defaultReportInterval);
+    await c.setReportInterval(const Duration(minutes: 5));
+    expect(c.reportInterval, const Duration(minutes: 5));
+    expect(await store.loadReportSeconds(), 300);
+
+    final again = MeshController(
+      bridge: bridge,
+      link: link,
+      location: location,
+      settingsStore: store,
+      identity: () async =>
+          const MeshIdentity(uid: 'NEXTAK-0000000000000001', callsign: 'ALPHA'),
+    );
+    await again.init();
+    expect(again.reportInterval, const Duration(minutes: 5));
   });
 
   test('連線失敗回報 BLE 錯誤碼', () async {

@@ -36,6 +36,8 @@ pub struct MeshRadioDto {
     /// 主頻道金鑰等同公開。
     pub public_key: bool,
     pub tak_version: u8,
+    /// 電台角色代碼（例如 `CLIENT`、`TAK`）；未知時為空字串。
+    pub device_role: String,
     pub ready: bool,
 }
 
@@ -217,6 +219,12 @@ pub fn mesh_join_packets(url: String, add: bool) -> anyhow::Result<Vec<Vec<u8>>>
 /// 設定 LoRa 區域。
 pub fn mesh_region_packets(region: String) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::region_packets(region)
+}
+
+/// 設定電台角色（`CLIENT`、`CLIENT_MUTE`、`TAK`、`TAK_TRACKER`…）；
+/// TAK 類角色會一併寫入電台的隊伍色與職務。電台寫入後會重開機。
+pub fn mesh_role_packets(role: String) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::role_packets(role)
 }
 
 /// 把電台名稱設成呼號。

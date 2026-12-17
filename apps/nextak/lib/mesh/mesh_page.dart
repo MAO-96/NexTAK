@@ -141,6 +141,7 @@ class _MeshBody extends StatelessWidget {
         ),
         if (c.active && r != null) ...[
           _RegionCard(controller: c, radio: r),
+          _RoleCard(controller: c, radio: r),
           Card(
             child: Column(
               children: [
@@ -204,6 +205,81 @@ Future<void> _run(BuildContext context, Future<void> Function() f) async {
     messenger.showSnackBar(
       SnackBar(
         content: Text(meshErrorMessage(t, meshErrorCode(e) ?? e.toString())),
+      ),
+    );
+  }
+}
+
+String _roleLabel(AppLocalizations t, String role) => switch (role) {
+  'CLIENT' => t.meshRoleClient,
+  'CLIENT_MUTE' => t.meshRoleClientMute,
+  'TAK' => t.meshRoleTak,
+  'TAK_TRACKER' => t.meshRoleTakTracker,
+  _ => role,
+};
+
+String _intervalLabel(AppLocalizations t, Duration d) => d.inSeconds < 60
+    ? t.meshIntervalSeconds(d.inSeconds)
+    : t.meshIntervalMinutes(d.inMinutes);
+
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({required this.controller, required this.radio});
+
+  final MeshController controller;
+  final MeshRadioDto radio;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final current = radio.deviceRole;
+    final roles = [
+      ...MeshController.deviceRoles,
+      if (current.isNotEmpty && !MeshController.deviceRoles.contains(current))
+        current,
+    ];
+    final intervals = [
+      ...MeshController.reportIntervals,
+      if (!MeshController.reportIntervals.contains(controller.reportInterval))
+        controller.reportInterval,
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DropdownMenu<String>(
+              key: const Key('mesh-role'),
+              label: Text(t.meshDeviceRole),
+              initialSelection: current.isEmpty ? null : current,
+              dropdownMenuEntries: [
+                for (final r in roles)
+                  DropdownMenuEntry(value: r, label: _roleLabel(t, r)),
+              ],
+              onSelected: (r) {
+                if (r != null && r != current) {
+                  _run(context, () => controller.setDeviceRole(r));
+                }
+              },
+            ),
+            Text(t.meshRoleHint, style: small),
+            const SizedBox(height: 12),
+            DropdownMenu<Duration>(
+              key: const Key('mesh-interval'),
+              label: Text(t.meshReportInterval),
+              initialSelection: controller.reportInterval,
+              dropdownMenuEntries: [
+                for (final d in intervals)
+                  DropdownMenuEntry(value: d, label: _intervalLabel(t, d)),
+              ],
+              onSelected: (d) {
+                if (d != null) unawaited(controller.setReportInterval(d));
+              },
+            ),
+            Text(t.meshReportHint, style: small),
+          ],
+        ),
       ),
     );
   }

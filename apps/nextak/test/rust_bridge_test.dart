@@ -220,6 +220,10 @@ void main() {
       mesh.regionPackets('TW'),
       throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
     );
+    await expectLater(
+      mesh.rolePackets('TAK'),
+      throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
+    );
     expect(mesh.close(), isNotNull);
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
 

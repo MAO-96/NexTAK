@@ -59,8 +59,20 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   final DateTime Function() _clock;
   final Random _random;
 
-  /// 位置回報間隔：LoRa 頻寬有限，比 TAK Server 慢。
-  static const reportInterval = Duration(seconds: 60);
+  /// 預設位置廣播間隔：LoRa 頻寬有限，比 TAK Server 慢。
+  static const defaultReportInterval = Duration(seconds: 60);
+
+  /// 可選的位置廣播間隔。
+  static const reportIntervals = [
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+    Duration(minutes: 2),
+    Duration(minutes: 5),
+    Duration(minutes: 10),
+  ];
+
+  /// 可在 App 裡選的電台角色（其他角色仍保留，只是不在選單）。
+  static const deviceRoles = ['CLIENT', 'CLIENT_MUTE', 'TAK', 'TAK_TRACKER'];
 
   /// 自己位置的有效期限。
   static const selfStale = Duration(minutes: 5);
@@ -78,6 +90,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   static const staleGrace = Duration(seconds: 30);
 
   MeshStatus _status = MeshStatus.idle;
+  Duration _reportInterval = defaultReportInterval;
   String? _errorCode;
   MeshSavedRadio? _saved;
   MeshIdentity? _me;
@@ -106,6 +119,9 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   String? get errorCode => _errorCode;
   MeshSavedRadio? get savedRadio => _saved;
   MeshRadioDto? get radio => _radio;
+
+  /// 目前的位置廣播間隔。
+  Duration get reportInterval => _reportInterval;
   List<MeshNodeDto> get nodes => _nodes;
   LocationFix? get fix => _fix;
 
@@ -138,6 +154,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
 
   Future<void> init() async {
     _saved = await settingsStore.load();
+    final secs = await settingsStore.loadReportSeconds();
+    if (secs != null) _reportInterval = Duration(seconds: secs);
     notifyListeners();
     if (supported && _saved?.autoConnect == true) {
       unawaited(connectSaved());
@@ -501,9 +519,28 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     notifyListeners();
   }
 
-  /// 把電台名稱設成自己的呼號。
-  Future<void> syncOwnerName() async {
-    final me = _me = await identity();
+  /// 設定位置廣播間隔；連線中立刻套用。
+  Future<void> setReportInterval(Duration interval) async {
+    if (interval <= Duration.zero) return;
+    _reportInterval = interval;
+    await settingsStore.saveReportSeconds(interval.inSeconds);
+    if (_reportTimer != null) {
+      _reportTimer!.cancel();
+      _reportTimer = Timer.periodic(interval, (_) => _tick());
+    }
+    notifyListeners();
+  }
+
+  /// 設定電台角色。TAK 類角色會一併寫入目前的隊伍色與職務；電台套用後會重開機，
+  /// App 會自動重新握手。
+  Future<void> setDeviceRole(String role) async {
+    _pushSelf(_me = await identity());
+    await _write(await bridge.rolePackets(role));
+    _radio = bridge.radio();
+    notifyListeners();
+  }
+
+  void _pushSelf(MeshIdentity me) {
     bridge.setSelf(
       MeshSelfDto(
         uid: me.uid,
@@ -513,6 +550,12 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
         role: me.role,
       ),
     );
+  }
+
+  /// 把電台名稱設成自己的呼號。
+  Future<void> syncOwnerName() async {
+    final me = _me = await identity();
+    _pushSelf(me);
     final short = me.callsign
         .replaceAll(RegExp(r'[^A-Za-z0-9]'), '')
         .toUpperCase();
