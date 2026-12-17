@@ -1927,6 +1927,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataPackageImportFailed => '不是可讀取的資料包';
+
+  @override
+  String get photoMarker => '拍照標記';
+
+  @override
+  String get photoTake => '拍照';
+
+  @override
+  String get photoChoose => '從相簿選擇';
+
+  @override
+  String get photoFailed => '無法取得照片，請檢查相機與相片權限。';
+
+  @override
+  String get photoAtExif => '已放在照片的拍攝位置';
+
+  @override
+  String get photoAtMe => '照片沒有拍攝位置，已放在你目前的位置';
+
+  @override
+  String get photoAtCrosshair => '照片沒有拍攝位置，已放在地圖準星';
+
+  @override
+  String get markerPhotoAdd => '加入照片';
+
+  @override
+  String get markerPhotoReplace => '更換照片';
+
+  @override
+  String get markerPhotoRemove => '移除照片';
+
+  @override
+  String get markerPhotoRemoveConfirm => '要移除這個標記的照片嗎？標記會保留。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3851,4 +3884,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dataPackageImportFailed => '不是可讀取的資料包';
+
+  @override
+  String get photoMarker => '拍照標記';
+
+  @override
+  String get photoTake => '拍照';
+
+  @override
+  String get photoChoose => '從相簿選擇';
+
+  @override
+  String get photoFailed => '無法取得照片，請檢查相機與相片權限。';
+
+  @override
+  String get photoAtExif => '已放在照片的拍攝位置';
+
+  @override
+  String get photoAtMe => '照片沒有拍攝位置，已放在你目前的位置';
+
+  @override
+  String get photoAtCrosshair => '照片沒有拍攝位置，已放在地圖準星';
+
+  @override
+  String get markerPhotoAdd => '加入照片';
+
+  @override
+  String get markerPhotoReplace => '更換照片';
+
+  @override
+  String get markerPhotoRemove => '移除照片';
+
+  @override
+  String get markerPhotoRemoveConfirm => '要移除這個標記的照片嗎？標記會保留。';
 }

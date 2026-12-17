@@ -572,5 +572,16 @@
   "dataPackageImportConfirm": "要匯入 {markers} 個標記嗎？{skipped} 項不支援，會略過。",
   "importAction": "匯入",
   "dataPackageImported": "已匯入 {count} 個標記",
-  "dataPackageImportFailed": "不是可讀取的資料包"
+  "dataPackageImportFailed": "不是可讀取的資料包",
+  "photoMarker": "拍照標記",
+  "photoTake": "拍照",
+  "photoChoose": "從相簿選擇",
+  "photoFailed": "無法取得照片，請檢查相機與相片權限。",
+  "photoAtExif": "已放在照片的拍攝位置",
+  "photoAtMe": "照片沒有拍攝位置，已放在你目前的位置",
+  "photoAtCrosshair": "照片沒有拍攝位置，已放在地圖準星",
+  "markerPhotoAdd": "加入照片",
+  "markerPhotoReplace": "更換照片",
+  "markerPhotoRemove": "移除照片",
+  "markerPhotoRemoveConfirm": "要移除這個標記的照片嗎？標記會保留。"
 }

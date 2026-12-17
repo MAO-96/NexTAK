@@ -26,6 +26,8 @@ MapMarkerDto marker(String uid, {String creator = '', int ts = 1000}) =>
 class FakeBridge implements DataPackageBridge {
   DataPackageDto? toRead;
   final built = <List<MapMarkerDto>>[];
+  final builtAttachments = <List<AttachmentFileDto>>[];
+  String? attachmentDir;
 
   @override
   Future<void> build(
@@ -33,14 +35,22 @@ class FakeBridge implements DataPackageBridge {
     String packageUid,
     String name,
     List<MapMarkerDto> markers,
+    List<AttachmentFileDto> attachments,
   ) async {
     built.add(markers);
+    builtAttachments.add(attachments);
     await File(path).writeAsBytes([0x50, 0x4b]);
   }
 
   @override
-  Future<DataPackageDto> read(String path, int markerLifetimeMs) async =>
-      toRead!;
+  Future<DataPackageDto> read(
+    String path,
+    int markerLifetimeMs,
+    String attachmentDir,
+  ) async {
+    this.attachmentDir = attachmentDir;
+    return toRead!;
+  }
 }
 
 class FakeFiles implements DataPackageFiles {
@@ -96,6 +106,60 @@ void main() {
     expect(sharer.removed.single.$1, 'MINE');
   });
 
+  test('照片：存到標記資料夾、重開仍在、刪除標記一併刪除、匯入時帶入', () async {
+    final root = Directory.systemTemp.createTempSync('nextak-photo');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final src = File('${root.path}/IMG_1.JPG')..writeAsBytesSync([1, 2, 3]);
+    final c = MarkerController(rootDir: root, identity: () async => me);
+    await c.init();
+    final m = await c.add(
+      name: 'P',
+      affiliation: MarkerAffiliationDto.unknown,
+      lat: 25,
+      lon: 121,
+    );
+    await c.setPhoto(m.uid, src.path);
+    final stored = c.photoPath(m.uid)!;
+    expect(stored, startsWith('${root.path}/photos/'));
+    expect(stored, endsWith('.jpg'));
+    expect(File(stored).readAsBytesSync(), [1, 2, 3]);
+
+    // 匯入的標記 uid 含斜線也能存。
+    final png = File('${root.path}/x.png')..writeAsBytesSync([9]);
+    await c.importMarkers([marker('a/b:c')], photos: {'a/b:c': png.path});
+    expect(File(c.photoPath('a/b:c')!).readAsBytesSync(), [9]);
+
+    // 重開：照片仍對得上；孤兒照片被清掉。
+    File('${root.path}/photos/orphan.jpg').writeAsBytesSync([0]);
+    final again = MarkerController(rootDir: root, identity: () async => me);
+    await again.init();
+    expect(again.photoPath(m.uid), stored);
+    expect(again.photoPath('a/b:c'), isNotNull);
+    expect(File('${root.path}/photos/orphan.jpg').existsSync(), isFalse);
+
+    // 更換、移除、刪除標記。
+    await again.setPhoto(m.uid, png.path);
+    expect(File(stored).existsSync(), isFalse);
+    expect(again.photoPath(m.uid), endsWith('.png'));
+    await again.removePhoto('a/b:c');
+    expect(again.photoPath('a/b:c'), isNull);
+    final last = again.photoPath(m.uid)!;
+    await again.delete(m.uid);
+    expect(File(last).existsSync(), isFalse);
+    expect(again.photoPath(m.uid), isNull);
+
+    // markers.json 損壞時不清掉照片。
+    final keepPhoto = again.photoPath('a/b:c');
+    expect(keepPhoto, isNull);
+    await again.importMarkers([marker('Z')], photos: {'Z': png.path});
+    final z = again.photoPath('Z')!;
+    File('${root.path}/markers.json').writeAsStringSync('{broken');
+    final broken = MarkerController(rootDir: root, identity: () async => me);
+    await broken.init();
+    expect(broken.markers, isEmpty);
+    expect(File(z).existsSync(), isTrue);
+  });
+
   Future<void> pump(WidgetTester tester, Widget page) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -119,6 +183,7 @@ void main() {
         uid: 'P1',
         name: 'Ops',
         markers: [marker('X'), marker('Y')],
+        attachments: const [],
         skipped: 1,
       );
     await pump(
@@ -169,7 +234,10 @@ void main() {
   testWidgets('匯出所選標記，並清掉暫存檔', (tester) async {
     final c = MarkerController(identity: () async => me);
     await c.init();
-    await c.importMarkers([marker('A'), marker('B')]);
+    await c.importMarkers(
+      [marker('A'), marker('B')],
+      photos: {'A': '/fake/a.jpg', 'B': '/fake/b.jpg'},
+    );
     final bridge = FakeBridge();
     final files = FakeFiles();
     final dir = (await tester.runAsync(
@@ -192,6 +260,7 @@ void main() {
     });
     await tester.pump();
     expect(bridge.built.single.map((m) => m.uid), ['A']);
+    expect(bridge.builtAttachments.single.single.path, '/fake/a.jpg');
     expect(files.saved.single, 'Op_1.zip');
     expect(dir.listSync(), isEmpty);
   });

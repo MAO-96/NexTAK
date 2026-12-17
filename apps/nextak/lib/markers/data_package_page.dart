@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../src/rust/api/datapackage.dart' as rust;
-import '../src/rust/api/datapackage.dart' show DataPackageDto;
+import '../src/rust/api/datapackage.dart'
+    show AttachmentFileDto, DataPackageDto;
 import 'marker_controller.dart';
 
-export '../src/rust/api/datapackage.dart' show DataPackageDto;
+export '../src/rust/api/datapackage.dart'
+    show AttachmentFileDto, DataPackageDto;
 
 /// 資料包的打包與讀取（實作在 nextak-tak::datapackage）。測試可換成假的。
 abstract class DataPackageBridge {
@@ -19,8 +21,15 @@ abstract class DataPackageBridge {
     String packageUid,
     String name,
     List<MapMarkerDto> markers,
+    List<AttachmentFileDto> attachments,
   );
-  Future<DataPackageDto> read(String path, int markerLifetimeMs);
+
+  /// 讀取資料包；照片解出到 `attachmentDir`。
+  Future<DataPackageDto> read(
+    String path,
+    int markerLifetimeMs,
+    String attachmentDir,
+  );
 }
 
 class RustDataPackageBridge implements DataPackageBridge {
@@ -32,16 +41,25 @@ class RustDataPackageBridge implements DataPackageBridge {
     String packageUid,
     String name,
     List<MapMarkerDto> markers,
+    List<AttachmentFileDto> attachments,
   ) => rust.datapackageBuild(
     path: path,
     packageUid: packageUid,
     name: name,
     markers: markers,
+    attachments: attachments,
   );
 
   @override
-  Future<DataPackageDto> read(String path, int markerLifetimeMs) =>
-      rust.datapackageRead(path: path, markerLifetimeMs: markerLifetimeMs);
+  Future<DataPackageDto> read(
+    String path,
+    int markerLifetimeMs,
+    String attachmentDir,
+  ) => rust.datapackageRead(
+    path: path,
+    markerLifetimeMs: markerLifetimeMs,
+    attachmentDir: attachmentDir,
+  );
 }
 
 /// 存檔與選檔（測試可換成假的）。
@@ -139,6 +157,11 @@ class _DataPackagePageState extends State<DataPackagePage> {
         'NEXTAK-DP-${now.microsecondsSinceEpoch}',
         name,
         list,
+        [
+          for (final m in list)
+            if (widget.markers.photoPath(m.uid) case final p?)
+              AttachmentFileDto(markerUid: m.uid, path: p),
+        ],
       );
       final safe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
       final saved = await widget.files.save(
@@ -159,10 +182,16 @@ class _DataPackagePageState extends State<DataPackagePage> {
     final path = await widget.files.pick();
     if (path == null || !mounted) return;
     setState(() => _busy = true);
+    final attachDir = Directory(
+      '${widget.workDir.path}/datapackage-import-'
+      '${DateTime.now().microsecondsSinceEpoch}',
+    );
+    DataPackageDto? read;
     try {
-      final p = await widget.bridge.read(
+      final p = read = await widget.bridge.read(
         path,
         MarkerController.lifetime.inMilliseconds,
+        attachDir.path,
       );
       if (!mounted) return;
       if (p.markers.isEmpty) {
@@ -190,11 +219,22 @@ class _DataPackagePageState extends State<DataPackagePage> {
         ),
       );
       if (ok != true) return;
-      final n = await widget.markers.importMarkers(p.markers);
+      final n = await widget.markers.importMarkers(
+        p.markers,
+        photos: {for (final a in p.attachments) a.markerUid: a.path},
+      );
       if (mounted) _toast(t.dataPackageImported(n));
     } catch (_) {
       if (mounted) _toast(t.dataPackageImportFailed);
     } finally {
+      // 照片已複製到標記資料夾；清掉解出的暫存檔。
+      if (read != null && read.attachments.isNotEmpty) {
+        try {
+          await attachDir.delete(recursive: true);
+        } on FileSystemException {
+          // 暫存資料夾，系統之後也會清。
+        }
+      }
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -239,6 +279,9 @@ class _DataPackagePageState extends State<DataPackagePage> {
                 value: _selected.contains(m.uid),
                 title: Text(m.name),
                 subtitle: m.remarks.isEmpty ? null : Text(m.remarks),
+                secondary: widget.markers.photoPath(m.uid) == null
+                    ? null
+                    : const Icon(Icons.photo_outlined),
                 onChanged: (v) => setState(() {
                   if (v == true) {
                     _selected.add(m.uid);

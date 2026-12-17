@@ -6,6 +6,7 @@
 pub mod coords;
 pub mod emergency;
 pub mod exercise;
+pub mod photo;
 
 /// 一筆位置回報（某個單位在某個時間的位置）。
 #[derive(Debug, Clone, PartialEq)]

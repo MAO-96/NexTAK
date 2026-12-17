@@ -8,29 +8,63 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `eq`, `fmt`
+import 'route.dart';
 
-/// 把標記寫成資料包 ZIP 到 `path`。錯誤訊息為錯誤碼（`DATAPACKAGE_*`）。
+// These functions are ignored because they are not marked as `pub`: `read_limited`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
+
+/// 把標記與照片寫成資料包 ZIP 到 `path`。讀不到或超過 20 MB 的照片略過。
+/// 錯誤訊息為錯誤碼（`DATAPACKAGE_*`）。
 Future<void> datapackageBuild({
   required String path,
   required String packageUid,
   required String name,
   required List<MapMarkerDto> markers,
+  required List<AttachmentFileDto> attachments,
 }) => RustLib.instance.api.crateApiDatapackageDatapackageBuild(
   path: path,
   packageUid: packageUid,
   name: name,
   markers: markers,
+  attachments: attachments,
 );
 
 /// 讀取資料包；已過期的標記改為從現在起 `marker_lifetime_ms` 有效。
+/// 照片解出到 `attachment_dir`（檔名 `<序號>-<原檔名>`，不覆蓋既有檔案）。
 Future<DataPackageDto> datapackageRead({
   required String path,
   required PlatformInt64 markerLifetimeMs,
+  required String attachmentDir,
 }) => RustLib.instance.api.crateApiDatapackageDatapackageRead(
   path: path,
   markerLifetimeMs: markerLifetimeMs,
+  attachmentDir: attachmentDir,
 );
+
+/// 讀取照片（JPEG）EXIF 中的拍攝位置；沒有時為 None。只讀檔案開頭 256 KB。
+Future<GeoPointDto?> photoGps({required String path}) =>
+    RustLib.instance.api.crateApiDatapackagePhotoGps(path: path);
+
+/// 標記的附件檔（照片）。
+class AttachmentFileDto {
+  final String markerUid;
+
+  /// 本機檔案路徑。
+  final String path;
+
+  const AttachmentFileDto({required this.markerUid, required this.path});
+
+  @override
+  int get hashCode => markerUid.hashCode ^ path.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AttachmentFileDto &&
+          runtimeType == other.runtimeType &&
+          markerUid == other.markerUid &&
+          path == other.path;
+}
 
 /// 讀到的資料包。
 class DataPackageDto {
@@ -38,19 +72,27 @@ class DataPackageDto {
   final String name;
   final List<MapMarkerDto> markers;
 
-  /// 沒有匯入的項目數（圖資、附件、其他 CoT 類型）。
+  /// 解出到 `attachment_dir` 的照片。
+  final List<AttachmentFileDto> attachments;
+
+  /// 沒有匯入的項目數（圖資、其他附件、其他 CoT 類型）。
   final int skipped;
 
   const DataPackageDto({
     required this.uid,
     required this.name,
     required this.markers,
+    required this.attachments,
     required this.skipped,
   });
 
   @override
   int get hashCode =>
-      uid.hashCode ^ name.hashCode ^ markers.hashCode ^ skipped.hashCode;
+      uid.hashCode ^
+      name.hashCode ^
+      markers.hashCode ^
+      attachments.hashCode ^
+      skipped.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -60,5 +102,6 @@ class DataPackageDto {
           uid == other.uid &&
           name == other.name &&
           markers == other.markers &&
+          attachments == other.attachments &&
           skipped == other.skipped;
 }

@@ -149,7 +149,7 @@ flutter build ios --debug --no-codesign
 - Bundle ID：`app.nextak.nextak`（暫定）。顯示名稱 `NexTAK`。
 - 最低 iOS 版本：**15.5**（maplibre_gl 透過 Swift Package Manager 引入的 `maplibre-gl` 要求 15.5 以上；Flutter 模板預設 15.0）。
 - Rust target：`aarch64-apple-ios`、`aarch64-apple-ios-sim`（Cargokit 透過 CocoaPods 腳本自動編譯）。
-- 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）；`NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`（藍牙與 QR 掃描套件要求；iOS 建置不含 Meshtastic 協定，Mesh 頁顯示不支援，見 PLATFORM-GAPS IOS-08）。
+- 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）；`NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`（藍牙、QR 掃描與拍照標記）、`NSPhotoLibraryUsageDescription`（拍照標記從相簿選照片；iOS 建置不含 Meshtastic 協定，Mesh 頁顯示不支援，見 PLATFORM-GAPS IOS-08）。
 - 介面語言：`Info.plist` 的 `CFBundleLocalizations`（`en`、`zh-Hant`），iOS 設定 → NexTAK → 語言 可單獨選語言，App 內「跟隨系統」會跟著它（ADR-017）。
 - 待加入：Background Modes（`bluetooth-central`、`location`）、AccessorySetupKit、Multicast networking entitlement（見 PLATFORM-GAPS.md）。
 - 簽署：需要 Apple Developer 帳號（待決）。
@@ -271,6 +271,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 伺服器位址、埠、TLS、呼號、隊伍顏色、職務 | `<ApplicationSupport>/tak/server.json` |
 | uid | `<ApplicationSupport>/tak/uid` |
 | 自己放的標記 | `<ApplicationSupport>/markers/markers.json` |
+| 標記照片（ROADMAP 1.13） | `<ApplicationSupport>/markers/photos/<uid 的 base64url>.<副檔名>`（只存在本機；資料包匯出時一併打包） |
 | 地圖顯示設定：過期單位保留時間（ROADMAP 1.8）、座標格式（ROADMAP 1.9） | `<ApplicationSupport>/ui/display.json` |
 | 自己的移動軌跡與軌跡設定（ROADMAP 1.7；隊友軌跡不存檔） | `<ApplicationSupport>/tracks/self.json`、`prefs.json` |
 | 電子圍籬（ROADMAP 1.11） | `<ApplicationSupport>/geofences/geofences.json` |
@@ -489,6 +490,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | osmpbf（關閉預設功能，只開 `rust-zlib`） | Rust（`nextak-route`） | 0.3.8 | MIT OR Apache-2.0 | 讀取 OSM PBF 道路資料 | 寬鬆授權，免核准 |
 | serde_json | Rust（`nextak-route`） | 1 | MIT OR Apache-2.0 | 解析線上路線回應、區域清單 | 寬鬆授權，免核准 |
 | flutter_tts | Dart | 4.2.5 | MIT | 語音導航（系統 TTS） | 寬鬆授權，免核准 |
+| image_picker（原本已是 flutter_zxing 的間接相依，改為直接相依） | Dart | 1.2.4 | BSD-3-Clause | 拍照標記：開系統相機或相簿（ROADMAP 1.13） | 寬鬆授權，免核准 |
 
 上表所有套件 iOS 皆可包含。2026-12-15 加入 Meshtastic 後重新掃描 Rust 相依樹（約 256 個），新增 BSD-3-Clause、BSD-2-Clause（zstd），仍全為寬鬆授權；唯一的第三方 GPL 內容是 §7.1 的 `.proto` 與字典。
 
@@ -574,4 +576,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/display.json`（過期單位保留時間、座標格式）；座標格式與前往座標（ROADMAP 1.9）：nextak-model `coords` 模組、FFI `coord_format`／`coord_parse`，無新相依 | 本 PR |
 | 2026-12-17 | 移動軌跡（ROADMAP 1.7）：§5.5 資料存放新增 `tracks/`；GPX 匯出用既有 file_picker 的儲存對話框，無新相依 | 本 PR |
 | 2026-12-17 | 距離方位線與追蹤線（ROADMAP 1.10）、電子圍籬（ROADMAP 1.11）：§5.5 資料存放新增 `geofences/`；無新相依 | PR #23 |
-| 2026-12-17 | 資料包匯出與匯入（ROADMAP 1.12）：nextak-tak 新增 `datapackage` 模組（用既有 zip 相依）、FFI `datapackage_build`／`datapackage_read`；打包暫存在 App 暫存資料夾、存檔用既有 file_picker；無新相依 | 本 PR |
+| 2026-12-17 | 資料包匯出與匯入（ROADMAP 1.12）：nextak-tak 新增 `datapackage` 模組（用既有 zip 相依）、FFI `datapackage_build`／`datapackage_read`；打包暫存在 App 暫存資料夾、存檔用既有 file_picker；無新相依 | PR #24 |
+| 2026-12-17 | 拍照標記（ROADMAP 1.13）：Dart 直接相依 image_picker（§7）；iOS `NSPhotoLibraryUsageDescription`（§4.3）；§5.5 新增 `markers/photos/`；nextak-model `photo` 模組（EXIF GPS）、FFI `photo_gps`，資料包可帶照片附件 | 本 PR |

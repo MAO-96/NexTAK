@@ -16,6 +16,7 @@ import 'l10n/locale.dart';
 import 'map/map_services.dart';
 import 'map/share_inbox.dart';
 import 'markers/marker_controller.dart';
+import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_link.dart';
@@ -195,6 +196,7 @@ Future<void> main() async {
       tracks: tracks,
       geofences: geofences,
       workDir: await getTemporaryDirectory(),
+      photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
       wiper: LocalDataWiper(
         supportDir: support,
@@ -235,6 +237,7 @@ class NexTakApp extends StatefulWidget {
     this.tracks,
     this.geofences,
     this.workDir,
+    this.photos,
   });
 
   final CoreBridge core;
@@ -272,6 +275,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 暫存檔資料夾（打包資料包等）；null 時不顯示需要它的功能（測試用）。
   final Directory? workDir;
+
+  /// 相機與相簿（拍照標記）；null 時不顯示（測試用）。
+  final PhotoSource? photos;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -318,6 +324,7 @@ class _NexTakAppState extends State<NexTakApp> {
           tracks: widget.tracks,
           geofences: widget.geofences,
           workDir: widget.workDir,
+          photos: widget.photos,
         ),
       ),
     );

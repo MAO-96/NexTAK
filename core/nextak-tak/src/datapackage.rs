@@ -3,8 +3,9 @@
 //!
 //! 格式：`MANIFEST/manifest.xml`（`MissionPackageManifest version="2"`，含資料包 uid 與名稱、
 //! 每個內容檔的 `zipEntry`）＋每個標記一個 CoT 檔 `<uid>/<uid>.cot`。
+//! 標記的照片（ROADMAP 1.13）以附件放入，manifest 中以 `uid` 參數指向所屬標記。
 //! 讀取時依 manifest 列出的內容（沒有 manifest 時掃描所有 `.cot`），只收位置類 CoT
-//! （`a-*`、`b-m-p-*`）為標記；其他檔案（圖資、附件）計數後略過。
+//! （`a-*`、`b-m-p-*`）為標記，以及指向這些標記的圖片附件；其他檔案（圖資等）計數後略過。
 
 use std::io::{Cursor, Read, Seek, Write};
 
@@ -23,6 +24,39 @@ const MAX_COT_BYTES: u64 = 256 * 1024;
 
 /// 一個資料包最多讀幾個項目（避免惡意 ZIP 拖垮 App）。
 const MAX_ENTRIES: usize = 5000;
+
+/// 單一附件上限與一個資料包最多讀幾個附件。
+pub const MAX_ATTACHMENT_BYTES: u64 = 20 * 1024 * 1024;
+const MAX_ATTACHMENTS: usize = 200;
+/// 一個資料包所有附件合計上限（附件會整批讀進記憶體）。
+const MAX_TOTAL_ATTACHMENT_BYTES: u64 = 100 * 1024 * 1024;
+
+/// 標記的附件（目前只有照片）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Attachment {
+    /// 所屬標記的 uid。
+    pub marker_uid: String,
+    /// 檔名（含副檔名，例如 `photo.jpg`）。
+    pub file_name: String,
+    pub bytes: Vec<u8>,
+}
+
+/// 會打包與匯入的附件副檔名（JPEG、PNG；兩邊一致）。
+fn is_image_name(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    n.ends_with(".jpg") || n.ends_with(".jpeg") || n.ends_with(".png")
+}
+
+/// 附件檔名：主檔名只留安全字元，副檔名保留（只限英數）。
+fn safe_file_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    match base.rsplit_once('.') {
+        Some((stem, ext)) if !ext.is_empty() && ext.chars().all(|c| c.is_ascii_alphanumeric()) => {
+            format!("{}.{}", safe_name(stem), ext.to_ascii_lowercase())
+        }
+        _ => safe_name(base),
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DataPackageError {
@@ -71,11 +105,13 @@ fn safe_name(s: &str) -> String {
     }
 }
 
-/// 把標記打包成資料包 ZIP。`package_uid` 讓對方辨認同一個資料包（重複匯入時覆蓋）。
+/// 把標記（與其附件）打包成資料包 ZIP。`package_uid` 讓對方辨認同一個資料包（重複匯入時覆蓋）。
+/// 不屬於任何標記的附件會略過。
 pub fn build_data_package(
     package_uid: &str,
     name: &str,
     markers: &[MapMarker],
+    attachments: &[Attachment],
 ) -> Result<Vec<u8>, DataPackageError> {
     let events: Vec<CotEvent> = markers
         .iter()
@@ -101,6 +137,26 @@ pub fn build_data_package(
             escape(e.uid.as_str())
         ));
     }
+    for (k, a) in attachments
+        .iter()
+        .filter(|a| is_image_name(&a.file_name) && events.iter().any(|e| e.uid == a.marker_uid))
+        .enumerate()
+    {
+        let path = format!(
+            "att{k:04}-{}/{}",
+            safe_name(&a.marker_uid),
+            safe_file_name(&a.file_name)
+        );
+        zip.start_file(path.as_str(), opts)
+            .map_err(|_| DataPackageError::Write)?;
+        zip.write_all(&a.bytes)
+            .map_err(|_| DataPackageError::Write)?;
+        contents.push_str(&format!(
+            "<Content ignore=\"false\" zipEntry=\"{}\"><Parameter name=\"uid\" value=\"{}\"/></Content>",
+            escape(path.as_str()),
+            escape(a.marker_uid.as_str())
+        ));
+    }
     let manifest = format!(
         "<MissionPackageManifest version=\"2\"><Configuration>\
          <Parameter name=\"uid\" value=\"{}\"/><Parameter name=\"name\" value=\"{}\"/>\
@@ -123,14 +179,17 @@ pub struct DataPackageContent {
     pub uid: String,
     pub name: String,
     pub markers: Vec<MapMarker>,
-    /// 沒有匯入的項目數（圖資、附件、其他 CoT 類型）。
+    /// 屬於上面標記的圖片附件。
+    pub attachments: Vec<Attachment>,
+    /// 沒有匯入的項目數（圖資、其他附件、其他 CoT 類型）。
     pub skipped: u32,
 }
 
 struct Manifest {
     uid: String,
     name: String,
-    entries: Vec<String>,
+    /// 內容檔路徑與其 `uid` 參數（附件所屬的標記）。
+    entries: Vec<(String, Option<String>)>,
 }
 
 fn read_manifest(xml: &str) -> Manifest {
@@ -141,9 +200,15 @@ fn read_manifest(xml: &str) -> Manifest {
     };
     let mut r = Reader::from_str(xml);
     let mut in_config = false;
+    // 目前所在的 `<Content>`（有子元素時）在 entries 中的位置。
+    let mut content: Option<usize> = None;
     loop {
         match r.read_event() {
-            Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
+            Ok(ev @ (Event::Start(_) | Event::Empty(_))) => {
+                let is_start = matches!(ev, Event::Start(_));
+                let (Event::Start(e) | Event::Empty(e)) = ev else {
+                    unreachable!()
+                };
                 let attr = |key: &[u8]| {
                     e.attributes()
                         .flatten()
@@ -155,7 +220,17 @@ fn read_manifest(xml: &str) -> Manifest {
                     b"Content" => {
                         if attr(b"ignore").as_deref() != Some("true") {
                             if let Some(z) = attr(b"zipEntry") {
-                                m.entries.push(z);
+                                m.entries.push((z, None));
+                                if is_start {
+                                    content = Some(m.entries.len() - 1);
+                                }
+                            }
+                        }
+                    }
+                    b"Parameter" if content.is_some() => {
+                        if attr(b"name").as_deref() == Some("uid") {
+                            if let Some(i) = content {
+                                m.entries[i].1 = attr(b"value");
                             }
                         }
                     }
@@ -168,6 +243,7 @@ fn read_manifest(xml: &str) -> Manifest {
                 }
             }
             Ok(Event::End(e)) if e.name().as_ref() == b"Configuration" => in_config = false,
+            Ok(Event::End(e)) if e.name().as_ref() == b"Content" => content = None,
             Ok(Event::Eof) | Err(_) => break,
             _ => {}
         }
@@ -211,6 +287,20 @@ fn read_entry<R: Read + Seek>(zip: &mut zip::ZipArchive<R>, name: &str) -> Optio
     Some(s)
 }
 
+fn read_bytes<R: Read + Seek>(
+    zip: &mut zip::ZipArchive<R>,
+    name: &str,
+    max: u64,
+) -> Option<Vec<u8>> {
+    let f = zip.by_name(name).ok()?;
+    if f.size() > max {
+        return None;
+    }
+    let mut b = Vec::new();
+    f.take(max).read_to_end(&mut b).ok()?;
+    Some(b)
+}
+
 /// 讀取資料包。過期的標記（stale 已過）改為從現在起有效，讓匯入的標記不會馬上消失。
 pub fn read_data_package<R: Read + Seek>(
     reader: R,
@@ -225,18 +315,24 @@ pub fn read_data_package<R: Read + Seek>(
     let manifest = manifest_name
         .and_then(|n| read_entry(&mut zip, &n))
         .map(|x| read_manifest(&x));
-    let entries: Vec<String> = match &manifest {
+    let entries: Vec<(String, Option<String>)> = match &manifest {
         Some(m) if !m.entries.is_empty() => m.entries.clone(),
         _ => names
             .iter()
             .filter(|n| !n.ends_with('/') && !n.to_ascii_uppercase().starts_with("MANIFEST/"))
-            .cloned()
+            .map(|n| (n.clone(), None))
             .collect(),
     };
     let now = Utc::now().timestamp_millis();
     let mut markers = Vec::new();
     let mut skipped = 0u32;
-    for name in entries.iter().take(MAX_ENTRIES) {
+    // 附件：先記下，等所有標記讀完再確認所屬標記存在。
+    let mut linked: Vec<(&str, &str)> = Vec::new();
+    for (name, uid) in entries.iter().take(MAX_ENTRIES) {
+        if let Some(uid) = uid.as_deref().filter(|_| is_image_name(name)) {
+            linked.push((name, uid));
+            continue;
+        }
         let marker = name
             .to_ascii_lowercase()
             .ends_with(".cot")
@@ -256,11 +352,31 @@ pub fn read_data_package<R: Read + Seek>(
         }
     }
     skipped += entries.len().saturating_sub(MAX_ENTRIES) as u32;
+    let mut attachments = Vec::new();
+    let mut total = 0u64;
+    for (name, uid) in linked {
+        let left = MAX_TOTAL_ATTACHMENT_BYTES.saturating_sub(total);
+        let bytes = (attachments.len() < MAX_ATTACHMENTS && markers.iter().any(|m| m.uid == uid))
+            .then(|| read_bytes(&mut zip, name, MAX_ATTACHMENT_BYTES.min(left)))
+            .flatten();
+        match bytes {
+            Some(bytes) => {
+                total += bytes.len() as u64;
+                attachments.push(Attachment {
+                    marker_uid: uid.to_owned(),
+                    file_name: safe_file_name(name),
+                    bytes,
+                });
+            }
+            None => skipped += 1,
+        }
+    }
     let (uid, name) = manifest.map(|m| (m.uid, m.name)).unwrap_or_default();
     Ok(DataPackageContent {
         uid,
         name,
         markers,
+        attachments,
         skipped,
     })
 }
@@ -288,7 +404,7 @@ mod tests {
     #[test]
     fn round_trip() {
         let ms = [marker("M-1", "OP <1>"), marker("../evil", "Gate")];
-        let zip = build_data_package("PKG-1", "Patrol & plan", &ms).unwrap();
+        let zip = build_data_package("PKG-1", "Patrol & plan", &ms, &[]).unwrap();
         let got = read_data_package(Cursor::new(zip.clone()), 86_400_000).unwrap();
         assert_eq!(got.uid, "PKG-1");
         assert_eq!(got.name, "Patrol & plan");
@@ -336,8 +452,65 @@ mod tests {
             DataPackageError::NotZip
         );
         assert_eq!(
-            build_data_package("P", "n", &[]).unwrap_err(),
+            build_data_package("P", "n", &[], &[]).unwrap_err(),
             DataPackageError::Empty
         );
+    }
+
+    #[test]
+    fn attachments_round_trip_and_are_linked_to_markers() {
+        let ms = [marker("M-1", "OP1")];
+        let atts = [
+            Attachment {
+                marker_uid: "M-1".into(),
+                file_name: "../IMG 1.JPG".into(),
+                bytes: vec![0xFF, 0xD8, 1, 2, 3],
+            },
+            // 不是 JPEG／PNG：不打包（匯入端也不收）。
+            Attachment {
+                marker_uid: "M-1".into(),
+                file_name: "x.heic".into(),
+                bytes: vec![7],
+            },
+            // 不屬於任何標記：不打包。
+            Attachment {
+                marker_uid: "OTHER".into(),
+                file_name: "x.jpg".into(),
+                bytes: vec![9],
+            },
+        ];
+        let zip = build_data_package("PKG", "n", &ms, &atts).unwrap();
+        let got = read_data_package(Cursor::new(zip.clone()), 1).unwrap();
+        assert_eq!(got.skipped, 0);
+        assert_eq!(got.attachments.len(), 1);
+        assert_eq!(got.attachments[0].marker_uid, "M-1");
+        assert_eq!(got.attachments[0].file_name, "IMG_1.jpg");
+        assert_eq!(got.attachments[0].bytes, vec![0xFF, 0xD8, 1, 2, 3]);
+        let archive = zip::ZipArchive::new(Cursor::new(zip)).unwrap();
+        assert_eq!(archive.len(), 3);
+    }
+
+    #[test]
+    fn attachment_for_missing_marker_or_non_image_is_skipped() {
+        let mut w = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let o = SimpleFileOptions::default();
+        let cot = r#"<event version="2.0" uid="S-1" type="b-m-p-s-m" how="h-g-i-g-o" time="2030-01-01T00:00:00Z" start="2030-01-01T00:00:00Z" stale="2030-01-02T00:00:00Z"><point lat="25.02" lon="121.5" hae="0" ce="5" le="9999999"/><detail><contact callsign="SPOT 1"/></detail></event>"#;
+        for (n, b) in [
+            ("a/S-1.cot", cot.as_bytes()),
+            ("b/photo.jpg", &[1u8, 2][..]),
+            ("c/other.jpg", &[3u8][..]),
+            ("d/notes.pdf", &[4u8][..]),
+        ] {
+            w.start_file(n, o).unwrap();
+            w.write_all(b).unwrap();
+        }
+        w.start_file("MANIFEST/manifest.xml", o).unwrap();
+        w.write_all(br#"<MissionPackageManifest version="2"><Configuration><Parameter name="uid" value="P"/><Parameter name="name" value="N"/></Configuration><Contents><Content ignore="false" zipEntry="a/S-1.cot"><Parameter name="uid" value="S-1"/></Content><Content ignore="false" zipEntry="b/photo.jpg"><Parameter name="uid" value="S-1"/></Content><Content ignore="false" zipEntry="c/other.jpg"><Parameter name="uid" value="GONE"/></Content><Content ignore="false" zipEntry="d/notes.pdf"><Parameter name="uid" value="S-1"/></Content></Contents></MissionPackageManifest>"#).unwrap();
+        let bytes = w.finish().unwrap().into_inner();
+        let got = read_data_package(Cursor::new(bytes), 1).unwrap();
+        assert_eq!(got.markers.len(), 1);
+        assert_eq!(got.attachments.len(), 1);
+        assert_eq!(got.attachments[0].file_name, "photo.jpg");
+        assert_eq!(got.skipped, 2);
     }
 }

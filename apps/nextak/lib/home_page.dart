@@ -20,6 +20,8 @@ import 'map/nextak_map.dart';
 import 'map/offline/offline_page.dart';
 import 'markers/data_package_page.dart';
 import 'markers/marker_controller.dart';
+import 'markers/photo_source.dart';
+import 'markers/photo_view.dart';
 import 'markers/marker_editor.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_page.dart';
@@ -73,6 +75,7 @@ class HomePage extends StatefulWidget {
     this.tracks,
     this.geofences,
     this.workDir,
+    this.photos,
   });
 
   final CoreBridge core;
@@ -124,6 +127,9 @@ class HomePage extends StatefulWidget {
 
   /// 暫存檔資料夾（打包資料包）；null 時不顯示資料包（測試用）。
   final Directory? workDir;
+
+  /// 相機與相簿（拍照標記）；null 時不顯示（測試用）。
+  final PhotoSource? photos;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -812,12 +818,28 @@ class _HomePageState extends State<HomePage> {
                 ].join('\n'),
               ),
             ),
+            if (markers.photoPath(m.uid) case final photo?)
+              MarkerPhotoThumb(
+                path: photo,
+                onTap: () => Navigator.pop(c, 'view-photo'),
+              ),
             ListTile(
               key: const Key('marker-edit'),
               leading: const Icon(Icons.edit),
               title: Text(t.markerEdit),
               onTap: () => Navigator.pop(c, 'edit'),
             ),
+            if (widget.photos != null)
+              ListTile(
+                key: const Key('marker-photo'),
+                leading: const Icon(Icons.add_a_photo_outlined),
+                title: Text(
+                  markers.photoPath(m.uid) == null
+                      ? t.markerPhotoAdd
+                      : t.markerPhotoReplace,
+                ),
+                onTap: () => Navigator.pop(c, 'photo'),
+              ),
             if (widget.nav != null)
               ListTile(
                 key: const Key('marker-nav'),
@@ -837,6 +859,20 @@ class _HomePageState extends State<HomePage> {
     );
     if (!mounted) return;
     switch (action) {
+      case 'view-photo':
+        final photo = markers.photoPath(m.uid);
+        if (photo != null) {
+          _open(
+            MarkerPhotoPage(
+              title: m.name,
+              path: photo,
+              onRemove: () => markers.removePhoto(m.uid),
+            ),
+          );
+        }
+      case 'photo':
+        final path = await _pickPhoto();
+        if (path != null) await _savePhoto(m.uid, path);
       case 'edit':
         final e = await showMarkerEditor(
           context,
@@ -1129,6 +1165,114 @@ class _HomePageState extends State<HomePage> {
         builder: (_) => OfflinePage(
           controller: widget.maps.offline,
           currentBounds: () async => _map?.visibleBounds(),
+        ),
+      ),
+    );
+  }
+
+  /// 把照片存到標記；失敗時提示並回傳 false。
+  Future<bool> _savePhoto(String uid, String path) async {
+    try {
+      await widget.markers?.setPhoto(uid, path);
+      return true;
+    } on FileSystemException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).photoFailed)),
+        );
+      }
+      return false;
+    }
+  }
+
+  /// 選相機或相簿，回傳照片暫存檔路徑；取消為 null。
+  Future<String?> _pickPhoto() async {
+    final photos = widget.photos;
+    if (photos == null) return null;
+    final t = AppLocalizations.of(context);
+    final camera = photos.canTakePhoto
+        ? await showModalBottomSheet<bool>(
+            context: context,
+            builder: (c) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    key: const Key('photo-camera'),
+                    leading: const Icon(Icons.photo_camera_outlined),
+                    title: Text(t.photoTake),
+                    onTap: () => Navigator.pop(c, true),
+                  ),
+                  ListTile(
+                    key: const Key('photo-gallery'),
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: Text(t.photoChoose),
+                    onTap: () => Navigator.pop(c, false),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : false;
+    if (camera == null || !mounted) return null;
+    try {
+      return await photos.pick(camera: camera);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(t.photoFailed)));
+      }
+      return null;
+    }
+  }
+
+  /// 拍照標記（ROADMAP 1.13）：位置依序用照片的拍攝位置、自己的定位、地圖準星。
+  Future<void> _addPhotoMarker() async {
+    final markers = widget.markers;
+    final photos = widget.photos;
+    if (markers == null || photos == null) return;
+    final t = AppLocalizations.of(context);
+    final path = await _pickPhoto();
+    if (path == null || !mounted) return;
+    final exif = await photos.location(path).catchError((_) => null);
+    final fix = _fix;
+    final center = exif == null && fix == null ? await _map?.center() : null;
+    final (double, double)? at =
+        exif ?? (fix == null ? center : (fix.lat, fix.lon));
+    if (!mounted) return;
+    if (at == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.locationUnavailable)));
+      return;
+    }
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final callsign = widget.tak?.settings?.callsign ?? '';
+    final stamp = '${two(now.hour)}${two(now.minute)}${two(now.second)}';
+    final e = await showMarkerEditor(
+      context,
+      title: t.photoMarker,
+      name: callsign.isEmpty ? 'P.$stamp' : '$callsign.P$stamp',
+    );
+    if (e == null) return;
+    final m = await markers.add(
+      name: e.name,
+      affiliation: e.affiliation,
+      lat: at.$1,
+      lon: at.$2,
+      remarks: e.remarks,
+    );
+    final saved = await _savePhoto(m.uid, path);
+    unawaited(_map?.moveTo(at.$1, at.$2));
+    if (!mounted || !saved) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          exif != null
+              ? t.photoAtExif
+              : fix != null
+              ? t.photoAtMe
+              : t.photoAtCrosshair,
         ),
       ),
     );
@@ -1436,6 +1580,13 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
+            ),
+          if (widget.markers != null && widget.photos != null)
+            ToolTile(
+              key: const Key('open-photo-marker'),
+              icon: Icons.add_a_photo_outlined,
+              label: t.photoMarker,
+              onTap: () => go(() => unawaited(_addPhotoMarker())),
             ),
           if ((widget.markers, widget.workDir) case (final mk?, final dir?))
             ToolTile(

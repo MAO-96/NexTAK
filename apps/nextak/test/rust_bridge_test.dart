@@ -368,15 +368,15 @@ void main() {
         timestampMs: now,
         staleMs: now + 60000,
       ),
-    ]);
-    final p = await bridge.read(path, 3600000);
+    ], []);
+    final p = await bridge.read(path, 3600000, '${dir.path}/att');
     expect(p.name, 'Ops');
     expect(p.markers.single.name, 'OP1');
     expect(p.markers.single.affiliation, MarkerAffiliationDto.hostile);
     expect(p.markers.single.remarks, 'bridge');
     expect(p.skipped, 0);
     await expectLater(
-      bridge.read('${dir.path}/missing.zip', 1),
+      bridge.read('${dir.path}/missing.zip', 1, ''),
       throwsA(anything),
     );
     dir.deleteSync(recursive: true);

@@ -1183,5 +1183,16 @@
   "importAction": "Import",
   "dataPackageImported": "Imported {count} markers",
   "@dataPackageImported": {"placeholders": {"count": {"type": "int"}}},
-  "dataPackageImportFailed": "Not a readable data package"
+  "dataPackageImportFailed": "Not a readable data package",
+  "photoMarker": "Photo marker",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose from gallery",
+  "photoFailed": "Could not get the photo. Check camera and photo permissions.",
+  "photoAtExif": "Placed at the photo's location",
+  "photoAtMe": "The photo has no location; placed at your position",
+  "photoAtCrosshair": "The photo has no location; placed at the crosshair",
+  "markerPhotoAdd": "Add photo",
+  "markerPhotoReplace": "Replace photo",
+  "markerPhotoRemove": "Remove photo",
+  "markerPhotoRemoveConfirm": "Remove this photo from the marker? The marker stays."
 }

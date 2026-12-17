@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 750787697;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1923833896;
 
 // Section: executor
 
@@ -166,6 +166,8 @@ fn wire__crate__api__datapackage__datapackage_build_impl(
             let api_package_uid = <String>::sse_decode(&mut deserializer);
             let api_name = <String>::sse_decode(&mut deserializer);
             let api_markers = <Vec<crate::api::core::MapMarkerDto>>::sse_decode(&mut deserializer);
+            let api_attachments =
+                <Vec<crate::api::datapackage::AttachmentFileDto>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
@@ -175,6 +177,7 @@ fn wire__crate__api__datapackage__datapackage_build_impl(
                             api_package_uid,
                             api_name,
                             api_markers,
+                            api_attachments,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -207,6 +210,7 @@ fn wire__crate__api__datapackage__datapackage_read_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_path = <String>::sse_decode(&mut deserializer);
             let api_marker_lifetime_ms = <i64>::sse_decode(&mut deserializer);
+            let api_attachment_dir = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
@@ -214,6 +218,7 @@ fn wire__crate__api__datapackage__datapackage_read_impl(
                         let output_ok = crate::api::datapackage::datapackage_read(
                             api_path,
                             api_marker_lifetime_ms,
+                            api_attachment_dir,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -1594,6 +1599,39 @@ fn wire__crate__api__map__parse_atak_map_source_impl(
         },
     )
 }
+fn wire__crate__api__datapackage__photo_gps_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "photo_gps",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::datapackage::photo_gps(api_path))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__map__read_mbtiles_info_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2499,6 +2537,18 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for crate::api::datapackage::AttachmentFileDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_markerUid = <String>::sse_decode(deserializer);
+        let mut var_path = <String>::sse_decode(deserializer);
+        return crate::api::datapackage::AttachmentFileDto {
+            marker_uid: var_markerUid,
+            path: var_path,
+        };
+    }
+}
+
 impl SseDecode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2580,11 +2630,14 @@ impl SseDecode for crate::api::datapackage::DataPackageDto {
         let mut var_uid = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_markers = <Vec<crate::api::core::MapMarkerDto>>::sse_decode(deserializer);
+        let mut var_attachments =
+            <Vec<crate::api::datapackage::AttachmentFileDto>>::sse_decode(deserializer);
         let mut var_skipped = <u32>::sse_decode(deserializer);
         return crate::api::datapackage::DataPackageDto {
             uid: var_uid,
             name: var_name,
             markers: var_markers,
+            attachments: var_attachments,
             skipped: var_skipped,
         };
     }
@@ -2740,6 +2793,20 @@ impl SseDecode for Vec<String> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::datapackage::AttachmentFileDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::datapackage::AttachmentFileDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -3869,22 +3936,23 @@ fn pde_ffi_dispatcher_primary_impl(
         36 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
         39 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
         40 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        50 => {
+        47 => wire__crate__api__datapackage__photo_gps_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        51 => {
             wire__crate__api__route__route_compute_offline_impl(port, ptr, rust_vec_len, data_len)
         }
-        51 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
-        57 => {
+        52 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
+        58 => {
             wire__crate__api__route__route_regions_covering_impl(port, ptr, rust_vec_len, data_len)
         }
-        59 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3922,25 +3990,46 @@ fn pde_ffi_dispatcher_sync_impl(
         44 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
         45 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
         46 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::datapackage::AttachmentFileDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.marker_uid.into_into_dart().into_dart(),
+            self.path.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::datapackage::AttachmentFileDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::datapackage::AttachmentFileDto>
+    for crate::api::datapackage::AttachmentFileDto
+{
+    fn into_into_dart(self) -> crate::api::datapackage::AttachmentFileDto {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::map::BoundsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -4035,6 +4124,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::datapackage::DataPackageDto {
             self.uid.into_into_dart().into_dart(),
             self.name.into_into_dart().into_dart(),
             self.markers.into_into_dart().into_dart(),
+            self.attachments.into_into_dart().into_dart(),
             self.skipped.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -5020,6 +5110,14 @@ impl SseEncode for String {
     }
 }
 
+impl SseEncode for crate::api::datapackage::AttachmentFileDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.marker_uid, serializer);
+        <String>::sse_encode(self.path, serializer);
+    }
+}
+
 impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5094,6 +5192,7 @@ impl SseEncode for crate::api::datapackage::DataPackageDto {
         <String>::sse_encode(self.uid, serializer);
         <String>::sse_encode(self.name, serializer);
         <Vec<crate::api::core::MapMarkerDto>>::sse_encode(self.markers, serializer);
+        <Vec<crate::api::datapackage::AttachmentFileDto>>::sse_encode(self.attachments, serializer);
         <u32>::sse_encode(self.skipped, serializer);
     }
 }
@@ -5222,6 +5321,16 @@ impl SseEncode for Vec<String> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::datapackage::AttachmentFileDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::datapackage::AttachmentFileDto>::sse_encode(item, serializer);
         }
     }
 }

@@ -3533,6 +3533,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not a readable data package'**
   String get dataPackageImportFailed;
+
+  /// No description provided for @photoMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo marker'**
+  String get photoMarker;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoChoose;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get the photo. Check camera and photo permissions.'**
+  String get photoFailed;
+
+  /// No description provided for @photoAtExif.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed at the photo\'s location'**
+  String get photoAtExif;
+
+  /// No description provided for @photoAtMe.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo has no location; placed at your position'**
+  String get photoAtMe;
+
+  /// No description provided for @photoAtCrosshair.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo has no location; placed at the crosshair'**
+  String get photoAtCrosshair;
+
+  /// No description provided for @markerPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get markerPhotoAdd;
+
+  /// No description provided for @markerPhotoReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace photo'**
+  String get markerPhotoReplace;
+
+  /// No description provided for @markerPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get markerPhotoRemove;
+
+  /// No description provided for @markerPhotoRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo from the marker? The marker stays.'**
+  String get markerPhotoRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

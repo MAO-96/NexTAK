@@ -2024,4 +2024,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataPackageImportFailed => 'Not a readable data package';
+
+  @override
+  String get photoMarker => 'Photo marker';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from gallery';
+
+  @override
+  String get photoFailed =>
+      'Could not get the photo. Check camera and photo permissions.';
+
+  @override
+  String get photoAtExif => 'Placed at the photo\'s location';
+
+  @override
+  String get photoAtMe => 'The photo has no location; placed at your position';
+
+  @override
+  String get photoAtCrosshair =>
+      'The photo has no location; placed at the crosshair';
+
+  @override
+  String get markerPhotoAdd => 'Add photo';
+
+  @override
+  String get markerPhotoReplace => 'Replace photo';
+
+  @override
+  String get markerPhotoRemove => 'Remove photo';
+
+  @override
+  String get markerPhotoRemoveConfirm =>
+      'Remove this photo from the marker? The marker stays.';
 }
