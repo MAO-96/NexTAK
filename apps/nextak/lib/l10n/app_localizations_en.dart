@@ -2736,4 +2736,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rollCallReplyOk => 'Reply OK';
+
+  @override
+  String get aar => 'After-action review';
+
+  @override
+  String get aarHint =>
+      'Record positions, All Chat Rooms messages and emergency alerts during an operation, then replay them on the map. Recordings stay on this phone.';
+
+  @override
+  String get aarStart => 'Start recording';
+
+  @override
+  String aarStop(String elapsed) {
+    return 'Stop recording ($elapsed)';
+  }
+
+  @override
+  String get aarName => 'Recording name';
+
+  @override
+  String aarDefaultName(String date) {
+    return 'Operation $date';
+  }
+
+  @override
+  String get aarEmpty => 'No recordings yet.';
+
+  @override
+  String get aarLoadFailed => 'Could not open this recording';
+
+  @override
+  String get aarNoEvents => 'No chat or alerts yet at this time.';
+
+  @override
+  String aarAlert(String callsign, String kind) {
+    return '$callsign: $kind';
+  }
+
+  @override
+  String aarAlertCancelled(String callsign) {
+    return '$callsign cancelled the alert';
+  }
 }

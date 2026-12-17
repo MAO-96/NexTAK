@@ -25,6 +25,9 @@ abstract final class AppDataDirs {
   /// 規劃路線（ROADMAP 1.18）。
   static const routes = 'routes';
 
+  /// 行動後檢討記錄（ROADMAP 1.21）。
+  static const aar = 'aar';
+
   /// 底圖、匯入圖資與離線地圖（MapServices）。
   static const maps = 'maps';
 
@@ -38,6 +41,7 @@ abstract final class AppDataDirs {
     casualty,
     shapes,
     routes,
+    aar,
     ui,
     tak,
     mesh,

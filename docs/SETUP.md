@@ -276,6 +276,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 繪圖（ROADMAP 1.14） | `<ApplicationSupport>/shapes/shapes.json`（自己畫的圖形；隊友的圖形只在記憶體，過期 5 分鐘後移除） |
 | 範圍環（ROADMAP 1.15） | `<ApplicationSupport>/shapes/range_rings.json`（只在本機，不分享） |
 | 規劃路線（ROADMAP 1.18） | `<ApplicationSupport>/routes/plans.json`（自己規劃與資料包匯入的路線；清除本機資料時刪除） |
+| 行動後檢討記錄（ROADMAP 1.21） | `<ApplicationSupport>/aar/<id>.jsonl`（JSON Lines，第一行為標頭；只在本機，清除本機資料時刪除） |
 | 傷患回報（ROADMAP 1.2） | `<ApplicationSupport>/casualty/casualties.json`（自己的傷患與 9-Line，以標準文字保存）、`casualty/settings.json`（時區、平時版、第 2 行預設值） |
 | 地圖顯示設定：過期單位保留時間（ROADMAP 1.8）、座標格式（ROADMAP 1.9） | `<ApplicationSupport>/ui/display.json` |
 | 自己的移動軌跡與軌跡設定（ROADMAP 1.7；隊友軌跡不存檔） | `<ApplicationSupport>/tracks/self.json`、`prefs.json` |
@@ -578,7 +579,7 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-16 | App 內更新與正式版發佈（ADR-024）：Release workflow（版本號改變時發佈發佈金鑰簽署的 APK 到 GitHub Releases）、release 簽署設定讀 `NEXTAK_KEYSTORE_*`、Android `REQUEST_INSTALL_PACKAGES` 與 FileProvider；§1、§4.2、§4.5、§4.6、§7.2 | 本 PR |
 | 2026-12-17 | 介面語言切換（ADR-017，ROADMAP 0.12）：設定頁語言選擇與存檔位置；Android `locales_config.xml`＋`android:localeConfig`、iOS `CFBundleLocalizations`；ARB 鍵一致檢查併入 `flutter test`；無新增相依 | 本 PR |
 | 2026-12-17 | 清除本機資料（ROADMAP 1.6）：新增 §5.8；Android MethodChannel `app.nextak/wipe`（`clearApplicationUserData`）；功能資料夾名稱集中於 `AppDataDirs` | 本 PR |
-| 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/display.json`（過期單位保留時間、座標格式）；座標格式與前往座標（ROADMAP 1.9）：nextak-model `coords` 模組、FFI `coord_format`／`coord_parse`，無新相依 | 本 PR |
+| 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/display.json`（過期單位保留時間、座標格式）；座標格式與前往座標（ROADMAP 1.9）：nextak-model `coords` 模組、FFI `coord_format`／`coord_parse`，無新相依 | PR #32 |
 | 2026-12-17 | 移動軌跡（ROADMAP 1.7）：§5.5 資料存放新增 `tracks/`；GPX 匯出用既有 file_picker 的儲存對話框，無新相依 | 本 PR |
 | 2026-12-17 | 距離方位線與追蹤線（ROADMAP 1.10）、電子圍籬（ROADMAP 1.11）：§5.5 資料存放新增 `geofences/`；無新相依 | PR #23 |
 | 2026-12-17 | 資料包匯出與匯入（ROADMAP 1.12）：nextak-tak 新增 `datapackage` 模組（用既有 zip 相依）、FFI `datapackage_build`／`datapackage_read`；打包暫存在 App 暫存資料夾、存檔用既有 file_picker；無新相依 | PR #24 |
@@ -588,4 +589,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 範圍環與靶心（ROADMAP 1.15）：§5.5 新增 `shapes/range_rings.json`（清除本機資料已含 `shapes/`）；純 Dart，無新相依 | PR #30 |
 | 2026-12-17 | 敵我框形標記（ROADMAP 1.16）：地圖框形圖示由 App 以 Flutter 繪製後加入 MapLibre（`addImage`），無新相依、無新檔案；換底圖後重畫所有註記 | PR #31 |
 | 2026-12-17 | 背景系統通知（ROADMAP 1.17）：§4 新增 `AlertNotifications.kt` 與 MethodChannel `app.nextak/alerts`、三個通知頻道；沿用 `POST_NOTIFICATIONS`，無新權限、無新相依 | PR #31 |
-| 2026-12-17 | 路線規劃（ROADMAP 1.18）：§5.5 新增 `routes/plans.json`（清除本機資料含 `routes/`）；FFI `datapackage_build` 多 `routes` 參數、`DataPackageDto.routes`（已重新產生綁定）；無新相依 | 本 PR |
+| 2026-12-17 | 路線規劃（ROADMAP 1.18）：§5.5 新增 `routes/plans.json`（清除本機資料含 `routes/`）；FFI `datapackage_build` 多 `routes` 參數、`DataPackageDto.routes`（已重新產生綁定）；無新相依 | PR #32 |
+| 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | 本 PR |

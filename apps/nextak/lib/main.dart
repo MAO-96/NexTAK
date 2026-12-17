@@ -20,6 +20,7 @@ import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
 import 'map/range_rings.dart';
 import 'routes/route_plan_controller.dart';
+import 'aar/aar_recorder.dart';
 import 'shapes/shape_controller.dart';
 import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
@@ -161,6 +162,11 @@ Future<void> main() async {
     simplify: const RustRouteBridge().simplify,
   );
   await routePlans.init();
+  // 行動後檢討記錄（ROADMAP 1.21）：只存在本機。
+  final aar = AarRecorder(
+    rootDir: Directory('${support.path}/${AppDataDirs.aar}'),
+  );
+  await aar.init();
   AlertCenter? alerts;
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
@@ -255,6 +261,7 @@ Future<void> main() async {
       shapes: shapes,
       rangeRings: rangeRings,
       routePlans: routePlans,
+      aar: aar,
       workDir: await getTemporaryDirectory(),
       photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
@@ -265,6 +272,7 @@ Future<void> main() async {
         secrets: const SecureSecretStore(),
         platform: platformWipe(),
         beforeWipe: () async {
+          await aar.stop();
           await Future.wait([
             tak.disconnect(),
             mesh.disconnect(remember: false),
@@ -302,6 +310,7 @@ class NexTakApp extends StatefulWidget {
     this.shapes,
     this.rangeRings,
     this.routePlans,
+    this.aar,
   });
 
   final CoreBridge core;
@@ -348,6 +357,7 @@ class NexTakApp extends StatefulWidget {
   final ShapeController? shapes;
   final RangeRingController? rangeRings;
   final RoutePlanController? routePlans;
+  final AarRecorder? aar;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -404,6 +414,7 @@ class _NexTakAppState extends State<NexTakApp> {
           shapes: widget.shapes,
           rangeRings: widget.rangeRings,
           routePlans: widget.routePlans,
+          aar: widget.aar,
         ),
       ),
     );

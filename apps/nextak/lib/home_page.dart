@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,8 @@ import 'map/range_rings.dart';
 import 'map/unit_symbols.dart';
 import 'routes/route_plan_controller.dart';
 import 'routes/routes_page.dart';
+import 'aar/aar_page.dart';
+import 'aar/aar_recorder.dart';
 import 'rollcall/roll_call.dart';
 import 'rollcall/roll_call_page.dart';
 import 'ui/night_mode.dart';
@@ -93,6 +96,7 @@ class HomePage extends StatefulWidget {
     this.shapes,
     this.rangeRings,
     this.routePlans,
+    this.aar,
   });
 
   final CoreBridge core;
@@ -160,6 +164,9 @@ class HomePage extends StatefulWidget {
   /// 規劃路線（ROADMAP 1.18）；null 時不顯示（測試用）。
   final RoutePlanController? routePlans;
 
+  /// 行動後檢討記錄（ROADMAP 1.21）；null 時不記錄（測試用）。
+  final AarRecorder? aar;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -167,6 +174,64 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
+
+  /// 記錄中時把聊天寫進行動後檢討記錄（ROADMAP 1.21）。
+  void _recordChat() {
+    final aar = widget.aar;
+    final chat = _chat;
+    if (aar == null || chat == null || !aar.recording) return;
+    final msgs = chat.messages;
+    // 只看最後幾則：新訊息都在尾端，記錄器會去重。
+    for (final m in msgs.skip(math.max(0, msgs.length - 20))) {
+      if (m.toUid != null) continue;
+      aar.chat(
+        m.messageId,
+        m.senderUid,
+        m.senderCallsign,
+        m.text,
+        m.timestampMs,
+      );
+    }
+  }
+
+  /// 隊友緊急警報開始與取消（ROADMAP 1.21）。
+  final Map<String, EmergencyAlertDto> _aarAlerts = {};
+  String? _aarRecordingId;
+  void _recordEmergency() {
+    final aar = widget.aar;
+    final e = widget.emergency;
+    if (aar == null || e == null || !aar.recording) {
+      _aarAlerts.clear();
+      _aarRecordingId = null;
+      return;
+    }
+    // 新的記錄：開始當下已在發出的警報也要記一筆開始。
+    if (aar.activeId != _aarRecordingId) {
+      _aarRecordingId = aar.activeId;
+      _aarAlerts.clear();
+    }
+    final now = {for (final a in e.incoming) a.uid: a};
+    for (final a in now.values) {
+      final prev = _aarAlerts[a.uid];
+      if (prev == null || prev.kind != a.kind) {
+        aar.emergency(
+          a.authorUid,
+          a.callsign,
+          a.kind.name,
+          lat: EmergencyController.hasPosition(a) ? a.lat : null,
+          lon: EmergencyController.hasPosition(a) ? a.lon : null,
+        );
+      }
+    }
+    for (final a in _aarAlerts.values) {
+      if (!now.containsKey(a.uid)) {
+        aar.emergency(a.authorUid, a.callsign, a.kind.name, cancelled: true);
+      }
+    }
+    _aarAlerts
+      ..clear()
+      ..addAll(now);
+  }
 
   /// 已提示過的點名 id（ROADMAP 1.20）。
   String? _seenRollCall;
@@ -251,6 +316,9 @@ class _HomePageState extends State<HomePage> {
       _ => CombinedChat(hubs),
     };
     _chat?.addListener(_checkRollCall);
+    _chat?.addListener(_recordChat);
+    widget.emergency?.addListener(_recordEmergency);
+    widget.aar?.addListener(_recordEmergency);
     // 開啟 App 前的點名不再提示。
     _seenRollCall = currentRollCall(_chat?.messages ?? const [])?.id;
     if (widget.updates != null) {
@@ -953,6 +1021,9 @@ class _HomePageState extends State<HomePage> {
     unawaited(_fixSub?.cancel());
     unawaited(_shareSub?.cancel());
     _chat?.removeListener(_checkRollCall);
+    _chat?.removeListener(_recordChat);
+    widget.emergency?.removeListener(_recordEmergency);
+    widget.aar?.removeListener(_recordEmergency);
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }
@@ -978,6 +1049,22 @@ class _HomePageState extends State<HomePage> {
               receivedMs: u.receivedMs,
             ),
       ]);
+    }
+    // 行動後檢討記錄（ROADMAP 1.21）。
+    if (widget.aar case final aar? when aar.recording) {
+      if (fix != null) {
+        aar.position(
+          AarRecorder.selfUid,
+          tak?.settings?.callsign ?? '',
+          fix.lat,
+          fix.lon,
+        );
+      }
+      for (final u in units.values) {
+        if (u.isContact) {
+          aar.position(u.uid, u.callsign, u.lat, u.lon, atMs: u.receivedMs);
+        }
+      }
     }
     // 追蹤中：面板上的距離方位跟著雙方位置更新。
     if (_measure.houndUid != null && mounted) setState(() {});
@@ -2137,6 +2224,21 @@ class _HomePageState extends State<HomePage> {
               icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
               label: t.nightMode,
               onTap: () => go(() => unawaited(ds.setNightMode(!ds.nightMode))),
+            ),
+          if (widget.aar case final aar?)
+            ToolTile(
+              key: const Key('open-aar'),
+              icon: Icons.history,
+              label: t.aar,
+              dot: aar.recording,
+              onTap: () => go(
+                () => _open(
+                  AarPage(
+                    recorder: aar,
+                    mapStyle: widget.maps.store.selected.styleString(),
+                  ),
+                ),
+              ),
             ),
           if (_chat case final chat?)
             ToolTile(

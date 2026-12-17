@@ -4535,6 +4535,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reply OK'**
   String get rollCallReplyOk;
+
+  /// No description provided for @aar.
+  ///
+  /// In en, this message translates to:
+  /// **'After-action review'**
+  String get aar;
+
+  /// No description provided for @aarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record positions, All Chat Rooms messages and emergency alerts during an operation, then replay them on the map. Recordings stay on this phone.'**
+  String get aarHint;
+
+  /// No description provided for @aarStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get aarStart;
+
+  /// No description provided for @aarStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording ({elapsed})'**
+  String aarStop(String elapsed);
+
+  /// No description provided for @aarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording name'**
+  String get aarName;
+
+  /// No description provided for @aarDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation {date}'**
+  String aarDefaultName(String date);
+
+  /// No description provided for @aarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet.'**
+  String get aarEmpty;
+
+  /// No description provided for @aarLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this recording'**
+  String get aarLoadFailed;
+
+  /// No description provided for @aarNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat or alerts yet at this time.'**
+  String get aarNoEvents;
+
+  /// No description provided for @aarAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign}: {kind}'**
+  String aarAlert(String callsign, String kind);
+
+  /// No description provided for @aarAlertCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} cancelled the alert'**
+  String aarAlertCancelled(String callsign);
 }
 
 class _AppLocalizationsDelegate

@@ -2624,6 +2624,47 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rollCallReplyOk => '回覆 OK';
+
+  @override
+  String get aar => '行動後檢討';
+
+  @override
+  String get aarHint => '任務期間記錄位置、所有聊天室訊息與緊急警報，之後在地圖上依時間重播。記錄只存在這支手機。';
+
+  @override
+  String get aarStart => '開始記錄';
+
+  @override
+  String aarStop(String elapsed) {
+    return '停止記錄（$elapsed）';
+  }
+
+  @override
+  String get aarName => '記錄名稱';
+
+  @override
+  String aarDefaultName(String date) {
+    return '任務 $date';
+  }
+
+  @override
+  String get aarEmpty => '還沒有記錄。';
+
+  @override
+  String get aarLoadFailed => '無法開啟這份記錄';
+
+  @override
+  String get aarNoEvents => '這個時間點之前還沒有聊天或警報。';
+
+  @override
+  String aarAlert(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String aarAlertCancelled(String callsign) {
+    return '$callsign 取消警報';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5245,4 +5286,45 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get rollCallReplyOk => '回覆 OK';
+
+  @override
+  String get aar => '行動後檢討';
+
+  @override
+  String get aarHint => '任務期間記錄位置、所有聊天室訊息與緊急警報，之後在地圖上依時間重播。記錄只存在這支手機。';
+
+  @override
+  String get aarStart => '開始記錄';
+
+  @override
+  String aarStop(String elapsed) {
+    return '停止記錄（$elapsed）';
+  }
+
+  @override
+  String get aarName => '記錄名稱';
+
+  @override
+  String aarDefaultName(String date) {
+    return '任務 $date';
+  }
+
+  @override
+  String get aarEmpty => '還沒有記錄。';
+
+  @override
+  String get aarLoadFailed => '無法開啟這份記錄';
+
+  @override
+  String get aarNoEvents => '這個時間點之前還沒有聊天或警報。';
+
+  @override
+  String aarAlert(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String aarAlertCancelled(String callsign) {
+    return '$callsign 取消警報';
+  }
 }

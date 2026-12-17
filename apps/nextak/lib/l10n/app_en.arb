@@ -1388,5 +1388,20 @@
   "rollCallNoReply": "No reply",
   "rollCallIncoming": "{who} started a roll call",
   "@rollCallIncoming": {"placeholders": {"who": {"type": "String"}}},
-  "rollCallReplyOk": "Reply OK"
+  "rollCallReplyOk": "Reply OK",
+  "aar": "After-action review",
+  "aarHint": "Record positions, All Chat Rooms messages and emergency alerts during an operation, then replay them on the map. Recordings stay on this phone.",
+  "aarStart": "Start recording",
+  "aarStop": "Stop recording ({elapsed})",
+  "@aarStop": {"placeholders": {"elapsed": {"type": "String"}}},
+  "aarName": "Recording name",
+  "aarDefaultName": "Operation {date}",
+  "@aarDefaultName": {"placeholders": {"date": {"type": "String"}}},
+  "aarEmpty": "No recordings yet.",
+  "aarLoadFailed": "Could not open this recording",
+  "aarNoEvents": "No chat or alerts yet at this time.",
+  "aarAlert": "{callsign}: {kind}",
+  "@aarAlert": {"placeholders": {"callsign": {"type": "String"}, "kind": {"type": "String"}}},
+  "aarAlertCancelled": "{callsign} cancelled the alert",
+  "@aarAlertCancelled": {"placeholders": {"callsign": {"type": "String"}}}
 }
