@@ -3,7 +3,7 @@
 > Android 是主要平台與基準實作。本文件記錄 iOS 與 Windows 相對 Android 的每一項功能缺口或行為差異。
 > 規則：任何造成平台差異的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 
-最後更新：2026-12-15（導航 ADR-023：IOS-14、WIN-13；背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
+最後更新：2026-12-17（介面語言切換 ADR-017：三平台都有 App 內設定，無新增缺口；Android 13 以上與 iOS 另可在系統設定為 NexTAK 單獨選語言，Android 12 以下與 Windows 沒有這個系統選項，改用 App 內設定或整機語言；導航 ADR-023：IOS-14、WIN-13；背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
 
 > Phase 0 原型目前只在 Linux 主機跑過單元與 widget 測試；Android、iOS、Windows 三平台已在 CI 建置成功（2026-12-13），尚未在實機執行（見 SETUP.md §1）。
 

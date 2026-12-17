@@ -1001,6 +1001,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updErrInstallFailed => '無法開啟 Android 安裝畫面。';
+
+  @override
+  String get settings => '設定';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get languageSystem => '跟隨系統';
+
+  @override
+  String languageSystemCurrent(String language) {
+    return '跟隨系統（目前：$language）';
+  }
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageTraditionalChinese => '繁體中文';
+
+  @override
+  String get languageNote => '不論這裡選哪種語言，送給其他 TAK App 的回報與訊息一律使用標準英文縮寫。';
+
+  @override
+  String get errCotXml => 'CoT 訊息不是有效的 XML。';
+
+  @override
+  String get errCotMissingEvent => 'CoT 訊息缺少 <event> 元素。';
+
+  @override
+  String get errCotMissingAttribute => 'CoT 訊息缺少必要欄位。';
+
+  @override
+  String get errCotMissingPoint => 'CoT 訊息缺少位置（<point>）。';
+
+  @override
+  String get errCotInvalidValue => 'CoT 訊息含有無效的值。';
+
+  @override
+  String errCotGeneric(String code) {
+    return 'CoT 錯誤：$code';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1999,4 +2042,47 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updErrInstallFailed => '無法開啟 Android 安裝畫面。';
+
+  @override
+  String get settings => '設定';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get languageSystem => '跟隨系統';
+
+  @override
+  String languageSystemCurrent(String language) {
+    return '跟隨系統（目前：$language）';
+  }
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageTraditionalChinese => '繁體中文';
+
+  @override
+  String get languageNote => '不論這裡選哪種語言，送給其他 TAK App 的回報與訊息一律使用標準英文縮寫。';
+
+  @override
+  String get errCotXml => 'CoT 訊息不是有效的 XML。';
+
+  @override
+  String get errCotMissingEvent => 'CoT 訊息缺少 <event> 元素。';
+
+  @override
+  String get errCotMissingAttribute => 'CoT 訊息缺少必要欄位。';
+
+  @override
+  String get errCotMissingPoint => 'CoT 訊息缺少位置（<point>）。';
+
+  @override
+  String get errCotInvalidValue => 'CoT 訊息含有無效的值。';
+
+  @override
+  String errCotGeneric(String code) {
+    return 'CoT 錯誤：$code';
+  }
 }

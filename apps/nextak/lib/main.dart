@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -33,6 +32,9 @@ Future<void> main() async {
   await RustLib.init();
   final maps = await MapServices.create();
   final support = await getApplicationSupportDirectory();
+  // 介面語言（ADR-017）：跟隨系統或使用者在設定頁固定的語言。
+  final locale = LocaleController(rootDir: Directory('${support.path}/ui'));
+  await locale.init();
   final tak = TakController(
     bridge: const RustTakBridge(),
     settingsStore: TakSettingsStore(
@@ -77,9 +79,7 @@ Future<void> main() async {
       final callsign = tak.settings?.callsign ?? '';
       return NavIdentity(uid: uid, callsign: callsign.isEmpty ? uid : callsign);
     },
-    strings: () => lookupAppLocalizations(
-      resolveAppLocale(PlatformDispatcher.instance.locales),
-    ),
+    strings: locale.strings,
     sharers: [tak.routeSharer, mesh.routeSharer],
     voice: SystemVoicePrompter(),
   );
@@ -100,11 +100,13 @@ Future<void> main() async {
       mesh: mesh.connectedOrTrying,
       nav: nav.phase == NavPhase.navigating,
     ),
+    strings: locale.strings,
   );
   runApp(
     NexTakApp(
       core: RustCoreBridge(),
       maps: maps,
+      locale: locale,
       tak: tak,
       mesh: mesh,
       nav: nav,
@@ -114,11 +116,12 @@ Future<void> main() async {
   );
 }
 
-class NexTakApp extends StatelessWidget {
+class NexTakApp extends StatefulWidget {
   const NexTakApp({
     super.key,
     required this.core,
     required this.maps,
+    this.locale,
     this.tak,
     this.mesh,
     this.nav,
@@ -128,6 +131,9 @@ class NexTakApp extends StatelessWidget {
 
   final CoreBridge core;
   final MapServices maps;
+
+  /// 介面語言設定；null 時用不存檔的預設（跟隨系統，測試用）。
+  final LocaleController? locale;
   final TakController? tak;
   final MeshController? mesh;
   final NavController? nav;
@@ -135,30 +141,43 @@ class NexTakApp extends StatelessWidget {
   final UpdateController? updates;
 
   @override
+  State<NexTakApp> createState() => _NexTakAppState();
+}
+
+class _NexTakAppState extends State<NexTakApp> {
+  late final LocaleController _locale = widget.locale ?? LocaleController();
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E7D32),
-          brightness: Brightness.dark,
+    return ListenableBuilder(
+      listenable: _locale,
+      builder: (context, _) => MaterialApp(
+        onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF2E7D32),
+            brightness: Brightness.dark,
+          ),
         ),
-      ),
-      // material_ui 的 GlobalMaterialLocalizations.delegates 涵蓋 Material、Cupertino、Widgets。
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: supportedAppLocales,
-      localeListResolutionCallback: (locales, _) => resolveAppLocale(locales),
-      home: HomePage(
-        core: core,
-        maps: maps,
-        tak: tak,
-        mesh: mesh,
-        nav: nav,
-        routingData: routingData,
-        updates: updates,
+        // material_ui 的 GlobalMaterialLocalizations.delegates 涵蓋 Material、Cupertino、Widgets。
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: supportedAppLocales,
+        // 固定語言時用 locale；跟隨系統時 locale 為 null，交給 resolveAppLocale。
+        locale: _locale.fixedLocale,
+        localeListResolutionCallback: (locales, _) => resolveAppLocale(locales),
+        home: HomePage(
+          core: widget.core,
+          maps: widget.maps,
+          locale: _locale,
+          tak: widget.tak,
+          mesh: widget.mesh,
+          nav: widget.nav,
+          routingData: widget.routingData,
+          updates: widget.updates,
+        ),
       ),
     );
   }

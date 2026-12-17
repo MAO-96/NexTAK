@@ -1853,6 +1853,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot open the Android installer.'**
   String get updErrInstallFailed;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get languageSystem;
+
+  /// No description provided for @languageSystemCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system (now: {language})'**
+  String languageSystemCurrent(String language);
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageTraditionalChinese.
+  ///
+  /// In en, this message translates to:
+  /// **'繁體中文'**
+  String get languageTraditionalChinese;
+
+  /// No description provided for @languageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing reports and messages to other TAK apps always use standard English abbreviations, whatever language you pick here.'**
+  String get languageNote;
+
+  /// No description provided for @errCotXml.
+  ///
+  /// In en, this message translates to:
+  /// **'The CoT message is not valid XML.'**
+  String get errCotXml;
+
+  /// No description provided for @errCotMissingEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'The CoT message has no <event> element.'**
+  String get errCotMissingEvent;
+
+  /// No description provided for @errCotMissingAttribute.
+  ///
+  /// In en, this message translates to:
+  /// **'The CoT message is missing a required field.'**
+  String get errCotMissingAttribute;
+
+  /// No description provided for @errCotMissingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'The CoT message has no position (<point>).'**
+  String get errCotMissingPoint;
+
+  /// No description provided for @errCotInvalidValue.
+  ///
+  /// In en, this message translates to:
+  /// **'The CoT message has an invalid value.'**
+  String get errCotInvalidValue;
+
+  /// No description provided for @errCotGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'CoT error: {code}'**
+  String errCotGeneric(String code);
 }
 
 class _AppLocalizationsDelegate

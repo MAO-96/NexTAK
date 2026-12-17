@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App 支援的介面語言（ADR-017）。Android 13 起可在系統「App 語言」設定為 NexTAK 單獨選語言；
+     App 內設定頁的「跟隨系統」會跟著這裡的選擇。新增語言時同步更新 lib/l10n、iOS Info.plist 與 docs/SETUP.md。 -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en"/>
+    <locale android:name="zh-Hant"/>
+</locale-config>

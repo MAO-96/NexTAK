@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
+import 'core/cot_errors.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/locale.dart';
 import 'map/basemap_sheet.dart';
 import 'map/map_config.dart';
 import 'map/map_services.dart';
@@ -16,6 +18,7 @@ import 'nav/nav_panel.dart';
 import 'nav/nav_text.dart';
 import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
+import 'settings/settings_page.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
@@ -28,6 +31,7 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.core,
     required this.maps,
+    required this.locale,
     this.tak,
     this.mesh,
     this.nav,
@@ -37,6 +41,7 @@ class HomePage extends StatefulWidget {
 
   final CoreBridge core;
   final MapServices maps;
+  final LocaleController locale;
 
   /// TAK Server 連線；null 時不顯示 TAK 功能（測試用）。
   final TakController? tak;
@@ -59,7 +64,9 @@ class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
   String? _lastXml;
-  String? _error;
+
+  /// CoT 測試失敗時的核心錯誤碼（顯示時才依目前語言轉成訊息）。
+  String? _errorCode;
   bool _mismatch = false;
 
   @override
@@ -266,11 +273,11 @@ class _HomePageState extends State<HomePage> {
       await _map?.showMarker(decoded.lat, decoded.lon);
       setState(() {
         _lastXml = xml;
-        _error = null;
+        _errorCode = null;
         _mismatch = decoded != position;
       });
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() => _errorCode = cotErrorCode(e) ?? 'COT_UNKNOWN');
     }
   }
 
@@ -368,25 +375,27 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-          if (widget.updates case final updates?)
-            ListenableBuilder(
-              listenable: updates,
-              builder: (context, _) => IconButton(
-                key: const Key('open-about'),
-                tooltip: t.aboutAndUpdates,
-                icon: Badge(
-                  isLabelVisible: updates.hasUpdate,
-                  smallSize: 8,
-                  child: const Icon(Icons.info_outline),
-                ),
-                onPressed: () => _open(
-                  AboutUpdatePage(
-                    controller: updates,
-                    coreVersion: widget.core.coreVersion(),
+          IconButton(
+            key: const Key('open-settings'),
+            tooltip: t.settings,
+            icon: widget.updates == null
+                ? const Icon(Icons.settings)
+                : ListenableBuilder(
+                    listenable: widget.updates!,
+                    builder: (context, _) => Badge(
+                      isLabelVisible: widget.updates!.hasUpdate,
+                      smallSize: 8,
+                      child: const Icon(Icons.settings),
+                    ),
                   ),
-                ),
+            onPressed: () => _open(
+              SettingsPage(
+                locale: widget.locale,
+                updates: widget.updates,
+                coreVersion: widget.core.coreVersion(),
               ),
             ),
+          ),
         ],
       ),
       body: Column(
@@ -421,10 +430,10 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          if (_lastXml != null || _error != null)
+          if (_lastXml != null || _errorCode != null)
             _CotPanel(
-              text: _error != null
-                  ? t.errorWithMessage(_error!)
+              text: _errorCode != null
+                  ? t.errorWithMessage(cotErrorMessage(t, _errorCode!))
                   : _mismatch
                   ? t.errorWithMessage(t.cotMismatch)
                   : '${t.cotRoundtripOk}\n$_lastXml',

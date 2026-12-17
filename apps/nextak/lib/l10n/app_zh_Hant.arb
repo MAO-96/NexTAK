@@ -292,5 +292,18 @@
   "updErrWrongPackage": "下載的檔案是別的 App，沒有安裝。",
   "updErrNotNewer": "下載的版本沒有比目前安裝的新。",
   "updErrSignatureMismatch": "目前這個 NexTAK 不是用正式發佈金鑰簽署的（例如測試版），Android 無法直接更新。請先解除安裝 NexTAK 一次，再從 {url} 安裝最新版。設定與匯入的檔案會清除。",
-  "updErrInstallFailed": "無法開啟 Android 安裝畫面。"
+  "updErrInstallFailed": "無法開啟 Android 安裝畫面。",
+  "settings": "設定",
+  "language": "語言",
+  "languageSystem": "跟隨系統",
+  "languageSystemCurrent": "跟隨系統（目前：{language}）",
+  "languageEnglish": "English",
+  "languageTraditionalChinese": "繁體中文",
+  "languageNote": "不論這裡選哪種語言，送給其他 TAK App 的回報與訊息一律使用標準英文縮寫。",
+  "errCotXml": "CoT 訊息不是有效的 XML。",
+  "errCotMissingEvent": "CoT 訊息缺少 <event> 元素。",
+  "errCotMissingAttribute": "CoT 訊息缺少必要欄位。",
+  "errCotMissingPoint": "CoT 訊息缺少位置（<point>）。",
+  "errCotInvalidValue": "CoT 訊息含有無效的值。",
+  "errCotGeneric": "CoT 錯誤：{code}"
 }

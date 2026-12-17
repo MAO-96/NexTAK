@@ -702,5 +702,32 @@
       }
     }
   },
-  "updErrInstallFailed": "Cannot open the Android installer."
+  "updErrInstallFailed": "Cannot open the Android installer.",
+  "settings": "Settings",
+  "language": "Language",
+  "languageSystem": "Follow system",
+  "languageSystemCurrent": "Follow system (now: {language})",
+  "@languageSystemCurrent": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageEnglish": "English",
+  "languageTraditionalChinese": "繁體中文",
+  "languageNote": "Outgoing reports and messages to other TAK apps always use standard English abbreviations, whatever language you pick here.",
+  "errCotXml": "The CoT message is not valid XML.",
+  "errCotMissingEvent": "The CoT message has no <event> element.",
+  "errCotMissingAttribute": "The CoT message is missing a required field.",
+  "errCotMissingPoint": "The CoT message has no position (<point>).",
+  "errCotInvalidValue": "The CoT message has an invalid value.",
+  "errCotGeneric": "CoT error: {code}",
+  "@errCotGeneric": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -85,10 +85,11 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | `apps/nextak/rust_builder/` | 把 `core/nextak-ffi` 編進 App 的 Flutter FFI 外掛（Cargokit） |
 | `apps/nextak/lib/src/rust/` | 自動產生的 Dart 綁定（勿手改） |
 | `tools/frb-generate.sh` | 重新產生綁定 |
-| `apps/nextak/lib/l10n/` | 介面字串 ARB（`app_en.arb` 範本、`app_zh_Hant.arb` 繁中、`app_zh.arb` gen-l10n 要求的基底檔）與產生的 `app_localizations*.dart`；`flutter pub get` 依 `l10n.yaml` 自動重新產生，改 ARB 後執行 `flutter gen-l10n` 並一起提交 |
+| `apps/nextak/lib/l10n/` | 介面字串 ARB（`app_en.arb` 範本、`app_zh_Hant.arb` 繁中、`app_zh.arb` gen-l10n 要求的基底檔）與產生的 `app_localizations*.dart`；`flutter pub get` 依 `l10n.yaml` 自動重新產生，改 ARB 後執行 `flutter gen-l10n` 並一起提交。`lib/l10n/locale.dart` 的 `LocaleController` 保存使用者選的語言（`<App 私有資料夾>/ui/settings.json`）；`test/l10n/arb_keys_test.dart` 在 `flutter test`（CI）檢查各 ARB 的鍵與參數一致 |
 | `apps/nextak/lib/map/` | 底圖清單（`basemap*.dart`）、匯入、離線下載（`offline/`） |
 | `apps/nextak/lib/tak/` | TAK Server 設定頁、連線控制（`tak_controller.dart`）、聊天頁、定位來源 |
 | `apps/nextak/lib/mesh/` | Meshtastic 電台頁、BLE 連線（`mesh_link.dart`）、連線控制（`mesh_controller.dart`） |
+| `apps/nextak/lib/settings/` | 設定頁：介面語言（跟隨系統／English／繁體中文，即時切換，ADR-017）、關於與更新 |
 | `apps/nextak/lib/chat/` | 聊天來源介面與 TAK＋Mesh 合併聊天（`chat_hub.dart`） |
 | `apps/nextak/lib/nav/` | 導航：路線來源選擇（`routing_service.dart`）、離線道路資料下載與管理（`routing_data.dart`）、導航流程與分享（`nav_controller.dart`）、導航面板、設定頁、語音 |
 | `core/nextak-route/tests/fixtures/grid.osm.pbf` | 合成 8×8 格狀道路 PBF（947 位元組，不是真實地區），Rust 與 Dart 綁定測試共用；改格式後以 `NEXTAK_WRITE_FIXTURES=1 cargo test -p nextak-route` 重新產生 |
@@ -131,6 +132,7 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 - minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
 - 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。語音導航：`<queries>` 宣告 `android.intent.action.TTS_SERVICE`（Android 11 起才能找到系統 TTS 引擎），不需權限；手機沒有中文語音資料時改用英文或不發聲，到系統設定 → 文字轉語音下載。
 - **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。導航中也會啟動此服務（通知文字改為「導航中」），螢幕關閉時語音提示照常。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
+- 介面語言（ADR-017）：`res/xml/locales_config.xml`（`en`、`zh-Hant`）由 `AndroidManifest.xml` 的 `android:localeConfig` 引用；Android 13 起可在系統設定 → 應用程式 → NexTAK → 語言 單獨選語言，App 內「跟隨系統」會跟著它。Android 12 以下只能用 App 內設定或整機語言。新增語言時同步更新 ARB、此檔與 iOS `CFBundleLocalizations`。
 - **省電設定（實機必做）**：部分廠牌（例如小米、華為、OPPO、vivo、三星）會在背景強制停止前景服務。測試前把 NexTAK 的電池設定改為「不限制」或「不最佳化」（設定 → 應用程式 → NexTAK → 電池），三星另需從「深度睡眠應用程式」移除。耗電：GPS 持續定位（每 10 秒回報 TAK Server、60 秒回報 Mesh）加上 wake lock，量測結果待實機補上。
 - 簽署：正式版由 CI 以發佈金鑰簽署（§4.6）；金鑰只存在 GitHub Secrets 與產品負責人的備份，不進倉庫。本機 `flutter build apk --release` 沒有設定 `NEXTAK_KEYSTORE_BASE64`、`NEXTAK_KEYSTORE_PASSWORD` 環境變數時改用 debug 金鑰，只能自己測試，**不可發佈**，也無法透過 App 內更新升級。
 - App 內更新（ADR-024）：`REQUEST_INSTALL_PACKAGES`（下載的新版 APK 交給系統安裝程式；第一次更新時系統會要求使用者允許「安裝不明應用程式」）；`FileProvider`（`.UpdateFileProvider`，authority `app.nextak.nextak.updates`，只開放 `cacheDir/updates/`，`res/xml/update_paths.xml`）。程式：`lib/update/`、`android/app/src/main/kotlin/app/nextak/nextak/UpdateInstaller.kt`（MethodChannel `app.nextak/updater`）。
@@ -148,6 +150,7 @@ flutter build ios --debug --no-codesign
 - 最低 iOS 版本：**15.5**（maplibre_gl 透過 Swift Package Manager 引入的 `maplibre-gl` 要求 15.5 以上；Flutter 模板預設 15.0）。
 - Rust target：`aarch64-apple-ios`、`aarch64-apple-ios-sim`（Cargokit 透過 CocoaPods 腳本自動編譯）。
 - 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）；`NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`（藍牙與 QR 掃描套件要求；iOS 建置不含 Meshtastic 協定，Mesh 頁顯示不支援，見 PLATFORM-GAPS IOS-08）。
+- 介面語言：`Info.plist` 的 `CFBundleLocalizations`（`en`、`zh-Hant`），iOS 設定 → NexTAK → 語言 可單獨選語言，App 內「跟隨系統」會跟著它（ADR-017）。
 - 待加入：Background Modes（`bluetooth-central`、`location`）、AccessorySetupKit、Multicast networking entitlement（見 PLATFORM-GAPS.md）。
 - 簽署：需要 Apple Developer 帳號（待決）。
 
@@ -193,7 +196,7 @@ versionCode 由版本號推算，所以新版本一定比舊版大，Android 不
 
 **App 端**：
 - 啟動時（設定可關閉）向 `https://api.github.com/repos/MAO-96/NexTAK/releases/latest` 查詢一次（未登入，每個 IP 每小時 60 次上限，足夠）；離線或失敗不提示。有新版時跳出提示，顯示更新內容。只看正式版，不看 draft、prerelease。
-- 主畫面右上「關於與更新」：版本、手動檢查、下載進度、自動檢查開關、開放原始碼授權頁。有新版時圖示出現紅點。
+- 主畫面右上「設定」（齒輪）→「關於與更新」：版本、手動檢查、下載進度、自動檢查開關、開放原始碼授權頁。有新版時齒輪與「關於與更新」出現紅點。
 - 下載到 App 快取的 `updates/`，大小與 GitHub 的 `sha256:` 摘要（沒有時讀 `.sha256` 附檔）必須相符；兩者都沒有就不安裝。
 - 交給系統前 Android 端再檢查：SHA-256、套件名稱 `app.nextak.nextak`、versionCode 比目前大、簽章憑證與目前安裝的 App 相同。全部通過才開啟系統安裝畫面。
 - 第一次更新時 Android 會開啟「安裝不明應用程式」設定，使用者允許 NexTAK 後回到 App 再按「安裝」。
@@ -508,3 +511,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-15 | Android 背景連線前景服務（ADR-022）：§4.2 新增前景服務、wake lock、通知權限與省電設定；§5.5、§5.1 限制更新 | 本 PR |
 | 2026-12-15 | 導航與分享行程（ADR-023）：新 crate `nextak-route`（osmpbf、serde_json）、Dart 相依 flutter_tts；Android `<queries>` TTS；§6.1 路線資料來源、條款與存放位置；導航中使用前景服務 | 本 PR |
 | 2026-12-16 | App 內更新與正式版發佈（ADR-024）：Release workflow（版本號改變時發佈發佈金鑰簽署的 APK 到 GitHub Releases）、release 簽署設定讀 `NEXTAK_KEYSTORE_*`、Android `REQUEST_INSTALL_PACKAGES` 與 FileProvider；§1、§4.2、§4.5、§4.6、§7.2 | 本 PR |
+| 2026-12-17 | 介面語言切換（ADR-017，ROADMAP 0.12）：設定頁語言選擇與存檔位置；Android `locales_config.xml`＋`android:localeConfig`、iOS `CFBundleLocalizations`；ARB 鍵一致檢查併入 `flutter test`；無新增相依 | 本 PR |

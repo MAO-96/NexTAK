@@ -1059,4 +1059,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updErrInstallFailed => 'Cannot open the Android installer.';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Follow system';
+
+  @override
+  String languageSystemCurrent(String language) {
+    return 'Follow system (now: $language)';
+  }
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageTraditionalChinese => '繁體中文';
+
+  @override
+  String get languageNote =>
+      'Outgoing reports and messages to other TAK apps always use standard English abbreviations, whatever language you pick here.';
+
+  @override
+  String get errCotXml => 'The CoT message is not valid XML.';
+
+  @override
+  String get errCotMissingEvent => 'The CoT message has no <event> element.';
+
+  @override
+  String get errCotMissingAttribute =>
+      'The CoT message is missing a required field.';
+
+  @override
+  String get errCotMissingPoint => 'The CoT message has no position (<point>).';
+
+  @override
+  String get errCotInvalidValue => 'The CoT message has an invalid value.';
+
+  @override
+  String errCotGeneric(String code) {
+    return 'CoT error: $code';
+  }
 }

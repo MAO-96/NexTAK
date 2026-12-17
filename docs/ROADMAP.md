@@ -49,7 +49,7 @@
 | 0.9 | 商標與授權檢索 | NexTAK 商標（開源後的主要保護，ADR-014 §7）、網域、相依套件授權、預設圖源授權結果記錄；Reticulum 獨立實作與 Reticulum License 的律師意見（COMMS.md §7.2） | — | Backlog |
 | 0.10 | 開源授權落地（ADR-014） | `LICENSE` 換成 GPLv3、`NOTICE.md`、AGENTS.md §4 改寫；Mao 確認 App Store 例外條文與 CLA；向 Meshtastic LLC 申請暫不進行（Mao 2026-12-14，字典改採首次使用時下載，見 ADR-013） | — | In Progress（授權檔與文件完成；App Store 例外、CLA 待辦） |
 | 0.11 | iOS 自有元件（ADR-014 §2A） | 含第三方 GPL 元件的 Mesh、TAK 功能，在 Android 實機驗證後逐項做成 NexTAK 自有元件供 iOS 使用，以 Android 輸出與公開測試資料做一致性與互通回歸測試；SETUP §7.1 同步更新 | AC-04、AC-05 | Backlog（隨各功能驗證後進行，可延續到 Phase 1、2） |
-| 0.12 | 介面語言：英文與繁體中文（ADR-017）〔2026-12-15 進度：ARB 與 gen-l10n 架構已建立，原型字串與地圖功能字串已移入，語言跟隨系統；設定頁切換、CotError 錯誤碼、CI 鍵一致檢查、Android／iOS 系統語言宣告尚未做〕 | 建立 `flutter_localizations`＋ARB 架構與語言設定（跟隨系統／English／繁體中文，即時切換）；原型寫死字串（`home_page.dart`、`nextak_map.dart`）移入 ARB；`CotError` 改為錯誤碼＋英文開發者訊息；CI 檢查 ARB 鍵一致；Android `locales_config`、iOS `CFBundleLocalizations`；SETUP 同步。之後每項功能新增字串都必須同時有中英兩版 | AC-22 | Backlog |
+| 0.12 | 介面語言：英文與繁體中文（ADR-017） | 建立 `flutter_localizations`＋ARB 架構與語言設定（跟隨系統／English／繁體中文，即時切換）；原型寫死字串（`home_page.dart`、`nextak_map.dart`）移入 ARB；`CotError` 改為錯誤碼＋英文開發者訊息；CI 檢查 ARB 鍵一致；Android `locales_config`、iOS `CFBundleLocalizations`；SETUP 同步。之後每項功能新增字串都必須同時有中英兩版 | AC-22 | Testing（2026-12-17 程式完成、主機測試通過：設定頁「跟隨系統／English／繁體中文」即時切換並存檔，導航語音與背景通知跟著切換；`CotError` 改為錯誤碼＋英文開發者訊息；ARB 鍵與參數一致檢查併入 `flutter test`；Android `locales_config`、iOS `CFBundleLocalizations`。待 Android 實機 AC-22；傷患回報、法規提示語等尚未實作的功能，字串隨功能加入） |
 
 移出 Phase 0：外掛相容研究、影音、AAR 影片匯出。
 

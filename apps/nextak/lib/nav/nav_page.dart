@@ -46,7 +46,7 @@ class NavPage extends StatelessWidget {
           TextButton(onPressed: () => Navigator.pop(c), child: Text(t.cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(c, ctl.text.trim()),
-            child: const Text('OK'),
+            child: Text(MaterialLocalizations.of(c).okButtonLabel),
           ),
         ],
       ),

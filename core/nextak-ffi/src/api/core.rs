@@ -2,7 +2,7 @@
 
 use nextak_model::PositionReport;
 use nextak_tak::mapping::{cot_to_position, position_to_cot};
-use nextak_tak::CotEvent;
+use nextak_tak::{CotError, CotEvent};
 
 /// 給 Dart 用的位置回報。欄位與 [`PositionReport`] 一一對應。
 #[derive(Debug, Clone, PartialEq)]
@@ -53,16 +53,22 @@ pub fn core_version() -> String {
     format!("nextak-core {}", env!("CARGO_PKG_VERSION"))
 }
 
+/// 錯誤訊息以 `錯誤碼: 英文說明` 傳給 Dart，UI 依錯誤碼顯示在地化文字（ADR-017）。
+fn cerr(e: CotError) -> anyhow::Error {
+    anyhow::anyhow!("{}: {}", e.code(), e)
+}
+
 /// 位置回報 → CoT XML。
 #[flutter_rust_bridge::frb(sync)]
 pub fn encode_position_cot(position: PositionDto) -> anyhow::Result<String> {
-    Ok(position_to_cot(&position.into())?.to_xml())
+    Ok(position_to_cot(&position.into()).map_err(cerr)?.to_xml())
 }
 
 /// CoT XML → 位置回報。
 #[flutter_rust_bridge::frb(sync)]
 pub fn decode_position_cot(xml: String) -> anyhow::Result<PositionDto> {
-    Ok(cot_to_position(&CotEvent::from_xml(&xml)?).into())
+    let event = CotEvent::from_xml(&xml).map_err(cerr)?;
+    Ok(cot_to_position(&event).into())
 }
 
 #[flutter_rust_bridge::frb(init)]
@@ -88,7 +94,8 @@ mod tests {
         };
         let xml = encode_position_cot(p.clone()).unwrap();
         assert_eq!(decode_position_cot(xml).unwrap(), p);
-        assert!(decode_position_cot("<bad".into()).is_err());
+        let err = decode_position_cot("<bad".into()).unwrap_err().to_string();
+        assert!(err.starts_with("COT_"), "{err}");
         assert!(core_version().starts_with("nextak-core "));
     }
 }
