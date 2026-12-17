@@ -2377,6 +2377,88 @@ class AppLocalizationsZh extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get shapes => '繪圖';
+
+  @override
+  String get shapeDrawHere => '從這裡畫圖';
+
+  @override
+  String get shapeLine => '線';
+
+  @override
+  String get shapePolygon => '多邊形';
+
+  @override
+  String get shapeRectangle => '矩形';
+
+  @override
+  String get shapeCircle => '圓形';
+
+  @override
+  String get shapeName => '名稱';
+
+  @override
+  String get shapeColor => '顏色';
+
+  @override
+  String get shapeFill => '半透明填色';
+
+  @override
+  String shapeRadius(int m) {
+    return '半徑 $m 公尺';
+  }
+
+  @override
+  String shapePoints(int n) {
+    return '$n 點';
+  }
+
+  @override
+  String get shapeMine => '我畫的';
+
+  @override
+  String get shapeTeammate => '隊友';
+
+  @override
+  String get shapeFromTeam => '隊友畫的';
+
+  @override
+  String get shapeShowReceived => '顯示隊友的圖形';
+
+  @override
+  String get shapesEmpty => '還沒有圖形。長按地圖，選「從這裡畫圖」。';
+
+  @override
+  String get shapeHideLocal => '從我的地圖移除';
+
+  @override
+  String shapeDraftPoints(String kind, int n) {
+    return '$kind：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String shapeDraftSize(String kind) {
+    return '$kind：把準星移到對角或邊緣後按完成。';
+  }
+
+  @override
+  String get shapeAddPoint => '加入頂點';
+
+  @override
+  String get shapeFinish => '完成';
+
+  @override
+  String get shapeNew => '新增圖形';
+
+  @override
+  String shapeDefaultName(String kind, int n) {
+    return '$kind $n';
+  }
+
+  @override
+  String get shapeInvalid => '點數不足，無法建立這種圖形';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4751,4 +4833,86 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     });
     return '$_temp0';
   }
+
+  @override
+  String get shapes => '繪圖';
+
+  @override
+  String get shapeDrawHere => '從這裡畫圖';
+
+  @override
+  String get shapeLine => '線';
+
+  @override
+  String get shapePolygon => '多邊形';
+
+  @override
+  String get shapeRectangle => '矩形';
+
+  @override
+  String get shapeCircle => '圓形';
+
+  @override
+  String get shapeName => '名稱';
+
+  @override
+  String get shapeColor => '顏色';
+
+  @override
+  String get shapeFill => '半透明填色';
+
+  @override
+  String shapeRadius(int m) {
+    return '半徑 $m 公尺';
+  }
+
+  @override
+  String shapePoints(int n) {
+    return '$n 點';
+  }
+
+  @override
+  String get shapeMine => '我畫的';
+
+  @override
+  String get shapeTeammate => '隊友';
+
+  @override
+  String get shapeFromTeam => '隊友畫的';
+
+  @override
+  String get shapeShowReceived => '顯示隊友的圖形';
+
+  @override
+  String get shapesEmpty => '還沒有圖形。長按地圖，選「從這裡畫圖」。';
+
+  @override
+  String get shapeHideLocal => '從我的地圖移除';
+
+  @override
+  String shapeDraftPoints(String kind, int n) {
+    return '$kind：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String shapeDraftSize(String kind) {
+    return '$kind：把準星移到對角或邊緣後按完成。';
+  }
+
+  @override
+  String get shapeAddPoint => '加入頂點';
+
+  @override
+  String get shapeFinish => '完成';
+
+  @override
+  String get shapeNew => '新增圖形';
+
+  @override
+  String shapeDefaultName(String kind, int n) {
+    return '$kind $n';
+  }
+
+  @override
+  String get shapeInvalid => '點數不足，無法建立這種圖形';
 }

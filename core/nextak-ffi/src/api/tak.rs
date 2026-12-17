@@ -14,6 +14,7 @@ use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
 use crate::api::emergency::EmergencyAlertDto;
 use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
+use crate::api::shape::MapShapeDto;
 use crate::frb_generated::StreamSink;
 
 static CLIENT: Mutex<Option<TakClient>> = Mutex::new(None);
@@ -120,6 +121,8 @@ pub enum TakEventKind {
     Exercise,
     /// `emergency`：緊急警報或取消。
     Emergency,
+    /// `shape`：隊友畫的圖形（新增或更新）。
+    Shape,
 }
 
 /// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
@@ -143,6 +146,7 @@ pub struct TakEventDto {
     pub route: Option<SharedRouteDto>,
     pub exercise: Option<ExerciseEventDto>,
     pub emergency: Option<EmergencyAlertDto>,
+    pub shape: Option<MapShapeDto>,
 }
 
 impl TakEventDto {
@@ -164,6 +168,7 @@ impl TakEventDto {
             route: None,
             exercise: None,
             emergency: None,
+            shape: None,
         }
     }
 }
@@ -219,6 +224,10 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Emergency(a) => Self {
                 emergency: Some(a.into()),
                 ..Self::of(K::Emergency)
+            },
+            ClientEvent::Shape(x) => Self {
+                shape: Some(x.into()),
+                ..Self::of(K::Shape)
             },
         }
     }
@@ -361,7 +370,19 @@ pub fn tak_send_marker(marker: MapMarkerDto) -> bool {
     }
 }
 
-/// 要求所有用戶端移除自己放的標記。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
+/// 分享（或更新）自己畫的圖形（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_shape(shape: MapShapeDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_shape(shape.into());
+            true
+        }
+        None => false,
+    }
+}
+
+/// 要求所有用戶端移除自己放的標記或圖形。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
 #[flutter_rust_bridge::frb(sync)]
 pub fn tak_delete_marker(uid: String, cot_type: String) -> bool {
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {

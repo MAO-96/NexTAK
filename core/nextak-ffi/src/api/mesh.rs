@@ -9,6 +9,7 @@ use crate::api::core::{MapMarkerDto, PositionDto};
 use crate::api::emergency::EmergencyAlertDto;
 use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
+use crate::api::shape::MapShapeDto;
 use crate::api::tak::ChatDto;
 use crate::mesh_impl as imp;
 
@@ -102,6 +103,8 @@ pub enum MeshEventKind {
     Exercise,
     /// `emergency`：緊急警報或取消。
     Emergency,
+    /// `shape`：隊友畫的圖形。
+    Shape,
 }
 
 /// 事件。依 `kind` 只填對應欄位。
@@ -124,6 +127,7 @@ pub struct MeshEventDto {
     pub uid: Option<String>,
     pub exercise: Option<ExerciseEventDto>,
     pub emergency: Option<EmergencyAlertDto>,
+    pub shape: Option<MapShapeDto>,
 }
 
 /// 這個平台的建置是否包含 Meshtastic 功能。
@@ -213,7 +217,12 @@ pub fn mesh_marker_packets(marker: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>>
     imp::marker_packets(marker)
 }
 
-/// 移除自己放的標記 → 要寫入電台的封包（只有 TAK V2）。
+/// 自己畫的圖形 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_shape_packets(shape: MapShapeDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::shape_packets(shape)
+}
+
+/// 移除自己放的標記或圖形 → 要寫入電台的封包（只有 TAK V2）。
 pub fn mesh_delete_marker_packets(uid: String, cot_type: String) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::delete_packets(uid, cot_type)
 }

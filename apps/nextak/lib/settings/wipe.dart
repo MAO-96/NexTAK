@@ -20,6 +20,7 @@ abstract final class AppDataDirs {
   static const tracks = 'tracks';
   static const geofences = 'geofences';
   static const casualty = 'casualty';
+  static const shapes = 'shapes';
 
   /// 底圖、匯入圖資與離線地圖（MapServices）。
   static const maps = 'maps';
@@ -32,6 +33,7 @@ abstract final class AppDataDirs {
     tracks,
     geofences,
     casualty,
+    shapes,
     ui,
     tak,
     mesh,

@@ -11,6 +11,7 @@ import 'exercise.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'route.dart';
+import 'shape.dart';
 import 'tak.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
@@ -80,7 +81,11 @@ Future<List<Uint8List>> meshExercisePackets({
 Future<List<Uint8List>> meshMarkerPackets({required MapMarkerDto marker}) =>
     RustLib.instance.api.crateApiMeshMeshMarkerPackets(marker: marker);
 
-/// 移除自己放的標記 → 要寫入電台的封包（只有 TAK V2）。
+/// 自己畫的圖形 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+Future<List<Uint8List>> meshShapePackets({required MapShapeDto shape}) =>
+    RustLib.instance.api.crateApiMeshMeshShapePackets(shape: shape);
+
+/// 移除自己放的標記或圖形 → 要寫入電台的封包（只有 TAK V2）。
 Future<List<Uint8List>> meshDeleteMarkerPackets({
   required String uid,
   required String cotType,
@@ -201,6 +206,7 @@ class MeshEventDto {
   final String? uid;
   final ExerciseEventDto? exercise;
   final EmergencyAlertDto? emergency;
+  final MapShapeDto? shape;
 
   const MeshEventDto({
     required this.kind,
@@ -217,6 +223,7 @@ class MeshEventDto {
     this.uid,
     this.exercise,
     this.emergency,
+    this.shape,
   });
 
   @override
@@ -234,7 +241,8 @@ class MeshEventDto {
       route.hashCode ^
       uid.hashCode ^
       exercise.hashCode ^
-      emergency.hashCode;
+      emergency.hashCode ^
+      shape.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -254,7 +262,8 @@ class MeshEventDto {
           route == other.route &&
           uid == other.uid &&
           exercise == other.exercise &&
-          emergency == other.emergency;
+          emergency == other.emergency &&
+          shape == other.shape;
 }
 
 /// 事件種類。
@@ -291,6 +300,9 @@ enum MeshEventKind {
 
   /// `emergency`：緊急警報或取消。
   emergency,
+
+  /// `shape`：隊友畫的圖形。
+  shape,
 }
 
 /// Mesh 節點。

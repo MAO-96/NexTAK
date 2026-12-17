@@ -7,4 +7,5 @@ pub mod exercise;
 pub mod map;
 pub mod mesh;
 pub mod route;
+pub mod shape;
 pub mod tak;

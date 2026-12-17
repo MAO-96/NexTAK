@@ -12,6 +12,7 @@ import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
 import 'package:nextak/src/rust/api/emergency.dart' show EmergencyAlertDto;
 import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
+import 'package:nextak/src/rust/api/shape.dart' show MapShapeDto;
 import 'package:nextak/tak/location_source.dart';
 
 import '../tak/fake_tak.dart' show FakeLocation;
@@ -216,6 +217,16 @@ class FakeMeshBridge implements MeshBridge {
     sharedMarkers.add(marker);
     return [
       Uint8List.fromList([0xB0]),
+    ];
+  }
+
+  final sharedShapes = <MapShapeDto>[];
+
+  @override
+  Future<List<Uint8List>> shapePackets(MapShapeDto shape) async {
+    sharedShapes.add(shape);
+    return [
+      Uint8List.fromList([0xB2]),
     ];
   }
 

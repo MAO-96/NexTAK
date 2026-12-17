@@ -17,6 +17,7 @@ import 'map/map_services.dart';
 import 'map/share_inbox.dart';
 import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
+import 'shapes/shape_controller.dart';
 import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
 import 'mesh/mesh_controller.dart';
@@ -127,6 +128,17 @@ Future<void> main() async {
     mesh: mesh,
   );
   await casualties.init();
+  // 繪圖（ROADMAP 1.14）：自己的圖形存檔並分享，隊友的圖形只在記憶體。
+  final shapes = ShapeController(
+    rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
+    identity: () async {
+      final uid = await tak.settingsStore.uid();
+      final callsign = tak.settings?.callsign ?? '';
+      return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
+    },
+    links: [tak.shapeLink, mesh.shapeLink],
+  );
+  await shapes.init();
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
@@ -205,6 +217,7 @@ Future<void> main() async {
       tracks: tracks,
       geofences: geofences,
       casualties: casualties,
+      shapes: shapes,
       workDir: await getTemporaryDirectory(),
       photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
@@ -249,6 +262,7 @@ class NexTakApp extends StatefulWidget {
     this.workDir,
     this.photos,
     this.casualties,
+    this.shapes,
   });
 
   final CoreBridge core;
@@ -292,6 +306,7 @@ class NexTakApp extends StatefulWidget {
 
   /// 傷患回報；null 時不顯示（測試用）。
   final CasualtyController? casualties;
+  final ShapeController? shapes;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -340,6 +355,7 @@ class _NexTakAppState extends State<NexTakApp> {
           workDir: widget.workDir,
           photos: widget.photos,
           casualties: widget.casualties,
+          shapes: widget.shapes,
         ),
       ),
     );

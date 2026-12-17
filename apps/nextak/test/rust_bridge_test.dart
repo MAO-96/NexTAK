@@ -12,6 +12,7 @@ import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/markers/data_package_page.dart';
 import 'package:nextak/mesh/mesh_bridge.dart';
 import 'package:nextak/nav/route_bridge.dart';
+import 'package:nextak/shapes/shape_controller.dart';
 import 'package:nextak/src/rust/api/core.dart';
 import 'package:nextak/src/rust/frb_generated.dart';
 import 'package:nextak/tak/tak_bridge.dart';
@@ -207,6 +208,37 @@ void main() {
     }
     expect(received.toString(), contains('type="a-h-G"'));
     expect(received.toString(), contains('<remarks>bridge</remarks>'));
+
+    // 自己畫的圖形（ROADMAP 1.14）經 TAK Server 送出。
+    final circle = MapShapeDto(
+      uid: 'NEXTAK-SHP-TEST',
+      name: 'OBJ',
+      kind: ShapeKindDto.circle,
+      points: const [GeoPointDto(lat: 24, lon: 120)],
+      radiusM: 120,
+      strokeArgb: 0xFFF44336,
+      strokeWeight: 3,
+      fillArgb: shapeFillOf(0xFFF44336),
+      remarks: '',
+      creatorUid: 'NEXTAK-BRIDGE-TEST',
+      creatorCallsign: 'ALPHA',
+      timestampMs: now,
+      staleMs: now + 60000,
+    );
+    const geo = RustShapeGeometry();
+    expect(geo.isValid(circle), isTrue);
+    expect(geo.outline(circle, segments: 24), hasLength(25));
+    expect(geo.rectangle((1, 2), (0, 3)), hasLength(4));
+    expect(tak.sendShape(circle), isTrue);
+    for (
+      var i = 0;
+      i < 50 && !received.toString().contains('NEXTAK-SHP-TEST');
+      i++
+    ) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    expect(received.toString(), contains('type="u-d-c-c"'));
+    expect(received.toString(), contains('<ellipse major="120.0"'));
 
     await tak.disconnect();
     await sub.cancel();

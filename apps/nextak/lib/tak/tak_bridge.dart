@@ -4,6 +4,7 @@ import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/emergency.dart' show EmergencyAlertDto;
 import '../src/rust/api/exercise.dart' show ExerciseEventDto;
+import '../src/rust/api/shape.dart' show MapShapeDto;
 import '../src/rust/api/tak.dart' as rust;
 
 export '../src/rust/api/core.dart' show PositionDto;
@@ -37,8 +38,11 @@ abstract class TakBridge {
   /// 分享（或更新）自己放的標記。
   bool sendMarker(MapMarkerDto marker);
 
-  /// 要求所有用戶端移除自己放的標記。
+  /// 要求所有用戶端移除自己放的標記或圖形。
   bool deleteMarker(String uid, String cotType);
+
+  /// 分享（或更新）自己畫的圖形（ROADMAP 1.14）。
+  bool sendShape(MapShapeDto shape);
 
   /// 送出演練事件（ADR-025）。
   bool sendExercise(ExerciseEventDto event);
@@ -98,6 +102,9 @@ class RustTakBridge implements TakBridge {
   @override
   bool deleteMarker(String uid, String cotType) =>
       rust.takDeleteMarker(uid: uid, cotType: cotType);
+
+  @override
+  bool sendShape(MapShapeDto shape) => rust.takSendShape(shape: shape);
 }
 
 /// 從例外訊息取出穩定錯誤碼（`TAK_*`、`TLS_*`、`NET_*`）。

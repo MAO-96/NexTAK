@@ -21,6 +21,7 @@ mod real {
     use crate::api::exercise::ExerciseEventDto;
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
+    use crate::api::shape::MapShapeDto;
     use crate::api::tak::ChatDto;
 
     pub const SUPPORTED: bool = true;
@@ -105,6 +106,7 @@ mod real {
             uid: None,
             exercise: None,
             emergency: None,
+            shape: None,
         }
     }
 
@@ -156,6 +158,10 @@ mod real {
             MeshEvent::Tak(TakItem::Emergency(a)) => MeshEventDto {
                 emergency: Some(a.into()),
                 ..event(K::Emergency)
+            },
+            MeshEvent::Tak(TakItem::Shape(x)) => MeshEventDto {
+                shape: Some(x.into()),
+                ..event(K::Shape)
             },
             MeshEvent::Text {
                 from,
@@ -262,6 +268,10 @@ mod real {
         with(|s| s.marker_packets(&m.into()))
     }
 
+    pub fn shape_packets(x: MapShapeDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.shape_packets(&x.into()))
+    }
+
     pub fn exercise_packets(e: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {
         with(|s| s.exercise_packets(&e.into()))
     }
@@ -337,6 +347,7 @@ mod stub {
     use crate::api::exercise::ExerciseEventDto;
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
+    use crate::api::shape::MapShapeDto;
     use crate::api::tak::ChatDto;
 
     pub const SUPPORTED: bool = false;
@@ -382,6 +393,9 @@ mod stub {
         unsupported()
     }
     pub fn marker_packets(_: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn shape_packets(_: MapShapeDto) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn exercise_packets(_: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {

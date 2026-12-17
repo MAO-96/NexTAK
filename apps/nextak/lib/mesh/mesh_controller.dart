@@ -12,6 +12,7 @@ import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
+import '../shapes/shape_controller.dart' show MapShapeDto, ShapeLink;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/core.dart' show PositionDto;
 import '../tak/location_source.dart';
@@ -148,6 +149,9 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   late final MarkerSharer markerSharer = _MeshMarkerSharer(this);
   late final ExerciseLink exerciseLink = _MeshExerciseLink(this);
   late final EmergencyLink emergencyLink = _MeshEmergencyLink(this);
+  late final ShapeLink shapeLink = _MeshShapeLink(this);
+  final _shapes = StreamController<MapShapeDto>.broadcast();
+  final _removals = StreamController<String>.broadcast();
   final _emergencies = StreamController<EmergencyAlertDto>.broadcast();
   final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
@@ -413,10 +417,13 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
       case MeshEventKind.removed:
         _units.remove(e.uid);
         _routes.remove(e.uid);
+        _removals.add(e.uid!);
       case MeshEventKind.exercise:
         _exerciseEvents.add(e.exercise!);
       case MeshEventKind.emergency:
         _emergencies.add(e.emergency!);
+      case MeshEventKind.shape:
+        _shapes.add(e.shape!);
     }
   }
 
@@ -540,6 +547,11 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(bridge.exercisePackets(e).then(_write, onError: _fail));
   }
 
+  void _shareShape(MapShapeDto s) {
+    if (!active) return;
+    unawaited(bridge.shapePackets(s).then(_write, onError: _fail));
+  }
+
   void _removeMarker(String uid, String cotType) {
     if (!active) return;
     // 刪除封包送兩次，降低 LoRa 掉包造成標記殘留的機會。
@@ -627,6 +639,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(disconnect(remember: false));
     unawaited(_exerciseEvents.close());
     unawaited(_emergencies.close());
+    unawaited(_shapes.close());
+    unawaited(_removals.close());
     super.dispose();
   }
 }
@@ -704,4 +718,28 @@ class _MeshEmergencyLink implements EmergencyLink {
 
   @override
   Future<bool> send(EmergencyAlertDto alert) => _c._sendEmergency(alert);
+}
+
+class _MeshShapeLink implements ShapeLink {
+  _MeshShapeLink(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<MapShapeDto> get shapes => _c._shapes.stream;
+
+  @override
+  Stream<String> get removed => _c._removals.stream;
+
+  @override
+  void share(MapShapeDto shape) => _c._shareShape(shape);
+
+  @override
+  void remove(String uid, String cotType) => _c._removeMarker(uid, cotType);
 }

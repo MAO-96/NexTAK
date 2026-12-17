@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use chrono::Utc;
 use nextak_model::emergency::EmergencyAlert;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
+use nextak_model::shape::MapShape;
 use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute, TeamGroup, UnitKind};
 use nextak_net::{ByteStream, Endpoint};
 
@@ -22,6 +23,7 @@ use crate::framer::EventFramer;
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
 use crate::marker::marker_to_cot;
 use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
+use crate::shape::{cot_to_shape, is_shape_type, shape_to_cot};
 
 /// 斷線期間最多排隊的聊天數。
 pub const MAX_QUEUED_CHATS: usize = 100;
@@ -77,6 +79,8 @@ pub enum ClientEvent {
     Exercise(ExerciseEvent),
     /// 緊急警報或取消（ADR-027）。
     Emergency(EmergencyAlert),
+    /// 隊友畫的圖形（新增或更新，ROADMAP 1.14）。
+    Shape(MapShape),
 }
 
 enum Command {
@@ -84,6 +88,7 @@ enum Command {
     Chat(ChatMessage, Option<(f64, f64)>),
     Route(SharedRoute),
     Marker(MapMarker),
+    Shape(MapShape),
     /// 刪除（target uid, target CoT type）。
     Delete(String, String),
     Exercise(ExerciseEvent),
@@ -134,7 +139,12 @@ impl TakClient {
         let _ = self.tx.send(Command::Marker(m));
     }
 
-    /// 要求所有用戶端移除自己放的標記。
+    /// 分享（或更新）自己畫的圖形。斷線期間只保留每個圖形的最新一版。
+    pub fn send_shape(&self, s: MapShape) {
+        let _ = self.tx.send(Command::Shape(s));
+    }
+
+    /// 要求所有用戶端移除自己放的標記或圖形（`cot_type` 為該物件的類型）。
     pub fn delete_marker(&self, uid: String, cot_type: String) {
         let _ = self.tx.send(Command::Delete(uid, cot_type));
     }
@@ -184,6 +194,7 @@ struct Session<F> {
     /// 待送出的路線（每個 uid 只留最新一版）。
     pending_routes: Vec<SharedRoute>,
     pending_markers: Vec<MapMarker>,
+    pending_shapes: Vec<MapShape>,
     pending_deletes: Vec<(String, String)>,
     pending_exercise: Vec<ExerciseEvent>,
     pending_emergency: Vec<EmergencyAlert>,
@@ -206,6 +217,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             pending_chats: Vec::new(),
             pending_routes: Vec::new(),
             pending_markers: Vec::new(),
+            pending_shapes: Vec::new(),
             pending_deletes: Vec::new(),
             pending_exercise: Vec::new(),
             pending_emergency: Vec::new(),
@@ -298,9 +310,15 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 self.pending_deletes.retain(|(u, _)| *u != m.uid);
                 self.pending_markers.push(m);
             }
+            Command::Shape(x) => {
+                self.pending_shapes.retain(|y| y.uid != x.uid);
+                self.pending_deletes.retain(|(u, _)| *u != x.uid);
+                self.pending_shapes.push(x);
+            }
             Command::Delete(uid, ty) => {
                 self.pending_routes.retain(|x| x.uid != uid);
                 self.pending_markers.retain(|x| x.uid != uid);
+                self.pending_shapes.retain(|x| x.uid != uid);
                 if !self.pending_deletes.iter().any(|(u, _)| *u == uid) {
                     self.pending_deletes.push((uid, ty));
                 }
@@ -369,6 +387,11 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             }
             for m in self.pending_markers.drain(..) {
                 if let Ok(e) = marker_to_cot(&m) {
+                    out.push(e.to_xml());
+                }
+            }
+            for x in self.pending_shapes.drain(..) {
+                if let Ok(e) = shape_to_cot(&x) {
                     out.push(e.to_xml());
                 }
             }
@@ -463,6 +486,12 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
         return cot_exercise(e)
             .filter(|x| x.actor_uid != own_uid)
             .map(|x| vec![ClientEvent::Exercise(x)])
+            .unwrap_or_default();
+    }
+    if is_shape_type(t) {
+        return cot_to_shape(e)
+            .filter(|x| x.creator_uid != own_uid)
+            .map(|x| vec![ClientEvent::Shape(x)])
             .unwrap_or_default();
     }
     if t == ROUTE_TYPE {
@@ -621,6 +650,32 @@ mod tests {
             timestamp_ms: now,
             stale_ms: now + 600_000,
         }
+    }
+
+    #[test]
+    fn interprets_shapes_and_ignores_own() {
+        use nextak_model::shape::{ShapeKind, DEFAULT_STROKE_ARGB};
+        let s = MapShape {
+            uid: "S-1".into(),
+            name: "OBJ".into(),
+            kind: ShapeKind::Circle,
+            points: vec![(24.0, 120.0)],
+            radius_m: 100.0,
+            stroke_argb: DEFAULT_STROKE_ARGB,
+            stroke_weight: 3.0,
+            fill_argb: None,
+            remarks: String::new(),
+            creator_uid: "ANDROID-2".into(),
+            creator_callsign: "ALPHA".into(),
+            timestamp_ms: 1_767_225_600_000,
+            stale_ms: 1_767_225_700_000,
+        };
+        let e = shape_to_cot(&s).unwrap();
+        match interpret(&e, "NEXTAK-ME").as_slice() {
+            [ClientEvent::Shape(x)] => assert_eq!(x.name, "OBJ"),
+            other => panic!("{other:?}"),
+        }
+        assert!(interpret(&e, "ANDROID-2").is_empty());
     }
 
     #[test]

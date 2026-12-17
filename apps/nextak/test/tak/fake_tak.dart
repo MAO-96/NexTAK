@@ -6,6 +6,7 @@ import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
 import 'package:nextak/src/rust/api/emergency.dart' show EmergencyAlertDto;
 import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
+import 'package:nextak/src/rust/api/shape.dart' show MapShapeDto;
 import 'package:nextak/tak/tak_bridge.dart';
 
 /// 不載入原生函式庫的假 TAK 閘道：記錄送出的資料，事件由測試注入。
@@ -84,6 +85,14 @@ class FakeTakBridge implements TakBridge {
   @override
   bool sendMarker(MapMarkerDto marker) {
     markers.add(marker);
+    return events != null;
+  }
+
+  final shapes = <MapShapeDto>[];
+
+  @override
+  bool sendShape(MapShapeDto shape) {
+    shapes.add(shape);
     return events != null;
   }
 

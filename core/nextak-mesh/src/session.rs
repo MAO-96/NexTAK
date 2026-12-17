@@ -535,6 +535,27 @@ impl MeshSession {
         )])
     }
 
+    /// 自己畫的圖形 → 要寫入電台的封包（只有 V2；V1 回傳空清單）。
+    pub fn shape_packets(
+        &mut self,
+        x: &nextak_model::shape::MapShape,
+    ) -> Result<Vec<Vec<u8>>, MeshError> {
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        if self.tak_version() != 2 {
+            return Ok(Vec::new());
+        }
+        let ch = self.tak_channel;
+        let wire = tak::shape_to_v2(x)?;
+        Ok(vec![self.data_packet(
+            PortNum::AtakPluginV2,
+            wire,
+            BROADCAST,
+            ch,
+        )])
+    }
+
     /// 緊急警報或取消 → 要寫入電台的封包（只有 V2；V1 回傳空清單）。
     pub fn emergency_packets(
         &mut self,

@@ -9,6 +9,7 @@ import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
+import '../shapes/shape_controller.dart' show MapShapeDto, ShapeLink;
 import '../ui/unit_age.dart' show localStaleMs, defaultAgingAfter;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 
@@ -124,6 +125,9 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   late final MarkerSharer markerSharer = _TakMarkerSharer(this);
   late final ExerciseLink exerciseLink = _TakExerciseLink(this);
   late final EmergencyLink emergencyLink = _TakEmergencyLink(this);
+  late final ShapeLink shapeLink = _TakShapeLink(this);
+  final _shapes = StreamController<MapShapeDto>.broadcast();
+  final _removals = StreamController<String>.broadcast();
   final _emergencies = StreamController<EmergencyAlertDto>.broadcast();
   final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
@@ -346,6 +350,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
       case TakEventKind.unitRemoved:
         _units.remove(e.uid);
         _routes.remove(e.uid);
+        _removals.add(e.uid!);
       case TakEventKind.chat:
         addMessage(e.message!, incoming: true);
       case TakEventKind.route:
@@ -355,6 +360,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         _exerciseEvents.add(e.exercise!);
       case TakEventKind.emergency:
         _emergencies.add(e.emergency!);
+      case TakEventKind.shape:
+        _shapes.add(e.shape!);
     }
     notifyListeners();
   }
@@ -398,6 +405,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(disconnect());
     unawaited(_exerciseEvents.close());
     unawaited(_emergencies.close());
+    unawaited(_shapes.close());
+    unawaited(_removals.close());
     super.dispose();
   }
 }
@@ -477,4 +486,30 @@ class _TakEmergencyLink implements EmergencyLink {
   @override
   Future<bool> send(EmergencyAlertDto alert) async =>
       _c.bridge.sendEmergency(alert);
+}
+
+class _TakShapeLink implements ShapeLink {
+  _TakShapeLink(this._c);
+
+  final TakController _c;
+
+  /// 只在真正連上時算可送：自動重連期間為 false，重新連上時就會補送全部圖形與刪除。
+  @override
+  bool get active => _c.status == TakStatus.connected;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<MapShapeDto> get shapes => _c._shapes.stream;
+
+  @override
+  Stream<String> get removed => _c._removals.stream;
+
+  @override
+  void share(MapShapeDto shape) => _c.bridge.sendShape(shape);
+
+  @override
+  void remove(String uid, String cotType) =>
+      _c.bridge.deleteMarker(uid, cotType);
 }

@@ -197,7 +197,7 @@ pub fn cot_to_route(e: &CotEvent) -> Option<SharedRoute> {
     })
 }
 
-fn parse_point(s: &str) -> Option<(f64, f64)> {
+pub(crate) fn parse_point(s: &str) -> Option<(f64, f64)> {
     let mut it = s.split(',');
     let lat: f64 = it.next()?.trim().parse().ok()?;
     let lon: f64 = it.next()?.trim().parse().ok()?;

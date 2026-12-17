@@ -18,6 +18,7 @@ pub mod mapping;
 pub mod marker;
 pub mod package;
 pub mod route;
+pub mod shape;
 
 pub use cot::{CotEvent, CotPoint};
 pub use error::CotError;

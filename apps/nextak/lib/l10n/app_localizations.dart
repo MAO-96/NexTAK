@@ -4115,6 +4115,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{code, select, N{Nuclear} B{Biological} C{Chemical} other{{code}}}'**
   String nineLineCbrn(String code);
+
+  /// No description provided for @shapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings'**
+  String get shapes;
+
+  /// No description provided for @shapeDrawHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw from here'**
+  String get shapeDrawHere;
+
+  /// No description provided for @shapeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get shapeLine;
+
+  /// No description provided for @shapePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon'**
+  String get shapePolygon;
+
+  /// No description provided for @shapeRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get shapeRectangle;
+
+  /// No description provided for @shapeCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get shapeCircle;
+
+  /// No description provided for @shapeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get shapeName;
+
+  /// No description provided for @shapeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get shapeColor;
+
+  /// No description provided for @shapeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill (semi-transparent)'**
+  String get shapeFill;
+
+  /// No description provided for @shapeRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'radius {m} m'**
+  String shapeRadius(int m);
+
+  /// No description provided for @shapePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} points'**
+  String shapePoints(int n);
+
+  /// No description provided for @shapeMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get shapeMine;
+
+  /// No description provided for @shapeTeammate.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammate'**
+  String get shapeTeammate;
+
+  /// No description provided for @shapeFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'From teammates'**
+  String get shapeFromTeam;
+
+  /// No description provided for @shapeShowReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show teammates\' drawings'**
+  String get shapeShowReceived;
+
+  /// No description provided for @shapesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No drawings yet. Long-press the map and choose \"Draw from here\".'**
+  String get shapesEmpty;
+
+  /// No description provided for @shapeHideLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my map'**
+  String get shapeHideLocal;
+
+  /// No description provided for @shapeDraftPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {n} points. Move the crosshair and add points.'**
+  String shapeDraftPoints(String kind, int n);
+
+  /// No description provided for @shapeDraftSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: move the crosshair to the other corner or the edge.'**
+  String shapeDraftSize(String kind);
+
+  /// No description provided for @shapeAddPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add point'**
+  String get shapeAddPoint;
+
+  /// No description provided for @shapeFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shapeFinish;
+
+  /// No description provided for @shapeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New drawing'**
+  String get shapeNew;
+
+  /// No description provided for @shapeDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} {n}'**
+  String shapeDefaultName(String kind, int n);
+
+  /// No description provided for @shapeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points for this shape'**
+  String get shapeInvalid;
 }
 
 class _AppLocalizationsDelegate

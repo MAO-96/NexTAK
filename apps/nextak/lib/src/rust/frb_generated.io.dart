@@ -12,6 +12,7 @@ import 'api/exercise.dart';
 import 'api/map.dart';
 import 'api/mesh.dart';
 import 'api/route.dart';
+import 'api/shape.dart';
 import 'api/tak.dart';
 
 import 'dart:async';
@@ -95,6 +96,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MapMarkerDto dco_decode_box_autoadd_map_marker_dto(dynamic raw);
+
+  @protected
+  MapShapeDto dco_decode_box_autoadd_map_shape_dto(dynamic raw);
 
   @protected
   MeshNodeDto dco_decode_box_autoadd_mesh_node_dto(dynamic raw);
@@ -280,6 +284,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MapMarkerDto dco_decode_map_marker_dto(dynamic raw);
 
   @protected
+  MapShapeDto dco_decode_map_shape_dto(dynamic raw);
+
+  @protected
   MarkerAffiliationDto dco_decode_marker_affiliation_dto(dynamic raw);
 
   @protected
@@ -362,6 +369,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
+  MapShapeDto? dco_decode_opt_box_autoadd_map_shape_dto(dynamic raw);
+
+  @protected
   MeshNodeDto? dco_decode_opt_box_autoadd_mesh_node_dto(dynamic raw);
 
   @protected
@@ -434,6 +444,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RouteRegionDto dco_decode_route_region_dto(dynamic raw);
+
+  @protected
+  ShapeKindDto dco_decode_shape_kind_dto(dynamic raw);
 
   @protected
   SharedRouteDto dco_decode_shared_route_dto(dynamic raw);
@@ -579,6 +592,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MapMarkerDto sse_decode_box_autoadd_map_marker_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MapShapeDto sse_decode_box_autoadd_map_shape_dto(
     SseDeserializer deserializer,
   );
 
@@ -812,6 +830,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MapMarkerDto sse_decode_map_marker_dto(SseDeserializer deserializer);
 
   @protected
+  MapShapeDto sse_decode_map_shape_dto(SseDeserializer deserializer);
+
+  @protected
   MarkerAffiliationDto sse_decode_marker_affiliation_dto(
     SseDeserializer deserializer,
   );
@@ -908,6 +929,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  MapShapeDto? sse_decode_opt_box_autoadd_map_shape_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MeshNodeDto? sse_decode_opt_box_autoadd_mesh_node_dto(
     SseDeserializer deserializer,
   );
@@ -1002,6 +1028,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RouteRegionDto sse_decode_route_region_dto(SseDeserializer deserializer);
+
+  @protected
+  ShapeKindDto sse_decode_shape_kind_dto(SseDeserializer deserializer);
 
   @protected
   SharedRouteDto sse_decode_shared_route_dto(SseDeserializer deserializer);
@@ -1167,6 +1196,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_map_marker_dto(
     MapMarkerDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_map_shape_dto(
+    MapShapeDto self,
     SseSerializer serializer,
   );
 
@@ -1483,6 +1518,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_map_marker_dto(MapMarkerDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_map_shape_dto(MapShapeDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_marker_affiliation_dto(
     MarkerAffiliationDto self,
     SseSerializer serializer,
@@ -1599,6 +1637,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_map_shape_dto(
+    MapShapeDto? self,
     SseSerializer serializer,
   );
 
@@ -1724,6 +1768,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     RouteRegionDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_shape_kind_dto(ShapeKindDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_shared_route_dto(

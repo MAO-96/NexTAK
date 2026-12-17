@@ -42,6 +42,8 @@ import 'map/coords.dart';
 import 'map/measure.dart';
 import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
+import 'shapes/shape_controller.dart';
+import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
 import 'tak/location_source.dart';
@@ -80,6 +82,7 @@ class HomePage extends StatefulWidget {
     this.workDir,
     this.photos,
     this.casualties,
+    this.shapes,
   });
 
   final CoreBridge core;
@@ -138,6 +141,9 @@ class HomePage extends StatefulWidget {
   /// 傷患回報；null 時不顯示（測試用）。
   final CasualtyController? casualties;
 
+  /// 繪圖（ROADMAP 1.14）；null 時不顯示（測試用）。
+  final ShapeController? shapes;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -179,6 +185,7 @@ class _HomePageState extends State<HomePage> {
     widget.tracks?.addListener(_onTracks);
     _measure.addListener(_onMeasure);
     widget.geofences?.addListener(_syncRoutes);
+    widget.shapes?.addListener(_syncRoutes);
     _lifecycle = AppLifecycleListener(
       onHide: () => unawaited(widget.tracks?.flush()),
       onDetach: () => unawaited(widget.tracks?.flush()),
@@ -271,7 +278,9 @@ class _HomePageState extends State<HomePage> {
     final c = await _map?.center();
     if (c != null && mounted && c != _center) {
       setState(() => _center = c);
-      if (_measure.from != null || _fenceDraft != null) _syncRoutes();
+      if (_measure.from != null || _fenceDraft != null || _shapeDraft != null) {
+        _syncRoutes();
+      }
     }
   }
 
@@ -414,6 +423,142 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// 正在畫的圖形；null 表示沒有在畫。矩形、圓形只有第一點，第二點是準星。
+  ({ShapeKindDto kind, List<(double, double)> points})? _shapeDraft;
+
+  /// 草稿加上準星後的頂點（矩形為四角；圓形為圓心與準星）。
+  List<(double, double)> _shapeDraftPoints() {
+    final d = _shapeDraft;
+    if (d == null) return const [];
+    final c = _center;
+    return switch (d.kind) {
+      ShapeKindDto.rectangle =>
+        c == null || _nearLast(d.points, c)
+            ? d.points
+            : widget.shapes!.geometry.rectangle(d.points.first, c),
+      ShapeKindDto.circle => d.points,
+      _ => _withCenter(d.points),
+    };
+  }
+
+  /// 草稿的圓半徑（公尺）：圓心到準星。
+  double _shapeDraftRadius() {
+    final d = _shapeDraft;
+    final c = _center;
+    if (d == null || c == null || d.kind != ShapeKindDto.circle) return 0;
+    return widget.shapes!.geometry.distanceM(d.points.first, c);
+  }
+
+  bool _shapeDraftReady() {
+    final d = _shapeDraft;
+    if (d == null) return false;
+    return switch (d.kind) {
+      ShapeKindDto.polyline => _shapeDraftPoints().length >= 2,
+      ShapeKindDto.polygon => isValidPolygon(_shapeDraftPoints()),
+      ShapeKindDto.rectangle => _shapeDraftPoints().length == 4,
+      ShapeKindDto.circle => _shapeDraftRadius() >= 1,
+    };
+  }
+
+  Widget? _shapePanel(AppLocalizations t) {
+    final d = _shapeDraft;
+    if (d == null) return null;
+    final kind = shapeKindLabel(t, d.kind);
+    final multi =
+        d.kind == ShapeKindDto.polyline || d.kind == ShapeKindDto.polygon;
+    return Material(
+      key: const Key('shape-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                multi
+                    ? t.shapeDraftPoints(kind, d.points.length)
+                    : t.shapeDraftSize(kind),
+              ),
+            ),
+            if (multi)
+              TextButton(
+                key: const Key('shape-add-point'),
+                onPressed: () {
+                  final c = _center;
+                  if (c == null || _nearLast(d.points, c)) return;
+                  setState(
+                    () =>
+                        _shapeDraft = (kind: d.kind, points: [...d.points, c]),
+                  );
+                  _syncRoutes();
+                },
+                child: Text(t.shapeAddPoint),
+              ),
+            TextButton(
+              key: const Key('shape-finish'),
+              onPressed: _shapeDraftReady()
+                  ? () => unawaited(_finishShape())
+                  : null,
+              child: Text(t.shapeFinish),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _shapeDraft = null);
+                _syncRoutes();
+              },
+              child: Text(t.cancel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _finishShape() async {
+    final d = _shapeDraft;
+    final sc = widget.shapes;
+    if (d == null || sc == null) return;
+    final points = _shapeDraftPoints();
+    final radius = _shapeDraftRadius();
+    setState(() => _shapeDraft = null);
+    _syncRoutes();
+    final t = AppLocalizations.of(context);
+    final kind = shapeKindLabel(t, d.kind);
+    final e = await ShapeEditDialog.show(
+      context,
+      title: t.shapeNew,
+      kind: d.kind,
+      name: t.shapeDefaultName(kind, sc.own.length + 1),
+      fill: d.kind != ShapeKindDto.polyline,
+    );
+    if (e == null) return;
+    final s = await sc.add(
+      kind: d.kind,
+      points: points,
+      radiusM: radius,
+      name: e.name,
+      strokeArgb: e.strokeArgb,
+      fill: e.fill,
+      remarks: e.remarks,
+    );
+    if (!mounted) return;
+    final shared =
+        (widget.tak?.active ?? false) || (widget.mesh?.active ?? false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          s == null
+              ? t.shapeInvalid
+              : (shared ? t.markerShared : t.markerLocalOnly),
+        ),
+      ),
+    );
+  }
+
   /// 兩點相距 3 公尺內視為同一點。
   static bool _nearLast(List<(double, double)> pts, (double, double) p) =>
       pts.isNotEmpty &&
@@ -492,6 +637,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onRouteTap(String id) {
+    if (id.startsWith('shape:')) {
+      _showShape(id.substring(6));
+      return;
+    }
     final line = _measure.pinnedById(id);
     if (line == null) {
       _showTeamRoute(id);
@@ -504,6 +653,29 @@ class _HomePageState extends State<HomePage> {
         action: SnackBarAction(
           label: t.measureRemove,
           onPressed: () => _measure.removePinned(id),
+        ),
+      ),
+    );
+  }
+
+  void _showShape(String uid) {
+    final sc = widget.shapes;
+    final s = sc?.byUid(uid);
+    if (sc == null || s == null) return;
+    final t = AppLocalizations.of(context);
+    final own = sc.isOwn(uid);
+    final name = s.name.isEmpty ? shapeKindLabel(t, s.kind) : s.name;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          [
+            '$name · ${shapeSubtitle(t, s, own: own)}',
+            if (s.remarks.isNotEmpty) s.remarks,
+          ].join('\n'),
+        ),
+        action: SnackBarAction(
+          label: own ? t.delete : t.shapeHideLocal,
+          onPressed: () => unawaited(sc.delete(uid)),
         ),
       ),
     );
@@ -591,6 +763,7 @@ class _HomePageState extends State<HomePage> {
     widget.displaySettings?.removeListener(_syncUnits);
     widget.tracks?.removeListener(_onTracks);
     widget.geofences?.removeListener(_syncRoutes);
+    widget.shapes?.removeListener(_syncRoutes);
     _measure
       ..removeListener(_onMeasure)
       ..dispose();
@@ -989,6 +1162,50 @@ class _HomePageState extends State<HomePage> {
             points: g.outline(),
             kind: MapRouteKind.fence,
           ),
+      if (widget.shapes case final sc?) ...[
+        for (final s in sc.visible)
+          MapRoute(
+            id: 'shape:${s.uid}',
+            points: sc.geometry.outline(s),
+            kind: MapRouteKind.shape,
+            color: argbHex(s.strokeArgb),
+          ),
+        if (_shapeDraft case final d?)
+          MapRoute(
+            id: 'shape:draft',
+            points: d.kind == ShapeKindDto.circle
+                ? (_shapeDraftRadius() >= 1
+                      ? sc.geometry.outline(
+                          MapShapeDto(
+                            uid: 'draft',
+                            name: '',
+                            kind: ShapeKindDto.circle,
+                            points: [
+                              GeoPointDto(
+                                lat: d.points.first.$1,
+                                lon: d.points.first.$2,
+                              ),
+                            ],
+                            radiusM: _shapeDraftRadius(),
+                            strokeArgb: 0xFFFFEB3B,
+                            strokeWeight: 3,
+                            remarks: '',
+                            creatorUid: '',
+                            creatorCallsign: '',
+                            timestampMs: 0,
+                            staleMs: 0,
+                          ),
+                        )
+                      : const [])
+                : [
+                    ..._shapeDraftPoints(),
+                    if (d.kind != ShapeKindDto.polyline &&
+                        _shapeDraftPoints().length > 2)
+                      _shapeDraftPoints().first,
+                  ],
+            kind: MapRouteKind.shape,
+          ),
+      ],
       if (_fenceDraft case final d?)
         MapRoute(
           id: 'fence:draft',
@@ -1072,6 +1289,13 @@ class _HomePageState extends State<HomePage> {
                 onTap: () => Navigator.pop(c, 'fence-polygon'),
               ),
             ],
+            if (widget.shapes != null)
+              ListTile(
+                key: const Key('shape-here'),
+                leading: const Icon(Icons.draw_outlined),
+                title: Text(t.shapeDrawHere),
+                onTap: () => Navigator.pop(c, 'shape'),
+              ),
             if (widget.casualties != null)
               ListTile(
                 key: const Key('casualty-here'),
@@ -1111,13 +1335,19 @@ class _HomePageState extends State<HomePage> {
         if (widget.casualties case final cc? when mounted) {
           await CasualtyPage.addAndEdit(context, cc, position: (lat, lon));
         }
+      case 'shape':
+        await _startShape(lat, lon);
       case 'fence-circle':
         await _createFence([(lat, lon)], 100);
       case 'fence-polygon':
-        setState(() => _fenceDraft = [(lat, lon)]);
+        setState(() {
+          _shapeDraft = null;
+          _fenceDraft = [(lat, lon)];
+        });
         await _updateCenter();
         _syncRoutes();
       case 'measure':
+        if (_shapeDraft != null) setState(() => _shapeDraft = null);
         _measure.startMeasure(lat, lon);
         // 準星還沒有位置時先記下，讓線馬上出現。
         await _updateCenter();
@@ -1127,6 +1357,37 @@ class _HomePageState extends State<HomePage> {
           mode: mode,
         );
     }
+  }
+
+  /// 選圖形種類，以長按點為第一點開始畫。
+  Future<void> _startShape(double lat, double lon) async {
+    if (!mounted) return;
+    final t = AppLocalizations.of(context);
+    final kind = await showModalBottomSheet<ShapeKindDto>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final k in ShapeKindDto.values)
+              ListTile(
+                key: Key('shape-kind-${k.name}'),
+                leading: Icon(shapeKindIcon(k)),
+                title: Text(shapeKindLabel(t, k)),
+                onTap: () => Navigator.pop(c, k),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (kind == null || !mounted) return;
+    _measure.cancelMeasure();
+    setState(() {
+      _fenceDraft = null;
+      _shapeDraft = (kind: kind, points: [(lat, lon)]);
+    });
+    await _updateCenter();
+    _syncRoutes();
   }
 
   Future<void> _chooseNavMode(double lat, double lon) async {
@@ -1615,6 +1876,26 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          if (widget.shapes case final sc?)
+            ToolTile(
+              key: const Key('open-shapes'),
+              icon: Icons.draw_outlined,
+              label: t.shapes,
+              onTap: () => go(
+                () => _open(
+                  ShapesPage(
+                    controller: sc,
+                    onShow: (s) => unawaited(
+                      _map?.moveTo(
+                        s.points.first.lat,
+                        s.points.first.lon,
+                        zoom: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (widget.casualties case final cc?)
             ToolTile(
               key: const Key('open-casualty'),
@@ -1758,7 +2039,8 @@ class _HomePageState extends State<HomePage> {
           ),
           if (widget.markers != null ||
               _measure.from != null ||
-              _fenceDraft != null)
+              _fenceDraft != null ||
+              _shapeDraft != null)
             const Crosshair(),
           SafeArea(
             child: Column(
@@ -1795,7 +2077,9 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          if (_fencePanel(t) case final panel?)
+          if (_shapePanel(t) case final panel?)
+            Positioned(left: 12, right: 84, bottom: 104, child: panel)
+          else if (_fencePanel(t) case final panel?)
             Positioned(left: 12, right: 84, bottom: 104, child: panel)
           else if (_measurePanel(t) case final panel?)
             Positioned(left: 12, right: 84, bottom: 104, child: panel),

@@ -114,6 +114,9 @@ enum MapRouteKind {
 
   /// 電子圍籬外框（ROADMAP 1.11）。
   fence,
+
+  /// 使用者畫的圖形（ROADMAP 1.14）。
+  shape,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
@@ -285,7 +288,8 @@ class _MapLibreController implements NexTakMapController {
       if (r.points.length < 2) continue;
       final sig =
           '${r.kind.name}|${r.color}|${r.points.length}|'
-          '${r.points.first}|${r.points.last}';
+          '${r.points.first}|${r.points.last}'
+          '${r.kind == MapRouteKind.shape ? '|${Object.hashAll(r.points)}' : ''}';
       if (_lines.containsKey(r.id) && _lineSigs[r.id] == sig) continue;
       _lineSigs[r.id] = sig;
       final opts = LineOptions(
@@ -299,6 +303,7 @@ class _MapLibreController implements NexTakMapController {
               MapRouteKind.measure => '#FFEB3B',
               MapRouteKind.hound => '#FF7043',
               MapRouteKind.fence => '#E040FB',
+              MapRouteKind.shape => '#FFEB3B',
             },
         lineWidth: switch (r.kind) {
           MapRouteKind.own => 6,
@@ -306,6 +311,7 @@ class _MapLibreController implements NexTakMapController {
           MapRouteKind.track => 3,
           MapRouteKind.measure || MapRouteKind.hound => 3,
           MapRouteKind.fence => 2,
+          MapRouteKind.shape => 3,
         },
         lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );

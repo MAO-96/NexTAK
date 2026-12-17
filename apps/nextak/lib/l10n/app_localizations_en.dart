@@ -2486,4 +2486,87 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get shapes => 'Drawings';
+
+  @override
+  String get shapeDrawHere => 'Draw from here';
+
+  @override
+  String get shapeLine => 'Line';
+
+  @override
+  String get shapePolygon => 'Polygon';
+
+  @override
+  String get shapeRectangle => 'Rectangle';
+
+  @override
+  String get shapeCircle => 'Circle';
+
+  @override
+  String get shapeName => 'Name';
+
+  @override
+  String get shapeColor => 'Color';
+
+  @override
+  String get shapeFill => 'Fill (semi-transparent)';
+
+  @override
+  String shapeRadius(int m) {
+    return 'radius $m m';
+  }
+
+  @override
+  String shapePoints(int n) {
+    return '$n points';
+  }
+
+  @override
+  String get shapeMine => 'Mine';
+
+  @override
+  String get shapeTeammate => 'Teammate';
+
+  @override
+  String get shapeFromTeam => 'From teammates';
+
+  @override
+  String get shapeShowReceived => 'Show teammates\' drawings';
+
+  @override
+  String get shapesEmpty =>
+      'No drawings yet. Long-press the map and choose \"Draw from here\".';
+
+  @override
+  String get shapeHideLocal => 'Remove from my map';
+
+  @override
+  String shapeDraftPoints(String kind, int n) {
+    return '$kind: $n points. Move the crosshair and add points.';
+  }
+
+  @override
+  String shapeDraftSize(String kind) {
+    return '$kind: move the crosshair to the other corner or the edge.';
+  }
+
+  @override
+  String get shapeAddPoint => 'Add point';
+
+  @override
+  String get shapeFinish => 'Done';
+
+  @override
+  String get shapeNew => 'New drawing';
+
+  @override
+  String shapeDefaultName(String kind, int n) {
+    return '$kind $n';
+  }
+
+  @override
+  String get shapeInvalid => 'Not enough points for this shape';
 }
