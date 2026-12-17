@@ -63,6 +63,15 @@ Future<List<Uint8List>> meshChatPackets({
   lon: lon,
 );
 
+/// 對收到的私訊回送達（`read` 為 false）或已讀回條 → 要寫入電台的封包（只有 TAK V2；V1 回傳空清單）。
+Future<List<Uint8List>> meshReceiptPackets({
+  required ChatDto original,
+  required bool read,
+}) => RustLib.instance.api.crateApiMeshMeshReceiptPackets(
+  original: original,
+  read: read,
+);
+
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 Future<List<Uint8List>> meshRoutePackets({required SharedRouteDto route}) =>
     RustLib.instance.api.crateApiMeshMeshRoutePackets(route: route);
@@ -208,6 +217,9 @@ class MeshEventDto {
   final EmergencyAlertDto? emergency;
   final MapShapeDto? shape;
 
+  /// 回條發送者的呼號（`ChatReceipt`）；封包沒帶時為 None。
+  final String? receiptFrom;
+
   const MeshEventDto({
     required this.kind,
     this.node,
@@ -224,6 +236,7 @@ class MeshEventDto {
     this.exercise,
     this.emergency,
     this.shape,
+    this.receiptFrom,
   });
 
   @override
@@ -242,7 +255,8 @@ class MeshEventDto {
       uid.hashCode ^
       exercise.hashCode ^
       emergency.hashCode ^
-      shape.hashCode;
+      shape.hashCode ^
+      receiptFrom.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -263,7 +277,8 @@ class MeshEventDto {
           uid == other.uid &&
           exercise == other.exercise &&
           emergency == other.emergency &&
-          shape == other.shape;
+          shape == other.shape &&
+          receiptFrom == other.receiptFrom;
 }
 
 /// 事件種類。
@@ -285,6 +300,9 @@ enum MeshEventKind {
 
   /// `message`、`native_text`。
   chat,
+
+  /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d`／`b-t-f-r`）、`receipt_from`：私訊回條。
+  chatReceipt,
 
   /// 無法解讀的 TAK 封包。
   undecodable,

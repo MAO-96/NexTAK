@@ -35,6 +35,10 @@ abstract class MeshBridge {
     double? lat,
     double? lon,
   });
+  Future<List<Uint8List>> receiptPackets(
+    ChatDto original, {
+    required bool read,
+  });
   Future<List<Uint8List>> routePackets(SharedRouteDto route);
   Future<List<Uint8List>> deleteRoutePackets(String uid);
   Future<List<Uint8List>> markerPackets(MapMarkerDto marker);
@@ -94,6 +98,12 @@ class RustMeshBridge implements MeshBridge {
     double? lat,
     double? lon,
   }) => rust.meshChatPackets(message: message, lat: lat, lon: lon);
+
+  @override
+  Future<List<Uint8List>> receiptPackets(
+    ChatDto original, {
+    required bool read,
+  }) => rust.meshReceiptPackets(original: original, read: read);
 
   @override
   Future<List<Uint8List>> routePackets(SharedRouteDto route) =>

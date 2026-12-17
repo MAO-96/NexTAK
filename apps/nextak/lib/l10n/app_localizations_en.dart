@@ -2801,4 +2801,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routePlanReported => ' Reported to team.';
+
+  @override
+  String get chatReceiptDelivered => 'Delivered';
+
+  @override
+  String get chatReceiptRead => 'Read';
 }

@@ -1411,5 +1411,7 @@
   "@routePlanCheckpointReached": {"placeholders": {"index": {"type": "int"}, "name": {"type": "String"}, "reported": {"type": "String"}}},
   "routePlanEndReached": "End of {name} reached.{reported}",
   "@routePlanEndReached": {"placeholders": {"name": {"type": "String"}, "reported": {"type": "String"}}},
-  "routePlanReported": " Reported to team."
+  "routePlanReported": " Reported to team.",
+  "chatReceiptDelivered": "Delivered",
+  "chatReceiptRead": "Read"
 }

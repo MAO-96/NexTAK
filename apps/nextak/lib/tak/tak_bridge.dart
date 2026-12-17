@@ -29,6 +29,14 @@ abstract class TakBridge {
   bool sendPosition(PositionDto position, String team, String role);
   bool sendChat(rust.ChatDto message, {double? lat, double? lon});
 
+  /// 對收到的私訊回送達或已讀回條（斷線時排隊）；沒有連線設定時回傳 false。
+  bool sendReceipt(
+    rust.ChatDto original, {
+    required bool read,
+    double? lat,
+    double? lon,
+  });
+
   /// 分享（或更新）路線；沒有連線設定時回傳 false。
   bool sendRoute(SharedRouteDto route);
 
@@ -81,6 +89,14 @@ class RustTakBridge implements TakBridge {
   @override
   bool sendChat(rust.ChatDto message, {double? lat, double? lon}) =>
       rust.takSendChat(message: message, lat: lat, lon: lon);
+
+  @override
+  bool sendReceipt(
+    rust.ChatDto original, {
+    required bool read,
+    double? lat,
+    double? lon,
+  }) => rust.takSendReceipt(original: original, read: read, lat: lat, lon: lon);
 
   @override
   bool sendRoute(SharedRouteDto route) => rust.takSendRoute(route: route);

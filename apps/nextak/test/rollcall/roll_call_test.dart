@@ -36,6 +36,9 @@ class FakeChat extends ChangeNotifier implements ChatHub {
   @override
   void markRead(ConversationId c) {}
 
+  @override
+  ReceiptState? receiptOf(String messageId) => null;
+
   void receive(String from, String callsign, String text, {int? at}) {
     _messages.add(
       ChatDto(

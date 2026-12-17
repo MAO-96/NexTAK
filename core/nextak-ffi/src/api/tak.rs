@@ -5,7 +5,7 @@
 
 use std::sync::Mutex;
 
-use nextak_model::{ChatMessage, ChatTarget, UnitKind};
+use nextak_model::{ChatMessage, ChatTarget, ReceiptKind, UnitKind};
 use nextak_net::{Endpoint, TlsSettings, TransportError};
 use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
@@ -115,6 +115,8 @@ pub enum TakEventKind {
     UnitRemoved,
     /// `message`。
     Chat,
+    /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d` 已送達／`b-t-f-r` 已讀）、`receipt_from`：私訊回條。
+    ChatReceipt,
     /// `route`：隊友分享的路線（新增或更新）。
     Route,
     /// `exercise`：演練事件（簽章由 App 檢查）。
@@ -147,6 +149,8 @@ pub struct TakEventDto {
     pub exercise: Option<ExerciseEventDto>,
     pub emergency: Option<EmergencyAlertDto>,
     pub shape: Option<MapShapeDto>,
+    /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
+    pub receipt_from: Option<String>,
 }
 
 impl TakEventDto {
@@ -169,6 +173,7 @@ impl TakEventDto {
             exercise: None,
             emergency: None,
             shape: None,
+            receipt_from: None,
         }
     }
 }
@@ -212,6 +217,12 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Chat(m) => Self {
                 message: Some(m.into()),
                 ..Self::of(K::Chat)
+            },
+            ClientEvent::ChatReceipt(r) => Self {
+                uid: Some(r.message_id),
+                cot_type: Some(r.kind.cot_type().into()),
+                receipt_from: r.from,
+                ..Self::of(K::ChatReceipt)
             },
             ClientEvent::Route(r) => Self {
                 route: Some(r.into()),
@@ -401,6 +412,23 @@ pub fn tak_send_chat(message: ChatDto, lat: Option<f64>, lon: Option<f64>) -> bo
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(c) => {
             c.send_chat(message.into(), pos);
+            true
+        }
+        None => false,
+    }
+}
+
+/// 對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_receipt(original: ChatDto, read: bool, lat: Option<f64>, lon: Option<f64>) -> bool {
+    let kind = if read {
+        ReceiptKind::Read
+    } else {
+        ReceiptKind::Delivered
+    };
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_receipt(original.into(), kind, lat.zip(lon));
             true
         }
         None => false,

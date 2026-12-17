@@ -756,5 +756,7 @@
   "routePlanFollowStop": "停止跟隨",
   "routePlanCheckpointReached": "已到達「{name}」第 {index} 檢查點{reported}",
   "routePlanEndReached": "已到達「{name}」終點{reported}",
-  "routePlanReported": "，已回報隊友"
+  "routePlanReported": "，已回報隊友",
+  "chatReceiptDelivered": "已送達",
+  "chatReceiptRead": "已讀"
 }

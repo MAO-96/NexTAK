@@ -93,6 +93,8 @@ pub enum MeshEventKind {
     Unit,
     /// `message`、`native_text`。
     Chat,
+    /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d`／`b-t-f-r`）、`receipt_from`：私訊回條。
+    ChatReceipt,
     /// 無法解讀的 TAK 封包。
     Undecodable,
     /// `route`：隊友分享的路線。
@@ -128,6 +130,8 @@ pub struct MeshEventDto {
     pub exercise: Option<ExerciseEventDto>,
     pub emergency: Option<EmergencyAlertDto>,
     pub shape: Option<MapShapeDto>,
+    /// 回條發送者的呼號（`ChatReceipt`）；封包沒帶時為 None。
+    pub receipt_from: Option<String>,
 }
 
 /// 這個平台的建置是否包含 Meshtastic 功能。
@@ -195,6 +199,11 @@ pub fn mesh_chat_packets(
     lon: Option<f64>,
 ) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::chat_packets(message, lat.zip(lon))
+}
+
+/// 對收到的私訊回送達（`read` 為 false）或已讀回條 → 要寫入電台的封包（只有 TAK V2；V1 回傳空清單）。
+pub fn mesh_receipt_packets(original: ChatDto, read: bool) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::receipt_packets(original, read)
 }
 
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。

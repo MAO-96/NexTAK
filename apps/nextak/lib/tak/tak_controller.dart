@@ -353,6 +353,10 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         _removals.add(e.uid!);
       case TakEventKind.chat:
         addMessage(e.message!, incoming: true);
+      case TakEventKind.chatReceipt:
+        final state = receiptStateOfCotType(e.cotType);
+        if (state == null || e.uid == null) return;
+        if (!applyReceipt(e.uid!, state, from: e.receiptFrom)) return;
       case TakEventKind.route:
         final r = e.route!;
         _routes[r.uid] = r;
@@ -370,6 +374,17 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   Map<String, String> get contactPeers => {
     for (final u in _units.values.where((u) => u.isContact)) u.uid: u.callsign,
   };
+
+  @override
+  bool sendReceipt(ChatDto original, {required bool read}) {
+    if (_settings == null) return false;
+    return bridge.sendReceipt(
+      original,
+      read: read,
+      lat: _fix?.lat,
+      lon: _fix?.lon,
+    );
+  }
 
   /// 送出聊天；回傳 false 表示尚未設定連線。
   @override

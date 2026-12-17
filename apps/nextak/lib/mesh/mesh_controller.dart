@@ -408,7 +408,14 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
           remarks: e.remarks,
         );
       case MeshEventKind.chat:
+        // 一般 Meshtastic 文字不是 TAK GeoChat，對方不認得回條。
+        if (e.nativeText) _nativeTextIds.add(e.message!.messageId);
         addMessage(e.message!, incoming: true);
+      case MeshEventKind.chatReceipt:
+        final state = receiptStateOfCotType(e.cotType);
+        if (state != null && e.uid != null) {
+          applyReceipt(e.uid!, state, from: e.receiptFrom);
+        }
       case MeshEventKind.undecodable:
         _undecodable++;
       case MeshEventKind.route:
@@ -505,6 +512,20 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     );
     addMessage(m, incoming: false);
     notifyListeners();
+    return true;
+  }
+
+  final Set<String> _nativeTextIds = {};
+
+  /// LoRa 頻寬有限：只回已讀回條（已讀包含送達），不回送達回條。
+  @override
+  bool sendReceipt(ChatDto original, {required bool read}) {
+    // 不需要回的（送達、一般文字）視為已處理；沒連上時回 false，之後再試。
+    if (!read || _nativeTextIds.contains(original.messageId)) return true;
+    if (!active) return false;
+    unawaited(
+      bridge.receiptPackets(original, read: true).then(_write, onError: _fail),
+    );
     return true;
   }
 

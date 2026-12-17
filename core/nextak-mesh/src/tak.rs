@@ -7,8 +7,9 @@ use nextak_model::emergency::{EmergencyAlert, EmergencyKind, EMERGENCY_CANCEL_TY
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::shape::{wrap_lon, MapShape, ShapeKind, MAX_CIRCLE_RADIUS_M};
 use nextak_model::{
-    parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, MapMarker,
-    PositionReport, SharedRoute, TeamColor, TeamGroup, TeamRole, TravelMode,
+    parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatReceipt, ChatTarget,
+    MapMarker, PositionReport, ReceiptKind, SharedRoute, TeamColor, TeamGroup, TeamRole,
+    TravelMode,
 };
 
 use crate::error::MeshError;
@@ -44,6 +45,8 @@ pub enum TakItem {
         remarks: Option<String>,
     },
     Chat(ChatMessage),
+    /// 對方對自己私訊的送達／已讀回條（ROADMAP 1.23）。
+    ChatReceipt(ChatReceipt),
     /// 隊友分享的路線（V2）。
     Route(SharedRoute),
     /// 刪除單位或路線（uid）。
@@ -196,6 +199,42 @@ pub fn chat_to_v2(
         ..Default::default()
     };
     v2::encode(&packet, "b-t-f")
+}
+
+/// 對收到的私訊 `original` 回送達／已讀回條 → V2 封包。只對私訊回條。
+pub fn receipt_to_v2(
+    original: &ChatMessage,
+    kind: ReceiptKind,
+    me: &SelfInfo,
+) -> Result<Vec<u8>, MeshError> {
+    if !matches!(original.target, ChatTarget::Direct { .. }) || original.message_id.is_empty() {
+        return Err(MeshError::Malformed("receipt"));
+    }
+    let packet = TakPacketV2 {
+        cot_type_id: CotType::Other as i32,
+        cot_type_str: kind.cot_type().into(),
+        how: CotHow::HGIGO as i32,
+        callsign: me.callsign.clone(),
+        uid: original.message_id.clone(),
+        stale_seconds: 600,
+        payload_variant: Some(tak_packet_v2::PayloadVariant::Chat(GeoChat {
+            to: Some(original.sender_uid.clone()),
+            to_callsign: Some(original.sender_callsign.clone()),
+            // 訊息 id 含「.」（非 GeoChat 來源）時無法放進 GeoChat uid，直接用 id。
+            receipt_for_uid: if original.message_id.contains('.') {
+                original.message_id.clone()
+            } else {
+                geochat_uid(original)
+            },
+            receipt_type: match kind {
+                ReceiptKind::Delivered => ReceiptType::Delivered,
+                ReceiptKind::Read => ReceiptType::Read,
+            } as i32,
+            ..Default::default()
+        })),
+        ..Default::default()
+    };
+    v2::encode(&packet, kind.cot_type())
 }
 
 fn truncate_utf8(s: &str, max: usize) -> String {
@@ -737,7 +776,33 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
             route_from_v2(p, r, now_ms).map(TakItem::Route)
         }
         Some(tak_packet_v2::PayloadVariant::Chat(c)) => {
-            if c.receipt_type != ReceiptType::None as i32 || c.message.is_empty() {
+            if c.receipt_type != ReceiptType::None as i32 {
+                let kind = if c.receipt_type == ReceiptType::Read as i32 {
+                    ReceiptKind::Read
+                } else if c.receipt_type == ReceiptType::Delivered as i32 {
+                    ReceiptKind::Delivered
+                } else {
+                    return None;
+                };
+                // receipt_for_uid 為原訊息的 event uid（GeoChat.<發送者>.<聊天室>.<id>）。
+                // 發送者 uid 可能含「.」，訊息 id（UUID）不含，所以取最後一段。
+                let r = c.receipt_for_uid.as_str();
+                let message_id = match r.strip_prefix("GeoChat.") {
+                    Some(rest) => rest.rsplit('.').next().unwrap_or(rest),
+                    None => r,
+                }
+                .to_string();
+                if message_id.is_empty() {
+                    return None;
+                }
+                let from = Some(p.callsign.clone()).filter(|s| !s.is_empty());
+                return Some(TakItem::ChatReceipt(ChatReceipt {
+                    message_id,
+                    kind,
+                    from,
+                }));
+            }
+            if c.message.is_empty() {
                 return None;
             }
             let mut parts = p.uid.splitn(4, '.');
@@ -948,6 +1013,55 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
 mod tests {
     use super::*;
     use crate::proto::{MemberRole, Team};
+
+    #[test]
+    fn chat_receipt_v2_roundtrip() {
+        let original = ChatMessage {
+            message_id: "11111111-2222-4333-8444-555555555555".into(),
+            sender_uid: "ANDROID-1".into(),
+            sender_callsign: "BRAVO".into(),
+            target: ChatTarget::Direct {
+                uid: "NEXTAK-ME".into(),
+                callsign: "ALPHA".into(),
+            },
+            text: "hi".into(),
+            timestamp_ms: 0,
+        };
+        let me = SelfInfo {
+            uid: "NEXTAK-ME".into(),
+            callsign: "ALPHA".into(),
+            battery: None,
+            app_version: "test".into(),
+            group: TeamGroup::default(),
+        };
+        for kind in [ReceiptKind::Delivered, ReceiptKind::Read] {
+            let p = v2::decode(&receipt_to_v2(&original, kind, &me).unwrap()).unwrap();
+            assert_eq!(cot_type_string(&p), kind.cot_type());
+            assert_eq!(
+                from_v2(&p, 0),
+                Some(TakItem::ChatReceipt(ChatReceipt {
+                    message_id: original.message_id.clone(),
+                    kind,
+                    from: Some("ALPHA".into()),
+                }))
+            );
+        }
+        // 發送者 uid 含「.」時仍取得正確的訊息 id。
+        let dotted = ChatMessage {
+            sender_uid: "S-1.x".into(),
+            ..original.clone()
+        };
+        let p = v2::decode(&receipt_to_v2(&dotted, ReceiptKind::Read, &me).unwrap()).unwrap();
+        assert!(matches!(
+            from_v2(&p, 0),
+            Some(TakItem::ChatReceipt(r)) if r.message_id == original.message_id
+        ));
+        let group = ChatMessage {
+            target: ChatTarget::All,
+            ..original
+        };
+        assert!(receipt_to_v2(&group, ReceiptKind::Read, &me).is_err());
+    }
 
     /// NexTAK 的隊伍與職務編號必須和 Meshtastic TAK 模組的列舉值相同。
     #[test]

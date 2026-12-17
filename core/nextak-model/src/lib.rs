@@ -64,6 +64,45 @@ pub struct ChatMessage {
     pub timestamp_ms: i64,
 }
 
+/// 聊天回條種類（ROADMAP 1.23）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReceiptKind {
+    /// 已送達（CoT `b-t-f-d`）。
+    Delivered,
+    /// 已讀（CoT `b-t-f-r`）。
+    Read,
+}
+
+impl ReceiptKind {
+    /// 對應的 CoT 類型。
+    pub fn cot_type(self) -> &'static str {
+        match self {
+            Self::Delivered => "b-t-f-d",
+            Self::Read => "b-t-f-r",
+        }
+    }
+
+    /// CoT 類型 → 回條種類。
+    pub fn from_cot_type(t: &str) -> Option<Self> {
+        match t {
+            "b-t-f-d" => Some(Self::Delivered),
+            "b-t-f-r" => Some(Self::Read),
+            _ => None,
+        }
+    }
+}
+
+/// 對方對一則私訊回的送達／已讀回條。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatReceipt {
+    /// 原訊息的 id。
+    pub message_id: String,
+    pub kind: ReceiptKind,
+    /// 回條發送者的 uid 或呼號（TAK 為 `link uid`，Meshtastic 為呼號）；封包沒帶時為 None。
+    /// 上層據此確認回條來自原訊息的收件人。
+    pub from: Option<String>,
+}
+
 /// 地圖上一個單位的種類。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnitKind {

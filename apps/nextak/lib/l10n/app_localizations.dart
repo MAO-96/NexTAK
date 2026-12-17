@@ -4637,6 +4637,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' Reported to team.'**
   String get routePlanReported;
+
+  /// No description provided for @chatReceiptDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get chatReceiptDelivered;
+
+  /// No description provided for @chatReceiptRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get chatReceiptRead;
 }
 
 class _AppLocalizationsDelegate

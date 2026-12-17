@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1126059031;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1955822973;
 
 // Section: executor
 
@@ -1537,6 +1537,43 @@ fn wire__crate__api__mesh__mesh_radio_impl(
         },
     )
 }
+fn wire__crate__api__mesh__mesh_receipt_packets_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "mesh_receipt_packets",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_original = <crate::api::tak::ChatDto>::sse_decode(&mut deserializer);
+            let api_read = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok =
+                            crate::api::mesh::mesh_receipt_packets(api_original, api_read)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__mesh__mesh_region_packets_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2921,6 +2958,44 @@ fn wire__crate__api__tak__tak_send_position_impl(
         },
     )
 }
+fn wire__crate__api__tak__tak_send_receipt_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "tak_send_receipt",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_original = <crate::api::tak::ChatDto>::sse_decode(&mut deserializer);
+            let api_read = <bool>::sse_decode(&mut deserializer);
+            let api_lat = <Option<f64>>::sse_decode(&mut deserializer);
+            let api_lon = <Option<f64>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::tak::tak_send_receipt(
+                    api_original,
+                    api_read,
+                    api_lat,
+                    api_lon,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__tak__tak_send_route_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3801,6 +3876,7 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
         let mut var_emergency =
             <Option<crate::api::emergency::EmergencyAlertDto>>::sse_decode(deserializer);
         let mut var_shape = <Option<crate::api::shape::MapShapeDto>>::sse_decode(deserializer);
+        let mut var_receiptFrom = <Option<String>>::sse_decode(deserializer);
         return crate::api::mesh::MeshEventDto {
             kind: var_kind,
             node: var_node,
@@ -3817,6 +3893,7 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
             exercise: var_exercise,
             emergency: var_emergency,
             shape: var_shape,
+            receipt_from: var_receiptFrom,
         };
     }
 }
@@ -3832,12 +3909,13 @@ impl SseDecode for crate::api::mesh::MeshEventKind {
             3 => crate::api::mesh::MeshEventKind::Node,
             4 => crate::api::mesh::MeshEventKind::Unit,
             5 => crate::api::mesh::MeshEventKind::Chat,
-            6 => crate::api::mesh::MeshEventKind::Undecodable,
-            7 => crate::api::mesh::MeshEventKind::Route,
-            8 => crate::api::mesh::MeshEventKind::Removed,
-            9 => crate::api::mesh::MeshEventKind::Exercise,
-            10 => crate::api::mesh::MeshEventKind::Emergency,
-            11 => crate::api::mesh::MeshEventKind::Shape,
+            6 => crate::api::mesh::MeshEventKind::ChatReceipt,
+            7 => crate::api::mesh::MeshEventKind::Undecodable,
+            8 => crate::api::mesh::MeshEventKind::Route,
+            9 => crate::api::mesh::MeshEventKind::Removed,
+            10 => crate::api::mesh::MeshEventKind::Exercise,
+            11 => crate::api::mesh::MeshEventKind::Emergency,
+            12 => crate::api::mesh::MeshEventKind::Shape,
             _ => unreachable!("Invalid variant for MeshEventKind: {}", inner),
         };
     }
@@ -4643,6 +4721,7 @@ impl SseDecode for crate::api::tak::TakEventDto {
         let mut var_emergency =
             <Option<crate::api::emergency::EmergencyAlertDto>>::sse_decode(deserializer);
         let mut var_shape = <Option<crate::api::shape::MapShapeDto>>::sse_decode(deserializer);
+        let mut var_receiptFrom = <Option<String>>::sse_decode(deserializer);
         return crate::api::tak::TakEventDto {
             kind: var_kind,
             code: var_code,
@@ -4661,6 +4740,7 @@ impl SseDecode for crate::api::tak::TakEventDto {
             exercise: var_exercise,
             emergency: var_emergency,
             shape: var_shape,
+            receipt_from: var_receiptFrom,
         };
     }
 }
@@ -4677,10 +4757,11 @@ impl SseDecode for crate::api::tak::TakEventKind {
             4 => crate::api::tak::TakEventKind::Unit,
             5 => crate::api::tak::TakEventKind::UnitRemoved,
             6 => crate::api::tak::TakEventKind::Chat,
-            7 => crate::api::tak::TakEventKind::Route,
-            8 => crate::api::tak::TakEventKind::Exercise,
-            9 => crate::api::tak::TakEventKind::Emergency,
-            10 => crate::api::tak::TakEventKind::Shape,
+            7 => crate::api::tak::TakEventKind::ChatReceipt,
+            8 => crate::api::tak::TakEventKind::Route,
+            9 => crate::api::tak::TakEventKind::Exercise,
+            10 => crate::api::tak::TakEventKind::Emergency,
+            11 => crate::api::tak::TakEventKind::Shape,
             _ => unreachable!("Invalid variant for TakEventKind: {}", inner),
         };
     }
@@ -4932,28 +5013,29 @@ fn pde_ffi_dispatcher_primary_impl(
         38 => wire__crate__api__mesh__mesh_marker_packets_impl(port, ptr, rust_vec_len, data_len),
         41 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
         43 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__mesh__mesh_shape_packets_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__datapackage__photo_gps_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        61 => {
+        45 => wire__crate__api__mesh__mesh_receipt_packets_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__mesh__mesh_shape_packets_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__datapackage__photo_gps_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        62 => {
             wire__crate__api__route__route_compute_offline_impl(port, ptr, rust_vec_len, data_len)
         }
-        62 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
-        68 => {
+        63 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
+        69 => {
             wire__crate__api__route__route_regions_covering_impl(port, ptr, rust_vec_len, data_len)
         }
-        74 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
-        77 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        78 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
-        79 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
-        88 => {
+        75 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
+        80 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
+        81 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        90 => {
             wire__crate__api__casualty__vitals_dto_default_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -4996,32 +5078,33 @@ fn pde_ffi_dispatcher_sync_impl(
         40 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
         42 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
         44 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__shape__shape_distance_m_impl(ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__shape__shape_is_valid_impl(ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__shape__shape_outline_impl(ptr, rust_vec_len, data_len),
-        73 => wire__crate__api__shape__shape_rectangle_impl(ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
-        81 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
-        82 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
-        84 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
-        85 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
-        86 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
-        87 => wire__crate__api__tak__tak_send_shape_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__shape__shape_distance_m_impl(ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__shape__shape_is_valid_impl(ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__shape__shape_outline_impl(ptr, rust_vec_len, data_len),
+        74 => wire__crate__api__shape__shape_rectangle_impl(ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
+        82 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
+        85 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
+        86 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__tak__tak_send_receipt_impl(ptr, rust_vec_len, data_len),
+        88 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
+        89 => wire__crate__api__tak__tak_send_shape_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5621,6 +5704,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventDto {
             self.exercise.into_into_dart().into_dart(),
             self.emergency.into_into_dart().into_dart(),
             self.shape.into_into_dart().into_dart(),
+            self.receipt_from.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5646,12 +5730,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventKind {
             Self::Node => 3.into_dart(),
             Self::Unit => 4.into_dart(),
             Self::Chat => 5.into_dart(),
-            Self::Undecodable => 6.into_dart(),
-            Self::Route => 7.into_dart(),
-            Self::Removed => 8.into_dart(),
-            Self::Exercise => 9.into_dart(),
-            Self::Emergency => 10.into_dart(),
-            Self::Shape => 11.into_dart(),
+            Self::ChatReceipt => 6.into_dart(),
+            Self::Undecodable => 7.into_dart(),
+            Self::Route => 8.into_dart(),
+            Self::Removed => 9.into_dart(),
+            Self::Exercise => 10.into_dart(),
+            Self::Emergency => 11.into_dart(),
+            Self::Shape => 12.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -6179,6 +6264,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventDto {
             self.exercise.into_into_dart().into_dart(),
             self.emergency.into_into_dart().into_dart(),
             self.shape.into_into_dart().into_dart(),
+            self.receipt_from.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6202,10 +6288,11 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventKind {
             Self::Unit => 4.into_dart(),
             Self::UnitRemoved => 5.into_dart(),
             Self::Chat => 6.into_dart(),
-            Self::Route => 7.into_dart(),
-            Self::Exercise => 8.into_dart(),
-            Self::Emergency => 9.into_dart(),
-            Self::Shape => 10.into_dart(),
+            Self::ChatReceipt => 7.into_dart(),
+            Self::Route => 8.into_dart(),
+            Self::Exercise => 9.into_dart(),
+            Self::Emergency => 10.into_dart(),
+            Self::Shape => 11.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -7092,6 +7179,7 @@ impl SseEncode for crate::api::mesh::MeshEventDto {
         <Option<crate::api::exercise::ExerciseEventDto>>::sse_encode(self.exercise, serializer);
         <Option<crate::api::emergency::EmergencyAlertDto>>::sse_encode(self.emergency, serializer);
         <Option<crate::api::shape::MapShapeDto>>::sse_encode(self.shape, serializer);
+        <Option<String>>::sse_encode(self.receipt_from, serializer);
     }
 }
 
@@ -7106,12 +7194,13 @@ impl SseEncode for crate::api::mesh::MeshEventKind {
                 crate::api::mesh::MeshEventKind::Node => 3,
                 crate::api::mesh::MeshEventKind::Unit => 4,
                 crate::api::mesh::MeshEventKind::Chat => 5,
-                crate::api::mesh::MeshEventKind::Undecodable => 6,
-                crate::api::mesh::MeshEventKind::Route => 7,
-                crate::api::mesh::MeshEventKind::Removed => 8,
-                crate::api::mesh::MeshEventKind::Exercise => 9,
-                crate::api::mesh::MeshEventKind::Emergency => 10,
-                crate::api::mesh::MeshEventKind::Shape => 11,
+                crate::api::mesh::MeshEventKind::ChatReceipt => 6,
+                crate::api::mesh::MeshEventKind::Undecodable => 7,
+                crate::api::mesh::MeshEventKind::Route => 8,
+                crate::api::mesh::MeshEventKind::Removed => 9,
+                crate::api::mesh::MeshEventKind::Exercise => 10,
+                crate::api::mesh::MeshEventKind::Emergency => 11,
+                crate::api::mesh::MeshEventKind::Shape => 12,
                 _ => {
                     unimplemented!("");
                 }
@@ -7735,6 +7824,7 @@ impl SseEncode for crate::api::tak::TakEventDto {
         <Option<crate::api::exercise::ExerciseEventDto>>::sse_encode(self.exercise, serializer);
         <Option<crate::api::emergency::EmergencyAlertDto>>::sse_encode(self.emergency, serializer);
         <Option<crate::api::shape::MapShapeDto>>::sse_encode(self.shape, serializer);
+        <Option<String>>::sse_encode(self.receipt_from, serializer);
     }
 }
 
@@ -7750,10 +7840,11 @@ impl SseEncode for crate::api::tak::TakEventKind {
                 crate::api::tak::TakEventKind::Unit => 4,
                 crate::api::tak::TakEventKind::UnitRemoved => 5,
                 crate::api::tak::TakEventKind::Chat => 6,
-                crate::api::tak::TakEventKind::Route => 7,
-                crate::api::tak::TakEventKind::Exercise => 8,
-                crate::api::tak::TakEventKind::Emergency => 9,
-                crate::api::tak::TakEventKind::Shape => 10,
+                crate::api::tak::TakEventKind::ChatReceipt => 7,
+                crate::api::tak::TakEventKind::Route => 8,
+                crate::api::tak::TakEventKind::Exercise => 9,
+                crate::api::tak::TakEventKind::Emergency => 10,
+                crate::api::tak::TakEventKind::Shape => 11,
                 _ => {
                     unimplemented!("");
                 }

@@ -107,6 +107,7 @@ mod real {
             exercise: None,
             emergency: None,
             shape: None,
+            receipt_from: None,
         }
     }
 
@@ -142,6 +143,12 @@ mod real {
             MeshEvent::Tak(TakItem::Chat(m)) => MeshEventDto {
                 message: Some(m.into()),
                 ..event(K::Chat)
+            },
+            MeshEvent::Tak(TakItem::ChatReceipt(r)) => MeshEventDto {
+                uid: Some(r.message_id),
+                cot_type: Some(r.kind.cot_type().into()),
+                receipt_from: r.from,
+                ..event(K::ChatReceipt)
             },
             MeshEvent::Tak(TakItem::Route(r)) => MeshEventDto {
                 route: Some(r.into()),
@@ -254,6 +261,15 @@ mod real {
 
     pub fn chat_packets(m: ChatDto, pos: Option<(f64, f64)>) -> anyhow::Result<Vec<Vec<u8>>> {
         with(|s| s.chat_packets(&m.into(), pos))
+    }
+
+    pub fn receipt_packets(m: ChatDto, read: bool) -> anyhow::Result<Vec<Vec<u8>>> {
+        let kind = if read {
+            nextak_model::ReceiptKind::Read
+        } else {
+            nextak_model::ReceiptKind::Delivered
+        };
+        with(|s| s.receipt_packets(&m.into(), kind))
     }
 
     pub fn route_packets(r: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
@@ -384,6 +400,9 @@ mod stub {
         unsupported()
     }
     pub fn chat_packets(_: ChatDto, _: Option<(f64, f64)>) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn receipt_packets(_: ChatDto, _: bool) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn route_packets(_: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {

@@ -84,7 +84,8 @@ class ConversationPage extends StatefulWidget {
   State<ConversationPage> createState() => _ConversationPageState();
 }
 
-class _ConversationPageState extends State<ConversationPage> {
+class _ConversationPageState extends State<ConversationPage>
+    with WidgetsBindingObserver {
   final _text = TextEditingController();
 
   ChatHub get _c => widget.controller;
@@ -93,13 +94,29 @@ class _ConversationPageState extends State<ConversationPage> {
   void initState() {
     super.initState();
     _c.addListener(_markRead);
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _markRead());
   }
 
-  void _markRead() => _c.markRead(widget.conversation);
+  /// 只在使用者看得到畫面時標為已讀（並回已讀回條）；App 在背景時留待回到前景。
+  void _markRead() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      return;
+    }
+    _c.markRead(widget.conversation);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _markRead();
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _c.removeListener(_markRead);
     _text.dispose();
     super.dispose();
@@ -136,9 +153,13 @@ class _ConversationPageState extends State<ConversationPage> {
                         itemCount: msgs.length,
                         itemBuilder: (context, i) {
                           final m = msgs[msgs.length - 1 - i];
+                          final mine = m.senderUid == _c.uid;
                           return _Bubble(
                             message: m,
-                            mine: m.senderUid == _c.uid,
+                            mine: mine,
+                            receipt: mine && m.toUid != null
+                                ? _c.receiptOf(m.messageId)
+                                : null,
                             time: time.format(
                               DateTime.fromMillisecondsSinceEpoch(
                                 m.timestampMs,
@@ -192,11 +213,15 @@ class _Bubble extends StatelessWidget {
     required this.message,
     required this.mine,
     required this.time,
+    this.receipt,
   });
 
   final ChatDto message;
   final bool mine;
   final String time;
+
+  /// 自己送出的私訊收到的回條（ROADMAP 1.23）。
+  final ReceiptState? receipt;
 
   @override
   Widget build(BuildContext context) {
@@ -214,9 +239,26 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${message.senderCallsign}  $time',
-              style: Theme.of(context).textTheme.labelSmall,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${message.senderCallsign}  $time',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+                if (receipt != null) ...[
+                  const SizedBox(width: 4),
+                  Icon(
+                    receipt == ReceiptState.read ? Icons.done_all : Icons.done,
+                    key: Key('chat-receipt-${receipt!.name}'),
+                    size: 14,
+                    color: receipt == ReceiptState.read ? scheme.primary : null,
+                    semanticLabel: receipt == ReceiptState.read
+                        ? AppLocalizations.of(context).chatReceiptRead
+                        : AppLocalizations.of(context).chatReceiptDelivered,
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 2),
             Text(message.text),

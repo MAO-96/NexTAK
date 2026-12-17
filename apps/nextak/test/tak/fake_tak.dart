@@ -68,6 +68,20 @@ class FakeTakBridge implements TakBridge {
     return true;
   }
 
+  /// 送出的回條：(原訊息 id, 是否已讀)。
+  final receipts = <(String, bool)>[];
+
+  @override
+  bool sendReceipt(
+    ChatDto original, {
+    required bool read,
+    double? lat,
+    double? lon,
+  }) {
+    receipts.add((original.messageId, read));
+    return true;
+  }
+
   void emit(TakEventDto e) => events!.add(e);
 
   @override
@@ -132,6 +146,7 @@ TakEventDto ev(
   String? uid,
   ChatDto? message,
   SharedRouteDto? route,
+  String? cotType,
 }) => TakEventDto(
   kind: kind,
   code: code,
@@ -139,7 +154,7 @@ TakEventDto ev(
   version: version,
   position: position,
   isContact: isContact,
-  cotType: position == null ? null : 'a-f-G-U-C',
+  cotType: cotType ?? (position == null ? null : 'a-f-G-U-C'),
   team: team,
   role: role,
   remarks: remarks,

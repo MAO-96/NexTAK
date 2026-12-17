@@ -65,6 +65,9 @@ class FakeHub extends ChangeNotifier implements ChatHub {
 
   @override
   void markRead(ConversationId c) {}
+
+  @override
+  ReceiptState? receiptOf(String messageId) => null;
 }
 
 /// 不載入 Rust 的假橋接：文字只帶序號與等級，解析用記住的內容。

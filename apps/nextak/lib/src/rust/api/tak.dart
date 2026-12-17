@@ -79,6 +79,19 @@ bool takSendChat({required ChatDto message, double? lat, double? lon}) =>
       lon: lon,
     );
 
+/// 對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。沒有連線設定時回傳 false。
+bool takSendReceipt({
+  required ChatDto original,
+  required bool read,
+  double? lat,
+  double? lon,
+}) => RustLib.instance.api.crateApiTakTakSendReceipt(
+  original: original,
+  read: read,
+  lat: lat,
+  lon: lon,
+);
+
 /// 分享（或更新）路線給 TAK Server 上的所有人（斷線時暫存最新一版）。沒有連線設定時回傳 false。
 bool takSendRoute({required SharedRouteDto route}) =>
     RustLib.instance.api.crateApiTakTakSendRoute(route: route);
@@ -211,6 +224,9 @@ class TakEventDto {
   final EmergencyAlertDto? emergency;
   final MapShapeDto? shape;
 
+  /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
+  final String? receiptFrom;
+
   const TakEventDto({
     required this.kind,
     this.code,
@@ -229,6 +245,7 @@ class TakEventDto {
     this.exercise,
     this.emergency,
     this.shape,
+    this.receiptFrom,
   });
 
   @override
@@ -249,7 +266,8 @@ class TakEventDto {
       route.hashCode ^
       exercise.hashCode ^
       emergency.hashCode ^
-      shape.hashCode;
+      shape.hashCode ^
+      receiptFrom.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -272,7 +290,8 @@ class TakEventDto {
           route == other.route &&
           exercise == other.exercise &&
           emergency == other.emergency &&
-          shape == other.shape;
+          shape == other.shape &&
+          receiptFrom == other.receiptFrom;
 }
 
 /// 連線事件種類。
@@ -294,6 +313,9 @@ enum TakEventKind {
 
   /// `message`。
   chat,
+
+  /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d` 已送達／`b-t-f-r` 已讀）、`receipt_from`：私訊回條。
+  chatReceipt,
 
   /// `route`：隊友分享的路線（新增或更新）。
   route,

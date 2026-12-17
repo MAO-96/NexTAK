@@ -499,6 +499,28 @@ impl MeshSession {
         Ok(out)
     }
 
+    /// 對收到的私訊回送達／已讀回條 → 要寫入電台的封包（只有 V2；V1 網路回傳空清單）。
+    pub fn receipt_packets(
+        &mut self,
+        original: &ChatMessage,
+        kind: nextak_model::ReceiptKind,
+    ) -> Result<Vec<Vec<u8>>, MeshError> {
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        if self.tak_version() != 2 {
+            return Ok(Vec::new());
+        }
+        let ch = self.tak_channel;
+        let wire = tak::receipt_to_v2(original, kind, &self.me)?;
+        Ok(vec![self.data_packet(
+            PortNum::AtakPluginV2,
+            wire,
+            BROADCAST,
+            ch,
+        )])
+    }
+
     /// 分享路線 → 要寫入電台的封包。只有 V2（電台 2.8 以上）能送路線；V1 網路回傳空清單。
     pub fn route_packets(&mut self, r: &SharedRoute) -> Result<Vec<Vec<u8>>, MeshError> {
         if !self.ready {

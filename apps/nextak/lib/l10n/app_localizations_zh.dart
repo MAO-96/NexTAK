@@ -2687,6 +2687,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routePlanReported => '，已回報隊友';
+
+  @override
+  String get chatReceiptDelivered => '已送達';
+
+  @override
+  String get chatReceiptRead => '已讀';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5371,4 +5377,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get routePlanReported => '，已回報隊友';
+
+  @override
+  String get chatReceiptDelivered => '已送達';
+
+  @override
+  String get chatReceiptRead => '已讀';
 }

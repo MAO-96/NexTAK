@@ -12,10 +12,13 @@ use chrono::Utc;
 use nextak_model::emergency::EmergencyAlert;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::shape::MapShape;
-use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute, TeamGroup, UnitKind};
+use nextak_model::{
+    ChatMessage, ChatReceipt, MapMarker, PositionReport, ReceiptKind, SharedRoute, TeamGroup,
+    UnitKind,
+};
 use nextak_net::{ByteStream, Endpoint};
 
-use crate::chat::{chat_to_cot, cot_to_chat};
+use crate::chat::{chat_to_cot, cot_to_chat, cot_to_receipt, receipt_to_cot};
 use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::emergency::{cot_emergency, emergency_to_cot};
 use crate::exercise::{cot_exercise, exercise_to_cot};
@@ -73,6 +76,8 @@ pub enum ClientEvent {
     /// 單位、標記或路線被刪除（uid）。
     UnitRemoved(String),
     Chat(ChatMessage),
+    /// 對方對自己私訊的送達／已讀回條（ROADMAP 1.23）。
+    ChatReceipt(ChatReceipt),
     /// 隊友分享的路線（新增或更新）。
     Route(SharedRoute),
     /// 演練事件（倒地與救援，ADR-025）；簽章由上層檢查。
@@ -86,6 +91,7 @@ pub enum ClientEvent {
 enum Command {
     Position(PositionReport, TeamGroup),
     Chat(ChatMessage, Option<(f64, f64)>),
+    Receipt(ChatMessage, ReceiptKind, Option<(f64, f64)>),
     Route(SharedRoute),
     Marker(MapMarker),
     Shape(MapShape),
@@ -127,6 +133,16 @@ impl TakClient {
     /// 送出聊天。`position` 為自己目前位置（放在 CoT point）。
     pub fn send_chat(&self, msg: ChatMessage, position: Option<(f64, f64)>) {
         let _ = self.tx.send(Command::Chat(msg, position));
+    }
+
+    /// 對收到的私訊 `original` 回送達／已讀回條。斷線期間與聊天一起排隊。
+    pub fn send_receipt(
+        &self,
+        original: ChatMessage,
+        kind: ReceiptKind,
+        position: Option<(f64, f64)>,
+    ) {
+        let _ = self.tx.send(Command::Receipt(original, kind, position));
     }
 
     /// 分享（或更新）路線。斷線期間只保留每條路線的最新一版。
@@ -183,6 +199,9 @@ impl Drop for TakClient {
     }
 }
 
+/// 待送出的回條：原訊息、種類、自己的位置。
+type PendingReceipt = (ChatMessage, ReceiptKind, Option<(f64, f64)>);
+
 struct Session<F> {
     config: ClientConfig,
     rx: Receiver<Command>,
@@ -191,6 +210,8 @@ struct Session<F> {
     /// 上一筆送出的位置與推算的移動方向。
     last_sent: Option<(PositionReport, Option<Track>)>,
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
+    /// 待送出的回條（同一則訊息只留最新的種類）。
+    pending_receipts: Vec<PendingReceipt>,
     /// 待送出的路線（每個 uid 只留最新一版）。
     pending_routes: Vec<SharedRoute>,
     pending_markers: Vec<MapMarker>,
@@ -215,6 +236,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             last_position: None,
             last_sent: None,
             pending_chats: Vec::new(),
+            pending_receipts: Vec::new(),
             pending_routes: Vec::new(),
             pending_markers: Vec::new(),
             pending_shapes: Vec::new(),
@@ -300,6 +322,23 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 }
                 self.pending_chats.push((m, pos));
             }
+            Command::Receipt(m, kind, pos) => {
+                // 已讀包含送達：已排了已讀時不再排送達。
+                if kind == ReceiptKind::Delivered
+                    && self
+                        .pending_receipts
+                        .iter()
+                        .any(|(x, k, _)| x.message_id == m.message_id && *k == ReceiptKind::Read)
+                {
+                    return true;
+                }
+                self.pending_receipts
+                    .retain(|(x, _, _)| x.message_id != m.message_id);
+                if self.pending_receipts.len() >= MAX_QUEUED_CHATS {
+                    self.pending_receipts.remove(0);
+                }
+                self.pending_receipts.push((m, kind, pos));
+            }
             Command::Route(r) => {
                 self.pending_routes.retain(|x| x.uid != r.uid);
                 self.pending_deletes.retain(|(u, _)| *u != r.uid);
@@ -380,6 +419,12 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     out.push(e.to_xml());
                 }
             }
+            let now_ms = Utc::now().timestamp_millis();
+            for (m, kind, pos) in self.pending_receipts.drain(..) {
+                if let Ok(e) = receipt_to_cot(&m, kind, &self.config.uid, pos, now_ms) {
+                    out.push(e.to_xml());
+                }
+            }
             for r in self.pending_routes.drain(..) {
                 if let Ok(e) = route_to_cot(&r) {
                     out.push(e.to_xml());
@@ -395,7 +440,6 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     out.push(e.to_xml());
                 }
             }
-            let now_ms = Utc::now().timestamp_millis();
             for (uid, ty) in self.pending_deletes.drain(..) {
                 out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms).to_xml());
             }
@@ -469,6 +513,13 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
         return cot_to_chat(e)
             .filter(|m| m.sender_uid != own_uid)
             .map(|m| vec![ClientEvent::Chat(m)])
+            .unwrap_or_default();
+    }
+    if t == "b-t-f-d" || t == "b-t-f-r" {
+        // 不依 link uid 過濾自己：對方的回條可能沿用原訊息的 link（即自己的 uid）。
+        // 自己送出的回條就算被轉回來，App 也只接受「自己送出的私訊」的回條，不會誤記。
+        return cot_to_receipt(e)
+            .map(|r| vec![ClientEvent::ChatReceipt(r)])
             .unwrap_or_default();
     }
     if t == "t-x-d-d" {
@@ -575,6 +626,31 @@ mod tests {
         let cot = emergency_to_cot(&a).unwrap();
         assert_eq!(interpret(&cot, "ME"), vec![ClientEvent::Emergency(a)]);
         assert!(interpret(&cot, "OTHER").is_empty());
+    }
+
+    #[test]
+    fn interprets_chat_receipts() {
+        let original = ChatMessage {
+            message_id: "MSG-1".into(),
+            sender_uid: "ME".into(),
+            sender_callsign: "ALPHA".into(),
+            target: ChatTarget::Direct {
+                uid: "PEER".into(),
+                callsign: "BRAVO".into(),
+            },
+            text: "hi".into(),
+            timestamp_ms: 0,
+        };
+        let cot =
+            crate::chat::receipt_to_cot(&original, ReceiptKind::Read, "PEER", None, 0).unwrap();
+        assert_eq!(
+            interpret(&cot, "ME"),
+            vec![ClientEvent::ChatReceipt(ChatReceipt {
+                message_id: "MSG-1".into(),
+                kind: ReceiptKind::Read,
+                from: Some("PEER".into()),
+            })]
+        );
     }
 
     #[test]
