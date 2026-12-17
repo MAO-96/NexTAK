@@ -431,7 +431,7 @@ pub fn format_lat_lon(lat: f64, lon: f64, style: LatLonStyle) -> String {
 /// 一半經緯度：數字（度、分、秒）與半球字母。
 fn parse_half(nums: &[f64], hemi: Option<char>) -> Result<f64, CoordError> {
     let v = match nums {
-        [d] => *d,
+        [d] => d.abs(),
         [d, m] => d.abs() + m / 60.0,
         [d, m, s] => d.abs() + m / 60.0 + s / 3600.0,
         _ => return Err(CoordError::Unparseable),
@@ -439,8 +439,13 @@ fn parse_half(nums: &[f64], hemi: Option<char>) -> Result<f64, CoordError> {
     if nums.len() > 1 && (nums[1..].iter().any(|x| !(0.0..60.0).contains(x))) {
         return Err(CoordError::Unparseable);
     }
-    let negative = matches!(hemi, Some('S' | 'W')) || (nums[0] < 0.0 && hemi.is_none());
-    Ok(if negative { -v.abs() } else { v })
+    // 負號（含 -0 度）與半球字母擇一表示方向；兩者同時出現視為無法判斷。
+    let signed = nums[0].is_sign_negative();
+    if signed && hemi.is_some() {
+        return Err(CoordError::Unparseable);
+    }
+    let negative = signed || matches!(hemi, Some('S' | 'W'));
+    Ok(if negative { -v } else { v })
 }
 
 fn parse_lat_lon(text: &str) -> Result<(f64, f64), CoordError> {
@@ -541,17 +546,20 @@ pub fn parse_coordinate(text: &str) -> Result<(f64, f64), CoordError> {
         && upper[zone_len..]
             .chars()
             .next()
-            .is_some_and(|c| BANDS.contains(&(c as u8)))
+            .is_some_and(|c| c.is_ascii() && BANDS.contains(&(c as u8)))
     {
         let after_band = upper[zone_len + 1..].trim_start();
-        if after_band
+        let grid = if after_band
             .chars()
             .next()
             .is_some_and(|c| c.is_ascii_alphabetic())
         {
-            return from_mgrs(&upper);
-        }
-        return parse_utm(&upper, zone_len);
+            from_mgrs(&upper)
+        } else {
+            parse_utm(&upper, zone_len)
+        };
+        // 「25N 121E」這種整數度加半球字母，開頭看起來像區號與緯度帶。
+        return grid.or_else(|e| parse_lat_lon(t).map_err(|_| e));
     }
     if let Ok(p) = parse_twd97(&upper) {
         return Ok(p);
@@ -783,6 +791,14 @@ mod tests {
             let got = parse_coordinate(text).unwrap_or_else(|e| panic!("{text}: {e}"));
             assert!(distance_m(got, want) < 2.0, "{text}: {got:?}");
         }
+        for (text, want) in [
+            ("25N 121E", (25.0, 121.0)),
+            ("40N, 74W", (40.0, -74.0)),
+            ("51 30 00, -0 07 30", (51.5, -0.125)),
+        ] {
+            let got = parse_coordinate(text).unwrap_or_else(|e| panic!("{text}: {e}"));
+            assert!(distance_m(got, want) < 1.0, "{text}: {got:?}");
+        }
         let s = parse_coordinate("-33.9249, 18.4241").unwrap();
         assert!(distance_m(s, (-33.9249, 18.4241)) < 0.01);
         let s = parse_coordinate("33 55 29.6 S 18 25 26.8 E").unwrap();
@@ -794,6 +810,13 @@ mod tests {
             "25 61 0 N 121 0 0 E",
             "51R",
             "N25 N121",
+            "51R中文",
+            "51RU中",
+            "5１R",
+            "25°中 121",
+            "33南 18東",
+            "南33",
+            "N -25, E 121",
         ] {
             assert!(parse_coordinate(bad).is_err(), "{bad}");
         }

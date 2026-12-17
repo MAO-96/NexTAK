@@ -26,8 +26,13 @@ class RustCoordBridge implements CoordBridge {
 
   @override
   (double, double)? parse(String text) {
-    final p = rust.coordParse(text: text);
-    return p == null ? null : (p.lat, p.lon);
+    try {
+      final p = rust.coordParse(text: text);
+      return p == null ? null : (p.lat, p.lon);
+    } catch (_) {
+      // 核心不應出錯；萬一出錯當成無法辨識，不讓畫面卡住。
+      return null;
+    }
   }
 }
 

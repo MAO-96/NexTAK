@@ -1169,9 +1169,10 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           if (widget.coords != null && _center != null)
+            // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
             Positioned(
               left: 12,
-              bottom: 16,
+              bottom: 56,
               child: ListenableBuilder(
                 listenable: widget.displaySettings ?? _noListen,
                 builder: (context, _) => Material(
