@@ -29,7 +29,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -47,7 +47,9 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- 從其他 App「分享」或「開啟」地圖來源 XML、網址、圖資包（ZIP、MBTiles、PMTiles）到 NexTAK。 -->
+            <!-- 從其他 App「分享」或「開啟」地圖來源 XML、網址、圖資包（ZIP、MBTiles、PMTiles）到 NexTAK。
+                 launchMode 為 singleTask：分享時回到既有的 NexTAK，不會在對方 App 的工作中多開一個（多開的那個關閉時會停掉背景連線）。
+                 只接受 content://，不接受 file://（避免其他 App 讓 NexTAK 讀自己的私有檔案）。 -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -64,7 +66,6 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:scheme="content"/>
-                <data android:scheme="file"/>
                 <data android:mimeType="text/xml"/>
                 <data android:mimeType="application/xml"/>
                 <data android:mimeType="application/zip"/>

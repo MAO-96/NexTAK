@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -14,10 +15,19 @@ class MainActivity : FlutterActivity() {
     /** 啟動 App 的 Intent（Dart 準備好後以 take 取走其中的分享）。 */
     private var launchIntent: Intent? = null
 
+    /** 程序被系統回收後重建、或從「最近使用」重開時，啟動 Intent 是舊的分享，不再匯入一次。 */
+    private var staleLaunch = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        staleLaunch = savedInstanceState != null ||
+            (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // 分享或開啟到 NexTAK 的地圖來源（lib/map/share_inbox.dart）。
-        launchIntent = intent
+        launchIntent = if (staleLaunch) null else intent
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/share")
             .apply {
                 setMethodCallHandler { call, result ->
@@ -84,6 +94,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
         Thread {
             val item = readShare(intent) ?: return@Thread
             runOnUiThread { shareChannel?.invokeMethod("shared", item) }
@@ -94,9 +105,8 @@ class MainActivity : FlutterActivity() {
     @Synchronized
     private fun readShare(intent: Intent?): Map<String, String>? {
         if (intent == null || intent.getBooleanExtra("nextak_share_done", false)) return null
-        val item = ShareInbox.read(applicationContext, intent) ?: return null
         intent.putExtra("nextak_share_done", true)
-        return item
+        return ShareInbox.read(applicationContext, intent)
     }
 
     override fun onDestroy() {

@@ -42,6 +42,8 @@ object ShareInbox {
         }
 
     private fun copy(context: Context, uri: Uri): Map<String, String>? {
+        // 只收其他 App 提供的 content://；file:// 可能指向 NexTAK 自己的私有檔案。
+        if (uri.scheme != "content") return null
         val name = displayName(context, uri) ?: uri.lastPathSegment ?: "shared"
         val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").takeLast(80)
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }

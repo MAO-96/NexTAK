@@ -63,7 +63,16 @@ class BasemapStore extends ChangeNotifier {
     }
   }
 
-  Future<void> _save() async {
+  /// 寫入排隊進行：同時有多個匯入時，共用的暫存檔不會被交錯寫壞。
+  Future<void> _saving = Future.value();
+
+  Future<void> _save() {
+    final next = _saving.then((_) => _write());
+    _saving = next.catchError((_) {});
+    return next;
+  }
+
+  Future<void> _write() async {
     await rootDir.create(recursive: true);
     final tmp = File('${_indexFile.path}.tmp');
     await tmp.writeAsString(
@@ -180,21 +189,32 @@ class BasemapStore extends ChangeNotifier {
       '${name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')}',
     );
     try {
-      final res = await client.send(http.Request('GET', uri));
-      if (res.statusCode != 200) {
-        throw const MapImportException('MAP_URL_FAILED');
-      }
-      final sink = tmp.openWrite();
-      var size = 0;
-      await for (final chunk in res.stream) {
-        size += chunk.length;
-        if (size > maxUrlImportBytes) {
-          await sink.close();
-          throw const MapImportException('MAP_URL_TOO_LARGE');
+      try {
+        final res = await client.send(http.Request('GET', uri));
+        if (res.statusCode != 200) {
+          throw const MapImportException('MAP_URL_FAILED');
         }
-        sink.add(chunk);
+        final sink = tmp.openWrite();
+        var size = 0;
+        try {
+          await for (final chunk in res.stream) {
+            size += chunk.length;
+            if (size > maxUrlImportBytes) {
+              throw const MapImportException('MAP_URL_TOO_LARGE');
+            }
+            sink.add(chunk);
+          }
+        } finally {
+          await sink.close();
+        }
+      } on http.ClientException {
+        throw const MapImportException('MAP_URL_FAILED');
+      } on IOException {
+        throw const MapImportException('MAP_URL_FAILED');
+      } finally {
+        client.close();
       }
-      await sink.close();
+      // 下載完成；之後的錯誤（例如圖資包格式不符）照原錯誤碼回報。
       final lower = name.toLowerCase();
       final known = [
         '.zip',
@@ -209,12 +229,7 @@ class BasemapStore extends ChangeNotifier {
         return await importText(await tmp.readAsString());
       }
       throw const MapImportException('MAP_UNKNOWN_FILE_TYPE');
-    } on MapImportException {
-      rethrow;
-    } catch (_) {
-      throw const MapImportException('MAP_URL_FAILED');
     } finally {
-      client.close();
       if (await tmp.exists()) await tmp.delete();
     }
   }

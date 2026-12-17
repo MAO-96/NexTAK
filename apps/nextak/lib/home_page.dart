@@ -134,9 +134,18 @@ class _HomePageState extends State<HomePage> {
   Future<void> _startShareInbox() async {
     final inbox = widget.shareInbox;
     if (inbox == null) return;
-    _shareSub = inbox.items.listen((i) => unawaited(_importShared(i)));
+    _shareSub = inbox.items.listen((i) => unawaited(_queueShared(i)));
     final first = await inbox.take();
-    if (first != null) await _importShared(first);
+    if (first != null) await _queueShared(first);
+  }
+
+  /// 一次匯入一個分享，連續分享多個檔案時依序處理。
+  Future<void> _shareQueue = Future.value();
+
+  Future<void> _queueShared(SharedItem item) {
+    final next = _shareQueue.then((_) => _importShared(item));
+    _shareQueue = next.catchError((_) {});
+    return next;
   }
 
   Future<void> _importShared(SharedItem item) async {
