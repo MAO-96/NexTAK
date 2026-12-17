@@ -674,6 +674,52 @@ pub fn viewshed(
     })
 }
 
+/// 單點高程一次最多查幾點（ROADMAP 1.28）。
+pub const MAX_ELEVATION_POINTS: usize = 16;
+
+fn check_point_list(points: &[(f64, f64)]) -> Result<(), MapDataError> {
+    if points.is_empty() || points.len() > MAX_ELEVATION_POINTS {
+        return Err(MapDataError::InvalidTerrain("bad point count".into()));
+    }
+    for &(lat, lon) in points {
+        if !(-85.0..=85.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+            return Err(MapDataError::InvalidTerrain(
+                "coordinate out of range".into(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// 查 `points` 各點高程需要的圖磚（含內插用的相鄰圖磚）。
+pub fn tiles_for_points(points: &[(f64, f64)]) -> Result<Vec<TileId>, MapDataError> {
+    check_point_list(points)?;
+    let mut out: Vec<TileId> = Vec::new();
+    for &(lat, lon) in points {
+        let (px, _, _) = neighbours(lat, lon);
+        for (gx, gy) in px {
+            if let Some((id, _, _)) = tile_of_pixel(gx, gy) {
+                if !out.contains(&id) {
+                    out.push(id);
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// `points` 各點的地面高程（公尺）；缺圖磚的點為 None。
+pub fn elevations(
+    reader: &mut TerrainReader,
+    points: &[(f64, f64)],
+) -> Result<Vec<Option<f64>>, MapDataError> {
+    check_point_list(points)?;
+    points
+        .iter()
+        .map(|&(lat, lon)| reader.elevation(lat, lon))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -744,6 +790,24 @@ mod tests {
             .collect();
         put_tiles(&path, &data).unwrap();
         path
+    }
+
+    #[test]
+    fn point_elevations() {
+        let dir = tempfile::tempdir().unwrap();
+        let pts = [(25.0, 121.5), (25.01, 121.52)];
+        let tiles = tiles_for_points(&pts).unwrap();
+        assert!(!tiles.is_empty() && tiles.len() <= 8);
+        let file = terrain_file(dir.path(), &tiles, |lat, _| (lat - 25.0) * 10_000.0);
+        let mut r = TerrainReader::open(&file).unwrap();
+        let e = elevations(&mut r, &pts).unwrap();
+        assert!(e[0].unwrap().abs() < 5.0, "{e:?}");
+        assert!((e[1].unwrap() - 100.0).abs() < 5.0, "{e:?}");
+        // 沒下載過的地方為 None。
+        assert_eq!(elevations(&mut r, &[(40.0, 10.0)]).unwrap(), vec![None]);
+        assert!(tiles_for_points(&[]).is_err());
+        assert!(tiles_for_points(&[(89.0, 0.0)]).is_err());
+        assert!(tiles_for_points(&[(0.0, 0.0); MAX_ELEVATION_POINTS + 1]).is_err());
     }
 
     #[test]

@@ -2962,4 +2962,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exportMapUnsupported =>
       'Saving large files is not supported on this device';
+
+  @override
+  String losSummaryPoints(
+    String distance,
+    int observer,
+    int target,
+    int clearance,
+  ) {
+    return 'Distance $distance. Ground: start $observer m, end $target m. Lowest clearance $clearance m.';
+  }
+
+  @override
+  String losHeightDiff(String diff, String distance) {
+    return 'Height difference: end is $diff m from the start over $distance.';
+  }
+
+  @override
+  String get elevationHere => 'Elevation here';
+
+  @override
+  String elevationResult(int m) {
+    return 'Elevation about $m m';
+  }
+
+  @override
+  String elevationFromYou(String diff) {
+    return '$diff m compared with you';
+  }
+
+  @override
+  String get elevationNoData => 'No elevation data for this point';
+
+  @override
+  String get elevationLooking => 'Looking up elevation…';
+
+  @override
+  String get measureProfile => 'Elevation profile and height difference';
+
+  @override
+  String losBlockedPoints(String distance) {
+    return 'Blocked by terrain at $distance from the start.';
+  }
 }

@@ -416,7 +416,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 使用者以 ATAK XML 匯入的圖源 | 自訂 | 可，App 寫成 MBTiles；單次上限 100,000 張圖磚、4 條連線；下載畫面提示使用者確認圖源條款 | 使用者負責 | 已實作（2026-12-15，主機測試）。匯入方式：「底圖」→ 匯入檔案、從網址或貼上 XML、掃描 QR code；Android 也可從其他 App「分享到 NexTAK」或「以 NexTAK 開啟」（2026-12-17）；匯入的來源可按 QR 圖示分享給隊友或複製 XML |
 | 使用者匯入的 MBTiles、PMTiles（點陣） | 自訂離線圖資 | 本身即離線 | 使用者負責 | 已實作（2026-12-15，主機測試）；向量圖資包尚未支援 |
 | 3D 建物（OpenFreeMap 向量圖磚的 OSM 建物輪廓與高度） | 地圖右下「3D」按鈕切換傾斜視角（傾斜 60°、至少 zoom 16），也可兩指上下拖曳；在 zoom 14 以上顯示立體建物 | 可：OpenFreeMap 離線區域須含 zoom 14（建物資料在 z14 圖磚，再放大沿用） | 同 OpenFreeMap（OSM ODbL） | 已實作（2026-12-17，主機測試）。點陣底圖（匯入的 XML、MBTiles、PMTiles）沒有建物資料，只會傾斜；擬真 3D（照片模型）與地形起伏不在範圍 |
-| Terrain Tiles on AWS（`s3.amazonaws.com/elevation-tiles-prod/terrarium/`，AWS 公開資料集，Terrarium PNG） | 通視分析與可視範圍的地形高程（ROADMAP 1.24、1.25），只抓 z12、每次最多 60 張、4 條連線，下載前詢問使用者（會讓伺服器知道該區域），存成本機 MBTiles 快取 | 可：公開資料集，下載後離線使用 | 依各來源資料授權標示（USGS SRTM／3DEP、GMTED2010、ETOPO1 為公有領域；Copernicus EU-DEM 等須標示），標示文字列於 NOTICE.md，通視頁顯示簡短標示 | 已實作（2026-12-17，主機測試） |
+| Terrain Tiles on AWS（`s3.amazonaws.com/elevation-tiles-prod/terrarium/`，AWS 公開資料集，Terrarium PNG） | 通視分析、可視範圍、路線暴露與海拔量測的地形高程（ROADMAP 1.24–1.26、1.28），只抓 z12、每次最多 60 張、4 條連線，下載前詢問使用者（會讓伺服器知道該區域），存成本機 MBTiles 快取 | 可：公開資料集，下載後離線使用 | 依各來源資料授權標示（USGS SRTM／3DEP、GMTED2010、ETOPO1 為公有領域；Copernicus EU-DEM 等須標示），標示文字列於 NOTICE.md，通視頁顯示簡短標示 | 已實作（2026-12-17，主機測試） |
 | tile.openstreetmap.org | — | **禁止** | OSMF Tile Usage Policy 禁止離線與預抓 | 不使用 |
 | Google 圖磚 | — | **禁止** | Google Maps Platform 條款 3.2.3 | 不內建、不提供預設設定檔。使用者自行匯入 Google 圖源 XML 時可顯示但不能離線下載（`_forbiddenHost`）；直接存取 Google 圖磚網址不在官方支援範圍，高倍率時常回傳「無圖磚」或被限制，屬預期的第三方限制（2026-12-17 Mao 回報） |
 | 衛星影像候選（2026-12-17 查證） | 衛星底圖 | 依來源 | Esri World Imagery：需 ArcGIS 金鑰，每月 200 萬張圖磚免費、之後付費；EOX Sentinel-2 cloudless：10 公尺解析度，非商業 CC BY-NC-SA，商業需另購授權；國土測繪中心正射影像：開放授權範圍待確認 | 尚未選定（待 Mao 決定） |
@@ -613,6 +613,7 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 路線規劃（ROADMAP 1.18）：§5.5 新增 `routes/plans.json`（清除本機資料含 `routes/`）；FFI `datapackage_build` 多 `routes` 參數、`DataPackageDto.routes`（已重新產生綁定）；無新相依 | PR #32 |
 | 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | PR #35 |
 | 2026-12-17 | 路線暴露檢查（ROADMAP 1.26）：沿用高程快取，無新相依；FFI `terrain_route_exposure`、`terrain_tiles_for_exposure`（已重新產生綁定） | PR #40 |
-| 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | 本 PR |
+| 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | 1.27 PR |
+| 2026-12-17 | 量測工具擴充（ROADMAP 1.28）：沿用高程快取，無新相依；FFI `terrain_tiles_for_points`、`terrain_elevations`（已重新產生綁定） | 1.28 PR |
 | 2026-12-17 | 可視範圍（ROADMAP 1.25）：沿用高程快取，無新相依；FFI `terrain_viewshed`、`terrain_tiles_for_area`（已重新產生綁定）；地圖新增疊圖（MapLibre image source） | PR #39 |
 | 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | PR #38 |

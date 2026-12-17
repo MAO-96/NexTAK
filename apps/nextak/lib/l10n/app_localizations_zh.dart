@@ -2839,6 +2839,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exportMapUnsupported => '這台裝置不支援儲存大型檔案';
+
+  @override
+  String losSummaryPoints(
+    String distance,
+    int observer,
+    int target,
+    int clearance,
+  ) {
+    return '距離 $distance。地面高程：起點 $observer 公尺、終點 $target 公尺。視線最低餘裕 $clearance 公尺。';
+  }
+
+  @override
+  String losHeightDiff(String diff, String distance) {
+    return '高差：終點比起點 $diff 公尺（水平距離 $distance）。';
+  }
+
+  @override
+  String get elevationHere => '這裡的海拔';
+
+  @override
+  String elevationResult(int m) {
+    return '海拔約 $m 公尺';
+  }
+
+  @override
+  String elevationFromYou(String diff) {
+    return '與你所在處的高差 $diff 公尺';
+  }
+
+  @override
+  String get elevationNoData => '這個點沒有高程資料';
+
+  @override
+  String get elevationLooking => '查詢海拔中…';
+
+  @override
+  String get measureProfile => '高程剖面與高差';
+
+  @override
+  String losBlockedPoints(String distance) {
+    return '被地形遮蔽，遮蔽點離起點 $distance。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5675,4 +5717,46 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exportMapUnsupported => '這台裝置不支援儲存大型檔案';
+
+  @override
+  String losSummaryPoints(
+    String distance,
+    int observer,
+    int target,
+    int clearance,
+  ) {
+    return '距離 $distance。地面高程：起點 $observer 公尺、終點 $target 公尺。視線最低餘裕 $clearance 公尺。';
+  }
+
+  @override
+  String losHeightDiff(String diff, String distance) {
+    return '高差：終點比起點 $diff 公尺（水平距離 $distance）。';
+  }
+
+  @override
+  String get elevationHere => '這裡的海拔';
+
+  @override
+  String elevationResult(int m) {
+    return '海拔約 $m 公尺';
+  }
+
+  @override
+  String elevationFromYou(String diff) {
+    return '與你所在處的高差 $diff 公尺';
+  }
+
+  @override
+  String get elevationNoData => '這個點沒有高程資料';
+
+  @override
+  String get elevationLooking => '查詢海拔中…';
+
+  @override
+  String get measureProfile => '高程剖面與高差';
+
+  @override
+  String losBlockedPoints(String distance) {
+    return '被地形遮蔽，遮蔽點離起點 $distance。';
+  }
 }

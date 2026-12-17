@@ -801,5 +801,14 @@
   "exportMapDone": "地圖檔已儲存",
   "exportMapFailed": "無法儲存地圖檔",
   "exportMapMissing": "找不到地圖檔",
-  "exportMapUnsupported": "這台裝置不支援儲存大型檔案"
+  "exportMapUnsupported": "這台裝置不支援儲存大型檔案",
+  "losSummaryPoints": "距離 {distance}。地面高程：起點 {observer} 公尺、終點 {target} 公尺。視線最低餘裕 {clearance} 公尺。",
+  "losHeightDiff": "高差：終點比起點 {diff} 公尺（水平距離 {distance}）。",
+  "elevationHere": "這裡的海拔",
+  "elevationResult": "海拔約 {m} 公尺",
+  "elevationFromYou": "與你所在處的高差 {diff} 公尺",
+  "elevationNoData": "這個點沒有高程資料",
+  "elevationLooking": "查詢海拔中…",
+  "measureProfile": "高程剖面與高差",
+  "losBlockedPoints": "被地形遮蔽，遮蔽點離起點 {distance}。"
 }

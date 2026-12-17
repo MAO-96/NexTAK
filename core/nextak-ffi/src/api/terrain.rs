@@ -236,3 +236,24 @@ mod tests {
         assert!(!terrain_tile_valid(b"<html>".to_vec()));
     }
 }
+
+/// 查單點高程需要的高程圖磚（ROADMAP 1.28），最多 16 點。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_tiles_for_points(points: Vec<GeoPointDto>) -> anyhow::Result<Vec<TileIdDto>> {
+    let pts: Vec<(f64, f64)> = points.iter().map(|p| (p.lat, p.lon)).collect();
+    Ok(terrain::tiles_for_points(&pts)
+        .map_err(err)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// 用本機高程檔 `path` 查各點地面高程（公尺）；缺資料的點為 None。
+pub fn terrain_elevations(
+    path: String,
+    points: Vec<GeoPointDto>,
+) -> anyhow::Result<Vec<Option<f64>>> {
+    let pts: Vec<(f64, f64)> = points.iter().map(|p| (p.lat, p.lon)).collect();
+    let mut reader = TerrainReader::open(Path::new(&path)).map_err(err)?;
+    terrain::elevations(&mut reader, &pts).map_err(err)
+}

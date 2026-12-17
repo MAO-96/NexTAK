@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/map/measure.dart';
+import 'package:nextak/shapes/shape_page.dart';
+import 'package:nextak/shapes/shape_controller.dart' show ShapeKindDto;
 
 void main() {
   test('距離與方位', () {
@@ -40,5 +42,40 @@ void main() {
     m.stopHound();
     expect(m.houndUid, isNull);
     expect(notified, 5);
+  });
+
+  test('面積、周長與高差格式（ROADMAP 1.28）', () {
+    // 赤道上 0.01° × 0.01° 約 1113 m × 1113 m。
+    final sq = [(0.0, 0.0), (0.0, 0.01), (0.01, 0.01), (0.01, 0.0)];
+    expect(polygonAreaM2(sq), closeTo(1.2364e6, 2e3));
+    expect(pathLengthMeters(sq, closed: true), closeTo(4 * 1111.95, 1));
+    expect(pathLengthMeters(sq), closeTo(3 * 1111.95, 1));
+    // 跨換日線取短邊。
+    final dateline = [
+      (0.0, 179.995),
+      (0.0, -179.995),
+      (0.01, -179.995),
+      (0.01, 179.995),
+    ];
+    expect(polygonAreaM2(dateline), closeTo(1.2364e6, 2e3));
+    expect(polygonAreaM2(sq.take(2).toList()), 0);
+    expect(formatArea(850.4), '850 m²');
+    expect(formatArea(125000), '12.5 ha');
+    expect(formatArea(3.2e6), '3.20 km²');
+    expect(signedMeters(12.4), '+12');
+    expect(signedMeters(-4.6), '-5');
+    expect(signedMeters(0.2), '0');
+  });
+
+  test('圖形量測值', () {
+    final sq = [(0.0, 0.0), (0.0, 0.01), (0.01, 0.01), (0.01, 0.0)];
+    expect(shapeMeasure(ShapeKindDto.polygon, sq, 0), '1.24 km² · 4.45 km');
+    expect(
+      shapeMeasure(ShapeKindDto.polyline, sq.take(2).toList(), 0),
+      '1.11 km',
+    );
+    expect(shapeMeasure(ShapeKindDto.circle, const [(0, 0)], 100), '3.1 ha');
+    expect(shapeMeasure(ShapeKindDto.polygon, sq.take(2).toList(), 0), isNull);
+    expect(shapeMeasure(ShapeKindDto.circle, const [(0, 0)], 0), isNull);
   });
 }

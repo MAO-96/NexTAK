@@ -1464,5 +1464,19 @@
   "exportMapDone": "Map file saved",
   "exportMapFailed": "Could not save the map file",
   "exportMapMissing": "The map file is missing",
-  "exportMapUnsupported": "Saving large files is not supported on this device"
+  "exportMapUnsupported": "Saving large files is not supported on this device",
+  "losSummaryPoints": "Distance {distance}. Ground: start {observer} m, end {target} m. Lowest clearance {clearance} m.",
+  "@losSummaryPoints": {"placeholders": {"distance": {"type": "String"}, "observer": {"type": "int"}, "target": {"type": "int"}, "clearance": {"type": "int"}}},
+  "losHeightDiff": "Height difference: end is {diff} m from the start over {distance}.",
+  "@losHeightDiff": {"placeholders": {"diff": {"type": "String"}, "distance": {"type": "String"}}},
+  "elevationHere": "Elevation here",
+  "elevationResult": "Elevation about {m} m",
+  "@elevationResult": {"placeholders": {"m": {"type": "int"}}},
+  "elevationFromYou": "{diff} m compared with you",
+  "@elevationFromYou": {"placeholders": {"diff": {"type": "String"}}},
+  "elevationNoData": "No elevation data for this point",
+  "elevationLooking": "Looking up elevation…",
+  "measureProfile": "Elevation profile and height difference",
+  "losBlockedPoints": "Blocked by terrain at {distance} from the start.",
+  "@losBlockedPoints": {"placeholders": {"distance": {"type": "String"}}}
 }

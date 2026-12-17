@@ -67,6 +67,15 @@ class FakeBackend implements TerrainBackend {
   ];
 
   @override
+  List<TileIdDto> tilesForPoints(List<GeoPointDto> points) => tiles;
+
+  @override
+  Future<List<double?>> elevations(
+    String path,
+    List<GeoPointDto> points,
+  ) async => [for (final p in points) p.lat > 80 ? null : p.lat * 10];
+
+  @override
   List<TileIdDto> tilesForArea((double, double) c, double radiusM) => tiles;
 
   @override
@@ -177,6 +186,28 @@ void main() {
       terrainErrorCode(Exception('TERRAIN_TOO_FAR: x')),
       'TERRAIN_TOO_FAR',
     );
+  });
+
+  test('單點高程：下載後回傳各點高程', () async {
+    final s = TerrainService(
+      rootDir: dir,
+      backend: backend,
+      maps: maps,
+      fetch: (u) async => png,
+    );
+    var asked = 0;
+    final e = await s.elevations(
+      [(25, 121.5), (30, 121.5)],
+      confirmDownload: (n) async {
+        asked = n;
+        return true;
+      },
+    );
+    expect(e, [250, 300]);
+    expect(asked, 2);
+    // 只查快取：不下載，失敗時為 null。
+    expect(await s.cachedElevation((25, 121)), 250);
+    expect(await s.cachedElevation((85, 121)), isNull);
   });
 
   test('使用者不同意下載：不送出任何請求', () async {
@@ -331,6 +362,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('los-profile')), findsOneWidget);
+    expect(
+      find.text('Height difference: end is +20 m from the start over 5.00 km.'),
+      findsOneWidget,
+    );
 
     backend.result = const LineOfSightDto(
       visible: true,

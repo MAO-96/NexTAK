@@ -35,6 +35,49 @@ String formatDistance(double m) => m < 1000
 String formatBearing(double deg) =>
     '${(deg.round() % 360).toString().padLeft(3, '0')}°';
 
+/// 折線總長（公尺）；`closed` 時加上最後一點回到第一點。
+double pathLengthMeters(List<(double, double)> pts, {bool closed = false}) {
+  var sum = 0.0;
+  for (var i = 1; i < pts.length; i++) {
+    sum += distanceMeters(pts[i - 1].$1, pts[i - 1].$2, pts[i].$1, pts[i].$2);
+  }
+  if (closed && pts.length > 2) {
+    sum += distanceMeters(pts.last.$1, pts.last.$2, pts.first.$1, pts.first.$2);
+  }
+  return sum;
+}
+
+/// 多邊形面積（平方公尺，球面近似，ROADMAP 1.28）；少於 3 點為 0。
+/// 跨換日線的邊取較短的一邊。
+double polygonAreaM2(List<(double, double)> pts) {
+  if (pts.length < 3) return 0;
+  const r = 6371000.0;
+  double rad(double d) => d * math.pi / 180;
+  var sum = 0.0;
+  for (var i = 0; i < pts.length; i++) {
+    final a = pts[i];
+    final b = pts[(i + 1) % pts.length];
+    var dl = rad(b.$2 - a.$2);
+    if (dl > math.pi) dl -= 2 * math.pi;
+    if (dl < -math.pi) dl += 2 * math.pi;
+    sum += dl * (2 + math.sin(rad(a.$1)) + math.sin(rad(b.$1)));
+  }
+  return (sum * r * r / 2).abs();
+}
+
+/// 帶正負號的公尺數：「+12」「-5」「0」。
+String signedMeters(double m) {
+  final v = m.round();
+  return v > 0 ? '+$v' : '$v';
+}
+
+/// 「850 m²」「12.5 ha」「3.20 km²」。
+String formatArea(double m2) {
+  if (m2 < 10000) return '${m2.round()} m²';
+  if (m2 < 1e6) return '${(m2 / 10000).toStringAsFixed(1)} ha';
+  return '${(m2 / 1e6).toStringAsFixed(m2 < 1e8 ? 2 : 0)} km²';
+}
+
 /// 步行速度（每小時 5 公里）下的預估時間。
 Duration walkingEta(double m) => Duration(seconds: (m / (5000 / 3600)).round());
 

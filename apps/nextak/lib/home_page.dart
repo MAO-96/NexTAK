@@ -634,6 +634,12 @@ class _HomePageState extends State<HomePage> {
     final kind = shapeKindLabel(t, d.kind);
     final multi =
         d.kind == ShapeKindDto.polyline || d.kind == ShapeKindDto.polygon;
+    // 草稿即時量測（ROADMAP 1.28）：長度、面積與周長，含準星所在的下一點。
+    final measure = shapeMeasure(
+      d.kind,
+      _shapeDraftPoints(),
+      d.kind == ShapeKindDto.circle ? _shapeDraftRadius() : 0,
+    );
     return Material(
       key: const Key('shape-panel'),
       color: NexTakColors.hud,
@@ -647,11 +653,15 @@ class _HomePageState extends State<HomePage> {
           children: [
             Expanded(
               child: Text(
-                _draftIsRoute
-                    ? t.routePlanDraft(d.points.length)
-                    : multi
-                    ? t.shapeDraftPoints(kind, d.points.length)
-                    : t.shapeDraftSize(kind),
+                [
+                  _draftIsRoute
+                      ? t.routePlanDraft(d.points.length)
+                      : multi
+                      ? t.shapeDraftPoints(kind, d.points.length)
+                      : t.shapeDraftSize(kind),
+                  ?measure,
+                ].join('\n'),
+                key: const Key('shape-panel-text'),
               ),
             ),
             if (multi)
@@ -837,16 +847,56 @@ class _HomePageState extends State<HomePage> {
       _showTeamRoute(id);
       return;
     }
+    unawaited(_showPinnedLine(line));
+  }
+
+  /// 量測線：距離方位，可看高程剖面與高差（ROADMAP 1.28）或移除。
+  Future<void> _showPinnedLine(RbLine line) async {
     final t = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(_rbText(t, line.distanceM, line.bearing)),
-        action: SnackBarAction(
-          label: t.measureRemove,
-          onPressed: () => _measure.removePinned(id),
+    final terrain = widget.terrain;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.straighten),
+              title: Text(_rbText(t, line.distanceM, line.bearing)),
+            ),
+            if (terrain != null)
+              ListTile(
+                key: const Key('measure-profile'),
+                leading: const Icon(Icons.terrain_outlined),
+                title: Text(t.measureProfile),
+                onTap: () => Navigator.pop(c, 'profile'),
+              ),
+            ListTile(
+              key: const Key('measure-remove'),
+              leading: const Icon(Icons.delete_outline),
+              title: Text(t.measureRemove),
+              onTap: () => Navigator.pop(c, 'remove'),
+            ),
+          ],
         ),
       ),
     );
+    if (!mounted) return;
+    switch (action) {
+      case 'remove':
+        _measure.removePinned(line.id);
+      case 'profile' when terrain != null:
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LineOfSightPage(
+              service: terrain,
+              from: line.from,
+              to: line.to,
+              fromIsSelf: false,
+            ),
+          ),
+        );
+    }
   }
 
   /// 規劃完成：命名、選交通方式後存檔（ROADMAP 1.18）。
@@ -1640,6 +1690,12 @@ class _HomePageState extends State<HomePage> {
                 onTap: () => Navigator.pop(c, 'los'),
               ),
               ListTile(
+                key: const Key('elevation-here'),
+                leading: const Icon(Icons.terrain_outlined),
+                title: Text(t.elevationHere),
+                onTap: () => Navigator.pop(c, 'elevation'),
+              ),
+              ListTile(
                 key: const Key('viewshed-here'),
                 leading: const Icon(Icons.radar),
                 title: Text(t.viewshedHere),
@@ -1730,6 +1786,8 @@ class _HomePageState extends State<HomePage> {
     switch (choice) {
       case 'los':
         await _openLineOfSight(lat, lon);
+      case 'elevation':
+        await _showElevation(lat, lon);
       case 'viewshed':
         await _runViewshed(lat, lon);
       case 'exposure':
@@ -2025,6 +2083,50 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  /// 單點海拔與和自己的高差（ROADMAP 1.28）。
+  Future<void> _showElevation(double lat, double lon) async {
+    final service = widget.terrain;
+    if (service == null || !mounted) return;
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final fix = _fix;
+    messenger.showSnackBar(SnackBar(content: Text(t.elevationLooking)));
+    String text;
+    try {
+      final here = (await service.elevations(
+        [(lat, lon)],
+        confirmDownload: (n) async =>
+            mounted && await confirmTerrainDownload(context, n),
+      )).first;
+      if (here == null) {
+        text = t.elevationNoData;
+      } else {
+        text = t.elevationResult(here.round());
+        // 自己的高程只用已下載的快取，不為此另外下載。
+        final mine = fix == null
+            ? null
+            : await service.cachedElevation((fix.lat, fix.lon));
+        if (mine != null) {
+          text += '\n${t.elevationFromYou(signedMeters(here - mine))}';
+        }
+      }
+    } catch (e) {
+      text = switch (terrainErrorCode(e)) {
+        'TERRAIN_DOWNLOAD' || 'TERRAIN_INVALID' => t.losErrorDownload,
+        'TERRAIN_TOO_MANY_TILES' => t.losErrorTooManyTiles,
+        'TERRAIN_CANCELLED' => t.losCancelled,
+        'TERRAIN_MISSING' => t.losErrorMissing,
+        final code => t.losErrorUnknown(code),
+      };
+    }
+    if (!mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(key: const Key('elevation-result'), content: Text(text)),
+      );
   }
 
   /// 選圖形種類，以長按點為第一點開始畫。
@@ -2807,24 +2909,18 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          if (_shapePanel(t) case final panel?)
-            Positioned(left: 12, right: 84, bottom: 104, child: panel)
-          else if (_fencePanel(t) case final panel?)
-            Positioned(left: 12, right: 84, bottom: 104, child: panel)
-          else if (_measurePanel(t) case final panel?)
-            Positioned(left: 12, right: 84, bottom: 104, child: panel),
-          // 可視範圍面板疊在其他面板上方，量測或畫圖時仍看得到進度與「清除」。
-          if ([_viewshedPanel(t), _exposurePanel(t)].nonNulls.toList()
+          // 可視範圍與路線暴露面板疊在畫圖／圍籬／量測面板上方，依實際高度往上排，
+          // 量測或畫圖時仍看得到進度與「清除」。
+          if ([
+                _viewshedPanel(t),
+                _exposurePanel(t),
+                _shapePanel(t) ?? _fencePanel(t) ?? _measurePanel(t),
+              ].nonNulls.toList()
               case final panels when panels.isNotEmpty)
             Positioned(
               left: 12,
               right: 84,
-              bottom:
-                  _shapePanel(t) != null ||
-                      _fencePanel(t) != null ||
-                      _measurePanel(t) != null
-                  ? 160
-                  : 104,
+              bottom: 104,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

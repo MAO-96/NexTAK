@@ -67,6 +67,8 @@ abstract class TerrainBackend {
     required double observerHeightM,
     required double targetHeightM,
   });
+  List<TileIdDto> tilesForPoints(List<GeoPointDto> points);
+  Future<List<double?>> elevations(String path, List<GeoPointDto> points);
 }
 
 class RustTerrainBackend implements TerrainBackend {
@@ -137,6 +139,14 @@ class RustTerrainBackend implements TerrainBackend {
     observerHeightM: observerHeightM,
     targetHeightM: targetHeightM,
   );
+
+  @override
+  List<TileIdDto> tilesForPoints(List<GeoPointDto> points) =>
+      rust.terrainTilesForPoints(points: points);
+
+  @override
+  Future<List<double?>> elevations(String path, List<GeoPointDto> points) =>
+      rust.terrainElevations(path: path, points: points);
 }
 
 /// 下載一張圖磚；失敗時丟出例外。
@@ -257,6 +267,37 @@ class TerrainService {
       observerHeightM: observerHeightM,
       targetHeightM: targetHeightM,
     );
+  }
+
+  /// 各點的地面高程（ROADMAP 1.28，公尺）；缺資料的點為 null。
+  Future<List<double?>> elevations(
+    List<(double, double)> points, {
+    void Function(int done, int total)? onDownload,
+    Future<bool> Function(int count)? confirmDownload,
+  }) async {
+    final pts = [
+      for (final (lat, lon) in points) GeoPointDto(lat: lat, lon: lon),
+    ];
+    await _ensureTiles(
+      backend.tilesForPoints(pts),
+      onDownload: onDownload,
+      confirmDownload: confirmDownload,
+    );
+    return backend.elevations(path, pts);
+  }
+
+  /// 只用本機快取查高程，不下載（例如自己的位置，避免為此讓伺服器知道所在區域）；
+  /// 沒有資料或座標不支援時為 null。
+  Future<double?> cachedElevation((double, double) p) async {
+    try {
+      await _ensureFile();
+      final r = await backend.elevations(path, [
+        GeoPointDto(lat: p.$1, lon: p.$2),
+      ]);
+      return r.first;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// 路線暴露檢查（ROADMAP 1.26）：路線上哪些點會被 `observer` 看到。

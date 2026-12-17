@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../map/measure.dart';
 import 'shape_controller.dart';
 
 /// 圖形種類的名稱與圖示。
@@ -172,7 +174,29 @@ String shapeSubtitle(AppLocalizations t, MapShapeDto s, {bool own = false}) {
   final who = own
       ? t.shapeMine
       : (s.creatorCallsign.isNotEmpty ? s.creatorCallsign : t.shapeTeammate);
-  return '$kind · $size · $who';
+  final m = shapeMeasure(s.kind, [
+    for (final p in s.points) (p.lat, p.lon),
+  ], s.radiusM);
+  return [kind, size, ?m, who].join(' · ');
+}
+
+/// 圖形的量測值（ROADMAP 1.28）：線段長度，或面積與周長；算不出來時為 null。
+String? shapeMeasure(
+  ShapeKindDto kind,
+  List<(double, double)> pts,
+  double radiusM,
+) {
+  switch (kind) {
+    case ShapeKindDto.polyline:
+      return pts.length < 2 ? null : formatDistance(pathLengthMeters(pts));
+    case ShapeKindDto.circle:
+      return radiusM <= 0 ? null : formatArea(math.pi * radiusM * radiusM);
+    case ShapeKindDto.polygon:
+    case ShapeKindDto.rectangle:
+      if (pts.length < 3) return null;
+      return '${formatArea(polygonAreaM2(pts))} · '
+          '${formatDistance(pathLengthMeters(pts, closed: true))}';
+  }
 }
 
 /// 圖形清單：自己的（可編輯、刪除）與隊友的（可在本機移除），點選移到地圖上。

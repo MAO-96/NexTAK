@@ -4907,6 +4907,65 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving large files is not supported on this device'**
   String get exportMapUnsupported;
+
+  /// No description provided for @losSummaryPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance {distance}. Ground: start {observer} m, end {target} m. Lowest clearance {clearance} m.'**
+  String losSummaryPoints(
+    String distance,
+    int observer,
+    int target,
+    int clearance,
+  );
+
+  /// No description provided for @losHeightDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Height difference: end is {diff} m from the start over {distance}.'**
+  String losHeightDiff(String diff, String distance);
+
+  /// No description provided for @elevationHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation here'**
+  String get elevationHere;
+
+  /// No description provided for @elevationResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation about {m} m'**
+  String elevationResult(int m);
+
+  /// No description provided for @elevationFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{diff} m compared with you'**
+  String elevationFromYou(String diff);
+
+  /// No description provided for @elevationNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No elevation data for this point'**
+  String get elevationNoData;
+
+  /// No description provided for @elevationLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up elevation…'**
+  String get elevationLooking;
+
+  /// No description provided for @measureProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation profile and height difference'**
+  String get measureProfile;
+
+  /// No description provided for @losBlockedPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by terrain at {distance} from the start.'**
+  String losBlockedPoints(String distance);
 }
 
 class _AppLocalizationsDelegate

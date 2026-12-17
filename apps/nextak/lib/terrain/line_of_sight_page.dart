@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import '../map/measure.dart' show formatDistance;
+import '../map/measure.dart' show formatDistance, signedMeters;
 import 'terrain_dialogs.dart';
 import 'terrain_service.dart';
 
@@ -12,7 +12,11 @@ class LineOfSightPage extends StatefulWidget {
     required this.service,
     required this.from,
     required this.to,
+    this.fromIsSelf = true,
   });
+
+  /// 起點是否為自己的位置；量測線的剖面起點是地圖上的點（ROADMAP 1.28）。
+  final bool fromIsSelf;
 
   final TerrainService service;
   final (double, double) from;
@@ -164,7 +168,11 @@ class _LineOfSightPageState extends State<LineOfSightPage> {
                   child: Text(
                     r.visible
                         ? t.losVisible
-                        : t.losBlocked(formatDistance(r.blockedDistanceM ?? 0)),
+                        : (widget.fromIsSelf
+                              ? t.losBlocked
+                              : t.losBlockedPoints)(
+                            formatDistance(r.blockedDistanceM ?? 0),
+                          ),
                     key: const Key('los-verdict'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
@@ -173,12 +181,19 @@ class _LineOfSightPageState extends State<LineOfSightPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              t.losSummary(
+              (widget.fromIsSelf ? t.losSummary : t.losSummaryPoints)(
                 formatDistance(r.distanceM),
                 r.observerGroundM.round(),
                 r.targetGroundM.round(),
                 r.minClearanceM.round(),
               ),
+            ),
+            Text(
+              t.losHeightDiff(
+                signedMeters(r.targetGroundM - r.observerGroundM),
+                formatDistance(r.distanceM),
+              ),
+              key: const Key('los-height-diff'),
             ),
             const SizedBox(height: 16),
             SizedBox(

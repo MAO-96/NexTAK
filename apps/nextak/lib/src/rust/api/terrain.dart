@@ -116,6 +116,19 @@ Future<List<ExposureSampleDto>> terrainRouteExposure({
   targetHeightM: targetHeightM,
 );
 
+/// 查單點高程需要的高程圖磚（ROADMAP 1.28），最多 16 點。
+List<TileIdDto> terrainTilesForPoints({required List<GeoPointDto> points}) =>
+    RustLib.instance.api.crateApiTerrainTerrainTilesForPoints(points: points);
+
+/// 用本機高程檔 `path` 查各點地面高程（公尺）；缺資料的點為 None。
+Future<List<double?>> terrainElevations({
+  required String path,
+  required List<GeoPointDto> points,
+}) => RustLib.instance.api.crateApiTerrainTerrainElevations(
+  path: path,
+  points: points,
+);
+
 /// 路線暴露檢查的一個取樣點。
 class ExposureSampleDto {
   final double lat;
