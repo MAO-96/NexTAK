@@ -33,6 +33,8 @@ import 'tracks/track_controller.dart';
 import 'tracks/tracks_page.dart';
 import 'map/coords.dart';
 import 'map/measure.dart';
+import 'geofence/geofence_controller.dart';
+import 'geofence/geofence_page.dart';
 import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
 import 'tak/location_source.dart';
@@ -67,6 +69,7 @@ class HomePage extends StatefulWidget {
     this.displaySettings,
     this.coords,
     this.tracks,
+    this.geofences,
   });
 
   final CoreBridge core;
@@ -113,6 +116,9 @@ class HomePage extends StatefulWidget {
   /// 移動軌跡（ROADMAP 1.7）；null 時不記錄、不顯示。
   final TrackController? tracks;
 
+  /// 電子圍籬（ROADMAP 1.11）；null 時不顯示。
+  final GeofenceController? geofences;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -153,6 +159,7 @@ class _HomePageState extends State<HomePage> {
     widget.displaySettings?.addListener(_syncUnits);
     widget.tracks?.addListener(_onTracks);
     _measure.addListener(_onMeasure);
+    widget.geofences?.addListener(_syncRoutes);
     _lifecycle = AppLifecycleListener(
       onHide: () => unawaited(widget.tracks?.flush()),
       onDetach: () => unawaited(widget.tracks?.flush()),
@@ -245,7 +252,7 @@ class _HomePageState extends State<HomePage> {
     final c = await _map?.center();
     if (c != null && mounted && c != _center) {
       setState(() => _center = c);
-      if (_measure.from != null) _syncRoutes();
+      if (_measure.from != null || _fenceDraft != null) _syncRoutes();
     }
   }
 
@@ -338,6 +345,131 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  /// 畫多邊形圍籬時已加入的頂點；null 表示沒有在畫。
+  List<(double, double)>? _fenceDraft;
+
+  Widget? _fencePanel(AppLocalizations t) {
+    final draft = _fenceDraft;
+    if (draft == null) return null;
+    return Material(
+      key: const Key('fence-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(t.fenceDraft(draft.length))),
+            TextButton(
+              key: const Key('fence-add-point'),
+              onPressed: () {
+                final c = _center;
+                if (c == null || _nearLast(draft, c)) return;
+                setState(() => _fenceDraft = [...draft, c]);
+                _syncRoutes();
+              },
+              child: Text(t.fenceAddPoint),
+            ),
+            TextButton(
+              key: const Key('fence-finish'),
+              onPressed: isValidPolygon(_withCenter(draft))
+                  ? () => unawaited(_finishFence(_withCenter(draft)))
+                  : null,
+              child: Text(t.fenceFinish),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _fenceDraft = null);
+                _syncRoutes();
+              },
+              child: Text(t.cancel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 兩點相距 3 公尺內視為同一點。
+  static bool _nearLast(List<(double, double)> pts, (double, double) p) =>
+      pts.isNotEmpty &&
+      distanceMeters(pts.last.$1, pts.last.$2, p.$1, p.$2) < 3;
+
+  /// 預覽畫到準星，完成時也把準星點算進去。
+  List<(double, double)> _withCenter(List<(double, double)> draft) {
+    final c = _center;
+    return c == null || _nearLast(draft, c) ? draft : [...draft, c];
+  }
+
+  Future<void> _finishFence(List<(double, double)> points) async {
+    setState(() => _fenceDraft = null);
+    _syncRoutes();
+    await _createFence(points, null);
+  }
+
+  Future<void> _createFence(
+    List<(double, double)> points,
+    double? radiusM,
+  ) async {
+    final gf = widget.geofences;
+    if (gf == null) return;
+    final t = AppLocalizations.of(context);
+    final g = await FenceEditDialog.show(
+      context,
+      Geofence(
+        id: gf.newId(),
+        name: t.geofenceDefaultName(gf.fences.length + 1),
+        points: points,
+        radiusM: radiusM,
+      ),
+    );
+    if (g != null) await gf.put(g);
+  }
+
+  /// 檢查自己與隊友是否進出圍籬；觸發時震動、提示，必要時通知隊友。
+  void _checkFences((double, double)? self, Map<String, TakUnit> units) {
+    final gf = widget.geofences;
+    if (gf == null || gf.fences.isEmpty) return;
+    final events = gf.evaluate([
+      if (self != null)
+        (
+          uid: GeofenceController.selfUid,
+          name: widget.tak?.settings?.callsign ?? '',
+          lat: self.$1,
+          lon: self.$2,
+        ),
+      for (final u in units.values)
+        if (u.isContact) (uid: u.uid, name: u.callsign, lat: u.lat, lon: u.lon),
+    ]);
+    if (events.isEmpty || !mounted) return;
+    final t = AppLocalizations.of(context);
+    unawaited(HapticFeedback.vibrate());
+    for (final e in events) {
+      final who = e.uid == GeofenceController.selfUid ? t.fenceYou : e.name;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.entered
+                ? t.fenceEntered(who, e.fence.name)
+                : t.fenceExited(who, e.fence.name),
+          ),
+        ),
+      );
+      if (e.fence.notifyTeam && e.uid == GeofenceController.selfUid) {
+        unawaited(
+          widget.emergency?.sendGeofenceAlert(
+            fenceId: e.fence.id,
+            lat: e.lat,
+            lon: e.lon,
+          ),
+        );
+      }
+    }
   }
 
   void _onRouteTap(String id) {
@@ -439,6 +571,7 @@ class _HomePageState extends State<HomePage> {
     widget.emergency?.removeListener(_syncUnits);
     widget.displaySettings?.removeListener(_syncUnits);
     widget.tracks?.removeListener(_onTracks);
+    widget.geofences?.removeListener(_syncRoutes);
     _measure
       ..removeListener(_onMeasure)
       ..dispose();
@@ -488,6 +621,7 @@ class _HomePageState extends State<HomePage> {
         );
       }
     }
+    _checkFences(fix == null ? null : (fix.lat, fix.lon), units);
     final map = _map;
     if (map == null) return;
     final nav = widget.nav;
@@ -797,6 +931,19 @@ class _HomePageState extends State<HomePage> {
           points: [(f.lat, f.lon), target],
           kind: MapRouteKind.hound,
         ),
+      for (final g in [...?widget.geofences?.fences])
+        if (g.enabled)
+          MapRoute(
+            id: 'fence:${g.id}',
+            points: g.outline(),
+            kind: MapRouteKind.fence,
+          ),
+      if (_fenceDraft case final d?)
+        MapRoute(
+          id: 'fence:draft',
+          points: [...d, ?_center],
+          kind: MapRouteKind.fence,
+        ),
       if (widget.tracks case final tr? when tr.visible)
         for (final t in tr.tracks)
           MapRoute(
@@ -860,6 +1007,20 @@ class _HomePageState extends State<HomePage> {
               title: Text(t.measureFromHere),
               onTap: () => Navigator.pop(c, 'measure'),
             ),
+            if (widget.geofences != null) ...[
+              ListTile(
+                key: const Key('fence-circle-here'),
+                leading: const Icon(Icons.radio_button_unchecked),
+                title: Text(t.fenceCircleHere),
+                onTap: () => Navigator.pop(c, 'fence-circle'),
+              ),
+              ListTile(
+                key: const Key('fence-polygon-here'),
+                leading: const Icon(Icons.pentagon_outlined),
+                title: Text(t.fencePolygonHere),
+                onTap: () => Navigator.pop(c, 'fence-polygon'),
+              ),
+            ],
             if (markers != null)
               ListTile(
                 key: const Key('add-marker'),
@@ -888,6 +1049,12 @@ class _HomePageState extends State<HomePage> {
     switch (choice) {
       case 'marker':
         await _addMarker(lat, lon);
+      case 'fence-circle':
+        await _createFence([(lat, lon)], 100);
+      case 'fence-polygon':
+        setState(() => _fenceDraft = [(lat, lon)]);
+        await _updateCenter();
+        _syncRoutes();
       case 'measure':
         _measure.startMeasure(lat, lon);
         // 準星還沒有位置時先記下，讓線馬上出現。
@@ -1242,6 +1409,26 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          if (widget.geofences case final gf?)
+            ToolTile(
+              key: const Key('open-geofences'),
+              icon: Icons.fence,
+              label: t.geofences,
+              onTap: () => go(
+                () => _open(
+                  GeofencePage(
+                    controller: gf,
+                    onShow: (f) => unawaited(
+                      _map?.moveTo(
+                        f.points.first.$1,
+                        f.points.first.$2,
+                        zoom: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ToolTile(
             key: const Key('open-offline'),
             icon: Icons.download_for_offline_outlined,
@@ -1360,7 +1547,9 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-          if (widget.markers != null || _measure.from != null)
+          if (widget.markers != null ||
+              _measure.from != null ||
+              _fenceDraft != null)
             const Crosshair(),
           SafeArea(
             child: Column(
@@ -1397,7 +1586,9 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          if (_measurePanel(t) case final panel?)
+          if (_fencePanel(t) case final panel?)
+            Positioned(left: 12, right: 84, bottom: 104, child: panel)
+          else if (_measurePanel(t) case final panel?)
             Positioned(left: 12, right: 84, bottom: 104, child: panel),
           if (widget.coords != null && _center != null)
             // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。

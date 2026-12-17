@@ -111,6 +111,9 @@ enum MapRouteKind {
 
   /// 追蹤線（bloodhound，ROADMAP 1.10）。
   hound,
+
+  /// 電子圍籬外框（ROADMAP 1.11）。
+  fence,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
@@ -295,12 +298,14 @@ class _MapLibreController implements NexTakMapController {
               MapRouteKind.track => '#64B5F6',
               MapRouteKind.measure => '#FFEB3B',
               MapRouteKind.hound => '#FF7043',
+              MapRouteKind.fence => '#E040FB',
             },
         lineWidth: switch (r.kind) {
           MapRouteKind.own => 6,
           MapRouteKind.team => 4,
           MapRouteKind.track => 3,
           MapRouteKind.measure || MapRouteKind.hound => 3,
+          MapRouteKind.fence => 2,
         },
         lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );

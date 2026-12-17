@@ -18,6 +18,7 @@ abstract final class AppDataDirs {
   static const nav = 'nav';
   static const update = 'update';
   static const tracks = 'tracks';
+  static const geofences = 'geofences';
 
   /// 底圖、匯入圖資與離線地圖（MapServices）。
   static const maps = 'maps';
@@ -28,6 +29,7 @@ abstract final class AppDataDirs {
   /// 身分、憑證、設定與作戰資料：清除本機資料時一定刪除。
   static const personal = [
     tracks,
+    geofences,
     ui,
     tak,
     mesh,

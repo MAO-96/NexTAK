@@ -3293,6 +3293,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrived near {name}'**
   String houndArrived(String name);
+
+  /// No description provided for @geofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence'**
+  String get geofence;
+
+  /// No description provided for @geofences.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofences'**
+  String get geofences;
+
+  /// No description provided for @geofenceHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the map to create a circular geofence there, or draw a polygon point by point with the crosshair. You are alerted when you (or teammates) enter or leave.'**
+  String get geofenceHowTo;
+
+  /// No description provided for @geofenceDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence {n}'**
+  String geofenceDefaultName(int n);
+
+  /// No description provided for @fenceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fenceName;
+
+  /// No description provided for @fenceRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius'**
+  String get fenceRadius;
+
+  /// No description provided for @fenceTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when'**
+  String get fenceTrigger;
+
+  /// No description provided for @fenceTriggerEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering'**
+  String get fenceTriggerEnter;
+
+  /// No description provided for @fenceTriggerExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving'**
+  String get fenceTriggerExit;
+
+  /// No description provided for @fenceTriggerBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering or leaving'**
+  String get fenceTriggerBoth;
+
+  /// No description provided for @fenceMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get fenceMonitor;
+
+  /// No description provided for @fenceMonitorSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get fenceMonitorSelf;
+
+  /// No description provided for @fenceMonitorEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Me and teammates'**
+  String get fenceMonitorEveryone;
+
+  /// No description provided for @fenceNotifyTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert teammates'**
+  String get fenceNotifyTeam;
+
+  /// No description provided for @fenceNotifyTeamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When you trigger it, teammates (NexTAK and ATAK) get a geofence alert'**
+  String get fenceNotifyTeamHint;
+
+  /// No description provided for @fenceCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle {radius}'**
+  String fenceCircle(String radius);
+
+  /// No description provided for @fencePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon, {n} points'**
+  String fencePolygon(int n);
+
+  /// No description provided for @fenceCircleHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Create circular geofence here'**
+  String get fenceCircleHere;
+
+  /// No description provided for @fencePolygonHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw polygon geofence from here'**
+  String get fencePolygonHere;
+
+  /// No description provided for @fenceDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence: {n} points. Move the crosshair and add points.'**
+  String fenceDraft(int n);
+
+  /// No description provided for @fenceAddPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add point'**
+  String get fenceAddPoint;
+
+  /// No description provided for @fenceFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get fenceFinish;
+
+  /// No description provided for @fenceYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get fenceYou;
+
+  /// No description provided for @fenceEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} entered {fence}'**
+  String fenceEntered(String who, String fence);
+
+  /// No description provided for @fenceExited.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} left {fence}'**
+  String fenceExited(String who, String fence);
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
 }
 
 class _AppLocalizationsDelegate

@@ -1786,6 +1786,100 @@ class AppLocalizationsZh extends AppLocalizations {
   String houndArrived(String name) {
     return '已接近 $name';
   }
+
+  @override
+  String get geofence => '電子圍籬';
+
+  @override
+  String get geofences => '電子圍籬';
+
+  @override
+  String get geofenceHowTo =>
+      '在地圖上長按即可在該處建立圓形圍籬，或用準星一點一點畫多邊形。自己（或隊友）進入、離開時會提醒。';
+
+  @override
+  String geofenceDefaultName(int n) {
+    return '圍籬 $n';
+  }
+
+  @override
+  String get fenceName => '名稱';
+
+  @override
+  String get fenceRadius => '半徑';
+
+  @override
+  String get fenceTrigger => '提醒時機';
+
+  @override
+  String get fenceTriggerEnter => '進入時';
+
+  @override
+  String get fenceTriggerExit => '離開時';
+
+  @override
+  String get fenceTriggerBoth => '進入或離開';
+
+  @override
+  String get fenceMonitor => '監看';
+
+  @override
+  String get fenceMonitorSelf => '只有自己';
+
+  @override
+  String get fenceMonitorEveryone => '自己與隊友';
+
+  @override
+  String get fenceNotifyTeam => '通知隊友';
+
+  @override
+  String get fenceNotifyTeamHint => '自己觸發時，隊友（NexTAK 與 ATAK）會收到圍籬警報';
+
+  @override
+  String fenceCircle(String radius) {
+    return '圓形 $radius';
+  }
+
+  @override
+  String fencePolygon(int n) {
+    return '多邊形 $n 點';
+  }
+
+  @override
+  String get fenceCircleHere => '在這裡建立圓形圍籬';
+
+  @override
+  String get fencePolygonHere => '從這裡畫多邊形圍籬';
+
+  @override
+  String fenceDraft(int n) {
+    return '圍籬：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String get fenceAddPoint => '加入頂點';
+
+  @override
+  String get fenceFinish => '完成';
+
+  @override
+  String get fenceYou => '你';
+
+  @override
+  String fenceEntered(String who, String fence) {
+    return '$who 進入 $fence';
+  }
+
+  @override
+  String fenceExited(String who, String fence) {
+    return '$who 離開 $fence';
+  }
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get edit => '編輯';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3569,4 +3663,98 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String houndArrived(String name) {
     return '已接近 $name';
   }
+
+  @override
+  String get geofence => '電子圍籬';
+
+  @override
+  String get geofences => '電子圍籬';
+
+  @override
+  String get geofenceHowTo =>
+      '在地圖上長按即可在該處建立圓形圍籬，或用準星一點一點畫多邊形。自己（或隊友）進入、離開時會提醒。';
+
+  @override
+  String geofenceDefaultName(int n) {
+    return '圍籬 $n';
+  }
+
+  @override
+  String get fenceName => '名稱';
+
+  @override
+  String get fenceRadius => '半徑';
+
+  @override
+  String get fenceTrigger => '提醒時機';
+
+  @override
+  String get fenceTriggerEnter => '進入時';
+
+  @override
+  String get fenceTriggerExit => '離開時';
+
+  @override
+  String get fenceTriggerBoth => '進入或離開';
+
+  @override
+  String get fenceMonitor => '監看';
+
+  @override
+  String get fenceMonitorSelf => '只有自己';
+
+  @override
+  String get fenceMonitorEveryone => '自己與隊友';
+
+  @override
+  String get fenceNotifyTeam => '通知隊友';
+
+  @override
+  String get fenceNotifyTeamHint => '自己觸發時，隊友（NexTAK 與 ATAK）會收到圍籬警報';
+
+  @override
+  String fenceCircle(String radius) {
+    return '圓形 $radius';
+  }
+
+  @override
+  String fencePolygon(int n) {
+    return '多邊形 $n 點';
+  }
+
+  @override
+  String get fenceCircleHere => '在這裡建立圓形圍籬';
+
+  @override
+  String get fencePolygonHere => '從這裡畫多邊形圍籬';
+
+  @override
+  String fenceDraft(int n) {
+    return '圍籬：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String get fenceAddPoint => '加入頂點';
+
+  @override
+  String get fenceFinish => '完成';
+
+  @override
+  String get fenceYou => '你';
+
+  @override
+  String fenceEntered(String who, String fence) {
+    return '$who 進入 $fence';
+  }
+
+  @override
+  String fenceExited(String who, String fence) {
+    return '$who 離開 $fence';
+  }
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get edit => '編輯';
 }

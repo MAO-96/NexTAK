@@ -28,6 +28,7 @@ import 'nav/routing_service.dart';
 import 'nav/voice.dart';
 import 'src/rust/frb_generated.dart';
 import 'settings/wipe.dart';
+import 'geofence/geofence_controller.dart';
 import 'tracks/track_controller.dart';
 import 'map/coords.dart';
 import 'tak/location_source.dart';
@@ -111,6 +112,11 @@ Future<void> main() async {
     rootDir: Directory('${support.path}/${AppDataDirs.tracks}'),
   );
   await tracks.init();
+  // 電子圍籬（ROADMAP 1.11）。
+  final geofences = GeofenceController(
+    rootDir: Directory('${support.path}/${AppDataDirs.geofences}'),
+  );
+  await geofences.init();
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
@@ -187,6 +193,7 @@ Future<void> main() async {
       shareInbox: platformShareInbox(),
       displaySettings: displaySettings,
       tracks: tracks,
+      geofences: geofences,
       coords: const RustCoordBridge(),
       wiper: LocalDataWiper(
         supportDir: support,
@@ -225,6 +232,7 @@ class NexTakApp extends StatefulWidget {
     this.displaySettings,
     this.coords,
     this.tracks,
+    this.geofences,
   });
 
   final CoreBridge core;
@@ -256,6 +264,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 移動軌跡；null 時不記錄、不顯示。
   final TrackController? tracks;
+
+  /// 電子圍籬；null 時不顯示。
+  final GeofenceController? geofences;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -300,6 +311,7 @@ class _NexTakAppState extends State<NexTakApp> {
           displaySettings: widget.displaySettings,
           coords: widget.coords,
           tracks: widget.tracks,
+          geofences: widget.geofences,
         ),
       ),
     );

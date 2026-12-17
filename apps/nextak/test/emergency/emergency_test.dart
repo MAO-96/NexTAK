@@ -72,6 +72,23 @@ void main() {
         clock: () => now,
       );
 
+  test('圍籬警報：送一次 b-a-g，不變成持續求救', () async {
+    final c = make();
+    await c.init();
+    expect(
+      await c.sendGeofenceAlert(fenceId: 'gf-1', lat: 25.1, lon: 121.2),
+      isTrue,
+    );
+    final a = link.sent.single;
+    expect(a.uid, startsWith('ME-geofence-gf-1-'));
+    expect(a.kind, EmergencyKindDto.geoFenceBreached);
+    expect((a.lat, a.lon), (25.1, 121.2));
+    expect(c.active, isNull);
+    now = now.add(EmergencyController.resendInterval * 2);
+    await c.tick();
+    expect(link.sent, hasLength(1));
+  });
+
   test('發出、重送、重開仍持續、取消（補送一次）', () async {
     final c = make();
     await c.init();

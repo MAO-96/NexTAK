@@ -1880,4 +1880,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String houndArrived(String name) {
     return 'Arrived near $name';
   }
+
+  @override
+  String get geofence => 'Geofence';
+
+  @override
+  String get geofences => 'Geofences';
+
+  @override
+  String get geofenceHowTo =>
+      'Long-press the map to create a circular geofence there, or draw a polygon point by point with the crosshair. You are alerted when you (or teammates) enter or leave.';
+
+  @override
+  String geofenceDefaultName(int n) {
+    return 'Geofence $n';
+  }
+
+  @override
+  String get fenceName => 'Name';
+
+  @override
+  String get fenceRadius => 'Radius';
+
+  @override
+  String get fenceTrigger => 'Alert when';
+
+  @override
+  String get fenceTriggerEnter => 'Entering';
+
+  @override
+  String get fenceTriggerExit => 'Leaving';
+
+  @override
+  String get fenceTriggerBoth => 'Entering or leaving';
+
+  @override
+  String get fenceMonitor => 'Watch';
+
+  @override
+  String get fenceMonitorSelf => 'Only me';
+
+  @override
+  String get fenceMonitorEveryone => 'Me and teammates';
+
+  @override
+  String get fenceNotifyTeam => 'Alert teammates';
+
+  @override
+  String get fenceNotifyTeamHint =>
+      'When you trigger it, teammates (NexTAK and ATAK) get a geofence alert';
+
+  @override
+  String fenceCircle(String radius) {
+    return 'Circle $radius';
+  }
+
+  @override
+  String fencePolygon(int n) {
+    return 'Polygon, $n points';
+  }
+
+  @override
+  String get fenceCircleHere => 'Create circular geofence here';
+
+  @override
+  String get fencePolygonHere => 'Draw polygon geofence from here';
+
+  @override
+  String fenceDraft(int n) {
+    return 'Geofence: $n points. Move the crosshair and add points.';
+  }
+
+  @override
+  String get fenceAddPoint => 'Add point';
+
+  @override
+  String get fenceFinish => 'Done';
+
+  @override
+  String get fenceYou => 'You';
+
+  @override
+  String fenceEntered(String who, String fence) {
+    return '$who entered $fence';
+  }
+
+  @override
+  String fenceExited(String who, String fence) {
+    return '$who left $fence';
+  }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get edit => 'Edit';
 }

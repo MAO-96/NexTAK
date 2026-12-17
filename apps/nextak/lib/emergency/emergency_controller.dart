@@ -162,6 +162,37 @@ class EmergencyController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 電子圍籬觸發（ROADMAP 1.11）：送一次「圍籬警報」給隊友（ATAK 相容的 `b-a-g`），
+  /// 不會變成持續重送的求救；隊友端過了警報有效時間自動消失。回傳是否送到任一網路。
+  Future<bool> sendGeofenceAlert({
+    required String fenceId,
+    required double lat,
+    required double lon,
+  }) async {
+    final id = await identity();
+    // 收到自己的警報（經伺服器或 Mesh 轉回）時要能認出來。
+    _uid = id.uid;
+    _callsign = id.callsign;
+    final now = _clock().toUtc();
+    final alert = EmergencyAlertDto(
+      // 每次觸發用新的 uid：隊友關掉上一則後，下一次觸發仍會顯示。
+      uid: '${id.uid}-geofence-$fenceId-${now.millisecondsSinceEpoch}',
+      authorUid: id.uid,
+      callsign: id.callsign,
+      kind: EmergencyKindDto.geoFenceBreached,
+      cancelled: false,
+      lat: lat,
+      lon: lon,
+      timestampMs: now.millisecondsSinceEpoch,
+      staleMs: now.add(alertLifetime).millisecondsSinceEpoch,
+    );
+    var any = false;
+    for (final l in links) {
+      if (l.active && await l.send(alert)) any = true;
+    }
+    return any;
+  }
+
   /// 在地圖上清掉一則收到的警報（只影響本機；對方改種類或取消後解除）。
   void dismiss(String uid) {
     final a = _incoming.remove(uid);
