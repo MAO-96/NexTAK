@@ -4,14 +4,14 @@
 //! 聊天回條與分段封包略過。
 
 use nextak_model::{
-    parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, PositionReport,
-    SharedRoute, TeamColor, TeamGroup, TeamRole, TravelMode,
+    parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, MapMarker,
+    PositionReport, SharedRoute, TeamColor, TeamGroup, TeamRole, TravelMode,
 };
 
 use crate::error::MeshError;
 use crate::proto::{
     geo_chat::ReceiptType, route, tak_packet, tak_packet_v2, Contact, CotGeoPoint, CotHow, CotType,
-    GeoChat, GeoPointSource, Group, Pli, Route, Status, TakPacket, TakPacketV2,
+    GeoChat, GeoPointSource, Group, Marker, Pli, Route, Status, TakPacket, TakPacketV2,
 };
 use crate::v2;
 
@@ -36,6 +36,8 @@ pub enum TakItem {
         cot_type: String,
         /// 使用者的隊伍色與職務；標記或不認得的隊伍為 None。
         group: Option<TeamGroup>,
+        /// 標記的備註；沒有或空白為 None。
+        remarks: Option<String>,
     },
     Chat(ChatMessage),
     /// 隊友分享的路線（V2）。
@@ -261,6 +263,40 @@ fn sample(points: &[(f64, f64)], n: usize) -> Vec<(f64, f64)> {
         .collect()
 }
 
+/// 自己放的標記 → V2 封包（2525 地面單位符號、名稱、備註、建立者）。
+pub fn marker_to_v2(m: &MapMarker) -> Result<Vec<u8>, MeshError> {
+    if !m.is_valid() {
+        return Err(MeshError::Malformed("marker"));
+    }
+    let cot_type = m.affiliation.cot_type();
+    let id = cot_type_id(cot_type);
+    let remarks = truncate_utf8(&m.remarks, MAX_CHAT_BYTES);
+    let packet = TakPacketV2 {
+        cot_type_id: id as i32,
+        cot_type_str: if id == CotType::Other {
+            cot_type.into()
+        } else {
+            String::new()
+        },
+        how: CotHow::HGIGO as i32,
+        callsign: m.name.clone(),
+        latitude_i: to_e7(m.lat),
+        longitude_i: to_e7(m.lon),
+        uid: m.uid.clone(),
+        stale_seconds: ((m.stale_ms - m.timestamp_ms).max(0) / 1000) as u32,
+        remarks,
+        payload_variant: Some(tak_packet_v2::PayloadVariant::Marker(Marker {
+            kind: crate::proto::marker::Kind::Symbol2525 as i32,
+            parent_uid: m.creator_uid.clone(),
+            parent_type: SELF_COT_TYPE.into(),
+            parent_callsign: m.creator_callsign.clone(),
+            ..Default::default()
+        })),
+        ..Default::default()
+    };
+    v2::encode(&packet, cot_type)
+}
+
 /// 刪除（例如抵達後撤除路線）→ V2 封包。`target_type` 為被刪除物件的 CoT 類型。
 pub fn delete_to_v2(
     own_uid: &str,
@@ -426,6 +462,7 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
                 } else {
                     None
                 },
+                remarks: Some(p.remarks.clone()).filter(|r| !r.trim().is_empty()),
             })
         }
         _ => None,
@@ -525,6 +562,7 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
                     is_contact: true,
                     cot_type: SELF_COT_TYPE.into(),
                     group: p.group.as_ref().and_then(|g| mesh_group(g.team, g.role)),
+                    remarks: None,
                 },
             )
         }

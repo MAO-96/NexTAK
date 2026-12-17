@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import '../src/rust/api/core.dart' show PositionDto;
+import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/tak.dart' as rust;
 
@@ -31,6 +31,12 @@ abstract class TakBridge {
 
   /// 要求所有用戶端移除路線。
   bool deleteRoute(String uid);
+
+  /// 分享（或更新）自己放的標記。
+  bool sendMarker(MapMarkerDto marker);
+
+  /// 要求所有用戶端移除自己放的標記。
+  bool deleteMarker(String uid, String cotType);
 }
 
 /// 透過 flutter_rust_bridge 呼叫 core/nextak-ffi。
@@ -69,6 +75,13 @@ class RustTakBridge implements TakBridge {
 
   @override
   bool deleteRoute(String uid) => rust.takDeleteRoute(uid: uid);
+
+  @override
+  bool sendMarker(MapMarkerDto marker) => rust.takSendMarker(marker: marker);
+
+  @override
+  bool deleteMarker(String uid, String cotType) =>
+      rust.takDeleteMarker(uid: uid, cotType: cotType);
 }
 
 /// 從例外訊息取出穩定錯誤碼（`TAK_*`、`TLS_*`、`NET_*`）。

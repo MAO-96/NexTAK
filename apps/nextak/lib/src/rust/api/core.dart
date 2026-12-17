@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `cerr`, `group_names`, `group_of`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `eq`, `fmt`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
 /// 核心版本字串，用來確認 Flutter 與 Rust 已正確連結。
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -20,6 +20,65 @@ String encodePositionCot({required PositionDto position}) =>
 /// CoT XML → 位置回報。
 PositionDto decodePositionCot({required String xml}) =>
     RustLib.instance.api.crateApiCoreDecodePositionCot(xml: xml);
+
+/// 自己放的地圖標記。欄位與 [`MapMarker`] 一一對應。
+class MapMarkerDto {
+  final String uid;
+  final String name;
+  final MarkerAffiliationDto affiliation;
+  final double lat;
+  final double lon;
+  final String remarks;
+  final String creatorUid;
+  final String creatorCallsign;
+  final PlatformInt64 timestampMs;
+  final PlatformInt64 staleMs;
+
+  const MapMarkerDto({
+    required this.uid,
+    required this.name,
+    required this.affiliation,
+    required this.lat,
+    required this.lon,
+    required this.remarks,
+    required this.creatorUid,
+    required this.creatorCallsign,
+    required this.timestampMs,
+    required this.staleMs,
+  });
+
+  @override
+  int get hashCode =>
+      uid.hashCode ^
+      name.hashCode ^
+      affiliation.hashCode ^
+      lat.hashCode ^
+      lon.hashCode ^
+      remarks.hashCode ^
+      creatorUid.hashCode ^
+      creatorCallsign.hashCode ^
+      timestampMs.hashCode ^
+      staleMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MapMarkerDto &&
+          runtimeType == other.runtimeType &&
+          uid == other.uid &&
+          name == other.name &&
+          affiliation == other.affiliation &&
+          lat == other.lat &&
+          lon == other.lon &&
+          remarks == other.remarks &&
+          creatorUid == other.creatorUid &&
+          creatorCallsign == other.creatorCallsign &&
+          timestampMs == other.timestampMs &&
+          staleMs == other.staleMs;
+}
+
+/// 標記的敵我屬性。
+enum MarkerAffiliationDto { friendly, hostile, neutral, unknown }
 
 /// 給 Dart 用的位置回報。欄位與 [`PositionReport`] 一一對應。
 class PositionDto {

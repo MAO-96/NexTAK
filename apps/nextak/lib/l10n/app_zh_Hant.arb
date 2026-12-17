@@ -331,5 +331,21 @@
   "roleForwardObserver": "前進觀測員",
   "roleRto": "無線電員（RTO）",
   "roleK9": "軍犬（K9）",
-  "unitTeamRole": "{team}・{role}"
+  "unitTeamRole": "{team}・{role}",
+  "markerAddHere": "在這裡放標記",
+  "markerNew": "新增標記",
+  "markerEdit": "編輯標記",
+  "markerName": "名稱",
+  "markerRemarks": "備註",
+  "markerSave": "儲存",
+  "markerFriendly": "友軍",
+  "markerHostile": "敵軍",
+  "markerNeutral": "中立",
+  "markerUnknown": "不明",
+  "markerDeleteConfirm": "刪除「{name}」？隊友地圖上的也會一起移除。",
+  "markerBy": "由 {callsign} 放置",
+  "markerShared": "已分享給連線中的隊友",
+  "markerLocalOnly": "已存在這支手機；連上 TAK Server 或電台後會自動分享",
+  "navHereDrive": "開車到這裡",
+  "navHereWalk": "步行到這裡"
 }

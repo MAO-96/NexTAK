@@ -9,13 +9,14 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
-use nextak_model::{ChatMessage, PositionReport, SharedRoute, TeamGroup, UnitKind};
+use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute, TeamGroup, UnitKind};
 use nextak_net::{ByteStream, Endpoint};
 
 use crate::chat::{chat_to_cot, cot_to_chat};
-use crate::cot::{detail_attr, CotEvent, CotPoint, UNKNOWN_ERROR};
+use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::framer::EventFramer;
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
+use crate::marker::marker_to_cot;
 use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
 
 /// 斷線期間最多排隊的聊天數。
@@ -43,6 +44,8 @@ pub struct UnitUpdate {
     pub cot_type: String,
     /// 使用者的隊伍色與職務（`<__group>`）；一般標記為 None。
     pub group: Option<TeamGroup>,
+    /// 標記的備註（`<remarks>`）；沒有或空白為 None。
+    pub remarks: Option<String>,
 }
 
 /// 工作階段事件。
@@ -69,6 +72,7 @@ enum Command {
     Position(PositionReport, TeamGroup),
     Chat(ChatMessage, Option<(f64, f64)>),
     Route(SharedRoute),
+    Marker(MapMarker),
     /// 刪除（target uid, target CoT type）。
     Delete(String, String),
     Stop,
@@ -112,6 +116,16 @@ impl TakClient {
         let _ = self.tx.send(Command::Route(r));
     }
 
+    /// 分享（或更新）自己放的標記。斷線期間只保留每個標記的最新一版。
+    pub fn send_marker(&self, m: MapMarker) {
+        let _ = self.tx.send(Command::Marker(m));
+    }
+
+    /// 要求所有用戶端移除自己放的標記。
+    pub fn delete_marker(&self, uid: String, cot_type: String) {
+        let _ = self.tx.send(Command::Delete(uid, cot_type));
+    }
+
     /// 要求所有用戶端移除路線（例如抵達後撤除）。
     pub fn delete_route(&self, uid: String) {
         let _ = self.tx.send(Command::Delete(uid, ROUTE_TYPE.into()));
@@ -146,6 +160,7 @@ struct Session<F> {
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
     /// 待送出的路線（每個 uid 只留最新一版）。
     pending_routes: Vec<SharedRoute>,
+    pending_markers: Vec<MapMarker>,
     pending_deletes: Vec<(String, String)>,
     stopped: bool,
 }
@@ -165,6 +180,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             last_sent: None,
             pending_chats: Vec::new(),
             pending_routes: Vec::new(),
+            pending_markers: Vec::new(),
             pending_deletes: Vec::new(),
             stopped: false,
         }
@@ -250,8 +266,14 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 self.pending_deletes.retain(|(u, _)| *u != r.uid);
                 self.pending_routes.push(r);
             }
+            Command::Marker(m) => {
+                self.pending_markers.retain(|x| x.uid != m.uid);
+                self.pending_deletes.retain(|(u, _)| *u != m.uid);
+                self.pending_markers.push(m);
+            }
             Command::Delete(uid, ty) => {
                 self.pending_routes.retain(|x| x.uid != uid);
+                self.pending_markers.retain(|x| x.uid != uid);
                 if !self.pending_deletes.iter().any(|(u, _)| *u == uid) {
                     self.pending_deletes.push((uid, ty));
                 }
@@ -305,6 +327,11 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             }
             for r in self.pending_routes.drain(..) {
                 if let Ok(e) = route_to_cot(&r) {
+                    out.push(e.to_xml());
+                }
+            }
+            for m in self.pending_markers.drain(..) {
+                if let Ok(e) = marker_to_cot(&m) {
                     out.push(e.to_xml());
                 }
             }
@@ -378,7 +405,8 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
             .map(|r| vec![ClientEvent::Route(r)])
             .unwrap_or_default();
     }
-    if t.starts_with("a-") && e.uid != own_uid {
+    // `a-` 為人員與單位標記，`b-m-p-` 為點標記（spot、航點等）。
+    if (t.starts_with("a-") || t.starts_with("b-m-p-")) && e.uid != own_uid {
         let kind = if detail_attr(&e.detail_xml, b"contact", b"endpoint").is_some() {
             UnitKind::Contact
         } else {
@@ -389,6 +417,7 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
             kind,
             cot_type: e.cot_type.clone(),
             group: cot_group(e),
+            remarks: detail_text(&e.detail_xml, b"remarks").filter(|r| !r.trim().is_empty()),
         })];
     }
     Vec::new()
@@ -426,6 +455,7 @@ mod tests {
 
     const ATAK_PLI: &str = r#"<event version="2.0" uid="ANDROID-1" type="a-f-G-U-C" how="m-g" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2099-01-01T00:00:00Z"><point lat="25.0" lon="121.5" hae="0" ce="5" le="9999999"/><detail><contact callsign="BRAVO" endpoint="*:-1:stcp"/></detail></event>"#;
     const MARKER: &str = r#"<event version="2.0" uid="M-1" type="a-n-G" how="h-g-i-g-o" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2099-01-01T00:00:00Z"><point lat="25.01" lon="121.5" hae="0" ce="5" le="9999999"/><detail><contact callsign="MARK"/></detail></event>"#;
+    const SPOT: &str = r#"<event version="2.0" uid="S-1" type="b-m-p-s-m" how="h-g-i-g-o" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2099-01-01T00:00:00Z"><point lat="25.02" lon="121.5" hae="0" ce="5" le="9999999"/><detail><contact callsign="SPOT 1"/><remarks>bridge out</remarks></detail></event>"#;
     const DELETE: &str = r#"<event version="2.0" uid="M-1-DEL" type="t-x-d-d" how="h-g-i-g-o" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2099-01-01T00:00:00Z"><point lat="0" lon="0" hae="0" ce="0" le="0"/><detail><link uid="M-1" relation="none" type="none"/><__forcedelete/></detail></event>"#;
     const VERSION: &str = r#"<event version="2.0" uid="takp" type="t-x-takp-v" how="m-g" time="2026-01-01T00:00:00Z" start="2026-01-01T00:00:00Z" stale="2099-01-01T00:00:00Z"><point lat="0" lon="0" hae="0" ce="0" le="0"/><detail><TakControl><TakProtocolSupport version="1"/><TakServerVersionInfo serverVersion="5.7-TEST" apiVersion="3"/></TakControl></detail></event>"#;
 
@@ -443,7 +473,18 @@ mod tests {
             other => panic!("{other:?}"),
         }
         match &interpret(&parse(MARKER), "ME")[..] {
-            [ClientEvent::Unit(u)] => assert_eq!(u.kind, UnitKind::Marker),
+            [ClientEvent::Unit(u)] => {
+                assert_eq!(u.kind, UnitKind::Marker);
+                assert_eq!(u.remarks, None);
+            }
+            other => panic!("{other:?}"),
+        }
+        // ATAK 的點標記（spot map）也顯示，帶備註。
+        match &interpret(&parse(SPOT), "ME")[..] {
+            [ClientEvent::Unit(u)] => {
+                assert_eq!(u.cot_type, "b-m-p-s-m");
+                assert_eq!(u.remarks.as_deref(), Some("bridge out"));
+            }
             other => panic!("{other:?}"),
         }
         assert_eq!(
@@ -600,6 +641,24 @@ mod tests {
         assert!(read_until("b-m-r").contains("method=\"Walking\""));
         client.delete_route("NEXTAK-TEST.nav.1".into());
         assert!(read_until("t-x-d-d").contains("<link uid=\"NEXTAK-TEST.nav.1\""));
+
+        // 放標記、刪除標記。
+        client.send_marker(nextak_model::MapMarker {
+            uid: "NEXTAK-MARKER-1".into(),
+            name: "OP1".into(),
+            affiliation: nextak_model::MarkerAffiliation::Hostile,
+            lat: 24.0,
+            lon: 120.0,
+            remarks: String::new(),
+            creator_uid: "NEXTAK-TEST".into(),
+            creator_callsign: "ALPHA".into(),
+            timestamp_ms: now,
+            stale_ms: now + 60_000,
+        });
+        assert!(read_until("NEXTAK-MARKER-1").contains("type=\"a-h-G\""));
+        client.delete_marker("NEXTAK-MARKER-1".into(), "a-h-G".into());
+        assert!(read_until("t-x-d-d")
+            .contains("<link uid=\"NEXTAK-MARKER-1\" relation=\"none\" type=\"a-h-G\"/>"));
 
         wait_for(|| {
             let ev = events.lock().unwrap();

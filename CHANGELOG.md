@@ -9,10 +9,13 @@
 
 - 自訂隊伍顏色與職務（ROADMAP 0.6.5、0.4）：TAK Server 頁可選 14 種隊伍顏色與 8 種職務（預設 Cyan／Team Member），經 TAK Server（`__group`）與 Mesh（TAK 模組 V1、V2）送出；收到的隊友依對方隊伍色畫在地圖上。設定存在 `tak/server.json`。SETUP §5.5、§5.1；TAK-COMPATIBILITY #34。Android 實機與 ATAK 尚未驗證。
 
+- 地圖標記（ROADMAP 0.4、0.6.4，AC-05）：長按地圖「在這裡放標記」，選友軍／敵軍／中立／不明並填名稱、備註；點自己的標記可編輯、導航、刪除。經 TAK Server（CoT `a-*-G`）與 Mesh（TAK V2 標記）分享，刪除時隊友地圖同步移除；存在 `markers/markers.json`，連上時補送。收到的標記依敵我著色並顯示備註，也顯示 ATAK 的點標記（`b-m-p-*`）。SETUP §5.5；TAK-COMPATIBILITY #37。Android 實機與 ATAK 尚未驗證。
+
 ### Changed
 - 「關於與更新」移到設定頁（主畫面右上齒輪；有新版時齒輪顯示紅點）。
 - Rust 核心的 CoT 錯誤改為錯誤碼（`COT_XML`、`COT_MISSING_POINT` 等）加英文開發者訊息，介面依目前語言顯示（ADR-017）。
 - 導航「離線道路資料」命名對話框的確定鍵改用系統在地化文字。
+- 長按地圖的選單改為「在這裡放標記／開車到這裡／步行到這裡」。
 
 ## [0.2.0] - 2026-12-16
 

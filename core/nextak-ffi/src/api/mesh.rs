@@ -5,7 +5,7 @@
 //! 同一時間只連一台電台。錯誤訊息開頭是穩定錯誤碼（`MESH_*`），App 據此顯示 ARB 文字（ADR-017）。
 //! iOS 建置不含 Meshtastic 協定（PLATFORM-GAPS IOS-08），所有函式回傳 `MESH_UNSUPPORTED_PLATFORM`。
 
-use crate::api::core::PositionDto;
+use crate::api::core::{MapMarkerDto, PositionDto};
 use crate::api::route::SharedRouteDto;
 use crate::api::tak::ChatDto;
 use crate::mesh_impl as imp;
@@ -107,6 +107,8 @@ pub struct MeshEventDto {
     /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
     pub team: Option<String>,
     pub role: Option<String>,
+    /// 標記的備註。
+    pub remarks: Option<String>,
     pub message: Option<ChatDto>,
     /// 聊天來自一般 Meshtastic 文字（埠 1），不是 TAK GeoChat。
     pub native_text: bool,
@@ -184,6 +186,16 @@ pub fn mesh_chat_packets(
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 pub fn mesh_route_packets(route: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::route_packets(route)
+}
+
+/// 自己放的標記 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_marker_packets(marker: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::marker_packets(marker)
+}
+
+/// 移除自己放的標記 → 要寫入電台的封包（只有 TAK V2）。
+pub fn mesh_delete_marker_packets(uid: String, cot_type: String) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::delete_packets(uid, cot_type)
 }
 
 /// 撤除路線 → 要寫入電台的封包（只有 TAK V2）。

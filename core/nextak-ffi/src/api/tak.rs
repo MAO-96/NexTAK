@@ -10,7 +10,7 @@ use nextak_net::{Endpoint, TlsSettings, TransportError};
 use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
 
-use crate::api::core::{group_names, group_of, PositionDto};
+use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
 use crate::api::route::SharedRouteDto;
 use crate::frb_generated::StreamSink;
 
@@ -130,6 +130,8 @@ pub struct TakEventDto {
     /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
     pub team: Option<String>,
     pub role: Option<String>,
+    /// 標記的備註。
+    pub remarks: Option<String>,
     pub uid: Option<String>,
     pub message: Option<ChatDto>,
     pub route: Option<SharedRouteDto>,
@@ -148,6 +150,7 @@ impl TakEventDto {
             cot_type: None,
             team: None,
             role: None,
+            remarks: None,
             uid: None,
             message: None,
             route: None,
@@ -183,6 +186,7 @@ impl From<ClientEvent> for TakEventDto {
                     cot_type: Some(u.cot_type),
                     team,
                     role,
+                    remarks: u.remarks,
                     ..Self::of(K::Unit)
                 }
             }
@@ -297,6 +301,30 @@ pub fn tak_send_position(position: PositionDto, team: String, role: String) -> b
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(c) => {
             c.send_position(position.into(), group_of(&team, &role));
+            true
+        }
+        None => false,
+    }
+}
+
+/// 分享（或更新）自己放的標記（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_marker(marker: MapMarkerDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_marker(marker.into());
+            true
+        }
+        None => false,
+    }
+}
+
+/// 要求所有用戶端移除自己放的標記。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_delete_marker(uid: String, cot_type: String) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.delete_marker(uid, cot_type);
             true
         }
         None => false,

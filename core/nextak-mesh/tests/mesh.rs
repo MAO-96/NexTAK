@@ -84,6 +84,7 @@ fn sdk_pli_maps_to_contact() {
         is_contact,
         cot_type,
         group,
+        ..
     }) = tak::from_v2(&p, NOW)
     else {
         panic!("expected unit");
@@ -132,6 +133,7 @@ fn sdk_marker_maps_to_marker() {
         cot_type,
         report,
         group,
+        ..
     }) = tak::from_v2(&p, NOW)
     else {
         panic!("expected marker");
@@ -631,4 +633,40 @@ fn region_and_owner() {
     };
     assert_eq!(u.short_name, "ALPH");
     assert_eq!(s.radio_info().long_name, "ALPHA-LONG-CALLSIGN");
+}
+
+#[test]
+fn v2_marker_roundtrip() {
+    let m = nextak_model::MapMarker {
+        uid: "NEXTAK-MARKER-1".into(),
+        name: "OP1".into(),
+        affiliation: nextak_model::MarkerAffiliation::Hostile,
+        lat: 25.0331,
+        lon: 121.5651,
+        remarks: "2 vehicles 東側".into(),
+        creator_uid: "NEXTAK-0000000000000001".into(),
+        creator_callsign: "ALPHA".into(),
+        timestamp_ms: NOW,
+        stale_ms: NOW + 86_400_000,
+    };
+    let wire = tak::marker_to_v2(&m).unwrap();
+    assert!(wire.len() <= v2::MAX_WIRE_BYTES);
+    let p = v2::decode(&wire).unwrap();
+    let Some(TakItem::Unit {
+        report,
+        is_contact,
+        cot_type,
+        group,
+        remarks,
+    }) = tak::from_v2(&p, NOW)
+    else {
+        panic!("expected marker")
+    };
+    assert!(!is_contact);
+    assert_eq!(cot_type, "a-h-G");
+    assert_eq!(group, None);
+    assert_eq!(remarks.as_deref(), Some("2 vehicles 東側"));
+    assert_eq!(report.uid, "NEXTAK-MARKER-1");
+    assert_eq!(report.callsign, "OP1");
+    assert!((report.lat - 25.0331).abs() < 1e-6);
 }

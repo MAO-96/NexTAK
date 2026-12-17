@@ -1124,6 +1124,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String unitTeamRole(String team, String role) {
     return '$team・$role';
   }
+
+  @override
+  String get markerAddHere => '在這裡放標記';
+
+  @override
+  String get markerNew => '新增標記';
+
+  @override
+  String get markerEdit => '編輯標記';
+
+  @override
+  String get markerName => '名稱';
+
+  @override
+  String get markerRemarks => '備註';
+
+  @override
+  String get markerSave => '儲存';
+
+  @override
+  String get markerFriendly => '友軍';
+
+  @override
+  String get markerHostile => '敵軍';
+
+  @override
+  String get markerNeutral => '中立';
+
+  @override
+  String get markerUnknown => '不明';
+
+  @override
+  String markerDeleteConfirm(String name) {
+    return '刪除「$name」？隊友地圖上的也會一起移除。';
+  }
+
+  @override
+  String markerBy(String callsign) {
+    return '由 $callsign 放置';
+  }
+
+  @override
+  String get markerShared => '已分享給連線中的隊友';
+
+  @override
+  String get markerLocalOnly => '已存在這支手機；連上 TAK Server 或電台後會自動分享';
+
+  @override
+  String get navHereDrive => '開車到這裡';
+
+  @override
+  String get navHereWalk => '步行到這裡';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2245,4 +2297,56 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String unitTeamRole(String team, String role) {
     return '$team・$role';
   }
+
+  @override
+  String get markerAddHere => '在這裡放標記';
+
+  @override
+  String get markerNew => '新增標記';
+
+  @override
+  String get markerEdit => '編輯標記';
+
+  @override
+  String get markerName => '名稱';
+
+  @override
+  String get markerRemarks => '備註';
+
+  @override
+  String get markerSave => '儲存';
+
+  @override
+  String get markerFriendly => '友軍';
+
+  @override
+  String get markerHostile => '敵軍';
+
+  @override
+  String get markerNeutral => '中立';
+
+  @override
+  String get markerUnknown => '不明';
+
+  @override
+  String markerDeleteConfirm(String name) {
+    return '刪除「$name」？隊友地圖上的也會一起移除。';
+  }
+
+  @override
+  String markerBy(String callsign) {
+    return '由 $callsign 放置';
+  }
+
+  @override
+  String get markerShared => '已分享給連線中的隊友';
+
+  @override
+  String get markerLocalOnly => '已存在這支手機；連上 TAK Server 或電台後會自動分享';
+
+  @override
+  String get navHereDrive => '開車到這裡';
+
+  @override
+  String get navHereWalk => '步行到這裡';
 }

@@ -16,7 +16,7 @@ use crate::proto::{
 };
 use crate::tak::{self, SelfInfo, TakItem};
 use crate::v2;
-use nextak_model::{ChatMessage, PositionReport, SharedRoute};
+use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute};
 
 /// 廣播位址。
 pub const BROADCAST: u32 = 0xFFFF_FFFF;
@@ -503,7 +503,25 @@ impl MeshSession {
         )])
     }
 
-    /// 刪除路線（抵達後撤除）→ 要寫入電台的封包（只有 V2）。
+    /// 自己放的標記 → 要寫入電台的封包（只有 V2；V1 網路沒有標記格式，回傳空清單）。
+    pub fn marker_packets(&mut self, m: &MapMarker) -> Result<Vec<Vec<u8>>, MeshError> {
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        if self.tak_version() != 2 {
+            return Ok(Vec::new());
+        }
+        let ch = self.tak_channel;
+        let wire = tak::marker_to_v2(m)?;
+        Ok(vec![self.data_packet(
+            PortNum::AtakPluginV2,
+            wire,
+            BROADCAST,
+            ch,
+        )])
+    }
+
+    /// 刪除路線或標記 → 要寫入電台的封包（只有 V2）。
     pub fn delete_packets(
         &mut self,
         target_uid: &str,

@@ -765,5 +765,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "markerAddHere": "Add marker here",
+  "markerNew": "New marker",
+  "markerEdit": "Edit marker",
+  "markerName": "Name",
+  "markerRemarks": "Remarks",
+  "markerSave": "Save",
+  "markerFriendly": "Friendly",
+  "markerHostile": "Hostile",
+  "markerNeutral": "Neutral",
+  "markerUnknown": "Unknown",
+  "markerDeleteConfirm": "Delete {name}? It is also removed from teammates' maps.",
+  "@markerDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markerBy": "Placed by {callsign}",
+  "@markerBy": {
+    "placeholders": {
+      "callsign": {
+        "type": "String"
+      }
+    }
+  },
+  "markerShared": "Shared with connected teammates",
+  "markerLocalOnly": "Saved on this phone; shared when you connect to a TAK Server or radio",
+  "navHereDrive": "Drive here",
+  "navHereWalk": "Walk here"
 }

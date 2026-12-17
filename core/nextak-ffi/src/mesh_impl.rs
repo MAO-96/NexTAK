@@ -16,7 +16,7 @@ mod real {
     };
     use nextak_model::{ChatMessage, ChatTarget};
 
-    use crate::api::core::{group_names, group_of, PositionDto};
+    use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
@@ -96,6 +96,7 @@ mod real {
             cot_type: None,
             team: None,
             role: None,
+            remarks: None,
             message: None,
             native_text: false,
             route: None,
@@ -119,6 +120,7 @@ mod real {
                 is_contact,
                 cot_type,
                 group,
+                remarks,
             }) => {
                 let (team, role) = group_names(group);
                 MeshEventDto {
@@ -127,6 +129,7 @@ mod real {
                     cot_type: Some(cot_type),
                     team,
                     role,
+                    remarks,
                     ..event(K::Unit)
                 }
             }
@@ -242,6 +245,14 @@ mod real {
         with(|s| s.delete_packets(&uid, "b-m-r"))
     }
 
+    pub fn marker_packets(m: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.marker_packets(&m.into()))
+    }
+
+    pub fn delete_packets(uid: String, cot_type: String) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.delete_packets(&uid, &cot_type))
+    }
+
     pub fn parse_channel_url(url: String) -> anyhow::Result<MeshChannelUrlDto> {
         let u = channel_url::parse(&url).map_err(err)?;
         let lora = u.set.lora_config.as_ref();
@@ -296,7 +307,7 @@ mod real {
 
 #[cfg(target_os = "ios")]
 mod stub {
-    use crate::api::core::PositionDto;
+    use crate::api::core::{MapMarkerDto, PositionDto};
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
@@ -341,6 +352,12 @@ mod stub {
         unsupported()
     }
     pub fn delete_route_packets(_: String) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn marker_packets(_: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn delete_packets(_: String, _: String) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn parse_channel_url(_: String) -> anyhow::Result<MeshChannelUrlDto> {

@@ -64,6 +64,19 @@ Future<List<Uint8List>> meshChatPackets({
 Future<List<Uint8List>> meshRoutePackets({required SharedRouteDto route}) =>
     RustLib.instance.api.crateApiMeshMeshRoutePackets(route: route);
 
+/// 自己放的標記 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+Future<List<Uint8List>> meshMarkerPackets({required MapMarkerDto marker}) =>
+    RustLib.instance.api.crateApiMeshMeshMarkerPackets(marker: marker);
+
+/// 移除自己放的標記 → 要寫入電台的封包（只有 TAK V2）。
+Future<List<Uint8List>> meshDeleteMarkerPackets({
+  required String uid,
+  required String cotType,
+}) => RustLib.instance.api.crateApiMeshMeshDeleteMarkerPackets(
+  uid: uid,
+  cotType: cotType,
+);
+
 /// 撤除路線 → 要寫入電台的封包（只有 TAK V2）。
 Future<List<Uint8List>> meshDeleteRoutePackets({required String uid}) =>
     RustLib.instance.api.crateApiMeshMeshDeleteRoutePackets(uid: uid);
@@ -160,6 +173,9 @@ class MeshEventDto {
   /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
   final String? team;
   final String? role;
+
+  /// 標記的備註。
+  final String? remarks;
   final ChatDto? message;
 
   /// 聊天來自一般 Meshtastic 文字（埠 1），不是 TAK GeoChat。
@@ -175,6 +191,7 @@ class MeshEventDto {
     this.cotType,
     this.team,
     this.role,
+    this.remarks,
     this.message,
     required this.nativeText,
     this.route,
@@ -190,6 +207,7 @@ class MeshEventDto {
       cotType.hashCode ^
       team.hashCode ^
       role.hashCode ^
+      remarks.hashCode ^
       message.hashCode ^
       nativeText.hashCode ^
       route.hashCode ^
@@ -207,6 +225,7 @@ class MeshEventDto {
           cotType == other.cotType &&
           team == other.team &&
           role == other.role &&
+          remarks == other.remarks &&
           message == other.message &&
           nativeText == other.nativeText &&
           route == other.route &&

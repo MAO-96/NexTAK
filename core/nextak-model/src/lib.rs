@@ -160,6 +160,80 @@ pub fn parse_route_progress_remarks(text: &str, now_ms: i64) -> (Option<i64>, Op
     (eta, remaining)
 }
 
+/// 地圖標記的敵我屬性；對應 TAK CoT 類型（MIL-STD-2525 地面單位）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum MarkerAffiliation {
+    Friendly,
+    Hostile,
+    Neutral,
+    #[default]
+    Unknown,
+}
+
+impl MarkerAffiliation {
+    pub const ALL: [MarkerAffiliation; 4] = [
+        MarkerAffiliation::Friendly,
+        MarkerAffiliation::Hostile,
+        MarkerAffiliation::Neutral,
+        MarkerAffiliation::Unknown,
+    ];
+
+    /// CoT 類型，例如 `a-h-G`。
+    pub fn cot_type(self) -> &'static str {
+        match self {
+            MarkerAffiliation::Friendly => "a-f-G",
+            MarkerAffiliation::Hostile => "a-h-G",
+            MarkerAffiliation::Neutral => "a-n-G",
+            MarkerAffiliation::Unknown => "a-u-G",
+        }
+    }
+
+    /// 由 CoT 類型的第二段判斷（`a-h-…` 為敵）；不是 `a-` 類型時為 None。
+    pub fn from_cot_type(t: &str) -> Option<Self> {
+        let mut parts = t.split('-');
+        if parts.next()? != "a" {
+            return None;
+        }
+        Some(match parts.next()? {
+            "f" | "a" => MarkerAffiliation::Friendly,
+            "h" | "s" | "j" | "k" => MarkerAffiliation::Hostile,
+            "n" => MarkerAffiliation::Neutral,
+            _ => MarkerAffiliation::Unknown,
+        })
+    }
+}
+
+/// 使用者在地圖上放的標記（分享給 TAK Server 與 Mesh 上的隊友）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct MapMarker {
+    /// 穩定識別碼；修改時沿用同一個 uid，對方會原地更新。
+    pub uid: String,
+    /// 標記名稱（TAK `contact callsign`）。
+    pub name: String,
+    pub affiliation: MarkerAffiliation,
+    pub lat: f64,
+    pub lon: f64,
+    /// 備註（TAK `remarks`），可空白。
+    pub remarks: String,
+    /// 建立者 uid 與呼號（TAK `link relation="p-p"`）。
+    pub creator_uid: String,
+    pub creator_callsign: String,
+    /// 最後修改時間與有效期限，Unix 毫秒（UTC）。
+    pub timestamp_ms: i64,
+    pub stale_ms: i64,
+}
+
+impl MapMarker {
+    pub fn is_valid(&self) -> bool {
+        !self.uid.is_empty()
+            && self.lat.is_finite()
+            && self.lon.is_finite()
+            && (-90.0..=90.0).contains(&self.lat)
+            && (-180.0..=180.0).contains(&self.lon)
+            && self.stale_ms >= self.timestamp_ms
+    }
+}
+
 /// 隊伍顏色。TAK 用戶端以此畫出使用者的圓點顏色；值與 TAK `<__group name>`、
 /// Meshtastic TAK 模組的隊伍編號一一對應（順序即 Meshtastic 編號 1–14）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -395,5 +469,17 @@ mod tests {
                 role: TeamRole::Medic
             }
         );
+    }
+
+    #[test]
+    fn marker_affiliation_cot_types() {
+        for a in MarkerAffiliation::ALL {
+            assert_eq!(MarkerAffiliation::from_cot_type(a.cot_type()), Some(a));
+        }
+        assert_eq!(
+            MarkerAffiliation::from_cot_type("a-h-G-U-C-I"),
+            Some(MarkerAffiliation::Hostile)
+        );
+        assert_eq!(MarkerAffiliation::from_cot_type("b-m-p-s-m"), None);
     }
 }

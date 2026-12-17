@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 
@@ -25,6 +26,7 @@ class TakUnit {
     required this.staleMs,
     this.team,
     this.role,
+    this.remarks,
   });
 
   final String uid;
@@ -40,6 +42,9 @@ class TakUnit {
   /// 使用者的隊伍顏色與職務（TAK 名稱）；標記為 null。
   final String? team;
   final String? role;
+
+  /// 標記的備註。
+  final String? remarks;
 }
 
 /// TAK Server 連線、位置回報、單位清單與聊天紀錄。
@@ -97,6 +102,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
 
   /// 把路線分享到 TAK Server 的通道（給導航用）。
   late final RouteSharer routeSharer = _TakRouteSharer(this);
+  late final MarkerSharer markerSharer = _TakMarkerSharer(this);
 
   String? _clientSubject;
   int? _caCount;
@@ -306,6 +312,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
           staleMs: p.staleMs,
           team: e.team,
           role: e.role,
+          remarks: e.remarks,
         );
       case TakEventKind.unitRemoved:
         _units.remove(e.uid);
@@ -379,4 +386,23 @@ class _TakRouteSharer implements RouteSharer {
 
   @override
   void remove(String uid) => _c.bridge.deleteRoute(uid);
+}
+
+class _TakMarkerSharer implements MarkerSharer {
+  _TakMarkerSharer(this._c);
+
+  final TakController _c;
+
+  @override
+  bool get canShare => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  void share(MapMarkerDto marker) => _c.bridge.sendMarker(marker);
+
+  @override
+  void remove(String uid, String cotType) =>
+      _c.bridge.deleteMarker(uid, cotType);
 }

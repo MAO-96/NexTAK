@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'chat/chat_hub.dart';
@@ -10,6 +12,8 @@ import 'map/map_config.dart';
 import 'map/map_services.dart';
 import 'map/nextak_map.dart';
 import 'map/offline/offline_page.dart';
+import 'markers/marker_controller.dart';
+import 'markers/marker_editor.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_page.dart';
 import 'nav/nav_controller.dart';
@@ -33,6 +37,7 @@ class HomePage extends StatefulWidget {
     required this.core,
     required this.maps,
     required this.locale,
+    this.markers,
     this.tak,
     this.mesh,
     this.nav,
@@ -43,6 +48,9 @@ class HomePage extends StatefulWidget {
   final CoreBridge core;
   final MapServices maps;
   final LocaleController locale;
+
+  /// 自己放的標記；null 時不能放標記（測試用）。
+  final MarkerController? markers;
 
   /// TAK Server 連線；null 時不顯示 TAK 功能（測試用）。
   final TakController? tak;
@@ -76,6 +84,7 @@ class _HomePageState extends State<HomePage> {
     widget.tak?.addListener(_syncUnits);
     widget.mesh?.addListener(_syncUnits);
     widget.nav?.addListener(_onNav);
+    widget.markers?.addListener(_syncUnits);
     final hubs = <ChatHub>[?widget.tak, ?widget.mesh];
     _chat = switch (hubs.length) {
       0 => null,
@@ -101,6 +110,7 @@ class _HomePageState extends State<HomePage> {
     widget.tak?.removeListener(_syncUnits);
     widget.mesh?.removeListener(_syncUnits);
     widget.nav?.removeListener(_onNav);
+    widget.markers?.removeListener(_syncUnits);
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }
@@ -136,7 +146,16 @@ class _HomePageState extends State<HomePage> {
           lon: u.lon,
           label: u.callsign,
           kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
-          color: u.isContact ? teamColorHex(u.team) : null,
+          color: u.isContact ? teamColorHex(u.team) : markerColorHex(u.cotType),
+        ),
+      for (final m in [...?widget.markers?.markers])
+        MapUnit(
+          id: '$_ownMarkerPrefix${m.uid}',
+          lat: m.lat,
+          lon: m.lon,
+          label: m.name,
+          kind: MapUnitKind.marker,
+          color: markerColorHex(markerCotType(m.affiliation)),
         ),
       if (dest != null)
         MapUnit(
@@ -148,6 +167,150 @@ class _HomePageState extends State<HomePage> {
         ),
     ]);
     _syncRoutes();
+  }
+
+  static const _ownMarkerPrefix = 'own-marker:';
+
+  /// 點選地圖上的圓點：自己的標記可編輯、刪除；其他人顯示名稱與隊伍或備註。
+  void _onUnitTap(String id) {
+    if (id.startsWith(_ownMarkerPrefix)) {
+      final m = widget.markers?.byUid(id.substring(_ownMarkerPrefix.length));
+      if (m != null) unawaited(_showOwnMarker(m));
+      return;
+    }
+    final t = AppLocalizations.of(context);
+    final unit = {
+      for (final u in [...?widget.mesh?.units, ...?widget.tak?.units]) u.uid: u,
+    }[id];
+    final label = id == '__self'
+        ? (widget.tak?.settings?.callsign ?? '')
+        : unit?.callsign ?? '';
+    if (label.isEmpty) return;
+    final extra = unit == null
+        ? null
+        : unit.isContact && unit.team != null
+        ? t.unitTeamRole(
+            teamColorLabel(t, unit.team!),
+            teamRoleLabel(t, unit.role ?? defaultRole),
+          )
+        : unit.remarks;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(extra == null ? label : '$label\n$extra')),
+    );
+  }
+
+  Future<void> _showOwnMarker(MapMarkerDto m) async {
+    final markers = widget.markers!;
+    final t = AppLocalizations.of(context);
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(m.name),
+              subtitle: Text(
+                [
+                  affiliationLabel(t, m.affiliation),
+                  if (m.remarks.isNotEmpty) m.remarks,
+                  if (m.creatorCallsign.isNotEmpty)
+                    t.markerBy(m.creatorCallsign),
+                ].join('\n'),
+              ),
+            ),
+            ListTile(
+              key: const Key('marker-edit'),
+              leading: const Icon(Icons.edit),
+              title: Text(t.markerEdit),
+              onTap: () => Navigator.pop(c, 'edit'),
+            ),
+            if (widget.nav != null)
+              ListTile(
+                key: const Key('marker-nav'),
+                leading: const Icon(Icons.directions),
+                title: Text(t.navHere),
+                onTap: () => Navigator.pop(c, 'nav'),
+              ),
+            ListTile(
+              key: const Key('marker-delete'),
+              leading: const Icon(Icons.delete_outline),
+              title: Text(t.delete),
+              onTap: () => Navigator.pop(c, 'delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case 'edit':
+        final e = await showMarkerEditor(
+          context,
+          title: t.markerEdit,
+          name: m.name,
+          affiliation: m.affiliation,
+          remarks: m.remarks,
+        );
+        if (e != null) {
+          await markers.update(
+            m.uid,
+            name: e.name,
+            affiliation: e.affiliation,
+            remarks: e.remarks,
+          );
+        }
+      case 'nav':
+        await _chooseNavMode(m.lat, m.lon);
+      case 'delete':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            content: Text(t.markerDeleteConfirm(m.name)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: Text(t.cancel),
+              ),
+              FilledButton(
+                key: const Key('marker-delete-confirm'),
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(t.delete),
+              ),
+            ],
+          ),
+        );
+        if (ok == true) await markers.delete(m.uid);
+    }
+  }
+
+  Future<void> _addMarker(double lat, double lon) async {
+    final markers = widget.markers;
+    if (markers == null) return;
+    final t = AppLocalizations.of(context);
+    final callsign = widget.tak?.settings?.callsign ?? '';
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final stamp = '${two(now.hour)}${two(now.minute)}${two(now.second)}';
+    final e = await showMarkerEditor(
+      context,
+      title: t.markerNew,
+      name: callsign.isEmpty ? 'M.$stamp' : '$callsign.$stamp',
+    );
+    if (e == null) return;
+    await markers.add(
+      name: e.name,
+      affiliation: e.affiliation,
+      lat: lat,
+      lon: lon,
+      remarks: e.remarks,
+    );
+    if (!mounted) return;
+    final shared =
+        (widget.tak?.active ?? false) || (widget.mesh?.active ?? false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(shared ? t.markerShared : t.markerLocalOnly)),
+    );
   }
 
   /// 隊友分享的路線（TAK Server 優先，同一 uid 只畫一次）。
@@ -202,7 +365,60 @@ class _HomePageState extends State<HomePage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  /// 長按地圖：放標記，或導航到這裡。
   Future<void> _onLongPress(double lat, double lon) async {
+    final nav = widget.nav;
+    final markers = widget.markers;
+    if (nav == null && markers == null) return;
+    final t = AppLocalizations.of(context);
+    final choice = await showModalBottomSheet<Object>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
+              ),
+            ),
+            if (markers != null)
+              ListTile(
+                key: const Key('add-marker'),
+                leading: const Icon(Icons.add_location_alt),
+                title: Text(t.markerAddHere),
+                onTap: () => Navigator.pop(c, 'marker'),
+              ),
+            if (nav != null) ...[
+              ListTile(
+                key: const Key('nav-here-drive'),
+                leading: const Icon(Icons.directions_car),
+                title: Text(t.navHereDrive),
+                onTap: () => Navigator.pop(c, TravelModeDto.drive),
+              ),
+              ListTile(
+                key: const Key('nav-here-walk'),
+                leading: const Icon(Icons.directions_walk),
+                title: Text(t.navHereWalk),
+                onTap: () => Navigator.pop(c, TravelModeDto.walk),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    switch (choice) {
+      case 'marker':
+        await _addMarker(lat, lon);
+      case final TravelModeDto mode:
+        await nav?.planTo(
+          GeoPointDto(lat: lat, lon: lon),
+          mode: mode,
+        );
+    }
+  }
+
+  Future<void> _chooseNavMode(double lat, double lon) async {
     final nav = widget.nav;
     if (nav == null) return;
     final t = AppLocalizations.of(context);
@@ -213,19 +429,11 @@ class _HomePageState extends State<HomePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(t.navHere),
-              subtitle: Text(
-                '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
-              ),
-            ),
-            ListTile(
-              key: const Key('nav-here-drive'),
               leading: const Icon(Icons.directions_car),
               title: Text(t.navModeDrive),
               onTap: () => Navigator.pop(c, TravelModeDto.drive),
             ),
             ListTile(
-              key: const Key('nav-here-walk'),
               leading: const Icon(Icons.directions_walk),
               title: Text(t.navModeWalk),
               onTap: () => Navigator.pop(c, TravelModeDto.walk),
@@ -234,11 +442,12 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-    if (mode == null) return;
-    await nav.planTo(
-      GeoPointDto(lat: lat, lon: lon),
-      mode: mode,
-    );
+    if (mode != null) {
+      await nav.planTo(
+        GeoPointDto(lat: lat, lon: lon),
+        mode: mode,
+      );
+    }
   }
 
   void _openNav() {
@@ -414,9 +623,7 @@ class _HomePageState extends State<HomePage> {
                         _map = c;
                         _syncUnits();
                       },
-                      onUnitTap: (label) =>
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(label))),
+                      onUnitTap: _onUnitTap,
                       onLongPress: _onLongPress,
                       onRouteTap: _showTeamRoute,
                     ),

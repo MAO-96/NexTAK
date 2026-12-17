@@ -62,6 +62,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  MapMarkerDto dco_decode_box_autoadd_map_marker_dto(dynamic raw);
+
+  @protected
   MeshNodeDto dco_decode_box_autoadd_mesh_node_dto(dynamic raw);
 
   @protected
@@ -174,6 +177,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MapFileKindDto dco_decode_map_file_kind_dto(dynamic raw);
+
+  @protected
+  MapMarkerDto dco_decode_map_marker_dto(dynamic raw);
+
+  @protected
+  MarkerAffiliationDto dco_decode_marker_affiliation_dto(dynamic raw);
 
   @protected
   MeshChannelDto dco_decode_mesh_channel_dto(dynamic raw);
@@ -353,6 +362,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  MapMarkerDto sse_decode_box_autoadd_map_marker_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MeshNodeDto sse_decode_box_autoadd_mesh_node_dto(
     SseDeserializer deserializer,
   );
@@ -493,6 +507,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MapFileKindDto sse_decode_map_file_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  MapMarkerDto sse_decode_map_marker_dto(SseDeserializer deserializer);
+
+  @protected
+  MarkerAffiliationDto sse_decode_marker_affiliation_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   MeshChannelDto sse_decode_mesh_channel_dto(SseDeserializer deserializer);
@@ -703,6 +725,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_map_marker_dto(
+    MapMarkerDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_mesh_node_dto(
     MeshNodeDto self,
     SseSerializer serializer,
@@ -891,6 +919,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_map_file_kind_dto(
     MapFileKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_map_marker_dto(MapMarkerDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_marker_affiliation_dto(
+    MarkerAffiliationDto self,
     SseSerializer serializer,
   );
 

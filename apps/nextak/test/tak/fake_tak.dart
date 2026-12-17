@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:nextak/tak/location_source.dart';
+import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
 import 'package:nextak/tak/tak_bridge.dart';
 
@@ -14,6 +15,8 @@ class FakeTakBridge implements TakBridge {
   final chats = <ChatDto>[];
   final routes = <SharedRouteDto>[];
   final deletedRoutes = <String>[];
+  final markers = <MapMarkerDto>[];
+  final deletedMarkers = <(String, String)>[];
   TakPackageDto? package;
 
   /// 正確的憑證密碼。
@@ -75,6 +78,18 @@ class FakeTakBridge implements TakBridge {
     deletedRoutes.add(uid);
     return events != null;
   }
+
+  @override
+  bool sendMarker(MapMarkerDto marker) {
+    markers.add(marker);
+    return events != null;
+  }
+
+  @override
+  bool deleteMarker(String uid, String cotType) {
+    deletedMarkers.add((uid, cotType));
+    return events != null;
+  }
 }
 
 TakEventDto ev(
@@ -86,6 +101,7 @@ TakEventDto ev(
   bool isContact = false,
   String? team,
   String? role,
+  String? remarks,
   String? uid,
   ChatDto? message,
   SharedRouteDto? route,
@@ -99,6 +115,7 @@ TakEventDto ev(
   cotType: position == null ? null : 'a-f-G-U-C',
   team: team,
   role: role,
+  remarks: remarks,
   uid: uid,
   message: message,
   route: route,

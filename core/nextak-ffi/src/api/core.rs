@@ -1,6 +1,6 @@
 //! Phase 0 核心 API：版本查詢與位置回報的 CoT 編解碼。
 
-use nextak_model::{PositionReport, TeamGroup};
+use nextak_model::{MapMarker, MarkerAffiliation, PositionReport, TeamGroup};
 use nextak_tak::mapping::{cot_to_position, position_to_cot};
 use nextak_tak::{CotError, CotEvent};
 
@@ -43,6 +43,58 @@ impl From<PositionReport> for PositionDto {
             accuracy_m: p.accuracy_m,
             timestamp_ms: p.timestamp_ms,
             stale_ms: p.stale_ms,
+        }
+    }
+}
+
+/// 標記的敵我屬性。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MarkerAffiliationDto {
+    Friendly,
+    Hostile,
+    Neutral,
+    Unknown,
+}
+
+impl From<MarkerAffiliationDto> for MarkerAffiliation {
+    fn from(a: MarkerAffiliationDto) -> Self {
+        match a {
+            MarkerAffiliationDto::Friendly => MarkerAffiliation::Friendly,
+            MarkerAffiliationDto::Hostile => MarkerAffiliation::Hostile,
+            MarkerAffiliationDto::Neutral => MarkerAffiliation::Neutral,
+            MarkerAffiliationDto::Unknown => MarkerAffiliation::Unknown,
+        }
+    }
+}
+
+/// 自己放的地圖標記。欄位與 [`MapMarker`] 一一對應。
+#[derive(Debug, Clone, PartialEq)]
+pub struct MapMarkerDto {
+    pub uid: String,
+    pub name: String,
+    pub affiliation: MarkerAffiliationDto,
+    pub lat: f64,
+    pub lon: f64,
+    pub remarks: String,
+    pub creator_uid: String,
+    pub creator_callsign: String,
+    pub timestamp_ms: i64,
+    pub stale_ms: i64,
+}
+
+impl From<MapMarkerDto> for MapMarker {
+    fn from(d: MapMarkerDto) -> Self {
+        MapMarker {
+            uid: d.uid,
+            name: d.name,
+            affiliation: d.affiliation.into(),
+            lat: d.lat,
+            lon: d.lon,
+            remarks: d.remarks,
+            creator_uid: d.creator_uid,
+            creator_callsign: d.creator_callsign,
+            timestamp_ms: d.timestamp_ms,
+            stale_ms: d.stale_ms,
         }
     }
 }

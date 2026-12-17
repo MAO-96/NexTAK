@@ -5,14 +5,15 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/core.dart' show PositionDto;
 import '../tak/location_source.dart';
 import '../tak/tak_controller.dart' show TakUnit;
+import '../tak/team.dart';
 import 'mesh_bridge.dart';
 import 'mesh_link.dart';
-import '../tak/team.dart';
 import 'mesh_settings.dart';
 
 /// 電台連線狀態。
@@ -117,6 +118,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
 
   /// 把路線分享到 Mesh 的通道（給導航用）。LoRa 頻寬小：最多 17 點、5 分鐘更新一次。
   late final RouteSharer routeSharer = _MeshRouteSharer(this);
+  late final MarkerSharer markerSharer = _MeshMarkerSharer(this);
 
   @override
   String? get uid => _me?.uid;
@@ -356,6 +358,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
           staleMs: p.staleMs,
           team: e.team,
           role: e.role,
+          remarks: e.remarks,
         );
       case MeshEventKind.chat:
         addMessage(e.message!, incoming: true);
@@ -466,6 +469,21 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     );
   }
 
+  void _shareMarker(MapMarkerDto m) {
+    if (!active) return;
+    unawaited(bridge.markerPackets(m).then(_write, onError: _fail));
+  }
+
+  void _removeMarker(String uid, String cotType) {
+    if (!active) return;
+    // 刪除封包送兩次，降低 LoRa 掉包造成標記殘留的機會。
+    unawaited(
+      bridge
+          .deleteMarkerPackets(uid, cotType)
+          .then((p) => _write([...p, ...p]), onError: _fail),
+    );
+  }
+
   /// 解析頻道網址（給確認畫面）；格式錯誤時丟出含 `MESH_*` 錯誤碼的例外。
   MeshChannelUrlDto parseChannelUrl(String url) => bridge.parseChannelUrl(url);
 
@@ -539,4 +557,22 @@ class _MeshRouteSharer implements RouteSharer {
 
   @override
   void remove(String uid) => _c._removeRoute(uid);
+}
+
+class _MeshMarkerSharer implements MarkerSharer {
+  _MeshMarkerSharer(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get canShare => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  void share(MapMarkerDto marker) => _c._shareMarker(marker);
+
+  @override
+  void remove(String uid, String cotType) => _c._removeMarker(uid, cotType);
 }

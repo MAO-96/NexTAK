@@ -12,6 +12,7 @@ pub mod cot;
 pub mod error;
 pub mod framer;
 pub mod mapping;
+pub mod marker;
 pub mod package;
 pub mod route;
 

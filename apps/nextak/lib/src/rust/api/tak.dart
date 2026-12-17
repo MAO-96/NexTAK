@@ -48,6 +48,14 @@ bool takSendPosition({
   role: role,
 );
 
+/// 分享（或更新）自己放的標記（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+bool takSendMarker({required MapMarkerDto marker}) =>
+    RustLib.instance.api.crateApiTakTakSendMarker(marker: marker);
+
+/// 要求所有用戶端移除自己放的標記。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
+bool takDeleteMarker({required String uid, required String cotType}) =>
+    RustLib.instance.api.crateApiTakTakDeleteMarker(uid: uid, cotType: cotType);
+
 /// 送出聊天（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
 bool takSendChat({required ChatDto message, double? lat, double? lon}) =>
     RustLib.instance.api.crateApiTakTakSendChat(
@@ -178,6 +186,9 @@ class TakEventDto {
   /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
   final String? team;
   final String? role;
+
+  /// 標記的備註。
+  final String? remarks;
   final String? uid;
   final ChatDto? message;
   final SharedRouteDto? route;
@@ -193,6 +204,7 @@ class TakEventDto {
     this.cotType,
     this.team,
     this.role,
+    this.remarks,
     this.uid,
     this.message,
     this.route,
@@ -210,6 +222,7 @@ class TakEventDto {
       cotType.hashCode ^
       team.hashCode ^
       role.hashCode ^
+      remarks.hashCode ^
       uid.hashCode ^
       message.hashCode ^
       route.hashCode;
@@ -229,6 +242,7 @@ class TakEventDto {
           cotType == other.cotType &&
           team == other.team &&
           role == other.role &&
+          remarks == other.remarks &&
           uid == other.uid &&
           message == other.message &&
           route == other.route;

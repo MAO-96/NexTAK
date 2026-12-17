@@ -28,7 +28,7 @@ class NexTakMap extends StatefulWidget {
   final String style;
   final ValueChanged<NexTakMapController> onReady;
 
-  /// 點選地圖上的單位時呼叫（參數為顯示名稱）。
+  /// 點選地圖上的單位時呼叫（參數為 [MapUnit.id]）。
   final ValueChanged<String>? onUnitTap;
 
   /// 長按地圖（緯度, 經度），例如選導航終點。
@@ -67,7 +67,7 @@ class _NexTakMapState extends State<NexTakMap> {
       onMapCreated: (c) {
         final ctrl = _MapLibreController(
           c,
-          (label) => widget.onUnitTap?.call(label),
+          (id) => widget.onUnitTap?.call(id),
           (id) => widget.onRouteTap?.call(id),
         );
         _controller = ctrl;
@@ -142,8 +142,8 @@ abstract class NexTakMapController {
 class _MapLibreController implements NexTakMapController {
   _MapLibreController(this._c, this._onTap, this._onRouteTap) {
     _c.onCircleTapped.add((circle) {
-      final label = _labels[circle.id];
-      if (label != null) _onTap(label);
+      final id = _unitIds[circle.id];
+      if (id != null) _onTap(id);
     });
     _c.onLineTapped.add((line) {
       final id = _lineIds[line.id];
@@ -157,7 +157,9 @@ class _MapLibreController implements NexTakMapController {
   final Map<String, Line> _lines = {};
   final Map<String, String> _lineIds = {};
   final Map<String, Circle> _units = {};
-  final Map<String, String> _labels = {};
+
+  /// 圓點 id → [MapUnit.id]。
+  final Map<String, String> _unitIds = {};
   Future<void> _pending = Future.value();
 
   static String _color(MapUnitKind k) => switch (k) {
@@ -178,7 +180,7 @@ class _MapLibreController implements NexTakMapController {
     for (final id in _units.keys.toList()) {
       if (!wanted.containsKey(id)) {
         final c = _units.remove(id)!;
-        _labels.remove(c.id);
+        _unitIds.remove(c.id);
         await _c.removeCircle(c);
       }
     }
@@ -194,10 +196,10 @@ class _MapLibreController implements NexTakMapController {
       if (existing == null) {
         final c = await _c.addCircle(opts);
         _units[u.id] = c;
-        _labels[c.id] = u.label;
+        _unitIds[c.id] = u.id;
       } else {
         await _c.updateCircle(existing, opts);
-        _labels[existing.id] = u.label;
+        _unitIds[existing.id] = u.id;
       }
     }
   }

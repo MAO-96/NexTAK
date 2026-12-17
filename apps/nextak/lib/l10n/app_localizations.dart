@@ -2087,6 +2087,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{team} · {role}'**
   String unitTeamRole(String team, String role);
+
+  /// No description provided for @markerAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker here'**
+  String get markerAddHere;
+
+  /// No description provided for @markerNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New marker'**
+  String get markerNew;
+
+  /// No description provided for @markerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit marker'**
+  String get markerEdit;
+
+  /// No description provided for @markerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get markerName;
+
+  /// No description provided for @markerRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get markerRemarks;
+
+  /// No description provided for @markerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get markerSave;
+
+  /// No description provided for @markerFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get markerFriendly;
+
+  /// No description provided for @markerHostile.
+  ///
+  /// In en, this message translates to:
+  /// **'Hostile'**
+  String get markerHostile;
+
+  /// No description provided for @markerNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get markerNeutral;
+
+  /// No description provided for @markerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get markerUnknown;
+
+  /// No description provided for @markerDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? It is also removed from teammates\' maps.'**
+  String markerDeleteConfirm(String name);
+
+  /// No description provided for @markerBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed by {callsign}'**
+  String markerBy(String callsign);
+
+  /// No description provided for @markerShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with connected teammates'**
+  String get markerShared;
+
+  /// No description provided for @markerLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone; shared when you connect to a TAK Server or radio'**
+  String get markerLocalOnly;
+
+  /// No description provided for @navHereDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive here'**
+  String get navHereDrive;
+
+  /// No description provided for @navHereWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk here'**
+  String get navHereWalk;
 }
 
 class _AppLocalizationsDelegate

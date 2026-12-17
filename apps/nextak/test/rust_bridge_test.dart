@@ -162,6 +162,34 @@ void main() {
       contains('<__group name="Dark Green" role="Medic"/>'),
     );
 
+    // 自己放的標記經 TAK Server 送出。
+    expect(
+      tak.sendMarker(
+        MapMarkerDto(
+          uid: 'NEXTAK-MRK-TEST',
+          name: 'OP1',
+          affiliation: MarkerAffiliationDto.hostile,
+          lat: 24,
+          lon: 120,
+          remarks: 'bridge',
+          creatorUid: 'NEXTAK-BRIDGE-TEST',
+          creatorCallsign: 'ALPHA',
+          timestampMs: now,
+          staleMs: now + 60000,
+        ),
+      ),
+      isTrue,
+    );
+    for (
+      var i = 0;
+      i < 50 && !received.toString().contains('NEXTAK-MRK-TEST');
+      i++
+    ) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    expect(received.toString(), contains('type="a-h-G"'));
+    expect(received.toString(), contains('<remarks>bridge</remarks>'));
+
     await tak.disconnect();
     await sub.cancel();
     await server.close();

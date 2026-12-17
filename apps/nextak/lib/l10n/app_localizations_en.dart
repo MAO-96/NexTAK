@@ -1185,4 +1185,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String unitTeamRole(String team, String role) {
     return '$team · $role';
   }
+
+  @override
+  String get markerAddHere => 'Add marker here';
+
+  @override
+  String get markerNew => 'New marker';
+
+  @override
+  String get markerEdit => 'Edit marker';
+
+  @override
+  String get markerName => 'Name';
+
+  @override
+  String get markerRemarks => 'Remarks';
+
+  @override
+  String get markerSave => 'Save';
+
+  @override
+  String get markerFriendly => 'Friendly';
+
+  @override
+  String get markerHostile => 'Hostile';
+
+  @override
+  String get markerNeutral => 'Neutral';
+
+  @override
+  String get markerUnknown => 'Unknown';
+
+  @override
+  String markerDeleteConfirm(String name) {
+    return 'Delete $name? It is also removed from teammates\' maps.';
+  }
+
+  @override
+  String markerBy(String callsign) {
+    return 'Placed by $callsign';
+  }
+
+  @override
+  String get markerShared => 'Shared with connected teammates';
+
+  @override
+  String get markerLocalOnly =>
+      'Saved on this phone; shared when you connect to a TAK Server or radio';
+
+  @override
+  String get navHereDrive => 'Drive here';
+
+  @override
+  String get navHereWalk => 'Walk here';
 }
