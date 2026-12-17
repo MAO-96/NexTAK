@@ -2629,4 +2629,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String alertGeofenceBody(String callsign) {
     return '$callsign crossed a geofence. Open NexTAK to see the location.';
   }
+
+  @override
+  String get routePlans => 'Routes';
+
+  @override
+  String get routePlansEmpty =>
+      'No routes yet. Long-press the map and choose \"Plan a route from here\", or import a data package that contains routes.';
+
+  @override
+  String get routePlanHere => 'Plan a route from here';
+
+  @override
+  String get routePlanName => 'Route name';
+
+  @override
+  String get routePlanNew => 'New route';
+
+  @override
+  String routePlanDefaultName(int count) {
+    return 'Route $count';
+  }
+
+  @override
+  String get routePlanShare => 'Share with team';
+
+  @override
+  String get routePlanShareOffline => 'Connect to a TAK Server or radio first';
+
+  @override
+  String get routePlanNavigate => 'Navigate to the end point';
+
+  @override
+  String get routePlanShowOnMap => 'Show on map';
+
+  @override
+  String routePlanPoints(int count) {
+    return '$count points';
+  }
+
+  @override
+  String get routePlanShared => 'Shared';
+
+  @override
+  String routePlanDraft(int count) {
+    return 'Route: $count points';
+  }
+
+  @override
+  String routePlanSharedToast(int count) {
+    return 'Route shared over $count link(s)';
+  }
+
+  @override
+  String get routePlanSaved => 'Route saved';
 }

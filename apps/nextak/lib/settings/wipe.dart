@@ -22,6 +22,9 @@ abstract final class AppDataDirs {
   static const casualty = 'casualty';
   static const shapes = 'shapes';
 
+  /// 規劃路線（ROADMAP 1.18）。
+  static const routes = 'routes';
+
   /// 底圖、匯入圖資與離線地圖（MapServices）。
   static const maps = 'maps';
 
@@ -34,6 +37,7 @@ abstract final class AppDataDirs {
     geofences,
     casualty,
     shapes,
+    routes,
     ui,
     tak,
     mesh,

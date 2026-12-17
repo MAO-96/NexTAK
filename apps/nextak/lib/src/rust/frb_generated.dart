@@ -136,6 +136,7 @@ abstract class RustLibApi extends BaseApi {
     required String name,
     required List<MapMarkerDto> markers,
     required List<MapShapeDto> shapes,
+    required List<SharedRouteDto> routes,
     required List<AttachmentFileDto> attachments,
   });
 
@@ -736,6 +737,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String name,
     required List<MapMarkerDto> markers,
     required List<MapShapeDto> shapes,
+    required List<SharedRouteDto> routes,
     required List<AttachmentFileDto> attachments,
   }) {
     return handler.executeNormal(
@@ -747,6 +749,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(name, serializer);
           sse_encode_list_map_marker_dto(markers, serializer);
           sse_encode_list_map_shape_dto(shapes, serializer);
+          sse_encode_list_shared_route_dto(routes, serializer);
           sse_encode_list_attachment_file_dto(attachments, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -760,7 +763,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiDatapackageDatapackageBuildConstMeta,
-        argValues: [path, packageUid, name, markers, shapes, attachments],
+        argValues: [
+          path,
+          packageUid,
+          name,
+          markers,
+          shapes,
+          routes,
+          attachments,
+        ],
         apiImpl: this,
       ),
     );
@@ -775,6 +786,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "name",
           "markers",
           "shapes",
+          "routes",
           "attachments",
         ],
       );
@@ -3260,15 +3272,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DataPackageDto dco_decode_data_package_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return DataPackageDto(
       uid: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
       markers: dco_decode_list_map_marker_dto(arr[2]),
       shapes: dco_decode_list_map_shape_dto(arr[3]),
-      attachments: dco_decode_list_attachment_file_dto(arr[4]),
-      skipped: dco_decode_u_32(arr[5]),
+      routes: dco_decode_list_shared_route_dto(arr[4]),
+      attachments: dco_decode_list_attachment_file_dto(arr[5]),
+      skipped: dco_decode_u_32(arr[6]),
     );
   }
 
@@ -3494,6 +3507,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<RouteRegionDto> dco_decode_list_route_region_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_route_region_dto).toList();
+  }
+
+  @protected
+  List<SharedRouteDto> dco_decode_list_shared_route_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_shared_route_dto).toList();
   }
 
   @protected
@@ -4703,6 +4722,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_name = sse_decode_String(deserializer);
     var var_markers = sse_decode_list_map_marker_dto(deserializer);
     var var_shapes = sse_decode_list_map_shape_dto(deserializer);
+    var var_routes = sse_decode_list_shared_route_dto(deserializer);
     var var_attachments = sse_decode_list_attachment_file_dto(deserializer);
     var var_skipped = sse_decode_u_32(deserializer);
     return DataPackageDto(
@@ -4710,6 +4730,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       name: var_name,
       markers: var_markers,
       shapes: var_shapes,
+      routes: var_routes,
       attachments: var_attachments,
       skipped: var_skipped,
     );
@@ -5044,6 +5065,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <RouteRegionDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_route_region_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<SharedRouteDto> sse_decode_list_shared_route_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SharedRouteDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_shared_route_dto(deserializer));
     }
     return ans_;
   }
@@ -6628,6 +6663,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.name, serializer);
     sse_encode_list_map_marker_dto(self.markers, serializer);
     sse_encode_list_map_shape_dto(self.shapes, serializer);
+    sse_encode_list_shared_route_dto(self.routes, serializer);
     sse_encode_list_attachment_file_dto(self.attachments, serializer);
     sse_encode_u_32(self.skipped, serializer);
   }
@@ -6936,6 +6972,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_route_region_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_shared_route_dto(
+    List<SharedRouteDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_shared_route_dto(item, serializer);
     }
   }
 

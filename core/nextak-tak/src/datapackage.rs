@@ -12,7 +12,7 @@ use std::io::{Cursor, Read, Seek, Write};
 
 use chrono::Utc;
 use nextak_model::shape::MapShape;
-use nextak_model::{MapMarker, MarkerAffiliation};
+use nextak_model::{MapMarker, MarkerAffiliation, SharedRoute};
 use quick_xml::escape::escape;
 use quick_xml::events::Event;
 use quick_xml::Reader;
@@ -20,6 +20,7 @@ use zip::write::SimpleFileOptions;
 
 use crate::cot::{detail_attr, detail_text, CotEvent};
 use crate::marker::marker_to_cot;
+use crate::route::{cot_to_route, route_to_cot};
 use crate::shape::{cot_to_shape, shape_to_cot};
 
 /// 單一 CoT 檔上限。
@@ -115,12 +116,14 @@ pub fn build_data_package(
     name: &str,
     markers: &[MapMarker],
     shapes: &[MapShape],
+    routes: &[SharedRoute],
     attachments: &[Attachment],
 ) -> Result<Vec<u8>, DataPackageError> {
     let events: Vec<CotEvent> = markers
         .iter()
         .filter_map(|m| marker_to_cot(m).ok())
         .chain(shapes.iter().filter_map(|s| shape_to_cot(s).ok()))
+        .chain(routes.iter().filter_map(|r| route_to_cot(r).ok()))
         .collect();
     if events.is_empty() {
         return Err(DataPackageError::Empty);
@@ -186,6 +189,8 @@ pub struct DataPackageContent {
     pub markers: Vec<MapMarker>,
     /// 繪圖圖形（線、多邊形、矩形、圓形）。
     pub shapes: Vec<MapShape>,
+    /// 路線（CoT `b-m-r`）。
+    pub routes: Vec<SharedRoute>,
     /// 屬於上面標記的圖片附件。
     pub attachments: Vec<Attachment>,
     /// 沒有匯入的項目數（圖資、其他附件、其他 CoT 類型）。
@@ -333,6 +338,7 @@ pub fn read_data_package<R: Read + Seek>(
     let now = Utc::now().timestamp_millis();
     let mut markers = Vec::new();
     let mut shapes = Vec::new();
+    let mut routes = Vec::new();
     let mut skipped = 0u32;
     // 附件：先記下，等所有標記讀完再確認所屬標記存在。
     let mut linked: Vec<(&str, &str)> = Vec::new();
@@ -362,6 +368,11 @@ pub fn read_data_package<R: Read + Seek>(
                 s.stale_ms = now + marker_lifetime_ms;
             }
             shapes.push(s);
+        } else if let Some(mut r) = cot_to_route(&event) {
+            if r.stale_ms <= now {
+                r.stale_ms = now + marker_lifetime_ms;
+            }
+            routes.push(r);
         } else {
             skipped += 1;
         }
@@ -392,6 +403,7 @@ pub fn read_data_package<R: Read + Seek>(
         name,
         markers,
         shapes,
+        routes,
         attachments,
         skipped,
     })
@@ -435,7 +447,8 @@ mod tests {
             timestamp_ms: 1_767_225_600_000,
             stale_ms: 1_767_225_600_000,
         };
-        let zip = build_data_package("PKG", "n", &[], std::slice::from_ref(&shape), &[]).unwrap();
+        let zip =
+            build_data_package("PKG", "n", &[], std::slice::from_ref(&shape), &[], &[]).unwrap();
         let got = read_data_package(Cursor::new(zip), 3_600_000).unwrap();
         assert!(got.markers.is_empty());
         assert_eq!(got.skipped, 0);
@@ -451,7 +464,7 @@ mod tests {
     #[test]
     fn round_trip() {
         let ms = [marker("M-1", "OP <1>"), marker("../evil", "Gate")];
-        let zip = build_data_package("PKG-1", "Patrol & plan", &ms, &[], &[]).unwrap();
+        let zip = build_data_package("PKG-1", "Patrol & plan", &ms, &[], &[], &[]).unwrap();
         let got = read_data_package(Cursor::new(zip.clone()), 86_400_000).unwrap();
         assert_eq!(got.uid, "PKG-1");
         assert_eq!(got.name, "Patrol & plan");
@@ -499,7 +512,7 @@ mod tests {
             DataPackageError::NotZip
         );
         assert_eq!(
-            build_data_package("P", "n", &[], &[], &[]).unwrap_err(),
+            build_data_package("P", "n", &[], &[], &[], &[]).unwrap_err(),
             DataPackageError::Empty
         );
     }
@@ -526,7 +539,7 @@ mod tests {
                 bytes: vec![9],
             },
         ];
-        let zip = build_data_package("PKG", "n", &ms, &[], &atts).unwrap();
+        let zip = build_data_package("PKG", "n", &ms, &[], &[], &atts).unwrap();
         let got = read_data_package(Cursor::new(zip.clone()), 1).unwrap();
         assert_eq!(got.skipped, 0);
         assert_eq!(got.attachments.len(), 1);

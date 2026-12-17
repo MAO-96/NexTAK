@@ -6,6 +6,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../routes/route_plan_controller.dart';
+import '../routes/routes_page.dart' show routePlanSubtitle;
+import '../nav/route_bridge.dart' show SharedRouteDto, TravelModeDto;
 import '../src/rust/api/datapackage.dart' as rust;
 import '../src/rust/api/datapackage.dart'
     show AttachmentFileDto, DataPackageDto;
@@ -24,6 +27,7 @@ abstract class DataPackageBridge {
     String name,
     List<MapMarkerDto> markers,
     List<MapShapeDto> shapes,
+    List<SharedRouteDto> routes,
     List<AttachmentFileDto> attachments,
   );
 
@@ -45,6 +49,7 @@ class RustDataPackageBridge implements DataPackageBridge {
     String name,
     List<MapMarkerDto> markers,
     List<MapShapeDto> shapes,
+    List<SharedRouteDto> routes,
     List<AttachmentFileDto> attachments,
   ) => rust.datapackageBuild(
     path: path,
@@ -52,6 +57,7 @@ class RustDataPackageBridge implements DataPackageBridge {
     name: name,
     markers: markers,
     shapes: shapes,
+    routes: routes,
     attachments: attachments,
   );
 
@@ -102,6 +108,7 @@ class DataPackagePage extends StatefulWidget {
     super.key,
     required this.markers,
     this.shapes,
+    this.routes,
     required this.workDir,
     this.bridge = const RustDataPackageBridge(),
     this.files = const PickerDataPackageFiles(),
@@ -111,6 +118,9 @@ class DataPackagePage extends StatefulWidget {
 
   /// 繪圖（ROADMAP 1.14）；null 時只處理標記。
   final ShapeController? shapes;
+
+  /// 規劃路線（ROADMAP 1.18）；null 時不處理路線。
+  final RoutePlanController? routes;
 
   /// 打包時的暫存資料夾（App 快取）。
   final Directory workDir;
@@ -137,6 +147,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
     super.initState();
     _selected.addAll(widget.markers.markers.map((m) => m.uid));
     _selected.addAll(_shapes.map((s) => s.uid));
+    _selected.addAll(_routes.map((r) => r.uid));
   }
 
   @override
@@ -146,10 +157,12 @@ class _DataPackagePageState extends State<DataPackagePage> {
   }
 
   List<MapShapeDto> get _shapes => widget.shapes?.own ?? const [];
+  List<PlannedRoute> get _routes => widget.routes?.routes ?? const [];
 
   bool get _anySelected =>
       widget.markers.markers.any((m) => _selected.contains(m.uid)) ||
-      _shapes.any((s) => _selected.contains(s.uid));
+      _shapes.any((s) => _selected.contains(s.uid)) ||
+      _routes.any((r) => _selected.contains(r.uid));
 
   void _toast(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -160,7 +173,17 @@ class _DataPackagePageState extends State<DataPackagePage> {
         .where((m) => _selected.contains(m.uid))
         .toList();
     final shapes = _shapes.where((s) => _selected.contains(s.uid)).toList();
-    if (list.isEmpty && shapes.isEmpty) return;
+    final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final routes = [
+      for (final r in _routes)
+        if (_selected.contains(r.uid))
+          r.toShared(
+            nowMs,
+            RoutePlanController.sharedLifetime,
+            keepTimestamp: true,
+          ),
+    ];
+    if (list.isEmpty && shapes.isEmpty && routes.isEmpty) return;
     setState(() => _busy = true);
     final name = _name.text.trim().isEmpty ? 'NexTAK' : _name.text.trim();
     final now = DateTime.now();
@@ -175,6 +198,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
         name,
         list,
         shapes,
+        routes,
         [
           for (final m in list)
             if (widget.markers.photoPath(m.uid) case final p?)
@@ -187,7 +211,9 @@ class _DataPackagePageState extends State<DataPackagePage> {
         await file.readAsBytes(),
       );
       if (saved && mounted) {
-        _toast(t.dataPackageExported(list.length + shapes.length));
+        _toast(
+          t.dataPackageExported(list.length + shapes.length + routes.length),
+        );
       }
     } catch (_) {
       if (mounted) _toast(t.dataPackageExportFailed);
@@ -215,7 +241,8 @@ class _DataPackagePageState extends State<DataPackagePage> {
       );
       if (!mounted) return;
       final shapeCount = widget.shapes == null ? 0 : p.shapes.length;
-      if (p.markers.isEmpty && shapeCount == 0) {
+      final routeCount = widget.routes == null ? 0 : p.routes.length;
+      if (p.markers.isEmpty && shapeCount == 0 && routeCount == 0) {
         _toast(t.dataPackageNothing(p.skipped));
         return;
       }
@@ -225,8 +252,12 @@ class _DataPackagePageState extends State<DataPackagePage> {
           title: Text(p.name.isEmpty ? t.dataPackage : p.name),
           content: Text(
             t.dataPackageImportConfirm(
-              p.markers.length + shapeCount,
-              p.skipped + p.shapes.length - shapeCount,
+              p.markers.length + shapeCount + routeCount,
+              p.skipped +
+                  p.shapes.length -
+                  shapeCount +
+                  p.routes.length -
+                  routeCount,
             ),
           ),
           actions: [
@@ -248,7 +279,8 @@ class _DataPackagePageState extends State<DataPackagePage> {
         photos: {for (final a in p.attachments) a.markerUid: a.path},
       );
       final ns = await widget.shapes?.importShapes(p.shapes) ?? 0;
-      if (mounted) _toast(t.dataPackageImported(n + ns));
+      final nr = await widget.routes?.importRoutes(p.routes) ?? 0;
+      if (mounted) _toast(t.dataPackageImported(n + ns + nr));
     } catch (_) {
       if (mounted) _toast(t.dataPackageImportFailed);
     } finally {
@@ -269,6 +301,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
     final t = AppLocalizations.of(context);
     final markers = widget.markers.markers;
     final shapes = _shapes;
+    final routes = _routes;
     return Scaffold(
       appBar: AppBar(title: Text(t.dataPackage)),
       body: SafeArea(
@@ -294,7 +327,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
                 decoration: InputDecoration(labelText: t.dataPackageName),
               ),
             ),
-            if (markers.isEmpty && shapes.isEmpty)
+            if (markers.isEmpty && shapes.isEmpty && routes.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(t.dataPackageNoMarkers),
@@ -330,6 +363,25 @@ class _DataPackagePageState extends State<DataPackagePage> {
                     _selected.add(s.uid);
                   } else {
                     _selected.remove(s.uid);
+                  }
+                }),
+              ),
+            for (final r in routes)
+              CheckboxListTile(
+                key: Key('datapackage-route-${r.uid}'),
+                value: _selected.contains(r.uid),
+                title: Text(r.name),
+                subtitle: Text(routePlanSubtitle(t, r)),
+                secondary: Icon(
+                  r.mode == TravelModeDto.drive
+                      ? Icons.directions_car
+                      : Icons.directions_walk,
+                ),
+                onChanged: (v) => setState(() {
+                  if (v == true) {
+                    _selected.add(r.uid);
+                  } else {
+                    _selected.remove(r.uid);
                   }
                 }),
               ),

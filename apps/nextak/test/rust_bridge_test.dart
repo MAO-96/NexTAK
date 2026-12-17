@@ -429,9 +429,26 @@ void main() {
           staleMs: now + 60000,
         ),
       ],
+      [
+        SharedRouteDto(
+          uid: 'NEXTAK-PLAN-1',
+          name: 'Patrol',
+          ownerUid: 'NEXTAK-0000000000000001',
+          ownerCallsign: 'ALPHA',
+          mode: TravelModeDto.walk,
+          points: const [
+            GeoPointDto(lat: 25.0, lon: 121.5),
+            GeoPointDto(lat: 25.01, lon: 121.51),
+          ],
+          timestampMs: now,
+          staleMs: now + 60000,
+        ),
+      ],
       [],
     );
     final p = await bridge.read(path, 3600000, '${dir.path}/att');
+    expect(p.routes.single.name, 'Patrol');
+    expect(p.routes.single.points, hasLength(2));
     expect(p.shapes.single.kind, ShapeKindDto.rectangle);
     expect(p.shapes.single.fillArgb, isNull);
     expect(p.name, 'Ops');

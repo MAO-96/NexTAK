@@ -4355,6 +4355,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{callsign} crossed a geofence. Open NexTAK to see the location.'**
   String alertGeofenceBody(String callsign);
+
+  /// No description provided for @routePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get routePlans;
+
+  /// No description provided for @routePlansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes yet. Long-press the map and choose \"Plan a route from here\", or import a data package that contains routes.'**
+  String get routePlansEmpty;
+
+  /// No description provided for @routePlanHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a route from here'**
+  String get routePlanHere;
+
+  /// No description provided for @routePlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Route name'**
+  String get routePlanName;
+
+  /// No description provided for @routePlanNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New route'**
+  String get routePlanNew;
+
+  /// No description provided for @routePlanDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Route {count}'**
+  String routePlanDefaultName(int count);
+
+  /// No description provided for @routePlanShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with team'**
+  String get routePlanShare;
+
+  /// No description provided for @routePlanShareOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a TAK Server or radio first'**
+  String get routePlanShareOffline;
+
+  /// No description provided for @routePlanNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to the end point'**
+  String get routePlanNavigate;
+
+  /// No description provided for @routePlanShowOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get routePlanShowOnMap;
+
+  /// No description provided for @routePlanPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} points'**
+  String routePlanPoints(int count);
+
+  /// No description provided for @routePlanShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get routePlanShared;
+
+  /// No description provided for @routePlanDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Route: {count} points'**
+  String routePlanDraft(int count);
+
+  /// No description provided for @routePlanSharedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Route shared over {count} link(s)'**
+  String routePlanSharedToast(int count);
+
+  /// No description provided for @routePlanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Route saved'**
+  String get routePlanSaved;
 }
 
 class _AppLocalizationsDelegate

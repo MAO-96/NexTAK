@@ -2520,6 +2520,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String alertGeofenceBody(String callsign) {
     return '$callsign 進出電子圍籬，打開 NexTAK 查看位置。';
   }
+
+  @override
+  String get routePlans => '路線';
+
+  @override
+  String get routePlansEmpty => '還沒有路線。長按地圖選「從這裡規劃路線」，或匯入含路線的資料包。';
+
+  @override
+  String get routePlanHere => '從這裡規劃路線';
+
+  @override
+  String get routePlanName => '路線名稱';
+
+  @override
+  String get routePlanNew => '新路線';
+
+  @override
+  String routePlanDefaultName(int count) {
+    return '路線 $count';
+  }
+
+  @override
+  String get routePlanShare => '分享給隊友';
+
+  @override
+  String get routePlanShareOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get routePlanNavigate => '導航到終點';
+
+  @override
+  String get routePlanShowOnMap => '在地圖上顯示';
+
+  @override
+  String routePlanPoints(int count) {
+    return '$count 個點';
+  }
+
+  @override
+  String get routePlanShared => '已分享';
+
+  @override
+  String routePlanDraft(int count) {
+    return '路線：$count 個點';
+  }
+
+  @override
+  String routePlanSharedToast(int count) {
+    return '已經由 $count 個連線分享路線';
+  }
+
+  @override
+  String get routePlanSaved => '已儲存路線';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5037,4 +5090,57 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String alertGeofenceBody(String callsign) {
     return '$callsign 進出電子圍籬，打開 NexTAK 查看位置。';
   }
+
+  @override
+  String get routePlans => '路線';
+
+  @override
+  String get routePlansEmpty => '還沒有路線。長按地圖選「從這裡規劃路線」，或匯入含路線的資料包。';
+
+  @override
+  String get routePlanHere => '從這裡規劃路線';
+
+  @override
+  String get routePlanName => '路線名稱';
+
+  @override
+  String get routePlanNew => '新路線';
+
+  @override
+  String routePlanDefaultName(int count) {
+    return '路線 $count';
+  }
+
+  @override
+  String get routePlanShare => '分享給隊友';
+
+  @override
+  String get routePlanShareOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get routePlanNavigate => '導航到終點';
+
+  @override
+  String get routePlanShowOnMap => '在地圖上顯示';
+
+  @override
+  String routePlanPoints(int count) {
+    return '$count 個點';
+  }
+
+  @override
+  String get routePlanShared => '已分享';
+
+  @override
+  String routePlanDraft(int count) {
+    return '路線：$count 個點';
+  }
+
+  @override
+  String routePlanSharedToast(int count) {
+    return '已經由 $count 個連線分享路線';
+  }
+
+  @override
+  String get routePlanSaved => '已儲存路線';
 }

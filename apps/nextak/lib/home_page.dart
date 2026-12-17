@@ -45,6 +45,8 @@ import 'geofence/geofence_page.dart';
 import 'map/range_ring_dialog.dart';
 import 'map/range_rings.dart';
 import 'map/unit_symbols.dart';
+import 'routes/route_plan_controller.dart';
+import 'routes/routes_page.dart';
 import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
@@ -87,6 +89,7 @@ class HomePage extends StatefulWidget {
     this.casualties,
     this.shapes,
     this.rangeRings,
+    this.routePlans,
   });
 
   final CoreBridge core;
@@ -151,6 +154,9 @@ class HomePage extends StatefulWidget {
   /// 範圍環與靶心（ROADMAP 1.15）；null 時不顯示（測試用）。
   final RangeRingController? rangeRings;
 
+  /// 規劃路線（ROADMAP 1.18）；null 時不顯示（測試用）。
+  final RoutePlanController? routePlans;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -194,6 +200,7 @@ class _HomePageState extends State<HomePage> {
     widget.geofences?.addListener(_syncRoutes);
     widget.shapes?.addListener(_syncRoutes);
     widget.rangeRings?.addListener(_syncRoutes);
+    widget.routePlans?.addListener(_syncRoutes);
     _lifecycle = AppLifecycleListener(
       onHide: () => unawaited(widget.tracks?.flush()),
       onDetach: () => unawaited(widget.tracks?.flush()),
@@ -434,6 +441,9 @@ class _HomePageState extends State<HomePage> {
   /// 正在畫的圖形；null 表示沒有在畫。矩形、圓形只有第一點，第二點是準星。
   ({ShapeKindDto kind, List<(double, double)> points})? _shapeDraft;
 
+  /// 草稿是規劃路線（ROADMAP 1.18）而不是圖形；畫法同折線。
+  bool _draftIsRoute = false;
+
   /// 草稿加上準星後的頂點（矩形為四角；圓形為圓心與準星）。
   List<(double, double)> _shapeDraftPoints() {
     final d = _shapeDraft;
@@ -487,7 +497,9 @@ class _HomePageState extends State<HomePage> {
           children: [
             Expanded(
               child: Text(
-                multi
+                _draftIsRoute
+                    ? t.routePlanDraft(d.points.length)
+                    : multi
                     ? t.shapeDraftPoints(kind, d.points.length)
                     : t.shapeDraftSize(kind),
               ),
@@ -529,12 +541,18 @@ class _HomePageState extends State<HomePage> {
   Future<void> _finishShape() async {
     final d = _shapeDraft;
     final sc = widget.shapes;
-    if (d == null || sc == null) return;
+    if (d == null) return;
     final points = _shapeDraftPoints();
     final radius = _shapeDraftRadius();
+    final isRoute = _draftIsRoute;
     setState(() => _shapeDraft = null);
     _syncRoutes();
     final t = AppLocalizations.of(context);
+    if (isRoute) {
+      await _saveRoutePlan(points);
+      return;
+    }
+    if (sc == null) return;
     final kind = shapeKindLabel(t, d.kind);
     final e = await ShapeEditDialog.show(
       context,
@@ -649,6 +667,10 @@ class _HomePageState extends State<HomePage> {
       _showShape(id.substring(6));
       return;
     }
+    if (widget.routePlans?.byLineId(id) case final plan?) {
+      unawaited(_showRoutePlan(plan));
+      return;
+    }
     if (widget.rangeRings?.byLineId(id) case final ring?) {
       _showRing(ring);
       return;
@@ -668,6 +690,77 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  /// 規劃完成：命名、選交通方式後存檔（ROADMAP 1.18）。
+  Future<void> _saveRoutePlan(List<(double, double)> points) async {
+    final rp = widget.routePlans;
+    if (rp == null || points.length < 2 || !mounted) return;
+    final t = AppLocalizations.of(context);
+    final e = await RoutePlanDialog.show(
+      context,
+      title: t.routePlanNew,
+      name: t.routePlanDefaultName(rp.routes.length + 1),
+    );
+    if (e == null) return;
+    await rp.add(
+      name: e.name,
+      mode: e.mode,
+      points: [
+        for (final (lat, lon) in points) GeoPointDto(lat: lat, lon: lon),
+      ],
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.routePlanSaved)));
+    }
+  }
+
+  bool get _canShareRoutes =>
+      (widget.tak?.active ?? false) || (widget.mesh?.active ?? false);
+
+  Future<void> _showRoutePlan(PlannedRoute r) async {
+    final a = await showRoutePlanActions(
+      context,
+      r,
+      canShare: _canShareRoutes,
+      canNavigate: widget.nav != null,
+    );
+    if (a != null) await _routePlanAction(r, a);
+  }
+
+  Future<void> _routePlanAction(PlannedRoute r, RoutePlanAction a) async {
+    final rp = widget.routePlans;
+    if (rp == null || !mounted) return;
+    final t = AppLocalizations.of(context);
+    switch (a) {
+      case RoutePlanAction.show:
+        final p = r.points.first;
+        await _map?.moveTo(p.lat, p.lon, zoom: 14);
+      case RoutePlanAction.share:
+        final n = await rp.share(r.uid);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                n > 0 ? t.routePlanSharedToast(n) : t.routePlanShareOffline,
+              ),
+            ),
+          );
+        }
+      case RoutePlanAction.navigate:
+        await widget.nav?.planTo(r.points.last, mode: r.mode);
+      case RoutePlanAction.edit:
+        final e = await RoutePlanDialog.show(
+          context,
+          title: t.edit,
+          name: r.name,
+          mode: r.mode,
+        );
+        if (e != null) await rp.update(r.uid, name: e.name, mode: e.mode);
+      case RoutePlanAction.delete:
+        await rp.remove(r.uid);
+    }
   }
 
   void _showRing(RangeRing r) {
@@ -816,6 +909,7 @@ class _HomePageState extends State<HomePage> {
     widget.geofences?.removeListener(_syncRoutes);
     widget.shapes?.removeListener(_syncRoutes);
     widget.rangeRings?.removeListener(_syncRoutes);
+    widget.routePlans?.removeListener(_syncRoutes);
     _measure
       ..removeListener(_onMeasure)
       ..dispose();
@@ -1263,9 +1357,16 @@ class _HomePageState extends State<HomePage> {
                         _shapeDraftPoints().length > 2)
                       _shapeDraftPoints().first,
                   ],
-            kind: MapRouteKind.shape,
+            kind: _draftIsRoute ? MapRouteKind.plan : MapRouteKind.shape,
           ),
       ],
+      if (widget.routePlans case final rp?)
+        for (final r in rp.routes)
+          MapRoute(
+            id: '${RoutePlanController.linePrefix}${r.uid}',
+            points: [for (final p in r.points) (p.lat, p.lon)],
+            kind: MapRouteKind.plan,
+          ),
       if (widget.rangeRings case final rr?)
         for (final r in rr.rings)
           for (final l in r.lines(_fix == null ? null : (_fix!.lat, _fix!.lon)))
@@ -1367,6 +1468,13 @@ class _HomePageState extends State<HomePage> {
                 title: Text(t.rangeRingsClear),
                 onTap: () => Navigator.pop(c, 'rings-clear'),
               ),
+            if (widget.routePlans != null)
+              ListTile(
+                key: const Key('route-plan-here'),
+                leading: const Icon(Icons.route_outlined),
+                title: Text(t.routePlanHere),
+                onTap: () => Navigator.pop(c, 'route-plan'),
+              ),
             if (widget.shapes != null)
               ListTile(
                 key: const Key('shape-here'),
@@ -1415,6 +1523,15 @@ class _HomePageState extends State<HomePage> {
         }
       case 'shape':
         await _startShape(lat, lon);
+      case 'route-plan':
+        _measure.cancelMeasure();
+        setState(() {
+          _fenceDraft = null;
+          _draftIsRoute = true;
+          _shapeDraft = (kind: ShapeKindDto.polyline, points: [(lat, lon)]);
+        });
+        await _updateCenter();
+        _syncRoutes();
       case 'rings':
         await _addRangeRings(lat, lon);
       case 'rings-clear':
@@ -1466,6 +1583,7 @@ class _HomePageState extends State<HomePage> {
     _measure.cancelMeasure();
     setState(() {
       _fenceDraft = null;
+      _draftIsRoute = false;
       _shapeDraft = (kind: kind, points: [(lat, lon)]);
     });
     await _updateCenter();
@@ -1978,6 +2096,21 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          if (widget.routePlans case final rp?)
+            ToolTile(
+              key: const Key('open-routes'),
+              icon: Icons.route_outlined,
+              label: t.routePlans,
+              onTap: () => go(
+                () => _open(
+                  RoutesPage(
+                    controller: rp,
+                    canShare: _canShareRoutes,
+                    onAction: _routePlanAction,
+                  ),
+                ),
+              ),
+            ),
           if (widget.casualties case final cc?)
             ToolTile(
               key: const Key('open-casualty'),
@@ -2003,6 +2136,7 @@ class _HomePageState extends State<HomePage> {
                   DataPackagePage(
                     markers: mk,
                     shapes: widget.shapes,
+                    routes: widget.routePlans,
                     workDir: dir,
                   ),
                 ),

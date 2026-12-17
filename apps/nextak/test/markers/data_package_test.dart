@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/markers/data_package_page.dart';
 import 'package:nextak/markers/marker_controller.dart';
+import 'package:nextak/nav/route_bridge.dart'
+    show GeoPointDto, SharedRouteDto, TravelModeDto;
+import 'package:nextak/routes/route_plan_controller.dart';
 import 'package:nextak/shapes/shape_controller.dart';
 
 import '../shapes/shape_test.dart' show FakeGeometry, teammateShape;
@@ -29,6 +32,7 @@ class FakeBridge implements DataPackageBridge {
   DataPackageDto? toRead;
   final built = <List<MapMarkerDto>>[];
   final builtShapes = <List<MapShapeDto>>[];
+  final builtRoutes = <List<SharedRouteDto>>[];
   final builtAttachments = <List<AttachmentFileDto>>[];
   String? attachmentDir;
 
@@ -39,9 +43,11 @@ class FakeBridge implements DataPackageBridge {
     String name,
     List<MapMarkerDto> markers,
     List<MapShapeDto> shapes,
+    List<SharedRouteDto> routes,
     List<AttachmentFileDto> attachments,
   ) async {
     builtShapes.add(shapes);
+    builtRoutes.add(routes);
     built.add(markers);
     builtAttachments.add(attachments);
     await File(path).writeAsBytes([0x50, 0x4b]);
@@ -189,6 +195,7 @@ void main() {
         name: 'Ops',
         markers: [marker('X'), marker('Y')],
         shapes: const [],
+        routes: const [],
         attachments: const [],
         skipped: 1,
       );
@@ -292,6 +299,7 @@ void main() {
         name: 'Plan',
         markers: const [],
         shapes: [teammateShape()],
+        routes: const [],
         attachments: const [],
         skipped: 0,
       );
@@ -334,5 +342,88 @@ void main() {
     await tester.pumpAndSettle();
     expect(shapes.byUid('ATAK-SHAPE-1')?.name, 'OBJ');
     shapes.dispose();
+  });
+
+  testWidgets('路線也能匯出與匯入', (tester) async {
+    final c = MarkerController(identity: () async => me);
+    final plans = RoutePlanController(identity: () async => me);
+    await tester.runAsync(() async {
+      await c.init();
+      await plans.add(
+        name: 'Patrol',
+        mode: TravelModeDto.walk,
+        points: const [
+          GeoPointDto(lat: 25, lon: 121),
+          GeoPointDto(lat: 25.01, lon: 121.01),
+        ],
+      );
+    });
+    final bridge = FakeBridge()
+      ..toRead = DataPackageDto(
+        uid: 'P3',
+        name: 'Routes',
+        markers: const [],
+        shapes: const [],
+        routes: const [
+          SharedRouteDto(
+            uid: 'ATAK-ROUTE-1',
+            name: 'Route 1',
+            ownerUid: 'ANDROID-1',
+            ownerCallsign: 'BRAVO',
+            mode: TravelModeDto.drive,
+            points: [
+              GeoPointDto(lat: 24, lon: 120),
+              GeoPointDto(lat: 24.1, lon: 120.1),
+              GeoPointDto(lat: 24.2, lon: 120.1),
+            ],
+            timestampMs: 5,
+            staleMs: 10,
+          ),
+        ],
+        attachments: const [],
+        skipped: 0,
+      );
+    final files = FakeFiles();
+    final dir = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('nextak-dp'),
+    ))!;
+    addTearDown(() => dir.deleteSync(recursive: true));
+    await pump(
+      tester,
+      DataPackagePage(
+        markers: c,
+        routes: plans,
+        workDir: dir,
+        bridge: bridge,
+        files: files,
+      ),
+    );
+    expect(find.text('Patrol'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('datapackage-export')));
+      for (var i = 0; i < 50 && files.saved.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+    expect(bridge.builtRoutes.single.single.name, 'Patrol');
+    expect(bridge.builtRoutes.single.single.points, hasLength(2));
+
+    await tester.tap(find.byKey(const Key('datapackage-import')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Import 1 items'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('datapackage-import-confirm')));
+      for (var i = 0; i < 50 && plans.routes.length < 2; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await tester.pumpAndSettle();
+    final r = plans.byUid('ATAK-ROUTE-1')!;
+    expect(r.imported, isTrue);
+    expect(r.mode, TravelModeDto.drive);
+    expect(r.ownerCallsign, 'BRAVO');
+    plans.dispose();
   });
 }

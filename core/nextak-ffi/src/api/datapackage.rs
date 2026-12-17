@@ -10,6 +10,7 @@ use nextak_tak::datapackage::{
 };
 
 use super::core::MapMarkerDto;
+use super::route::SharedRouteDto;
 use super::shape::MapShapeDto;
 
 /// 標記的附件檔（照片）。
@@ -28,6 +29,8 @@ pub struct DataPackageDto {
     pub markers: Vec<MapMarkerDto>,
     /// 繪圖圖形（ROADMAP 1.14）。
     pub shapes: Vec<MapShapeDto>,
+    /// 路線（ROADMAP 1.18）。
+    pub routes: Vec<SharedRouteDto>,
     /// 解出到 `attachment_dir` 的照片。
     pub attachments: Vec<AttachmentFileDto>,
     /// 沒有匯入的項目數（圖資、其他附件、其他 CoT 類型）。
@@ -44,7 +47,7 @@ fn read_limited(path: &str) -> Option<Vec<u8>> {
     Some(b)
 }
 
-/// 把標記、圖形與照片寫成資料包 ZIP 到 `path`。讀不到或超過 20 MB 的照片略過。
+/// 把標記、圖形、路線與照片寫成資料包 ZIP 到 `path`。讀不到或超過 20 MB 的照片略過。
 /// 錯誤訊息為錯誤碼（`DATAPACKAGE_*`）。
 pub fn datapackage_build(
     path: String,
@@ -52,10 +55,12 @@ pub fn datapackage_build(
     name: String,
     markers: Vec<MapMarkerDto>,
     shapes: Vec<MapShapeDto>,
+    routes: Vec<SharedRouteDto>,
     attachments: Vec<AttachmentFileDto>,
 ) -> anyhow::Result<()> {
     let ms: Vec<MapMarker> = markers.into_iter().map(Into::into).collect();
     let ss: Vec<nextak_model::shape::MapShape> = shapes.into_iter().map(Into::into).collect();
+    let rs: Vec<nextak_model::SharedRoute> = routes.into_iter().map(Into::into).collect();
     let atts: Vec<Attachment> = attachments
         .iter()
         .filter_map(|a| {
@@ -69,8 +74,8 @@ pub fn datapackage_build(
             })
         })
         .collect();
-    let bytes =
-        build_data_package(&package_uid, &name, &ms, &ss, &atts).map_err(|e| anyhow!(e.code()))?;
+    let bytes = build_data_package(&package_uid, &name, &ms, &ss, &rs, &atts)
+        .map_err(|e| anyhow!(e.code()))?;
     std::fs::write(&path, bytes).map_err(|_| anyhow!("DATAPACKAGE_WRITE_FAILED"))?;
     Ok(())
 }
@@ -112,6 +117,7 @@ pub fn datapackage_read(
         name: c.name,
         markers: c.markers.into_iter().map(Into::into).collect(),
         shapes: c.shapes.into_iter().map(Into::into).collect(),
+        routes: c.routes.into_iter().map(Into::into).collect(),
         attachments,
         skipped,
     })
@@ -162,6 +168,27 @@ mod tests {
             "Plan".into(),
             vec![m.clone()],
             vec![],
+            vec![SharedRouteDto {
+                uid: "R-1".into(),
+                name: "Route A".into(),
+                owner_uid: "NEXTAK-1".into(),
+                owner_callsign: "A".into(),
+                mode: super::super::route::TravelModeDto::Drive,
+                points: vec![
+                    super::super::route::GeoPointDto {
+                        lat: 25.0,
+                        lon: 121.0,
+                    },
+                    super::super::route::GeoPointDto {
+                        lat: 25.01,
+                        lon: 121.02,
+                    },
+                ],
+                eta_ms: None,
+                remaining_m: None,
+                timestamp_ms: now,
+                stale_ms: now + 1000 * 3600,
+            }],
             vec![
                 AttachmentFileDto {
                     marker_uid: "M-1".into(),
@@ -178,6 +205,9 @@ mod tests {
         let got = datapackage_read(path.clone(), 1, out.clone()).unwrap();
         assert_eq!(got.markers, vec![m]);
         assert_eq!(got.name, "Plan");
+        assert_eq!(got.routes.len(), 1);
+        assert_eq!(got.routes[0].name, "Route A");
+        assert_eq!(got.routes[0].points.len(), 2);
         assert_eq!(got.attachments.len(), 1);
         assert_eq!(got.attachments[0].marker_uid, "M-1");
         assert_eq!(

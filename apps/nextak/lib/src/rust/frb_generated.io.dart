@@ -266,6 +266,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RouteRegionDto> dco_decode_list_route_region_dto(dynamic raw);
 
   @protected
+  List<SharedRouteDto> dco_decode_list_shared_route_dto(dynamic raw);
+
+  @protected
   List<TileDataDto> dco_decode_list_tile_data_dto(dynamic raw);
 
   @protected
@@ -809,6 +812,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<RouteRegionDto> sse_decode_list_route_region_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SharedRouteDto> sse_decode_list_shared_route_dto(
     SseDeserializer deserializer,
   );
 
@@ -1490,6 +1498,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_route_region_dto(
     List<RouteRegionDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_shared_route_dto(
+    List<SharedRouteDto> self,
     SseSerializer serializer,
   );
 

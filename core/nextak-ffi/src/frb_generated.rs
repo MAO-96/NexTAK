@@ -459,6 +459,8 @@ fn wire__crate__api__datapackage__datapackage_build_impl(
             let api_name = <String>::sse_decode(&mut deserializer);
             let api_markers = <Vec<crate::api::core::MapMarkerDto>>::sse_decode(&mut deserializer);
             let api_shapes = <Vec<crate::api::shape::MapShapeDto>>::sse_decode(&mut deserializer);
+            let api_routes =
+                <Vec<crate::api::route::SharedRouteDto>>::sse_decode(&mut deserializer);
             let api_attachments =
                 <Vec<crate::api::datapackage::AttachmentFileDto>>::sse_decode(&mut deserializer);
             deserializer.end();
@@ -471,6 +473,7 @@ fn wire__crate__api__datapackage__datapackage_build_impl(
                             api_name,
                             api_markers,
                             api_shapes,
+                            api_routes,
                             api_attachments,
                         )?;
                         std::result::Result::Ok(output_ok)
@@ -3188,6 +3191,7 @@ impl SseDecode for crate::api::datapackage::DataPackageDto {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_markers = <Vec<crate::api::core::MapMarkerDto>>::sse_decode(deserializer);
         let mut var_shapes = <Vec<crate::api::shape::MapShapeDto>>::sse_decode(deserializer);
+        let mut var_routes = <Vec<crate::api::route::SharedRouteDto>>::sse_decode(deserializer);
         let mut var_attachments =
             <Vec<crate::api::datapackage::AttachmentFileDto>>::sse_decode(deserializer);
         let mut var_skipped = <u32>::sse_decode(deserializer);
@@ -3196,6 +3200,7 @@ impl SseDecode for crate::api::datapackage::DataPackageDto {
             name: var_name,
             markers: var_markers,
             shapes: var_shapes,
+            routes: var_routes,
             attachments: var_attachments,
             skipped: var_skipped,
         };
@@ -3560,6 +3565,20 @@ impl SseDecode for Vec<crate::api::route::RouteRegionDto> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::route::RouteRegionDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::route::SharedRouteDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::route::SharedRouteDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -5189,6 +5208,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::datapackage::DataPackageDto {
             self.name.into_into_dart().into_dart(),
             self.markers.into_into_dart().into_dart(),
             self.shapes.into_into_dart().into_dart(),
+            self.routes.into_into_dart().into_dart(),
             self.attachments.into_into_dart().into_dart(),
             self.skipped.into_into_dart().into_dart(),
         ]
@@ -6589,6 +6609,7 @@ impl SseEncode for crate::api::datapackage::DataPackageDto {
         <String>::sse_encode(self.name, serializer);
         <Vec<crate::api::core::MapMarkerDto>>::sse_encode(self.markers, serializer);
         <Vec<crate::api::shape::MapShapeDto>>::sse_encode(self.shapes, serializer);
+        <Vec<crate::api::route::SharedRouteDto>>::sse_encode(self.routes, serializer);
         <Vec<crate::api::datapackage::AttachmentFileDto>>::sse_encode(self.attachments, serializer);
         <u32>::sse_encode(self.skipped, serializer);
     }
@@ -6886,6 +6907,16 @@ impl SseEncode for Vec<crate::api::route::RouteRegionDto> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::route::RouteRegionDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::route::SharedRouteDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::route::SharedRouteDto>::sse_encode(item, serializer);
         }
     }
 }

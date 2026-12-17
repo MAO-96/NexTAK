@@ -709,5 +709,20 @@
   "alertEmergencyBody": "{callsign} 需要協助，打開 NexTAK 查看位置。",
   "alertChatRoomTitle": "{callsign}（所有聊天室）",
   "alertChatMore": "{title}（{count} 則）",
-  "alertGeofenceBody": "{callsign} 進出電子圍籬，打開 NexTAK 查看位置。"
+  "alertGeofenceBody": "{callsign} 進出電子圍籬，打開 NexTAK 查看位置。",
+  "routePlans": "路線",
+  "routePlansEmpty": "還沒有路線。長按地圖選「從這裡規劃路線」，或匯入含路線的資料包。",
+  "routePlanHere": "從這裡規劃路線",
+  "routePlanName": "路線名稱",
+  "routePlanNew": "新路線",
+  "routePlanDefaultName": "路線 {count}",
+  "routePlanShare": "分享給隊友",
+  "routePlanShareOffline": "請先連上 TAK Server 或電台",
+  "routePlanNavigate": "導航到終點",
+  "routePlanShowOnMap": "在地圖上顯示",
+  "routePlanPoints": "{count} 個點",
+  "routePlanShared": "已分享",
+  "routePlanDraft": "路線：{count} 個點",
+  "routePlanSharedToast": "已經由 {count} 個連線分享路線",
+  "routePlanSaved": "已儲存路線"
 }

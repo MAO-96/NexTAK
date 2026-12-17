@@ -19,6 +19,7 @@ import 'map/share_inbox.dart';
 import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
 import 'map/range_rings.dart';
+import 'routes/route_plan_controller.dart';
 import 'shapes/shape_controller.dart';
 import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
@@ -146,6 +147,19 @@ Future<void> main() async {
     rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
   );
   await rangeRings.init();
+  // 規劃路線（ROADMAP 1.18）：存檔，可分享與打包進資料包。
+  final routePlans = RoutePlanController(
+    rootDir: Directory('${support.path}/${AppDataDirs.routes}'),
+    identity: () async {
+      final uid = await tak.settingsStore.uid();
+      final callsign = tak.settings?.callsign ?? '';
+      return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
+    },
+    sharers: [tak.routeSharer, mesh.routeSharer],
+    links: Listenable.merge([tak, mesh]),
+    simplify: const RustRouteBridge().simplify,
+  );
+  await routePlans.init();
   AlertCenter? alerts;
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
@@ -239,6 +253,7 @@ Future<void> main() async {
       casualties: casualties,
       shapes: shapes,
       rangeRings: rangeRings,
+      routePlans: routePlans,
       workDir: await getTemporaryDirectory(),
       photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
@@ -285,6 +300,7 @@ class NexTakApp extends StatefulWidget {
     this.casualties,
     this.shapes,
     this.rangeRings,
+    this.routePlans,
   });
 
   final CoreBridge core;
@@ -330,6 +346,7 @@ class NexTakApp extends StatefulWidget {
   final CasualtyController? casualties;
   final ShapeController? shapes;
   final RangeRingController? rangeRings;
+  final RoutePlanController? routePlans;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -380,6 +397,7 @@ class _NexTakAppState extends State<NexTakApp> {
           casualties: widget.casualties,
           shapes: widget.shapes,
           rangeRings: widget.rangeRings,
+          routePlans: widget.routePlans,
         ),
       ),
     );

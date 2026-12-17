@@ -14,7 +14,7 @@ import 'shape.dart';
 // These functions are ignored because they are not marked as `pub`: `read_limited`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
 
-/// 把標記、圖形與照片寫成資料包 ZIP 到 `path`。讀不到或超過 20 MB 的照片略過。
+/// 把標記、圖形、路線與照片寫成資料包 ZIP 到 `path`。讀不到或超過 20 MB 的照片略過。
 /// 錯誤訊息為錯誤碼（`DATAPACKAGE_*`）。
 Future<void> datapackageBuild({
   required String path,
@@ -22,6 +22,7 @@ Future<void> datapackageBuild({
   required String name,
   required List<MapMarkerDto> markers,
   required List<MapShapeDto> shapes,
+  required List<SharedRouteDto> routes,
   required List<AttachmentFileDto> attachments,
 }) => RustLib.instance.api.crateApiDatapackageDatapackageBuild(
   path: path,
@@ -29,6 +30,7 @@ Future<void> datapackageBuild({
   name: name,
   markers: markers,
   shapes: shapes,
+  routes: routes,
   attachments: attachments,
 );
 
@@ -78,6 +80,9 @@ class DataPackageDto {
   /// 繪圖圖形（ROADMAP 1.14）。
   final List<MapShapeDto> shapes;
 
+  /// 路線（ROADMAP 1.18）。
+  final List<SharedRouteDto> routes;
+
   /// 解出到 `attachment_dir` 的照片。
   final List<AttachmentFileDto> attachments;
 
@@ -89,6 +94,7 @@ class DataPackageDto {
     required this.name,
     required this.markers,
     required this.shapes,
+    required this.routes,
     required this.attachments,
     required this.skipped,
   });
@@ -99,6 +105,7 @@ class DataPackageDto {
       name.hashCode ^
       markers.hashCode ^
       shapes.hashCode ^
+      routes.hashCode ^
       attachments.hashCode ^
       skipped.hashCode;
 
@@ -111,6 +118,7 @@ class DataPackageDto {
           name == other.name &&
           markers == other.markers &&
           shapes == other.shapes &&
+          routes == other.routes &&
           attachments == other.attachments &&
           skipped == other.skipped;
 }
