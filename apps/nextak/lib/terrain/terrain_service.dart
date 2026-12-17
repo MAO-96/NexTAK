@@ -10,7 +10,12 @@ import '../map/offline/raster_downloader.dart' show nextakUserAgent;
 import '../src/rust/api/terrain.dart' as rust;
 
 export '../src/rust/api/terrain.dart'
-    show ExposureSampleDto, LineOfSightDto, TerrainProfilePointDto, ViewshedDto;
+    show
+        ExposureSampleDto,
+        HlzDto,
+        LineOfSightDto,
+        TerrainProfilePointDto,
+        ViewshedDto;
 
 /// 高程圖磚來源：Terrain Tiles on AWS（Terrarium 編碼，公開資料集）。
 /// 來源標示見 NOTICE.md；App 在通視頁顯示簡短標示。
@@ -69,6 +74,8 @@ abstract class TerrainBackend {
   });
   List<TileIdDto> tilesForPoints(List<GeoPointDto> points);
   Future<List<double?>> elevations(String path, List<GeoPointDto> points);
+  List<TileIdDto> tilesForHlz((double, double) center, double radiusM);
+  Future<rust.HlzDto> hlz(String path, (double, double) center, double radiusM);
 }
 
 class RustTerrainBackend implements TerrainBackend {
@@ -147,6 +154,14 @@ class RustTerrainBackend implements TerrainBackend {
   @override
   Future<List<double?>> elevations(String path, List<GeoPointDto> points) =>
       rust.terrainElevations(path: path, points: points);
+
+  @override
+  List<TileIdDto> tilesForHlz((double, double) c, double radiusM) =>
+      rust.terrainTilesForHlz(lat: c.$1, lon: c.$2, radiusM: radiusM);
+
+  @override
+  Future<rust.HlzDto> hlz(String path, (double, double) c, double radiusM) =>
+      rust.terrainHlz(path: path, lat: c.$1, lon: c.$2, radiusM: radiusM);
 }
 
 /// 下載一張圖磚；失敗時丟出例外。
@@ -284,6 +299,21 @@ class TerrainService {
       confirmDownload: confirmDownload,
     );
     return backend.elevations(path, pts);
+  }
+
+  /// 直升機降落區坡度檢查（ROADMAP 1.29）：圓心 `center`、半徑 `radiusM`。
+  Future<rust.HlzDto> hlz(
+    (double, double) center,
+    double radiusM, {
+    void Function(int done, int total)? onDownload,
+    Future<bool> Function(int count)? confirmDownload,
+  }) async {
+    await _ensureTiles(
+      backend.tilesForHlz(center, radiusM),
+      onDownload: onDownload,
+      confirmDownload: confirmDownload,
+    );
+    return backend.hlz(path, center, radiusM);
   }
 
   /// 只用本機快取查高程，不下載（例如自己的位置，避免為此讓伺服器知道所在區域）；

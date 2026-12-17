@@ -41,6 +41,7 @@ import 'tracks/track_controller.dart';
 import 'tracks/tracks_page.dart';
 import 'map/coords.dart';
 import 'map/measure.dart';
+import 'terrain/hlz_sheet.dart';
 import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
 import 'map/range_ring_dialog.dart';
@@ -1476,7 +1477,13 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _addMarker(double lat, double lon) async {
+  Future<void> _addMarker(
+    double lat,
+    double lon, {
+    String? name,
+    MarkerAffiliationDto? affiliation,
+    String remarks = '',
+  }) async {
     final markers = widget.markers;
     if (markers == null) return;
     final t = AppLocalizations.of(context);
@@ -1487,7 +1494,9 @@ class _HomePageState extends State<HomePage> {
     final e = await showMarkerEditor(
       context,
       title: t.markerNew,
-      name: callsign.isEmpty ? 'M.$stamp' : '$callsign.$stamp',
+      name: name ?? (callsign.isEmpty ? 'M.$stamp' : '$callsign.$stamp'),
+      affiliation: affiliation ?? MarkerAffiliationDto.hostile,
+      remarks: remarks,
     );
     if (e == null) return;
     await markers.add(
@@ -1696,6 +1705,12 @@ class _HomePageState extends State<HomePage> {
                 onTap: () => Navigator.pop(c, 'elevation'),
               ),
               ListTile(
+                key: const Key('hlz-here'),
+                leading: const Icon(Icons.flight_land),
+                title: Text(t.hlzHere),
+                onTap: () => Navigator.pop(c, 'hlz'),
+              ),
+              ListTile(
                 key: const Key('viewshed-here'),
                 leading: const Icon(Icons.radar),
                 title: Text(t.viewshedHere),
@@ -1788,6 +1803,8 @@ class _HomePageState extends State<HomePage> {
         await _openLineOfSight(lat, lon);
       case 'elevation':
         await _showElevation(lat, lon);
+      case 'hlz':
+        await _checkHlz(lat, lon);
       case 'viewshed':
         await _runViewshed(lat, lon);
       case 'exposure':
@@ -2081,6 +2098,32 @@ class _HomePageState extends State<HomePage> {
           from: (fix.lat, fix.lon),
           to: (lat, lon),
         ),
+      ),
+    );
+  }
+
+  /// 直升機降落區坡度檢查（ROADMAP 1.29），可直接標記成友軍降落區。
+  Future<void> _checkHlz(double lat, double lon) async {
+    final service = widget.terrain;
+    if (service == null || !mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => HlzSheet(
+        service: service,
+        center: (lat, lon),
+        onMark: widget.markers == null
+            ? null
+            : (d, r) => unawaited(
+                _addMarker(
+                  lat,
+                  lon,
+                  name: 'HLZ',
+                  affiliation: MarkerAffiliationDto.friendly,
+                  // 送給隊友的文字一律英文縮寫，和傷患後送一致。
+                  remarks: hlzRemarks(d, r),
+                ),
+              ),
       ),
     );
   }

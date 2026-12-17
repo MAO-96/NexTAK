@@ -3004,4 +3004,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String losBlockedPoints(String distance) {
     return 'Blocked by terrain at $distance from the start.';
   }
+
+  @override
+  String get hlzHere => 'Helicopter landing zone check';
+
+  @override
+  String get hlzTitle => 'Helicopter landing zone';
+
+  @override
+  String get hlzDiameter => 'Landing zone diameter';
+
+  @override
+  String get hlzCalculating => 'Checking slope…';
+
+  @override
+  String get hlzSuitable => 'Suitable: slope 7° or less';
+
+  @override
+  String get hlzCaution => 'Caution: slope 7–15°, landing may be difficult';
+
+  @override
+  String get hlzUnsuitable => 'Unsuitable: slope over 15°';
+
+  @override
+  String hlzSummary(String max, String mean, int relief, int elevation) {
+    return 'Max slope $max°, average $mean°. Height range $relief m. Elevation $elevation m.';
+  }
+
+  @override
+  String hlzNote(int spacing) {
+    return 'Elevation data has about $spacing m resolution and cannot see trees, wires, rocks or buildings. Check the site before landing.';
+  }
+
+  @override
+  String get hlzMark => 'Mark as landing zone';
 }

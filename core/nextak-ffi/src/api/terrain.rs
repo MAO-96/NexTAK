@@ -257,3 +257,44 @@ pub fn terrain_elevations(
     let mut reader = TerrainReader::open(Path::new(&path)).map_err(err)?;
     terrain::elevations(&mut reader, &pts).map_err(err)
 }
+
+/// 直升機降落區坡度檢查結果（ROADMAP 1.29）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct HlzDto {
+    pub center_ground_m: f64,
+    pub max_slope_deg: f64,
+    pub mean_slope_deg: f64,
+    pub relief_m: f64,
+    pub samples: u32,
+    pub spacing_m: f64,
+}
+
+/// 降落區檢查的最大半徑（公尺）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_max_hlz_radius_m() -> f64 {
+    terrain::MAX_HLZ_RADIUS_M
+}
+
+/// 降落區檢查需要的高程圖磚。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_tiles_for_hlz(lat: f64, lon: f64, radius_m: f64) -> anyhow::Result<Vec<TileIdDto>> {
+    Ok(terrain::tiles_for_hlz((lat, lon), radius_m)
+        .map_err(err)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// 用本機高程檔 `path` 檢查以 (`lat`, `lon`) 為圓心、半徑 `radius_m` 的坡度與起伏。
+pub fn terrain_hlz(path: String, lat: f64, lon: f64, radius_m: f64) -> anyhow::Result<HlzDto> {
+    let mut reader = TerrainReader::open(Path::new(&path)).map_err(err)?;
+    let r = terrain::hlz_check(&mut reader, (lat, lon), radius_m).map_err(err)?;
+    Ok(HlzDto {
+        center_ground_m: r.center_ground_m,
+        max_slope_deg: r.max_slope_deg,
+        mean_slope_deg: r.mean_slope_deg,
+        relief_m: r.relief_m,
+        samples: r.samples as u32,
+        spacing_m: r.spacing_m,
+    })
+}

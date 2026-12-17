@@ -207,6 +207,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GeoPointDto dco_decode_geo_point_dto(dynamic raw);
 
   @protected
+  HlzDto dco_decode_hlz_dto(dynamic raw);
+
+  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
@@ -766,6 +769,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GeoPointDto sse_decode_geo_point_dto(SseDeserializer deserializer);
+
+  @protected
+  HlzDto sse_decode_hlz_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -1450,6 +1456,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_geo_point_dto(GeoPointDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hlz_dto(HlzDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);

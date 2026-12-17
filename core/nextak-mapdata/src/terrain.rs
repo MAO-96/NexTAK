@@ -674,6 +674,110 @@ pub fn viewshed(
     })
 }
 
+/// 直升機降落區檢查的最大半徑（公尺，ROADMAP 1.29）。
+pub const MAX_HLZ_RADIUS_M: f64 = 200.0;
+
+/// 降落區坡度與起伏（ROADMAP 1.29）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct HlzResult {
+    /// 中心點地面高程（公尺）。
+    pub center_ground_m: f64,
+    /// 相鄰格點間最大坡度（度）。
+    pub max_slope_deg: f64,
+    /// 平均坡度（度）。
+    pub mean_slope_deg: f64,
+    /// 範圍內最高與最低的落差（公尺）。
+    pub relief_m: f64,
+    /// 用到的高程格點數。
+    pub samples: usize,
+    /// 格點間距（公尺，約等於高程資料解析度）。
+    pub spacing_m: f64,
+}
+
+fn hlz_grid(center: (f64, f64), radius_m: f64) -> Result<Grid, MapDataError> {
+    if !radius_m.is_finite() || radius_m <= 0.0 || radius_m > MAX_HLZ_RADIUS_M {
+        return Err(MapDataError::InvalidTerrain("radius out of range".into()));
+    }
+    // 多留一格：格網以點所在的像素為中心，取樣則以點本身為圓心。
+    viewshed_grid(center, radius_m + pixel_size_m(center.0) * 1.5)
+}
+
+/// 降落區檢查需要的高程圖磚。
+pub fn tiles_for_hlz(center: (f64, f64), radius_m: f64) -> Result<Vec<TileId>, MapDataError> {
+    hlz_grid(center, radius_m)?;
+    tiles_for_area(center, radius_m + pixel_size_m(center.0) * 1.5)
+}
+
+/// 以 `center` 為圓心、半徑 `radius_m` 內的坡度與起伏，直接用高程資料的格點
+/// （不內插，避免低估坡度）。取樣中心距圓心不超過半徑加半格的格點，所以至少有
+/// 圍住圓心的 2×2 格。每格的坡度用東西與南北兩個方向的差合成（任何朝向都不低估）。
+pub fn hlz_check(
+    reader: &mut TerrainReader,
+    center: (f64, f64),
+    radius_m: f64,
+) -> Result<HlzResult, MapDataError> {
+    let g = hlz_grid(center, radius_m)?;
+    let px = pixel_size_m(center.0);
+    let limit = radius_m + px * 0.5;
+    let (ox, oy) = global_pixel(center.0, center.1);
+    let size = (2 * g.r + 1) as usize;
+    let mut dem: Vec<Option<f64>> = vec![None; size * size];
+    let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+    let mut samples = 0;
+    for j in 0..size {
+        for i in 0..size {
+            let (gx, gy) = (g.cx - g.r + i as i64, g.cy - g.r + j as i64);
+            // 像素中心到圓心的距離（公尺）。
+            let (dx, dy) = (gx as f64 + 0.5 - ox, gy as f64 + 0.5 - oy);
+            if (dx * dx + dy * dy).sqrt() * px > limit {
+                continue;
+            }
+            let h = reader.pixel(gx, gy)?.ok_or(MapDataError::TerrainMissing)?;
+            dem[j * size + i] = Some(h);
+            lo = lo.min(h);
+            hi = hi.max(h);
+            samples += 1;
+        }
+    }
+    let at = |i: usize, j: usize, di: i64, dj: i64| -> Option<f64> {
+        let (ni, nj) = (i as i64 + di, j as i64 + dj);
+        if ni < 0 || nj < 0 || ni >= size as i64 || nj >= size as i64 {
+            return None;
+        }
+        dem[nj as usize * size + ni as usize]
+    };
+    let (mut max, mut sum, mut cells) = (0.0f64, 0.0, 0usize);
+    for j in 0..size {
+        for i in 0..size {
+            let Some(a) = dem[j * size + i] else { continue };
+            let dzdx = at(i, j, 1, 0)
+                .map(|b| b - a)
+                .or_else(|| at(i, j, -1, 0).map(|b| a - b));
+            let dzdy = at(i, j, 0, 1)
+                .map(|b| b - a)
+                .or_else(|| at(i, j, 0, -1).map(|b| a - b));
+            let (Some(dx), Some(dy)) = (dzdx, dzdy) else {
+                continue;
+            };
+            let deg = ((dx * dx + dy * dy).sqrt() / px).atan().to_degrees();
+            max = max.max(deg);
+            sum += deg;
+            cells += 1;
+        }
+    }
+    let center_ground_m = reader
+        .elevation(center.0, center.1)?
+        .ok_or(MapDataError::TerrainMissing)?;
+    Ok(HlzResult {
+        center_ground_m,
+        max_slope_deg: max,
+        mean_slope_deg: if cells == 0 { 0.0 } else { sum / cells as f64 },
+        relief_m: hi - lo,
+        samples,
+        spacing_m: px,
+    })
+}
+
 /// 單點高程一次最多查幾點（ROADMAP 1.28）。
 pub const MAX_ELEVATION_POINTS: usize = 16;
 
@@ -790,6 +894,45 @@ mod tests {
             .collect();
         put_tiles(&path, &data).unwrap();
         path
+    }
+
+    #[test]
+    fn hlz_flat_and_slope() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = (25.0, 121.5);
+        let tiles = tiles_for_hlz(c, 50.0).unwrap();
+        let flat = terrain_file(dir.path(), &tiles, |_, _| 300.0);
+        let mut r = TerrainReader::open(&flat).unwrap();
+        let h = hlz_check(&mut r, c, 50.0).unwrap();
+        assert!(h.max_slope_deg < 0.01 && h.relief_m < 0.01, "{h:?}");
+        assert!((h.center_ground_m - 300.0).abs() < 0.01);
+        assert!(h.samples >= 4, "{h:?}");
+
+        // 往北每公尺升高 0.3 公尺：坡度約 16.7°。
+        let dir2 = tempfile::tempdir().unwrap();
+        let slope = terrain_file(dir2.path(), &tiles, |lat, _| (lat - 25.0) * 111_000.0 * 0.3);
+        let mut r = TerrainReader::open(&slope).unwrap();
+        let h = hlz_check(&mut r, c, 50.0).unwrap();
+        assert!((h.max_slope_deg - 16.7).abs() < 1.5, "{h:?}");
+        assert!(h.relief_m > 10.0, "{h:?}");
+
+        // 朝東北的同樣坡度不能被低估。
+        let dir3 = tempfile::tempdir().unwrap();
+        let k = 0.3 / 2f64.sqrt();
+        let ne = terrain_file(dir3.path(), &tiles, |lat, lon| {
+            (lat - 25.0) * 111_000.0 * k + (lon - 121.5) * 111_000.0 * 25f64.to_radians().cos() * k
+        });
+        let mut r3 = TerrainReader::open(&ne).unwrap();
+        let h = hlz_check(&mut r3, c, 50.0).unwrap();
+        assert!((h.max_slope_deg - 16.7).abs() < 1.5, "{h:?}");
+
+        assert!(hlz_check(&mut r, c, 0.0).is_err());
+        assert!(hlz_check(&mut r, c, MAX_HLZ_RADIUS_M + 1.0).is_err());
+        // 沒下載過的地方。
+        assert!(matches!(
+            hlz_check(&mut r, (40.0, 10.0), 50.0),
+            Err(MapDataError::TerrainMissing)
+        ));
     }
 
     #[test]

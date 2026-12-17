@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/src/rust/api/route.dart' show GeoPointDto;
+import 'package:nextak/terrain/hlz_sheet.dart';
 import 'package:nextak/terrain/line_of_sight_page.dart';
 import 'package:nextak/terrain/terrain_dialogs.dart';
 import 'package:nextak/terrain/terrain_service.dart';
@@ -65,6 +66,25 @@ class FakeBackend implements TerrainBackend {
         outOfRange: false,
       ),
   ];
+
+  double hlzSlope = 4.2;
+  final hlzRadii = <double>[];
+
+  @override
+  List<TileIdDto> tilesForHlz((double, double) c, double radiusM) => tiles;
+
+  @override
+  Future<HlzDto> hlz(String path, (double, double) c, double radiusM) async {
+    hlzRadii.add(radiusM);
+    return HlzDto(
+      centerGroundM: 312,
+      maxSlopeDeg: hlzSlope,
+      meanSlopeDeg: 2.1,
+      reliefM: 3.4,
+      samples: 9,
+      spacingM: 34,
+    );
+  }
 
   @override
   List<TileIdDto> tilesForPoints(List<GeoPointDto> points) => tiles;
@@ -386,5 +406,74 @@ void main() {
       find.text('Visible: nothing blocks the line of sight.'),
       findsOneWidget,
     );
+  });
+
+  test('降落區判定門檻', () {
+    expect(hlzVerdict(3), HlzVerdict.suitable);
+    expect(hlzVerdict(7), HlzVerdict.suitable);
+    expect(hlzVerdict(7.1), HlzVerdict.caution);
+    expect(hlzVerdict(15), HlzVerdict.caution);
+    expect(hlzVerdict(15.1), HlzVerdict.unsuitable);
+  });
+
+  testWidgets('降落區檢查：顯示判定，換直徑重算，可標記', (tester) async {
+    final s = TerrainService(
+      rootDir: dir,
+      backend: backend,
+      maps: maps,
+      fetch: (u) async => png,
+    );
+    final marked = <(double, String)>[];
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: HlzSheet(
+              service: s,
+              center: (25, 121.5),
+              onMark: (d, r) => marked.add((d, hlzRemarks(d, r))),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Download elevation data?'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('los-download-ok')));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Suitable: slope 7° or less'), findsOneWidget);
+    expect(
+      find.text(
+        'Max slope 4.2°, average 2.1°. Height range 3 m. Elevation 312 m.',
+      ),
+      findsOneWidget,
+    );
+    expect(backend.hlzRadii, [25]);
+
+    backend.hlzSlope = 18;
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('hlz-diameter-100')));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    expect(find.text('Unsuitable: slope over 15°'), findsOneWidget);
+    expect(backend.hlzRadii, [25, 50]);
+
+    await tester.tap(find.byKey(const Key('hlz-mark')));
+    await tester.pump();
+    expect(marked.single.$1, 100);
+    expect(marked.single.$2, contains('max slope 18.0 deg'));
   });
 }

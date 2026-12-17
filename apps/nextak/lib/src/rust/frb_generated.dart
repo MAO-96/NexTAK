@@ -80,7 +80,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 953928978;
+  int get rustContentHash => 979045440;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -419,6 +419,13 @@ abstract class RustLibApi extends BaseApi {
     required List<GeoPointDto> points,
   });
 
+  Future<HlzDto> crateApiTerrainTerrainHlz({
+    required String path,
+    required double lat,
+    required double lon,
+    required double radiusM,
+  });
+
   Future<LineOfSightDto> crateApiTerrainTerrainLineOfSight({
     required String path,
     required double lat1,
@@ -430,6 +437,8 @@ abstract class RustLibApi extends BaseApi {
   });
 
   double crateApiTerrainTerrainMaxDistanceM();
+
+  double crateApiTerrainTerrainMaxHlzRadiusM();
 
   double crateApiTerrainTerrainMaxViewshedRadiusM();
 
@@ -454,6 +463,12 @@ abstract class RustLibApi extends BaseApi {
     required double lat,
     required double lon,
     required List<GeoPointDto> route,
+  });
+
+  List<TileIdDto> crateApiTerrainTerrainTilesForHlz({
+    required double lat,
+    required double lon,
+    required double radiusM,
   });
 
   List<TileIdDto> crateApiTerrainTerrainTilesForLine({
@@ -3105,6 +3120,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<HlzDto> crateApiTerrainTerrainHlz({
+    required String path,
+    required double lat,
+    required double lon,
+    required double radiusM,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_f_64(lat, serializer);
+          sse_encode_f_64(lon, serializer);
+          sse_encode_f_64(radiusM, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 91,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_hlz_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTerrainTerrainHlzConstMeta,
+        argValues: [path, lat, lon, radiusM],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainHlzConstMeta => const TaskConstMeta(
+    debugName: "terrain_hlz",
+    argNames: ["path", "lat", "lon", "radiusM"],
+  );
+
+  @override
   Future<LineOfSightDto> crateApiTerrainTerrainLineOfSight({
     required String path,
     required double lat1,
@@ -3128,7 +3181,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 91,
+            funcId: 92,
             port: port_,
           );
         },
@@ -3171,7 +3224,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_f_64,
@@ -3188,12 +3241,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "terrain_max_distance_m", argNames: []);
 
   @override
+  double crateApiTerrainTerrainMaxHlzRadiusM() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_f_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTerrainTerrainMaxHlzRadiusMConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainMaxHlzRadiusMConstMeta =>
+      const TaskConstMeta(debugName: "terrain_max_hlz_radius_m", argNames: []);
+
+  @override
   double crateApiTerrainTerrainMaxViewshedRadiusM() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_f_64,
@@ -3234,7 +3309,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 94,
+            funcId: 96,
             port: port_,
           );
         },
@@ -3269,7 +3344,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_prim_u_8_loose(data, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -3298,7 +3373,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_f_64(lat, serializer);
           sse_encode_f_64(lon, serializer);
           sse_encode_f_64(radiusM, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_tile_id_dto,
@@ -3333,7 +3408,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 97,
+            funcId: 99,
             port: port_,
           );
         },
@@ -3355,6 +3430,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  List<TileIdDto> crateApiTerrainTerrainTilesForHlz({
+    required double lat,
+    required double lon,
+    required double radiusM,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_f_64(lat, serializer);
+          sse_encode_f_64(lon, serializer);
+          sse_encode_f_64(radiusM, serializer);
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 100,
+          )!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_tile_id_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTerrainTerrainTilesForHlzConstMeta,
+        argValues: [lat, lon, radiusM],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainTilesForHlzConstMeta =>
+      const TaskConstMeta(
+        debugName: "terrain_tiles_for_hlz",
+        argNames: ["lat", "lon", "radiusM"],
+      );
+
+  @override
   List<TileIdDto> crateApiTerrainTerrainTilesForLine({
     required double lat1,
     required double lon1,
@@ -3369,7 +3480,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_f_64(lon1, serializer);
           sse_encode_f_64(lat2, serializer);
           sse_encode_f_64(lon2, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 101,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_tile_id_dto,
@@ -3397,7 +3512,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_geo_point_dto(points, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 102,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_tile_id_dto,
@@ -3438,7 +3557,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 100,
+            funcId: 103,
             port: port_,
           );
         },
@@ -3475,7 +3594,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 101,
+            funcId: 104,
           )!;
         },
         codec: SseCodec(
@@ -3501,7 +3620,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 102,
+            funcId: 105,
             port: port_,
           );
         },
@@ -3953,6 +4072,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return GeoPointDto(
       lat: dco_decode_f_64(arr[0]),
       lon: dco_decode_f_64(arr[1]),
+    );
+  }
+
+  @protected
+  HlzDto dco_decode_hlz_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return HlzDto(
+      centerGroundM: dco_decode_f_64(arr[0]),
+      maxSlopeDeg: dco_decode_f_64(arr[1]),
+      meanSlopeDeg: dco_decode_f_64(arr[2]),
+      reliefM: dco_decode_f_64(arr[3]),
+      samples: dco_decode_u_32(arr[4]),
+      spacingM: dco_decode_f_64(arr[5]),
     );
   }
 
@@ -5510,6 +5645,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_lat = sse_decode_f_64(deserializer);
     var var_lon = sse_decode_f_64(deserializer);
     return GeoPointDto(lat: var_lat, lon: var_lon);
+  }
+
+  @protected
+  HlzDto sse_decode_hlz_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_centerGroundM = sse_decode_f_64(deserializer);
+    var var_maxSlopeDeg = sse_decode_f_64(deserializer);
+    var var_meanSlopeDeg = sse_decode_f_64(deserializer);
+    var var_reliefM = sse_decode_f_64(deserializer);
+    var var_samples = sse_decode_u_32(deserializer);
+    var var_spacingM = sse_decode_f_64(deserializer);
+    return HlzDto(
+      centerGroundM: var_centerGroundM,
+      maxSlopeDeg: var_maxSlopeDeg,
+      meanSlopeDeg: var_meanSlopeDeg,
+      reliefM: var_reliefM,
+      samples: var_samples,
+      spacingM: var_spacingM,
+    );
   }
 
   @protected
@@ -7541,6 +7695,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_64(self.lat, serializer);
     sse_encode_f_64(self.lon, serializer);
+  }
+
+  @protected
+  void sse_encode_hlz_dto(HlzDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.centerGroundM, serializer);
+    sse_encode_f_64(self.maxSlopeDeg, serializer);
+    sse_encode_f_64(self.meanSlopeDeg, serializer);
+    sse_encode_f_64(self.reliefM, serializer);
+    sse_encode_u_32(self.samples, serializer);
+    sse_encode_f_64(self.spacingM, serializer);
   }
 
   @protected

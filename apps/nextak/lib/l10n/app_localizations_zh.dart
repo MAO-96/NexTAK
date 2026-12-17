@@ -2881,6 +2881,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String losBlockedPoints(String distance) {
     return '被地形遮蔽，遮蔽點離起點 $distance。';
   }
+
+  @override
+  String get hlzHere => '直升機降落區檢查';
+
+  @override
+  String get hlzTitle => '直升機降落區';
+
+  @override
+  String get hlzDiameter => '降落區直徑';
+
+  @override
+  String get hlzCalculating => '計算坡度中…';
+
+  @override
+  String get hlzSuitable => '適合：坡度 7° 以內';
+
+  @override
+  String get hlzCaution => '注意：坡度 7–15°，降落可能困難';
+
+  @override
+  String get hlzUnsuitable => '不適合：坡度超過 15°';
+
+  @override
+  String hlzSummary(String max, String mean, int relief, int elevation) {
+    return '最大坡度 $max°，平均 $mean°。高低落差 $relief 公尺。海拔 $elevation 公尺。';
+  }
+
+  @override
+  String hlzNote(int spacing) {
+    return '高程資料約 $spacing 公尺解析度，看不到樹木、電線、石塊與建物；降落前須實地確認。';
+  }
+
+  @override
+  String get hlzMark => '標記為降落區';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5759,4 +5793,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String losBlockedPoints(String distance) {
     return '被地形遮蔽，遮蔽點離起點 $distance。';
   }
+
+  @override
+  String get hlzHere => '直升機降落區檢查';
+
+  @override
+  String get hlzTitle => '直升機降落區';
+
+  @override
+  String get hlzDiameter => '降落區直徑';
+
+  @override
+  String get hlzCalculating => '計算坡度中…';
+
+  @override
+  String get hlzSuitable => '適合：坡度 7° 以內';
+
+  @override
+  String get hlzCaution => '注意：坡度 7–15°，降落可能困難';
+
+  @override
+  String get hlzUnsuitable => '不適合：坡度超過 15°';
+
+  @override
+  String hlzSummary(String max, String mean, int relief, int elevation) {
+    return '最大坡度 $max°，平均 $mean°。高低落差 $relief 公尺。海拔 $elevation 公尺。';
+  }
+
+  @override
+  String hlzNote(int spacing) {
+    return '高程資料約 $spacing 公尺解析度，看不到樹木、電線、石塊與建物；降落前須實地確認。';
+  }
+
+  @override
+  String get hlzMark => '標記為降落區';
 }

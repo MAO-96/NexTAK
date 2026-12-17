@@ -4966,6 +4966,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blocked by terrain at {distance} from the start.'**
   String losBlockedPoints(String distance);
+
+  /// No description provided for @hlzHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter landing zone check'**
+  String get hlzHere;
+
+  /// No description provided for @hlzTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Helicopter landing zone'**
+  String get hlzTitle;
+
+  /// No description provided for @hlzDiameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Landing zone diameter'**
+  String get hlzDiameter;
+
+  /// No description provided for @hlzCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking slope…'**
+  String get hlzCalculating;
+
+  /// No description provided for @hlzSuitable.
+  ///
+  /// In en, this message translates to:
+  /// **'Suitable: slope 7° or less'**
+  String get hlzSuitable;
+
+  /// No description provided for @hlzCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution: slope 7–15°, landing may be difficult'**
+  String get hlzCaution;
+
+  /// No description provided for @hlzUnsuitable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsuitable: slope over 15°'**
+  String get hlzUnsuitable;
+
+  /// No description provided for @hlzSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Max slope {max}°, average {mean}°. Height range {relief} m. Elevation {elevation} m.'**
+  String hlzSummary(String max, String mean, int relief, int elevation);
+
+  /// No description provided for @hlzNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation data has about {spacing} m resolution and cannot see trees, wires, rocks or buildings. Check the site before landing.'**
+  String hlzNote(int spacing);
+
+  /// No description provided for @hlzMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as landing zone'**
+  String get hlzMark;
 }
 
 class _AppLocalizationsDelegate

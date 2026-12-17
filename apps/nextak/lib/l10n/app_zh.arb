@@ -810,5 +810,15 @@
   "elevationNoData": "這個點沒有高程資料",
   "elevationLooking": "查詢海拔中…",
   "measureProfile": "高程剖面與高差",
-  "losBlockedPoints": "被地形遮蔽，遮蔽點離起點 {distance}。"
+  "losBlockedPoints": "被地形遮蔽，遮蔽點離起點 {distance}。",
+  "hlzHere": "直升機降落區檢查",
+  "hlzTitle": "直升機降落區",
+  "hlzDiameter": "降落區直徑",
+  "hlzCalculating": "計算坡度中…",
+  "hlzSuitable": "適合：坡度 7° 以內",
+  "hlzCaution": "注意：坡度 7–15°，降落可能困難",
+  "hlzUnsuitable": "不適合：坡度超過 15°",
+  "hlzSummary": "最大坡度 {max}°，平均 {mean}°。高低落差 {relief} 公尺。海拔 {elevation} 公尺。",
+  "hlzNote": "高程資料約 {spacing} 公尺解析度，看不到樹木、電線、石塊與建物；降落前須實地確認。",
+  "hlzMark": "標記為降落區"
 }

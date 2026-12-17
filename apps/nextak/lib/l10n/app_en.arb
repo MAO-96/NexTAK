@@ -1478,5 +1478,17 @@
   "elevationLooking": "Looking up elevation…",
   "measureProfile": "Elevation profile and height difference",
   "losBlockedPoints": "Blocked by terrain at {distance} from the start.",
-  "@losBlockedPoints": {"placeholders": {"distance": {"type": "String"}}}
+  "@losBlockedPoints": {"placeholders": {"distance": {"type": "String"}}},
+  "hlzHere": "Helicopter landing zone check",
+  "hlzTitle": "Helicopter landing zone",
+  "hlzDiameter": "Landing zone diameter",
+  "hlzCalculating": "Checking slope…",
+  "hlzSuitable": "Suitable: slope 7° or less",
+  "hlzCaution": "Caution: slope 7–15°, landing may be difficult",
+  "hlzUnsuitable": "Unsuitable: slope over 15°",
+  "hlzSummary": "Max slope {max}°, average {mean}°. Height range {relief} m. Elevation {elevation} m.",
+  "@hlzSummary": {"placeholders": {"max": {"type": "String"}, "mean": {"type": "String"}, "relief": {"type": "int"}, "elevation": {"type": "int"}}},
+  "hlzNote": "Elevation data has about {spacing} m resolution and cannot see trees, wires, rocks or buildings. Check the site before landing.",
+  "@hlzNote": {"placeholders": {"spacing": {"type": "int"}}},
+  "hlzMark": "Mark as landing zone"
 }

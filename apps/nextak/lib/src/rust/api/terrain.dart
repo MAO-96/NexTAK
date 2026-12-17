@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'route.dart';
 
 // These functions are ignored because they are not marked as `pub`: `err`, `pts`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// 高程圖磚的縮放層級。
 int terrainZoom() => RustLib.instance.api.crateApiTerrainTerrainZoom();
@@ -129,6 +129,34 @@ Future<List<double?>> terrainElevations({
   points: points,
 );
 
+/// 降落區檢查的最大半徑（公尺）。
+double terrainMaxHlzRadiusM() =>
+    RustLib.instance.api.crateApiTerrainTerrainMaxHlzRadiusM();
+
+/// 降落區檢查需要的高程圖磚。
+List<TileIdDto> terrainTilesForHlz({
+  required double lat,
+  required double lon,
+  required double radiusM,
+}) => RustLib.instance.api.crateApiTerrainTerrainTilesForHlz(
+  lat: lat,
+  lon: lon,
+  radiusM: radiusM,
+);
+
+/// 用本機高程檔 `path` 檢查以 (`lat`, `lon`) 為圓心、半徑 `radius_m` 的坡度與起伏。
+Future<HlzDto> terrainHlz({
+  required String path,
+  required double lat,
+  required double lon,
+  required double radiusM,
+}) => RustLib.instance.api.crateApiTerrainTerrainHlz(
+  path: path,
+  lat: lat,
+  lon: lon,
+  radiusM: radiusM,
+);
+
 /// 路線暴露檢查的一個取樣點。
 class ExposureSampleDto {
   final double lat;
@@ -167,6 +195,46 @@ class ExposureSampleDto {
           distanceM == other.distanceM &&
           visible == other.visible &&
           outOfRange == other.outOfRange;
+}
+
+/// 直升機降落區坡度檢查結果（ROADMAP 1.29）。
+class HlzDto {
+  final double centerGroundM;
+  final double maxSlopeDeg;
+  final double meanSlopeDeg;
+  final double reliefM;
+  final int samples;
+  final double spacingM;
+
+  const HlzDto({
+    required this.centerGroundM,
+    required this.maxSlopeDeg,
+    required this.meanSlopeDeg,
+    required this.reliefM,
+    required this.samples,
+    required this.spacingM,
+  });
+
+  @override
+  int get hashCode =>
+      centerGroundM.hashCode ^
+      maxSlopeDeg.hashCode ^
+      meanSlopeDeg.hashCode ^
+      reliefM.hashCode ^
+      samples.hashCode ^
+      spacingM.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HlzDto &&
+          runtimeType == other.runtimeType &&
+          centerGroundM == other.centerGroundM &&
+          maxSlopeDeg == other.maxSlopeDeg &&
+          meanSlopeDeg == other.meanSlopeDeg &&
+          reliefM == other.reliefM &&
+          samples == other.samples &&
+          spacingM == other.spacingM;
 }
 
 /// 通視結果。
