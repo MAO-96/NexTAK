@@ -424,22 +424,48 @@ fn emergency_from_v2(p: &TakPacketV2, cot_type: &str, now_ms: i64) -> Option<Eme
 }
 
 /// 演練事件 → V2 封包（原始 detail，未壓縮時也在 Meshtastic 封包上限內）。
-pub fn exercise_to_v2(own_uid: &str, e: &ExerciseEvent) -> Result<Vec<u8>, MeshError> {
+pub fn exercise_to_v2(_own_uid: &str, e: &ExerciseEvent) -> Result<Vec<u8>, MeshError> {
     if !e.is_valid() {
         return Err(MeshError::Malformed("exercise"));
     }
-    let packet = TakPacketV2 {
-        cot_type_id: CotType::Other as i32,
-        cot_type_str: EXERCISE_COT_TYPE.into(),
-        how: CotHow::HGIGO as i32,
-        uid: format!("{own_uid}.ex"),
-        stale_seconds: 120,
-        payload_variant: Some(tak_packet_v2::PayloadVariant::RawDetail(
-            format!("<__nextak>{}</__nextak>", e.to_detail()).into_bytes(),
-        )),
-        ..Default::default()
+    let encode = |e: &ExerciseEvent| {
+        let packet = TakPacketV2 {
+            cot_type_id: CotType::Other as i32,
+            cot_type_str: EXERCISE_COT_TYPE.into(),
+            how: CotHow::HGIGO as i32,
+            // 封包 uid 與外層 `<__nextak>` 在 Mesh 上省略（接收端只找 `<ex …/>`），
+            // 讓含裁判簽章的事件放得進一個封包。
+            uid: "ex".into(),
+            stale_seconds: 120,
+            payload_variant: Some(tak_packet_v2::PayloadVariant::RawDetail(
+                e.to_detail().into_bytes(),
+            )),
+            ..Default::default()
+        };
+        v2::encode(&packet, EXERCISE_COT_TYPE)
     };
-    v2::encode(&packet, EXERCISE_COT_TYPE)
+    match encode(e) {
+        // 目標名稱不在簽章內，放不下時逐步截短，最後省略。
+        Err(MeshError::TooLarge(_)) if e.name.is_some() => {
+            let full = e.name.clone().unwrap_or_default();
+            let mut len = full.len();
+            while len > 4 {
+                len -= 4;
+                let short = ExerciseEvent {
+                    name: Some(full[..len].to_string()),
+                    ..e.clone()
+                };
+                if let Ok(w) = encode(&short) {
+                    return Ok(w);
+                }
+            }
+            encode(&ExerciseEvent {
+                name: None,
+                ..e.clone()
+            })
+        }
+        r => r,
+    }
 }
 
 fn link_uid_in(detail: &[u8]) -> Option<String> {

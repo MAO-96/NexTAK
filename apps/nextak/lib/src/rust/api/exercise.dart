@@ -23,6 +23,17 @@ ExerciseEventDto exerciseSign({
   event: event,
 );
 
+/// 任務模式取得目標的證明（ADR-028）。
+String exerciseClaimProof({
+  required String token,
+  required String actorUid,
+  required PlatformInt64 atS,
+}) => RustLib.instance.api.crateApiExerciseExerciseClaimProof(
+  token: token,
+  actorUid: actorUid,
+  atS: atS,
+);
+
 /// 檢查裁判簽章。
 bool exerciseVerify({
   required String publicKey,
@@ -59,8 +70,12 @@ enum ExerciseActionDto {
   /// 任務模式：裁判開始或結束任務（需簽章，`deadline_s`）。
   mission,
 
-  /// 任務模式：掃到目標 QR code（`token`、`name`、`points`、目標簽章）。
+  /// 任務模式：掃到目標，向裁判申請（`token` 為 [`exercise_claim_proof`]）。
+  /// 也用於驗證目標 QR code 上的裁判簽章（`token` 為目標代碼）。
   claim,
+
+  /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`deadline_s` 任務開始時間）。
+  award,
 }
 
 /// 演練事件。

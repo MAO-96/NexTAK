@@ -1486,9 +1486,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get missionLate => '逾時不計分';
-
-  @override
   String get missionStart => '開始任務';
 
   @override
@@ -1543,6 +1540,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get missionNoClaims => '還沒有人取得目標';
+
+  @override
+  String get missionClaimSent => '已送出，等待裁判確認。';
+
+  @override
+  String missionPending(int count) {
+    return '$count 個目標等待裁判確認';
+  }
+
+  @override
+  String missionLogApply(String name) {
+    return '申請「$name」';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3026,9 +3036,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get missionLate => '逾時不計分';
-
-  @override
   String get missionStart => '開始任務';
 
   @override
@@ -3083,4 +3090,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get missionNoClaims => '還沒有人取得目標';
+
+  @override
+  String get missionClaimSent => '已送出，等待裁判確認。';
+
+  @override
+  String missionPending(int count) {
+    return '$count 個目標等待裁判確認';
+  }
+
+  @override
+  String missionLogApply(String name) {
+    return '申請「$name」';
+  }
 }

@@ -56,7 +56,7 @@ class MissionObjective {
     );
   }
 
-  /// 名稱在網路上的長度上限（UTF-8 位元組；編碼後不超過 40 字，Mesh 封包放得下）。
+  /// 名稱長度上限（UTF-8 位元組；編碼後不超過 40 字）。Mesh 放不下時傳送端會截短。
   static const maxNameBytes = 30;
 
   /// 截到 [maxNameBytes] 以內（不切斷字元）。
@@ -74,7 +74,13 @@ class MissionObjective {
   static String? decodeName(String? b64) {
     if (b64 == null || b64.isEmpty) return null;
     try {
-      return utf8.decode(base64Url.decode(base64Url.normalize(b64)));
+      // Mesh 上名稱可能被截短，結尾不完整的字元直接去掉。
+      return utf8
+          .decode(
+            base64Url.decode(base64Url.normalize(b64)),
+            allowMalformed: true,
+          )
+          .replaceAll('\uFFFD', '');
     } catch (_) {
       return null;
     }
@@ -103,7 +109,7 @@ class MissionObjective {
   }
 }
 
-/// 某個目標被誰在什麼時候取得。
+/// 裁判確認的目標歸屬：誰、何時（裁判時鐘）、幾分。
 class MissionClaim {
   const MissionClaim({
     required this.objectiveId,
@@ -111,7 +117,6 @@ class MissionClaim {
     required this.points,
     required this.actorUid,
     required this.atS,
-    required this.late,
   });
 
   final String objectiveId;
@@ -120,16 +125,17 @@ class MissionClaim {
   final String actorUid;
   final int atS;
 
-  /// 在任務時間外取得（不計分）。
-  final bool late;
-
   DateTime get at =>
       DateTime.fromMillisecondsSinceEpoch(atS * 1000, isUtc: true);
 }
 
 /// 掃描任務目標的結果。
 enum ClaimScanResult {
+  /// 自己是裁判，直接確認。
   claimed,
+
+  /// 已送出申請，等裁判確認。
+  sent,
   notJoined,
   invalid,
   otherExercise,

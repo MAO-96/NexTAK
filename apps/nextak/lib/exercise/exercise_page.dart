@@ -249,14 +249,14 @@ class ExercisePage extends StatelessWidget {
     return '${two(l.hour)}:${two(l.minute)}:${two(l.second)}';
   }
 
+  String _objectiveName(String id) =>
+      controller.claims.where((c) => c.objectiveId == id).firstOrNull?.name ??
+      controller.objectives.where((o) => o.id == id).firstOrNull?.name ??
+      id;
+
   String _what(AppLocalizations t, ExerciseLogEntry e) => switch (e.action) {
-    ExerciseActionDto.claim => t.missionLogClaim(
-      controller.claims
-              .where((c) => c.objectiveId == e.targetUid)
-              .firstOrNull
-              ?.name ??
-          e.targetUid,
-    ),
+    ExerciseActionDto.claim => t.missionLogApply(_objectiveName(e.targetUid)),
+    ExerciseActionDto.award => t.missionLogClaim(_objectiveName(e.targetUid)),
     ExerciseActionDto.mission => t.missionLogUpdate,
     ExerciseActionDto.revive => t.exerciseLogRevive,
     ExerciseActionDto.down => t.exerciseRefDown,
@@ -444,8 +444,13 @@ class ExercisePage extends StatelessWidget {
               ),
             for (final cl in c.claims)
               Text(
-                t.missionClaimLine(cl.name, name(cl.actorUid), cl.points) +
-                    (cl.late ? '  (${t.missionLate})' : ''),
+                t.missionClaimLine(cl.name, name(cl.actorUid), cl.points),
+                style: theme.textTheme.bodySmall,
+              ),
+            if (c.pendingClaims.isNotEmpty)
+              Text(
+                t.missionPending(c.pendingClaims.length),
+                key: const Key('mission-pending'),
                 style: theme.textTheme.bodySmall,
               ),
             if (c.isReferee) ...[
@@ -497,6 +502,7 @@ class ExercisePage extends StatelessWidget {
         last?.name ?? '',
         last?.points ?? 0,
       ),
+      ClaimScanResult.sent => t.missionClaimSent,
       ClaimScanResult.notJoined => t.exerciseNotJoined,
       ClaimScanResult.invalid => t.exerciseScanInvalid,
       ClaimScanResult.otherExercise => t.exerciseScanOther,

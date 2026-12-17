@@ -97,6 +97,9 @@ abstract class ExerciseCrypto {
   RefereeKeyDto keygen();
   ExerciseEventDto sign(String privateKey, ExerciseEventDto event);
   bool verify(String publicKey, ExerciseEventDto event);
+
+  /// 任務模式取得目標的證明（目標代碼、掃描者、時間）。
+  String claimProof(String token, String actorUid, int atS);
 }
 
 class RustExerciseCrypto implements ExerciseCrypto {
@@ -112,6 +115,10 @@ class RustExerciseCrypto implements ExerciseCrypto {
   @override
   bool verify(String publicKey, ExerciseEventDto event) =>
       exerciseVerify(publicKey: publicKey, event: event);
+
+  @override
+  String claimProof(String token, String actorUid, int atS) =>
+      exerciseClaimProof(token: token, actorUid: actorUid, atS: atS);
 }
 
 /// 紀錄（給裁判事後檢查）。
@@ -206,12 +213,23 @@ class ExerciseController extends ChangeNotifier {
   int _missionAt = 0;
   ExerciseEventDto? _missionEvent;
   DateTime? _lastMissionSent;
-  final Map<String, MissionClaim> _claims = {};
-  final List<ExerciseEventDto> _ownClaims = [];
-  DateTime? _lastClaimsSent;
 
-  /// 自己取得的目標要重送多久（讓晚加入或暫時斷線的隊友也收到）。
-  static const claimResendFor = Duration(minutes: 10);
+  /// 裁判確認的歸屬（目標 id → 得分者）。
+  final Map<String, MissionClaim> _claims = {};
+
+  /// 自己送出、還沒等到裁判確認的申請（目標 id → 申請與下次重送時間）。
+  final Map<String, ({ExerciseEventDto e, DateTime next, DateTime until})>
+  _pendingClaims = {};
+  int _awardCursor = 0;
+  bool _wasRunning = false;
+  DateTime? _lastAwardSent;
+
+  /// 申請沒有得到裁判確認時的重送間隔與期限。
+  static const claimRetry = Duration(seconds: 15);
+  static const claimRetryFor = Duration(minutes: 10);
+
+  /// 裁判輪流重送已確認歸屬的間隔（每次一則，讓晚加入的人補齊得分）。
+  static const awardResendInterval = Duration(seconds: 10);
 
   ExerciseConfig? get config => _config;
   bool get joined => _config != null;
@@ -242,15 +260,18 @@ class ExerciseController extends ChangeNotifier {
     return !now.isBefore(s) && now.isBefore(e);
   }
 
-  /// 已取得的目標（目標 id → 最早的取得），依時間排序。
+  /// 等待裁判確認的目標 id。
+  Set<String> get pendingClaims => _pendingClaims.keys.toSet();
+
+  /// 裁判確認的目標歸屬，依時間排序。
   List<MissionClaim> get claims =>
       _claims.values.toList()..sort((a, b) => a.atS.compareTo(b.atS));
 
-  /// 每個人的得分（任務時間外取得的不計）。
+  /// 每個人的得分（只算裁判確認的）。
   Map<String, int> get scores {
     final m = <String, int>{};
     for (final c in _claims.values) {
-      if (!c.late) m[c.actorUid] = (m[c.actorUid] ?? 0) + c.points;
+      m[c.actorUid] = (m[c.actorUid] ?? 0) + c.points;
     }
     return m;
   }
@@ -582,12 +603,11 @@ class ExerciseController extends ChangeNotifier {
         if (!crypto.verify(c.refereeKey, e)) return;
         await _applyMission(e);
       case ExerciseActionDto.claim:
-        if (e.actorUid == _uid || !crypto.verify(c.refereeKey, e)) return;
-        if (_recordClaim(e)) {
-          _addLog(e.action, e.targetUid, e.actorUid, null, now);
-          await _save();
-          notifyListeners();
-        }
+        // 只有裁判處理申請。
+        if (isReferee) await _refereeClaim(e);
+      case ExerciseActionDto.award:
+        if (!crypto.verify(c.refereeKey, e)) return;
+        await _applyAward(e);
     }
   }
 
@@ -703,89 +723,135 @@ class ExerciseController extends ChangeNotifier {
     if (d > e.atS) {
       // 新的任務：重新計分。
       _missionStart = at;
+      _missionEnd = end;
       _claims.clear();
-      _ownClaims.clear();
+      _awardEvents.clear();
+      _pendingClaims.clear();
     } else {
+      // 提前結束：只會提早，不會延後原本的結束時間。
       _missionStart ??= at;
-    }
-    _missionEnd = end;
-    // 任務時間改變時重新判定已取得的目標是否逾時。
-    for (final k in _claims.keys.toList()) {
-      final cl = _claims[k]!;
-      _claims[k] = MissionClaim(
-        objectiveId: cl.objectiveId,
-        name: cl.name,
-        points: cl.points,
-        actorUid: cl.actorUid,
-        atS: cl.atS,
-        late: _outsideMission(cl.at),
-      );
+      final old = _missionEnd;
+      _missionEnd = old != null && old.isBefore(end) ? old : end;
     }
     _addLog(e.action, e.targetUid, e.actorUid, null, _clock().toUtc());
     await _save();
     notifyListeners();
   }
 
-  /// 掃描任務目標的 QR code。
+  /// 掃描任務目標的 QR code：本機驗證後向裁判申請（自己是裁判時直接確認）。
   ClaimScanResult claimObjective(String text) {
-    final c = _config;
-    if (c == null) return ClaimScanResult.notJoined;
-    final parsed = MissionObjective.parseQr(text);
-    if (parsed == null) return ClaimScanResult.invalid;
-    if (parsed.exerciseId != c.id) return ClaimScanResult.otherExercise;
-    final now = _clock().toUtc();
-    final e = ExerciseEventDto(
-      exerciseId: parsed.exerciseId,
-      action: ExerciseActionDto.claim,
-      targetUid: parsed.targetUid,
-      actorUid: _uid ?? '',
-      token: parsed.token,
-      atS: now.millisecondsSinceEpoch ~/ 1000,
-      signature: parsed.signature,
-      name: parsed.name,
-      points: parsed.points,
-    );
-    if (!crypto.verify(c.refereeKey, e)) return ClaimScanResult.forged;
+    final c = _config, me = _uid;
+    if (c == null || me == null) return ClaimScanResult.notJoined;
+    final qr = MissionObjective.parseQr(text);
+    if (qr == null) return ClaimScanResult.invalid;
+    if (qr.exerciseId != c.id) return ClaimScanResult.otherExercise;
+    if (!crypto.verify(c.refereeKey, qr)) return ClaimScanResult.forged;
     if (_state != CasualtyStateDto.alive) return ClaimScanResult.notAlive;
+    final now = _clock().toUtc();
     final s = _missionStart, end = _missionEnd;
     if (s != null && now.isBefore(s)) return ClaimScanResult.notStarted;
     if (end != null && !now.isBefore(end)) return ClaimScanResult.ended;
-    if (_claims.containsKey(e.targetUid)) return ClaimScanResult.alreadyTaken;
-    _recordClaim(e);
-    _ownClaims.add(e);
+    if (_claims.containsKey(qr.targetUid)) return ClaimScanResult.alreadyTaken;
+    final at = now.millisecondsSinceEpoch ~/ 1000;
+    if (isReferee) {
+      unawaited(
+        _award(
+          qr.targetUid,
+          MissionObjective.decodeName(qr.name) ?? qr.targetUid,
+          qr.points ?? 1,
+          me,
+        ),
+      );
+      return ClaimScanResult.claimed;
+    }
+    final e = ExerciseEventDto(
+      exerciseId: c.id,
+      action: ExerciseActionDto.claim,
+      targetUid: qr.targetUid,
+      actorUid: me,
+      token: crypto.claimProof(qr.token!, me, at),
+      atS: at,
+    );
+    _pendingClaims[qr.targetUid] = (
+      e: e,
+      next: now.add(claimRetry),
+      until: now.add(claimRetryFor),
+    );
     _send(e);
-    _addLog(e.action, e.targetUid, e.actorUid, null, now);
-    unawaited(_save());
+    _addLog(e.action, e.targetUid, me, null, now);
     notifyListeners();
-    return ClaimScanResult.claimed;
+    return ClaimScanResult.sent;
   }
 
-  /// 記錄取得；同一目標以最早的為準（同秒以 uid 小者）。回傳是否有改變。
-  bool _recordClaim(ExerciseEventDto e) {
-    final prev = _claims[e.targetUid];
-    if (prev != null &&
-        (prev.atS < e.atS ||
-            (prev.atS == e.atS && prev.actorUid.compareTo(e.actorUid) <= 0))) {
-      return false;
+  /// 裁判處理申請：核對證明、任務時間（裁判時鐘）、申請者可行動、目標尚未歸屬。
+  Future<void> _refereeClaim(ExerciseEventDto e) async {
+    final o = _objectives.where((o) => o.id == e.targetUid).firstOrNull;
+    final proof = e.token;
+    if (o == null || proof == null) return;
+    if (proof != crypto.claimProof(o.token, e.actorUid, e.atS)) return;
+    // 已歸屬時重送確認（申請者可能沒收到）。
+    final done = _claims[o.id];
+    if (done != null) {
+      _resendAward(o.id);
+      return;
     }
-    final at = DateTime.fromMillisecondsSinceEpoch(e.atS * 1000, isUtc: true);
+    if (!missionRunning && _missionStart != null) return;
+    final state = e.actorUid == _uid
+        ? _state
+        : _others[e.actorUid] ?? CasualtyStateDto.alive;
+    if (state != CasualtyStateDto.alive) return;
+    await _award(o.id, o.name, o.points, e.actorUid);
+  }
+
+  /// 裁判送出簽章的歸屬確認。
+  Future<void> _award(String id, String name, int points, String winner) async {
+    final c = _config, sk = _refereePrivateKey;
+    if (c == null || sk == null || _claims.containsKey(id)) return;
+    final e = crypto.sign(
+      sk,
+      ExerciseEventDto(
+        exerciseId: c.id,
+        action: ExerciseActionDto.award,
+        targetUid: id,
+        actorUid: _uid ?? '',
+        token: winner,
+        atS: _clock().toUtc().millisecondsSinceEpoch ~/ 1000,
+        name: MissionObjective.encodeName(name),
+        points: points,
+      ),
+    );
+    _send(e);
+    await _applyAward(e);
+  }
+
+  final Map<String, ExerciseEventDto> _awardEvents = {};
+
+  Future<void> _applyAward(ExerciseEventDto e) async {
+    final winner = e.token;
+    if (winner == null || _claims.containsKey(e.targetUid)) return;
+    // 上一場任務的確認（在本場開始之前）不套用。
+    final s = _missionStart;
+    if (s != null && e.atS < s.millisecondsSinceEpoch ~/ 1000) return;
     _claims[e.targetUid] = MissionClaim(
       objectiveId: e.targetUid,
       name: MissionObjective.decodeName(e.name) ?? e.targetUid,
       points: e.points ?? 1,
-      actorUid: e.actorUid,
+      actorUid: winner,
       atS: e.atS,
-      late: _outsideMission(at),
     );
-    return true;
+    _awardEvents[e.targetUid] = e;
+    _pendingClaims.remove(e.targetUid);
+    _addLog(e.action, e.targetUid, winner, null, _clock().toUtc());
+    await _save();
+    notifyListeners();
   }
 
-  bool _outsideMission(DateTime at) {
-    final s = _missionStart, end = _missionEnd;
-    return (s != null && at.isBefore(s)) || (end != null && !at.isBefore(end));
+  void _resendAward(String id) {
+    final e = _awardEvents[id];
+    if (e != null) _send(e);
   }
 
-  /// 裁判定期重送任務狀態；自己取得的目標在 [claimResendFor] 內也定期重送。
+  /// 重送：裁判的任務時間（每 60 秒）與歸屬確認（每 10 秒輪流一則）；自己的申請（每 15 秒）。
   void _resendMission(DateTime now, {bool force = false}) {
     final m = _missionEvent;
     if (isReferee &&
@@ -796,17 +862,33 @@ class ExerciseController extends ChangeNotifier {
       _lastMissionSent = now;
       _send(m);
     }
-    if (_ownClaims.isEmpty) return;
-    if (!force &&
-        _lastClaimsSent != null &&
-        now.difference(_lastClaimsSent!) < statusInterval) {
-      return;
+    if (isReferee &&
+        _awardEvents.isNotEmpty &&
+        (force ||
+            _lastAwardSent == null ||
+            now.difference(_lastAwardSent!) >= awardResendInterval)) {
+      _lastAwardSent = now;
+      final list = _awardEvents.values.toList();
+      if (force) {
+        list.forEach(_send);
+      } else {
+        _send(list[_awardCursor++ % list.length]);
+      }
     }
-    _lastClaimsSent = now;
-    final since = now.subtract(claimResendFor).millisecondsSinceEpoch ~/ 1000;
-    _ownClaims.removeWhere((e) => e.atS < since);
-    for (final e in _ownClaims) {
-      _send(e);
+    for (final entry in _pendingClaims.entries.toList()) {
+      final p = entry.value;
+      if (!now.isBefore(p.until) || (_missionEnd != null && !missionRunning)) {
+        _pendingClaims.remove(entry.key);
+        notifyListeners();
+        continue;
+      }
+      if (!force && now.isBefore(p.next)) continue;
+      _pendingClaims[entry.key] = (
+        e: p.e,
+        next: now.add(claimRetry),
+        until: p.until,
+      );
+      _send(p.e);
     }
   }
 
@@ -817,7 +899,8 @@ class ExerciseController extends ChangeNotifier {
     _missionAt = 0;
     _missionEvent = null;
     _claims.clear();
-    _ownClaims.clear();
+    _awardEvents.clear();
+    _pendingClaims.clear();
   }
 
   Map<String, Object?> _missionJson() => {
@@ -826,17 +909,7 @@ class ExerciseController extends ChangeNotifier {
     'end': _missionEnd?.millisecondsSinceEpoch,
     'at': _missionAt,
     'event': _missionEvent == null ? null : _eventJson(_missionEvent!),
-    'claims': [for (final c in _claims.values) _claimJson(c)],
-    'own': [for (final e in _ownClaims) _eventJson(e)],
-  };
-
-  static Map<String, Object?> _claimJson(MissionClaim c) => {
-    'o': c.objectiveId,
-    'n': c.name,
-    'p': c.points,
-    'u': c.actorUid,
-    'w': c.atS,
-    'l': c.late,
+    'awards': [for (final e in _awardEvents.values) _eventJson(e)],
   };
 
   static Map<String, Object?> _eventJson(ExerciseEventDto e) => {
@@ -888,27 +961,18 @@ class ExerciseController extends ChangeNotifier {
     _missionEnd = _time(j['end']);
     _missionAt = j['at'] is int ? j['at'] as int : 0;
     _missionEvent = _eventFrom(j['event']);
-    for (final c in (j['claims'] as List?) ?? const []) {
-      if (c is! Map ||
-          c['o'] is! String ||
-          c['n'] is! String ||
-          c['p'] is! int ||
-          c['u'] is! String ||
-          c['w'] is! int) {
-        continue;
-      }
-      _claims[c['o'] as String] = MissionClaim(
-        objectiveId: c['o'] as String,
-        name: c['n'] as String,
-        points: c['p'] as int,
-        actorUid: c['u'] as String,
-        atS: c['w'] as int,
-        late: c['l'] == true,
+    for (final a in (j['awards'] as List?) ?? const []) {
+      final e = _eventFrom(a);
+      final winner = e?.token;
+      if (e == null || winner == null) continue;
+      _awardEvents[e.targetUid] = e;
+      _claims[e.targetUid] = MissionClaim(
+        objectiveId: e.targetUid,
+        name: MissionObjective.decodeName(e.name) ?? e.targetUid,
+        points: e.points ?? 1,
+        actorUid: winner,
+        atS: e.atS,
       );
-    }
-    for (final e in (j['own'] as List?) ?? const []) {
-      final v = _eventFrom(e);
-      if (v != null) _ownClaims.add(v);
     }
   }
 
@@ -956,6 +1020,11 @@ class ExerciseController extends ChangeNotifier {
     }
     if (ended.isNotEmpty) notifyListeners();
     _resendMission(now);
+    final running = missionRunning;
+    if (running != _wasRunning) {
+      _wasRunning = running;
+      notifyListeners();
+    }
     if (_state != CasualtyStateDto.alive &&
         (_lastStatusSent == null ||
             now.difference(_lastStatusSent!) >= statusInterval)) {

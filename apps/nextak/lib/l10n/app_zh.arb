@@ -441,7 +441,6 @@
   "missionScan": "掃描任務目標",
   "missionScores": "得分",
   "missionClaimLine": "{name}：{who}（+{points}）",
-  "missionLate": "逾時不計分",
   "missionStart": "開始任務",
   "missionEnd": "結束任務",
   "missionLimit": "時限",
@@ -458,5 +457,8 @@
   "missionAlreadyTaken": "這個目標已經被取得",
   "missionLogClaim": "取得「{name}」",
   "missionLogUpdate": "任務時間更新",
-  "missionNoClaims": "還沒有人取得目標"
+  "missionNoClaims": "還沒有人取得目標",
+  "missionClaimSent": "已送出，等待裁判確認。",
+  "missionPending": "{count} 個目標等待裁判確認",
+  "missionLogApply": "申請「{name}」"
 }

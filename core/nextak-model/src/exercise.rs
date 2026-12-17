@@ -51,8 +51,15 @@ pub enum ExerciseAction {
     Restore,
     /// 任務模式（ADR-028）：裁判開始或結束任務（需裁判簽章；`deadline_s` 為結束時間）。
     Mission,
-    /// 任務模式：隊員掃到目標 QR code（`token`、`signature` 為目標 QR 上裁判的簽章）。
+    /// 任務模式：隊員掃到目標 QR code，向裁判申請（`target_uid` 目標、`token` 為
+    /// 由目標代碼、掃描者與時間算出的證明，不含目標代碼本身）。
+    ///
+    /// 目標 QR code 上的裁判簽章也用這個種類計算（見 [`ExerciseEvent::signing_payload`]），
+    /// 只在掃描端驗證，不上網路。
     Claim,
+    /// 任務模式：裁判確認目標歸屬（需裁判簽章；`token` 為得分者 uid、`points` 分數、
+    /// `name` 目標名稱只供顯示、不在簽章內）。
+    Award,
 }
 
 impl ExerciseAction {
@@ -65,6 +72,7 @@ impl ExerciseAction {
             Self::Restore => "rs",
             Self::Mission => "ms",
             Self::Claim => "cl",
+            Self::Award => "aw",
         }
     }
 
@@ -77,6 +85,7 @@ impl ExerciseAction {
             "rs" => Self::Restore,
             "ms" => Self::Mission,
             "cl" => Self::Claim,
+            "aw" => Self::Award,
             _ => return None,
         })
     }
@@ -85,7 +94,7 @@ impl ExerciseAction {
     pub fn needs_referee(self) -> bool {
         matches!(
             self,
-            Self::Down | Self::Kia | Self::Restore | Self::Mission | Self::Claim
+            Self::Down | Self::Kia | Self::Restore | Self::Mission | Self::Award
         )
     }
 }
@@ -116,7 +125,8 @@ pub struct ExerciseEvent {
     pub deadline_s: Option<i64>,
 }
 
-/// 目標名稱編碼後的長度上限（約 30 位元組 UTF-8，例如 10 個中文字），確保 Mesh 封包放得下。
+/// 目標名稱編碼後的長度上限（30 位元組 UTF-8，例如 10 個中文字）。Mesh 封包放不下時由
+/// 傳送端截短或省略（名稱不在簽章內）。
 pub const MAX_NAME_B64: usize = 40;
 
 fn safe(v: &str) -> bool {
@@ -143,9 +153,8 @@ impl ExerciseEvent {
                 ExerciseAction::Status => self.state.is_some(),
                 ExerciseAction::Revive => self.token.is_some(),
                 ExerciseAction::Mission => self.deadline_s.is_some(),
-                ExerciseAction::Claim => {
-                    self.token.is_some() && self.name.is_some() && self.signature.is_some()
-                }
+                ExerciseAction::Claim => self.token.is_some(),
+                ExerciseAction::Award => self.token.is_some() && self.points.is_some(),
                 _ => true,
             }
     }
@@ -163,6 +172,17 @@ impl ExerciseEvent {
                 self.name.as_deref().unwrap_or(""),
                 self.points.unwrap_or(1),
                 self.token.as_deref().unwrap_or("")
+            );
+        }
+        if self.action == ExerciseAction::Award {
+            // 名稱不簽（只是顯示用），Mesh 封包放不下時可截短或省略。
+            return format!(
+                "nx-aw|{}|{}|{}|{}|{}",
+                self.exercise_id,
+                self.target_uid,
+                self.token.as_deref().unwrap_or(""),
+                self.at_s,
+                self.points.unwrap_or(1)
             );
         }
         if let Some(d) = self.deadline_s {
@@ -308,7 +328,7 @@ mod tests {
         };
         assert_eq!(other_scanner.signing_payload(), c.signing_payload());
         assert!(!ExerciseEvent {
-            name: None,
+            token: None,
             ..c.clone()
         }
         .is_valid());
@@ -317,6 +337,34 @@ mod tests {
             ..c
         }
         .is_valid());
+
+        let aw = ExerciseEvent {
+            action: ExerciseAction::Award,
+            target_uid: "ob12ab".into(),
+            token: Some("NEXTAK-0000000000000009".into()),
+            name: Some("5qmf5a-G6LOH5paZ".into()),
+            points: Some(10),
+            signature: Some("sig".into()),
+            ..ev()
+        };
+        assert!(aw.action.needs_referee());
+        assert_eq!(
+            ExerciseEvent::from_detail(&aw.to_detail()),
+            Some(aw.clone())
+        );
+        assert!(aw
+            .signing_payload()
+            .contains("nx-aw|a1b2c3d4|ob12ab|NEXTAK-0000000000000009|1765900000|10"));
+        assert_eq!(
+            ExerciseEvent {
+                name: None,
+                ..aw.clone()
+            }
+            .signing_payload(),
+            aw.signing_payload(),
+            "名稱不在簽章內"
+        );
+        assert!(!ExerciseEvent { points: None, ..aw }.is_valid());
     }
 
     #[test]

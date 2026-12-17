@@ -28,8 +28,11 @@ pub enum ExerciseActionDto {
     Restore,
     /// 任務模式：裁判開始或結束任務（需簽章，`deadline_s`）。
     Mission,
-    /// 任務模式：掃到目標 QR code（`token`、`name`、`points`、目標簽章）。
+    /// 任務模式：掃到目標，向裁判申請（`token` 為 [`exercise_claim_proof`]）。
+    /// 也用於驗證目標 QR code 上的裁判簽章（`token` 為目標代碼）。
     Claim,
+    /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`deadline_s` 任務開始時間）。
+    Award,
 }
 
 /// 演練事件。
@@ -90,6 +93,7 @@ impl From<ExerciseAction> for ExerciseActionDto {
             ExerciseAction::Restore => Self::Restore,
             ExerciseAction::Mission => Self::Mission,
             ExerciseAction::Claim => Self::Claim,
+            ExerciseAction::Award => Self::Award,
         }
     }
 }
@@ -104,6 +108,7 @@ impl From<ExerciseActionDto> for ExerciseAction {
             ExerciseActionDto::Restore => Self::Restore,
             ExerciseActionDto::Mission => Self::Mission,
             ExerciseActionDto::Claim => Self::Claim,
+            ExerciseActionDto::Award => Self::Award,
         }
     }
 }
@@ -167,6 +172,12 @@ pub fn exercise_sign(
     let mut e: ExerciseEvent = event.into();
     ex::referee_sign(&private_key, &mut e).map_err(eerr)?;
     Ok(e.into())
+}
+
+/// 任務模式取得目標的證明（ADR-028）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn exercise_claim_proof(token: String, actor_uid: String, at_s: i64) -> String {
+    ex::claim_proof(&token, &actor_uid, at_s)
 }
 
 /// 檢查裁判簽章。

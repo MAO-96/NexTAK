@@ -88,6 +88,16 @@ pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// 任務模式（ADR-028）取得目標的證明：SHA-256(目標代碼|掃描者|時間) 前 8 位元組的十六進位。
+/// 裁判用自己保存的目標代碼重算比對；其他人看到證明也無法改成自己的名字。
+pub fn claim_proof(token: &str, actor_uid: &str, at_s: i64) -> String {
+    let d = ring::digest::digest(
+        &ring::digest::SHA256,
+        format!("nx-cl|{token}|{actor_uid}|{at_s}").as_bytes(),
+    );
+    d.as_ref()[..8].iter().map(|b| format!("{b:02x}")).collect()
+}
+
 /// 裁判金鑰：產生新的 Ed25519 金鑰，回傳 (私鑰 PKCS#8, 公鑰)，皆為 base64url。
 pub fn referee_keygen() -> Result<(String, String), CotError> {
     let rng = SystemRandom::new();
@@ -198,5 +208,14 @@ mod tests {
         unsigned.signature = None;
         assert!(!referee_verify(&pk, &unsigned));
         assert!(referee_sign("bad", &mut ev(ExerciseAction::Kia)).is_err());
+    }
+
+    #[test]
+    fn claim_proof_binds_actor_and_time() {
+        let p = claim_proof("abc123", "NEXTAK-1", 100);
+        assert_eq!(p.len(), 16);
+        assert_eq!(p, claim_proof("abc123", "NEXTAK-1", 100));
+        assert_ne!(p, claim_proof("abc123", "NEXTAK-2", 100));
+        assert_ne!(p, claim_proof("abc123", "NEXTAK-1", 99));
     }
 }

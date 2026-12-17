@@ -1002,7 +1002,6 @@
       }
     }
   },
-  "missionLate": "late, not scored",
   "missionStart": "Start mission",
   "missionEnd": "End mission",
   "missionLimit": "Time limit",
@@ -1036,5 +1035,22 @@
     }
   },
   "missionLogUpdate": "mission time updated",
-  "missionNoClaims": "No objective claimed yet"
+  "missionNoClaims": "No objective claimed yet",
+  "missionClaimSent": "Sent. Waiting for the referee to confirm.",
+  "missionPending": "{count} claim(s) waiting for the referee",
+  "@missionPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionLogApply": "requested {name}",
+  "@missionLogApply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

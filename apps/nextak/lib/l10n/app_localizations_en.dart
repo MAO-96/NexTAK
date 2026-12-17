@@ -1561,9 +1561,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get missionLate => 'late, not scored';
-
-  @override
   String get missionStart => 'Start mission';
 
   @override
@@ -1620,4 +1617,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get missionNoClaims => 'No objective claimed yet';
+
+  @override
+  String get missionClaimSent => 'Sent. Waiting for the referee to confirm.';
+
+  @override
+  String missionPending(int count) {
+    return '$count claim(s) waiting for the referee';
+  }
+
+  @override
+  String missionLogApply(String name) {
+    return 'requested $name';
+  }
 }

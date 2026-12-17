@@ -2742,12 +2742,6 @@ abstract class AppLocalizations {
   /// **'{name}: {who} (+{points})'**
   String missionClaimLine(String name, String who, int points);
 
-  /// No description provided for @missionLate.
-  ///
-  /// In en, this message translates to:
-  /// **'late, not scored'**
-  String get missionLate;
-
   /// No description provided for @missionStart.
   ///
   /// In en, this message translates to:
@@ -2849,6 +2843,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No objective claimed yet'**
   String get missionNoClaims;
+
+  /// No description provided for @missionClaimSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Waiting for the referee to confirm.'**
+  String get missionClaimSent;
+
+  /// No description provided for @missionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} claim(s) waiting for the referee'**
+  String missionPending(int count);
+
+  /// No description provided for @missionLogApply.
+  ///
+  /// In en, this message translates to:
+  /// **'requested {name}'**
+  String missionLogApply(String name);
 }
 
 class _AppLocalizationsDelegate

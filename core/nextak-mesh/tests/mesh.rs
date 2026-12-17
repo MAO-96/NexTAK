@@ -712,7 +712,7 @@ fn v2_exercise_roundtrip_fits_with_signature() {
         state: None,
         token: Some("0011223344556677".into()),
         at_s: 1_765_900_000,
-        signature: Some("A".repeat(86)),
+        signature: Some(noisy(86, 3)),
         name: None,
         points: None,
         deadline_s: None,
@@ -785,25 +785,59 @@ fn v2_emergency_long_callsign_fits() {
     }
 }
 
+/// 不易壓縮的 base64url 字串（模擬真實簽章與名稱）。
+fn noisy(len: usize, seed: u64) -> String {
+    const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut x = seed;
+    (0..len)
+        .map(|_| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            A[(x % 64) as usize] as char
+        })
+        .collect()
+}
+
 #[test]
-fn v2_exercise_claim_fits() {
+fn v2_exercise_claim_and_award_fit() {
     use nextak_model::exercise::{ExerciseAction, ExerciseEvent, MAX_NAME_B64};
-    // 任務目標（ADR-028）：名稱最長＋目標簽章＋代碼＋分數。
-    let e = ExerciseEvent {
+    // 任務模式（ADR-028）：以真實長度、不易壓縮的值驗證放得進一個封包。
+    let claim = ExerciseEvent {
         exercise_id: "a1b2c3d4".into(),
         action: ExerciseAction::Claim,
-        target_uid: "ob0123456789".into(),
+        target_uid: "o3fa9c1".into(),
         actor_uid: "NEXTAK-fedcba9876543210".into(),
         state: None,
-        token: Some("0011223344556677".into()),
+        token: Some("9c1e44b07d2a6f13".into()),
         at_s: 1_765_900_000,
-        signature: Some("A".repeat(86)),
-        name: Some("x".repeat(MAX_NAME_B64)),
-        points: Some(999),
+        signature: None,
+        name: None,
+        points: None,
         deadline_s: None,
     };
-    let wire = tak::exercise_to_v2("NEXTAK-fedcba9876543210", &e).unwrap();
-    assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
-    let p = v2::decode(&wire).unwrap();
-    assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
+    let award = ExerciseEvent {
+        action: ExerciseAction::Award,
+        actor_uid: "r".into(),
+        token: Some("NEXTAK-fedcba9876543210".into()),
+        signature: Some(noisy(86, 7)),
+        name: Some(noisy(MAX_NAME_B64, 11)),
+        points: Some(999),
+        deadline_s: None,
+        ..claim.clone()
+    };
+    for e in [claim, award] {
+        let wire = tak::exercise_to_v2("NEXTAK-0123456789abcdef", &e).unwrap();
+        assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
+        let p = v2::decode(&wire).unwrap();
+        let Some(TakItem::Exercise(got)) = tak::from_v2(&p, NOW) else {
+            panic!("expected exercise")
+        };
+        // 名稱放不下時截短（不在簽章內），其他欄位與簽章內容不變。
+        assert_eq!(got.signing_payload(), e.signing_payload());
+        assert_eq!(got.signature, e.signature);
+        if let (Some(a), Some(b)) = (&got.name, &e.name) {
+            assert!(b.starts_with(a.as_str()));
+        }
+    }
 }
