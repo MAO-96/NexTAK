@@ -1653,6 +1653,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wipeHold => '長按清除';
+
+  @override
+  String get keepStaleTitle => '過期單位保留時間';
+
+  @override
+  String get keepStaleHint => '久未更新的單位逐漸淡化，過期後再保留這段時間才移除';
+
+  @override
+  String durationHours(int n) {
+    return '$n 小時';
+  }
+
+  @override
+  String unitUpdatedAgo(int minutes) {
+    return '$minutes 分鐘前更新';
+  }
+
+  @override
+  String unitStale(int minutes) {
+    return '已過期（$minutes 分鐘前更新）';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3303,4 +3324,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get wipeHold => '長按清除';
+
+  @override
+  String get keepStaleTitle => '過期單位保留時間';
+
+  @override
+  String get keepStaleHint => '久未更新的單位逐漸淡化，過期後再保留這段時間才移除';
+
+  @override
+  String durationHours(int n) {
+    return '$n 小時';
+  }
+
+  @override
+  String unitUpdatedAgo(int minutes) {
+    return '$minutes 分鐘前更新';
+  }
+
+  @override
+  String unitStale(int minutes) {
+    return '已過期（$minutes 分鐘前更新）';
+  }
 }

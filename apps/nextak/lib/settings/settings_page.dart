@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/core_bridge.dart';
@@ -6,6 +8,7 @@ import '../l10n/locale.dart';
 import '../update/update_controller.dart';
 import '../update/update_page.dart';
 import '../ui/theme.dart';
+import '../ui/unit_age.dart';
 import 'dev_tools_page.dart';
 import 'wipe.dart';
 import 'wipe_page.dart';
@@ -38,6 +41,7 @@ class SettingsPage extends StatelessWidget {
     this.links = const [],
     this.maps = const [],
     this.wiper,
+    this.unitDisplay,
   });
 
   final LocaleController locale;
@@ -59,6 +63,9 @@ class SettingsPage extends StatelessWidget {
   /// 清除本機資料；null 時不顯示。
   final DataWiper? wiper;
 
+  /// 過期單位保留時間（ROADMAP 1.8）；null 時不顯示。
+  final UnitDisplaySettings? unitDisplay;
+
   String _name(AppLocalizations t, Locale l) =>
       l.languageCode == 'zh' ? t.languageTraditionalChinese : t.languageEnglish;
 
@@ -79,6 +86,7 @@ class SettingsPage extends StatelessWidget {
             if (maps.isNotEmpty) ...[
               _Header(t.settingsMap),
               for (final l in maps) _linkTile(l),
+              if (unitDisplay case final u?) _keepStaleTile(t, u),
               const Divider(),
             ],
             _Header(t.language),
@@ -185,6 +193,34 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+
+  static String _durationLabel(AppLocalizations t, Duration d) =>
+      d.inMinutes == 0
+      ? t.durationSeconds(d.inSeconds)
+      : d.inHours >= 1
+      ? t.durationHours(d.inHours)
+      : t.durationMinutes(d.inMinutes);
+
+  Widget _keepStaleTile(AppLocalizations t, UnitDisplaySettings u) =>
+      ListenableBuilder(
+        listenable: u,
+        builder: (context, _) => ListTile(
+          leading: const Icon(Icons.blur_on),
+          title: Text(t.keepStaleTitle),
+          subtitle: Text(t.keepStaleHint),
+          trailing: DropdownButton<Duration>(
+            key: const Key('settings-keep-stale'),
+            value: u.keepStale,
+            onChanged: (d) {
+              if (d != null) unawaited(u.setKeepStale(d));
+            },
+            items: [
+              for (final d in UnitDisplaySettings.choices)
+                DropdownMenuItem(value: d, child: Text(_durationLabel(t, d))),
+            ],
+          ),
+        ),
+      );
 
   Widget _linkTile(SettingsLink l) => ListTile(
     key: l.key,

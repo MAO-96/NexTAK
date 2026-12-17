@@ -3059,6 +3059,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hold to wipe'**
   String get wipeHold;
+
+  /// No description provided for @keepStaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep stale units'**
+  String get keepStaleTitle;
+
+  /// No description provided for @keepStaleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Units that stop updating fade out, then are removed after this time'**
+  String get keepStaleHint;
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String durationHours(int n);
+
+  /// No description provided for @unitUpdatedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {minutes} min ago'**
+  String unitUpdatedAgo(int minutes);
+
+  /// No description provided for @unitStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale (last update {minutes} min ago)'**
+  String unitStale(int minutes);
 }
 
 class _AppLocalizationsDelegate

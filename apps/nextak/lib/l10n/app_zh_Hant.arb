@@ -493,5 +493,10 @@
   "wipeContinue": "繼續",
   "wipeFinalTitle": "最後確認",
   "wipeFinalBody": "長按下方按鈕開始清除，完成後 App 會關閉。",
-  "wipeHold": "長按清除"
+  "wipeHold": "長按清除",
+  "keepStaleTitle": "過期單位保留時間",
+  "keepStaleHint": "久未更新的單位逐漸淡化，過期後再保留這段時間才移除",
+  "durationHours": "{n} 小時",
+  "unitUpdatedAgo": "{minutes} 分鐘前更新",
+  "unitStale": "已過期（{minutes} 分鐘前更新）"
 }

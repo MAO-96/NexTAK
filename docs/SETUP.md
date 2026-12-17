@@ -271,6 +271,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 伺服器位址、埠、TLS、呼號、隊伍顏色、職務 | `<ApplicationSupport>/tak/server.json` |
 | uid | `<ApplicationSupport>/tak/uid` |
 | 自己放的標記 | `<ApplicationSupport>/markers/markers.json` |
+| 過期單位保留時間（「設定」→ 地圖，ROADMAP 1.8） | `<ApplicationSupport>/ui/units.json` |
 | 使用者憑證、伺服器 CA | `<ApplicationSupport>/tak/client.p12`、`ca.p12` |
 | 憑證密碼 | 系統安全儲存區（flutter_secure_storage：Android Keystore 加密、iOS Keychain、Windows DPAPI） |
 
@@ -568,3 +569,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-16 | App 內更新與正式版發佈（ADR-024）：Release workflow（版本號改變時發佈發佈金鑰簽署的 APK 到 GitHub Releases）、release 簽署設定讀 `NEXTAK_KEYSTORE_*`、Android `REQUEST_INSTALL_PACKAGES` 與 FileProvider；§1、§4.2、§4.5、§4.6、§7.2 | 本 PR |
 | 2026-12-17 | 介面語言切換（ADR-017，ROADMAP 0.12）：設定頁語言選擇與存檔位置；Android `locales_config.xml`＋`android:localeConfig`、iOS `CFBundleLocalizations`；ARB 鍵一致檢查併入 `flutter test`；無新增相依 | 本 PR |
 | 2026-12-17 | 清除本機資料（ROADMAP 1.6）：新增 §5.8；Android MethodChannel `app.nextak/wipe`（`clearApplicationUserData`）；功能資料夾名稱集中於 `AppDataDirs` | 本 PR |
+| 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/units.json`（過期單位保留時間） | 本 PR |

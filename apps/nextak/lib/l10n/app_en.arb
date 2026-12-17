@@ -1086,5 +1086,13 @@
   "wipeContinue": "Continue",
   "wipeFinalTitle": "Final confirmation",
   "wipeFinalBody": "Press and hold the button to wipe. The app closes when done.",
-  "wipeHold": "Hold to wipe"
+  "wipeHold": "Hold to wipe",
+  "keepStaleTitle": "Keep stale units",
+  "keepStaleHint": "Units that stop updating fade out, then are removed after this time",
+  "durationHours": "{n} h",
+  "@durationHours": {"placeholders": {"n": {"type": "int"}}},
+  "unitUpdatedAgo": "Updated {minutes} min ago",
+  "@unitUpdatedAgo": {"placeholders": {"minutes": {"type": "int"}}},
+  "unitStale": "Stale (last update {minutes} min ago)",
+  "@unitStale": {"placeholders": {"minutes": {"type": "int"}}}
 }

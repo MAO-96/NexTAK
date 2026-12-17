@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../ui/unit_age.dart' show localStaleMs, defaultAgingAfter;
 import '../emergency/emergency_controller.dart'
     show EmergencyAlertDto, EmergencyLink;
 import '../exercise/exercise_controller.dart'
@@ -50,6 +51,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     required this.identity,
     this.appVersion = '0.1.0',
     DateTime Function()? clock,
+    this.keepStale,
     Random? random,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
@@ -90,8 +92,13 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 聊天內容上限（位元組）。
   static const maxChatBytes = 200;
 
-  /// 單位過期後再保留多久才從地圖移除。
-  static const staleGrace = Duration(seconds: 30);
+  /// 單位過期後再保留多久才從地圖移除（地圖上淡化顯示；設定可調，ROADMAP 1.8）。
+  Duration get staleGrace => keepStale?.call() ?? defaultStaleGrace;
+
+  static const defaultStaleGrace = Duration(seconds: 30);
+
+  /// 使用者設定的保留時間（UnitDisplaySettings）；null 時用 [defaultStaleGrace]。
+  final Duration Function()? keepStale;
 
   MeshStatus _status = MeshStatus.idle;
   Duration _reportInterval = defaultReportInterval;
@@ -374,6 +381,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
         _nodes = bridge.nodes();
       case MeshEventKind.unit:
         final p = e.position!;
+        final received = _clock().toUtc().millisecondsSinceEpoch;
         _units[p.uid] = TakUnit(
           uid: p.uid,
           callsign: p.callsign,
@@ -381,7 +389,16 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
           lon: p.lon,
           isContact: e.isContact,
           cotType: e.cotType ?? '',
-          staleMs: p.staleMs,
+          staleMs: localStaleMs(
+            receivedMs: received,
+            timestampMs: p.timestampMs,
+            staleMs: p.staleMs,
+          ),
+          receivedMs: received,
+          // 隊友通常用相同回報間隔：錯過兩次回報才淡化。
+          agingAfter: _reportInterval * 2 > defaultAgingAfter
+              ? _reportInterval * 2
+              : defaultAgingAfter,
           team: e.team,
           role: e.role,
           remarks: e.remarks,

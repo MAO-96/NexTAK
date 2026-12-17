@@ -30,6 +30,7 @@ import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
 import 'settings/settings_page.dart';
 import 'settings/wipe.dart';
+import 'ui/unit_age.dart';
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
@@ -59,6 +60,7 @@ class HomePage extends StatefulWidget {
     this.location,
     this.shareInbox,
     this.wiper,
+    this.unitDisplay,
   });
 
   final CoreBridge core;
@@ -96,6 +98,9 @@ class HomePage extends StatefulWidget {
   /// 清除本機資料（設定頁）；null 時不顯示。
   final DataWiper? wiper;
 
+  /// 過期單位保留時間；null 時設定頁不顯示。
+  final UnitDisplaySettings? unitDisplay;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -111,6 +116,8 @@ class _HomePageState extends State<HomePage> {
   /// 第一次取得定位時把地圖移到自己的位置。
   bool _centered = false;
 
+  Timer? _fadeTimer;
+
   @override
   void initState() {
     super.initState();
@@ -120,6 +127,14 @@ class _HomePageState extends State<HomePage> {
     widget.markers?.addListener(_syncUnits);
     widget.exercise?.addListener(_syncUnits);
     widget.emergency?.addListener(_syncUnits);
+    widget.unitDisplay?.addListener(_syncUnits);
+    // 久未更新的隊友逐步淡化（ROADMAP 1.8）：沒有新事件時也定期重畫。
+    _fadeTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if ((widget.tak?.units.isNotEmpty ?? false) ||
+          (widget.mesh?.units.isNotEmpty ?? false)) {
+        _syncUnits();
+      }
+    });
     final hubs = <ChatHub>[?widget.tak, ?widget.mesh];
     _chat = switch (hubs.length) {
       0 => null,
@@ -231,6 +246,8 @@ class _HomePageState extends State<HomePage> {
     widget.markers?.removeListener(_syncUnits);
     widget.exercise?.removeListener(_syncUnits);
     widget.emergency?.removeListener(_syncUnits);
+    widget.unitDisplay?.removeListener(_syncUnits);
+    _fadeTimer?.cancel();
     unawaited(_fixSub?.cancel());
     unawaited(_shareSub?.cancel());
     if (_chat case final CombinedChat c) c.dispose();
@@ -240,15 +257,13 @@ class _HomePageState extends State<HomePage> {
   /// 把 TAK Server 與 Mesh 收到的單位、自己的位置畫到地圖上（同一 uid 以較新的來源為準）。
   void _syncUnits() {
     final tak = widget.tak;
-    final mesh = widget.mesh;
     final map = _map;
     if (map == null) return;
     final nav = widget.nav;
     final fix = _fix;
     final dest = nav?.active == true ? nav?.destination : null;
-    final units = {
-      for (final u in [...?mesh?.units, ...?tak?.units]) u.uid: u,
-    };
+    final units = _mergedUnits();
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
     map.setUnits([
       if (fix != null)
         MapUnit(
@@ -266,6 +281,14 @@ class _HomePageState extends State<HomePage> {
           label: _withCasualty(u.uid, u.callsign),
           kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
           color: u.isContact ? teamColorHex(u.team) : markerColorHex(u.cotType),
+          opacity: unitOpacity(
+            unitFreshness(
+              nowMs: now,
+              receivedMs: u.receivedMs,
+              staleMs: u.staleMs,
+              agingAfter: u.agingAfter,
+            ),
+          ),
         ),
       for (final m in [...?widget.markers?.markers])
         MapUnit(
@@ -295,6 +318,16 @@ class _HomePageState extends State<HomePage> {
         ),
     ]);
     _syncRoutes();
+  }
+
+  /// TAK Server 與 Mesh 收到的單位；同一 uid 兩邊都有時取較新收到的。
+  Map<String, TakUnit> _mergedUnits() {
+    final out = <String, TakUnit>{};
+    for (final u in [...?widget.mesh?.units, ...?widget.tak?.units]) {
+      final old = out[u.uid];
+      if (old == null || u.receivedMs >= old.receivedMs) out[u.uid] = u;
+    }
+    return out;
   }
 
   static const _ownMarkerPrefix = 'own-marker:';
@@ -339,9 +372,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
     final t = AppLocalizations.of(context);
-    final unit = {
-      for (final u in [...?widget.mesh?.units, ...?widget.tak?.units]) u.uid: u,
-    }[id];
+    final unit = _mergedUnits()[id];
     final label = id == '__self'
         ? (widget.tak?.settings?.callsign ?? '')
         : unit?.callsign ?? '';
@@ -354,9 +385,25 @@ class _HomePageState extends State<HomePage> {
             teamRoleLabel(t, unit.role ?? defaultRole),
           )
         : unit.remarks;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(extra == null ? label : '$label\n$extra')),
+    final age = unit == null ? null : _ageText(t, unit);
+    final lines = [label, ?extra, ?age];
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(lines.join('\n'))));
+  }
+
+  /// 「3 分鐘前更新」或「已過期（5 分鐘前）」；剛更新時不顯示。
+  String? _ageText(AppLocalizations t, TakUnit u) {
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final f = unitFreshness(
+      nowMs: now,
+      receivedMs: u.receivedMs,
+      staleMs: u.staleMs,
+      agingAfter: u.agingAfter,
     );
+    final min = minutesSince(nowMs: now, receivedMs: u.receivedMs);
+    if (f == UnitFreshness.stale) return t.unitStale(min);
+    if (min >= 1) return t.unitUpdatedAgo(min);
+    return null;
   }
 
   Future<void> _showOwnMarker(MapMarkerDto m) async {
@@ -825,6 +872,7 @@ class _HomePageState extends State<HomePage> {
       core: widget.core,
       mapCenter: () async => _map?.center(),
       wiper: widget.wiper,
+      unitDisplay: widget.unitDisplay,
       links: [
         if (widget.tak != null)
           SettingsLink(

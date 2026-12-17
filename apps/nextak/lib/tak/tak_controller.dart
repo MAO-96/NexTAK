@@ -9,6 +9,7 @@ import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
+import '../ui/unit_age.dart' show localStaleMs, defaultAgingAfter;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 
 import 'location_source.dart';
@@ -28,6 +29,8 @@ class TakUnit {
     required this.isContact,
     required this.cotType,
     required this.staleMs,
+    required this.receivedMs,
+    this.agingAfter = defaultAgingAfter,
     this.team,
     this.role,
     this.remarks,
@@ -42,6 +45,12 @@ class TakUnit {
   final bool isContact;
   final String cotType;
   final int staleMs;
+
+  /// 本機收到最後一次更新的時間（UTC 毫秒），淡化顯示用。
+  final int receivedMs;
+
+  /// 超過多久沒更新開始淡化（Mesh 依回報間隔放寬）。
+  final Duration agingAfter;
 
   /// 使用者的隊伍顏色與職務（TAK 名稱）；標記為 null。
   final String? team;
@@ -58,6 +67,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     required this.settingsStore,
     required this.location,
     DateTime Function()? clock,
+    this.keepStale,
   }) : _clock = clock ?? DateTime.now;
 
   final TakBridge bridge;
@@ -71,8 +81,13 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 自己位置的 stale（對方超過此時間沒收到更新就視為過期）。
   static const selfStale = Duration(minutes: 2);
 
-  /// 單位過期後再保留多久才從地圖移除（容忍裝置時鐘誤差）。
-  static const staleGrace = Duration(seconds: 30);
+  /// 單位過期後再保留多久才從地圖移除（地圖上淡化顯示；設定可調，ROADMAP 1.8）。
+  Duration get staleGrace => keepStale?.call() ?? defaultStaleGrace;
+
+  static const defaultStaleGrace = Duration(seconds: 30);
+
+  /// 使用者設定的保留時間（UnitDisplaySettings）；null 時用 [defaultStaleGrace]。
+  final Duration Function()? keepStale;
 
   TakServerSettings? _settings;
   String? _uid;
@@ -310,6 +325,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         _serverVersion = e.version;
       case TakEventKind.unit:
         final p = e.position!;
+        final received = _clock().toUtc().millisecondsSinceEpoch;
         _units[p.uid] = TakUnit(
           uid: p.uid,
           callsign: p.callsign,
@@ -317,7 +333,12 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
           lon: p.lon,
           isContact: e.isContact,
           cotType: e.cotType ?? '',
-          staleMs: p.staleMs,
+          staleMs: localStaleMs(
+            receivedMs: received,
+            timestampMs: p.timestampMs,
+            staleMs: p.staleMs,
+          ),
+          receivedMs: received,
           team: e.team,
           role: e.role,
           remarks: e.remarks,

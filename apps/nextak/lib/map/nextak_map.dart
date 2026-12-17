@@ -119,6 +119,7 @@ class MapUnit {
     required this.label,
     required this.kind,
     this.color,
+    this.opacity = 1,
   });
 
   final String id;
@@ -129,6 +130,9 @@ class MapUnit {
 
   /// 圓點顏色（#RRGGBB，例如隊友的隊伍色）；null 時依 [kind] 的預設色。
   final String? color;
+
+  /// 不透明度（0–1）；久未更新或已過期的單位淡化（ROADMAP 1.8）。
+  final double opacity;
 }
 
 /// 與地圖引擎無關的地圖操作介面。
@@ -217,6 +221,8 @@ class _MapLibreController implements NexTakMapController {
         circleColor: u.color ?? _color(u.kind),
         circleStrokeWidth: u.kind == MapUnitKind.emergency ? 4 : 2,
         circleStrokeColor: '#FFFFFF',
+        circleOpacity: u.opacity,
+        circleStrokeOpacity: u.opacity,
       );
       final existing = _units[u.id];
       if (existing == null) {

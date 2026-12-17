@@ -1743,4 +1743,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wipeHold => 'Hold to wipe';
+
+  @override
+  String get keepStaleTitle => 'Keep stale units';
+
+  @override
+  String get keepStaleHint =>
+      'Units that stop updating fade out, then are removed after this time';
+
+  @override
+  String durationHours(int n) {
+    return '$n h';
+  }
+
+  @override
+  String unitUpdatedAgo(int minutes) {
+    return 'Updated $minutes min ago';
+  }
+
+  @override
+  String unitStale(int minutes) {
+    return 'Stale (last update $minutes min ago)';
+  }
 }
