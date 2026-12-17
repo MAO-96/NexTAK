@@ -1438,6 +1438,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locateMe => 'My location';
 
   @override
+  String get view3d =>
+      '3D view (buildings show on the OpenFreeMap basemap; two-finger drag also tilts)';
+
+  @override
+  String get view2d => 'Flat view';
+
+  @override
   String get locationUnavailable =>
       'No location fix yet. Check that location is on and allowed.';
 

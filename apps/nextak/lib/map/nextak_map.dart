@@ -22,6 +22,7 @@ class NexTakMap extends StatefulWidget {
     this.onUnitTap,
     this.onLongPress,
     this.onRouteTap,
+    this.onTiltChanged,
   });
 
   /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
@@ -36,6 +37,9 @@ class NexTakMap extends StatefulWidget {
 
   /// 點選路線時呼叫（參數為路線 id）。
   final ValueChanged<String>? onRouteTap;
+
+  /// 畫面停止移動後回報是否為傾斜（3D）視角，包含使用者以兩指手勢傾斜。
+  final ValueChanged<bool>? onTiltChanged;
 
   @override
   State<NexTakMap> createState() => _NexTakMapState();
@@ -62,6 +66,12 @@ class _NexTakMapState extends State<NexTakMap> {
         target: LatLng(MapConfig.initialLat, MapConfig.initialLon),
         zoom: MapConfig.initialZoom,
       ),
+      // 追蹤視角，center()、3D 切換與傾斜狀態才會是目前畫面而不是啟動時的位置。
+      trackCameraPosition: true,
+      onCameraIdle: () {
+        final c = _controller;
+        if (c != null) widget.onTiltChanged?.call(c.tilted);
+      },
       onMapLongClick: (_, latLng) =>
           widget.onLongPress?.call(latLng.latitude, latLng.longitude),
       onMapCreated: (c) {
@@ -137,7 +147,18 @@ abstract class NexTakMapController {
 
   /// 移動視角（導航跟隨用）。
   Future<void> moveTo(double lat, double lon, {double? zoom});
+
+  /// 切換平面／傾斜（3D）視角；回傳切換後是否為 3D。
+  /// OpenFreeMap 底圖在 3D 視角下顯示建物高度（OSM 建物資料，離線區域也有）。
+  Future<bool> toggle3d();
 }
+
+/// 3D 視角的傾斜角度與最小縮放（建物從 zoom 14 起才有高度）。
+const double kTilt3d = 60;
+const double kZoom3d = 16;
+
+/// 傾斜超過這個角度就視為 3D 視角。
+const double kTiltThreshold = 5;
 
 class _MapLibreController implements NexTakMapController {
   _MapLibreController(this._c, this._onTap, this._onRouteTap) {
@@ -253,6 +274,28 @@ class _MapLibreController implements NexTakMapController {
       );
 
   Future<void> setStyle(String style) => _c.setStyle(style);
+
+  bool get tilted => (_c.cameraPosition?.tilt ?? 0) > kTiltThreshold;
+
+  @override
+  Future<bool> toggle3d() async {
+    final cam = _c.cameraPosition;
+    final target =
+        cam?.target ?? const LatLng(MapConfig.initialLat, MapConfig.initialLon);
+    final zoom = cam?.zoom ?? MapConfig.initialZoom;
+    final to3d = !tilted;
+    await _c.animateCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(
+          target: target,
+          zoom: to3d && zoom < kZoom3d ? kZoom3d : zoom,
+          bearing: cam?.bearing ?? 0,
+          tilt: to3d ? kTilt3d : 0,
+        ),
+      ),
+    );
+    return to3d;
+  }
 
   @override
   Future<void> showMarker(double lat, double lon) async {

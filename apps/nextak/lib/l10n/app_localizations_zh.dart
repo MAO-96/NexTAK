@@ -1370,6 +1370,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locateMe => '我的位置';
 
   @override
+  String get view3d => '3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
+
+  @override
+  String get view2d => '平面檢視';
+
+  @override
   String get locationUnavailable => '尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。';
 
   @override
@@ -2954,6 +2960,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get locateMe => '我的位置';
+
+  @override
+  String get view3d => '3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
+
+  @override
+  String get view2d => '平面檢視';
 
   @override
   String get locationUnavailable => '尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。';

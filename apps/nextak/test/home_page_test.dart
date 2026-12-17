@@ -60,6 +60,7 @@ void main() {
     expect(find.byKey(const Key('cot-test')), findsNothing);
     expect(find.byKey(const Key('open-more')), findsOneWidget);
     expect(find.byKey(const Key('locate-me')), findsOneWidget);
+    expect(find.byKey(const Key('toggle-3d')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('open-more')));
     await tester.pumpAndSettle();

@@ -389,6 +389,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 台灣 NLSC WMTS | 台灣地區底圖 | 待確認 | 待確認授權與流量規範 | 尚未確認 |
 | 使用者以 ATAK XML 匯入的圖源 | 自訂 | 可，App 寫成 MBTiles；單次上限 100,000 張圖磚、4 條連線；下載畫面提示使用者確認圖源條款 | 使用者負責 | 已實作（2026-12-15，主機測試）。匯入方式：「底圖」→ 匯入檔案、從網址或貼上 XML、掃描 QR code；Android 也可從其他 App「分享到 NexTAK」或「以 NexTAK 開啟」（2026-12-17）；匯入的來源可按 QR 圖示分享給隊友或複製 XML |
 | 使用者匯入的 MBTiles、PMTiles（點陣） | 自訂離線圖資 | 本身即離線 | 使用者負責 | 已實作（2026-12-15，主機測試）；向量圖資包尚未支援 |
+| 3D 建物（OpenFreeMap 向量圖磚的 OSM 建物輪廓與高度） | 地圖右下「3D」按鈕切換傾斜視角（傾斜 60°、至少 zoom 16），也可兩指上下拖曳；在 zoom 14 以上顯示立體建物 | 可：OpenFreeMap 離線區域須含 zoom 14（建物資料在 z14 圖磚，再放大沿用） | 同 OpenFreeMap（OSM ODbL） | 已實作（2026-12-17，主機測試）。點陣底圖（匯入的 XML、MBTiles、PMTiles）沒有建物資料，只會傾斜；擬真 3D（照片模型）與地形起伏不在範圍 |
 | tile.openstreetmap.org | — | **禁止** | OSMF Tile Usage Policy 禁止離線與預抓 | 不使用 |
 | Google 圖磚 | — | **禁止** | Google Maps Platform 條款 3.2.3 | 不內建、不提供預設設定檔。使用者自行匯入 Google 圖源 XML 時可顯示但不能離線下載（`_forbiddenHost`）；直接存取 Google 圖磚網址不在官方支援範圍，高倍率時常回傳「無圖磚」或被限制，屬預期的第三方限制（2026-12-17 Mao 回報） |
 | 衛星影像候選（2026-12-17 查證） | 衛星底圖 | 依來源 | Esri World Imagery：需 ArcGIS 金鑰，每月 200 萬張圖磚免費、之後付費；EOX Sentinel-2 cloudless：10 公尺解析度，非商業 CC BY-NC-SA，商業需另購授權；國土測繪中心正射影像：開放授權範圍待確認 | 尚未選定（待 Mao 決定） |

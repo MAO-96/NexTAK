@@ -2526,6 +2526,18 @@ abstract class AppLocalizations {
   /// **'My location'**
   String get locateMe;
 
+  /// Tooltip of the map button that tilts the map to show 3D buildings
+  ///
+  /// In en, this message translates to:
+  /// **'3D view (buildings show on the OpenFreeMap basemap; two-finger drag also tilts)'**
+  String get view3d;
+
+  /// No description provided for @view2d.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat view'**
+  String get view2d;
+
   /// No description provided for @locationUnavailable.
   ///
   /// In en, this message translates to:

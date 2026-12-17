@@ -405,6 +405,8 @@
   "navMore": "更多",
   "markAtCrosshair": "標記",
   "locateMe": "我的位置",
+  "view3d": "3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）",
+  "view2d": "平面檢視",
   "locationUnavailable": "尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。",
   "devTools": "開發者工具",
   "devToolsNote": "排查問題用的自我測試，平常不需要使用。",

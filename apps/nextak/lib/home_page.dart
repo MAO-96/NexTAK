@@ -188,6 +188,14 @@ class _HomePageState extends State<HomePage> {
         _ownFix;
   }
 
+  /// 地圖目前是否為傾斜（3D）視角。
+  bool _tilted = false;
+
+  /// 按鈕狀態只跟著地圖回報的視角（onTiltChanged），手勢傾斜也同步。
+  Future<void> _toggle3d() async {
+    await _map?.toggle3d();
+  }
+
   Future<void> _locateMe() async {
     final f = _fix;
     if (f == null) {
@@ -994,6 +1002,9 @@ class _HomePageState extends State<HomePage> {
                 },
                 onUnitTap: _onUnitTap,
                 onLongPress: _onLongPress,
+                onTiltChanged: (v) {
+                  if (mounted && v != _tilted) setState(() => _tilted = v);
+                },
                 onRouteTap: _showTeamRoute,
               ),
             ),
@@ -1046,6 +1057,14 @@ class _HomePageState extends State<HomePage> {
                   tooltip: t.basemaps,
                   onPressed: () =>
                       BasemapSheet.show(context, widget.maps.store),
+                ),
+                const SizedBox(height: 12),
+                MapButton(
+                  key: const Key('toggle-3d'),
+                  icon: Icons.view_in_ar,
+                  tooltip: _tilted ? t.view2d : t.view3d,
+                  color: _tilted ? NexTakColors.ok : null,
+                  onPressed: () => unawaited(_toggle3d()),
                 ),
                 const SizedBox(height: 12),
                 MapButton(

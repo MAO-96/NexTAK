@@ -70,7 +70,7 @@ NexTAK（Next Generation Tactical Awareness Kit，*Any Device. Any Network. Anyw
 
 - **預設底圖**：開源圖資（OpenStreetMap 資料或戰術風格開源樣式），不需要 Google。可離線的 OSM 底圖須自架。
 - 衛星、道路、地形地圖（依可授權圖源）。
-- 2D 與可互動 3D 地圖（3D 引擎待選型）。
+- 2D 與可互動 3D 地圖：已可切換傾斜 3D 視角，OpenFreeMap 底圖以 OSM 建物輪廓與高度顯示立體建物（離線區域同樣可用，2026-12-17）；地形起伏與擬真 3D 模型不在範圍。
 - 自訂圖資來源，**可匯入 ATAK 地圖來源 XML**（customMapSource、customWmsMapSource），使用者原檔匯入即可用。
 - GRG 疊加圖。
 - 地圖圖層管理、多團隊圖層疊加。
