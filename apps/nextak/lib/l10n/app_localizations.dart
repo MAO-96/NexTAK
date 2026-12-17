@@ -4457,6 +4457,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turns the whole screen dark red so it is easier on night vision and less visible'**
   String get nightModeHint;
+
+  /// No description provided for @rollCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll call'**
+  String get rollCall;
+
+  /// No description provided for @rollCallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask everyone in All Chat Rooms to report. Teammates reply with one tap; ATAK users see the message and can reply \"OK\".'**
+  String get rollCallHint;
+
+  /// No description provided for @rollCallStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a roll call'**
+  String get rollCallStart;
+
+  /// No description provided for @rollCallOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a TAK Server or radio first'**
+  String get rollCallOffline;
+
+  /// No description provided for @rollCallNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No roll call yet.'**
+  String get rollCallNone;
+
+  /// No description provided for @rollCallBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll call by {who} at {time}'**
+  String rollCallBy(String who, String time);
+
+  /// No description provided for @rollCallAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered} of {total} replied'**
+  String rollCallAnswered(int answered, int total);
+
+  /// No description provided for @rollCallOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get rollCallOk;
+
+  /// No description provided for @rollCallNeedSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Need support'**
+  String get rollCallNeedSupport;
+
+  /// No description provided for @rollCallHurt.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurt'**
+  String get rollCallHurt;
+
+  /// No description provided for @rollCallNoReply.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply'**
+  String get rollCallNoReply;
+
+  /// No description provided for @rollCallIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} started a roll call'**
+  String rollCallIncoming(String who);
+
+  /// No description provided for @rollCallReplyOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply OK'**
+  String get rollCallReplyOk;
 }
 
 class _AppLocalizationsDelegate

@@ -726,5 +726,18 @@
   "routePlanSharedToast": "已經由 {count} 個連線分享路線",
   "routePlanSaved": "已儲存路線",
   "nightMode": "夜間紅光模式",
-  "nightModeHint": "整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置"
+  "nightModeHint": "整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置",
+  "rollCall": "點名",
+  "rollCallHint": "在「所有聊天室」請大家回報狀態。隊友一鍵回覆；ATAK 使用者也看得到訊息，可以直接回「OK」。",
+  "rollCallStart": "發起點名",
+  "rollCallOffline": "請先連上 TAK Server 或電台",
+  "rollCallNone": "目前沒有點名。",
+  "rollCallBy": "{who} 於 {time} 發起點名",
+  "rollCallAnswered": "已回覆 {answered}／{total} 人",
+  "rollCallOk": "OK",
+  "rollCallNeedSupport": "需要支援",
+  "rollCallHurt": "受傷",
+  "rollCallNoReply": "未回覆",
+  "rollCallIncoming": "{who} 發起點名",
+  "rollCallReplyOk": "回覆 OK"
 }

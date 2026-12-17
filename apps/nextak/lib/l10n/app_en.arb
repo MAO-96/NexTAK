@@ -1372,5 +1372,21 @@
   "@routePlanSharedToast": {"placeholders": {"count": {"type": "int"}}},
   "routePlanSaved": "Route saved",
   "nightMode": "Night mode (red)",
-  "nightModeHint": "Turns the whole screen dark red so it is easier on night vision and less visible"
+  "nightModeHint": "Turns the whole screen dark red so it is easier on night vision and less visible",
+  "rollCall": "Roll call",
+  "rollCallHint": "Ask everyone in All Chat Rooms to report. Teammates reply with one tap; ATAK users see the message and can reply \"OK\".",
+  "rollCallStart": "Start a roll call",
+  "rollCallOffline": "Connect to a TAK Server or radio first",
+  "rollCallNone": "No roll call yet.",
+  "rollCallBy": "Roll call by {who} at {time}",
+  "@rollCallBy": {"placeholders": {"who": {"type": "String"}, "time": {"type": "String"}}},
+  "rollCallAnswered": "{answered} of {total} replied",
+  "@rollCallAnswered": {"placeholders": {"answered": {"type": "int"}, "total": {"type": "int"}}},
+  "rollCallOk": "OK",
+  "rollCallNeedSupport": "Need support",
+  "rollCallHurt": "Hurt",
+  "rollCallNoReply": "No reply",
+  "rollCallIncoming": "{who} started a roll call",
+  "@rollCallIncoming": {"placeholders": {"who": {"type": "String"}}},
+  "rollCallReplyOk": "Reply OK"
 }

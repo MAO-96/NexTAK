@@ -47,6 +47,8 @@ import 'map/range_rings.dart';
 import 'map/unit_symbols.dart';
 import 'routes/route_plan_controller.dart';
 import 'routes/routes_page.dart';
+import 'rollcall/roll_call.dart';
+import 'rollcall/roll_call_page.dart';
 import 'ui/night_mode.dart';
 import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
@@ -166,6 +168,34 @@ class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
 
+  /// 已提示過的點名 id（ROADMAP 1.20）。
+  String? _seenRollCall;
+
+  /// 隊友發起新的點名時提示，可直接回覆 OK。
+  void _checkRollCall() {
+    final chat = _chat;
+    if (chat == null || !mounted) return;
+    final rc = currentRollCall(chat.messages);
+    if (rc == null || rc.id == _seenRollCall) return;
+    _seenRollCall = rc.id;
+    // 連線後才補收到的舊點名不提示。
+    final age = DateTime.now().millisecondsSinceEpoch - rc.timestampMs;
+    if (age > rollCallUntaggedWindow.inMilliseconds) return;
+    if (rc.isMine(chat.uid) || rc.replies.containsKey(chat.uid)) return;
+    final t = AppLocalizations.of(context);
+    unawaited(HapticFeedback.vibrate());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 20),
+        content: Text(t.rollCallIncoming(rc.callerCallsign)),
+        action: SnackBarAction(
+          label: t.rollCallReplyOk,
+          onPressed: () => replyRollCall(chat, rc.id, RollCallStatus.ok),
+        ),
+      ),
+    );
+  }
+
   /// 本機定位（不依賴任何連線）。
   LocationFix? _ownFix;
   StreamSubscription<LocationFix>? _fixSub;
@@ -220,6 +250,9 @@ class _HomePageState extends State<HomePage> {
       1 => hubs.single,
       _ => CombinedChat(hubs),
     };
+    _chat?.addListener(_checkRollCall);
+    // 開啟 App 前的點名不再提示。
+    _seenRollCall = currentRollCall(_chat?.messages ?? const [])?.id;
     if (widget.updates != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
     }
@@ -919,6 +952,7 @@ class _HomePageState extends State<HomePage> {
     _fadeTimer?.cancel();
     unawaited(_fixSub?.cancel());
     unawaited(_shareSub?.cancel());
+    _chat?.removeListener(_checkRollCall);
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }
@@ -2103,6 +2137,13 @@ class _HomePageState extends State<HomePage> {
               icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
               label: t.nightMode,
               onTap: () => go(() => unawaited(ds.setNightMode(!ds.nightMode))),
+            ),
+          if (_chat case final chat?)
+            ToolTile(
+              key: const Key('open-roll-call'),
+              icon: Icons.how_to_reg_outlined,
+              label: t.rollCall,
+              onTap: () => go(() => _open(RollCallPage(chat: chat))),
             ),
           if (widget.routePlans case final rp?)
             ToolTile(

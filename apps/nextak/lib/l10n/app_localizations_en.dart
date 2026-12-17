@@ -2690,4 +2690,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nightModeHint =>
       'Turns the whole screen dark red so it is easier on night vision and less visible';
+
+  @override
+  String get rollCall => 'Roll call';
+
+  @override
+  String get rollCallHint =>
+      'Ask everyone in All Chat Rooms to report. Teammates reply with one tap; ATAK users see the message and can reply \"OK\".';
+
+  @override
+  String get rollCallStart => 'Start a roll call';
+
+  @override
+  String get rollCallOffline => 'Connect to a TAK Server or radio first';
+
+  @override
+  String get rollCallNone => 'No roll call yet.';
+
+  @override
+  String rollCallBy(String who, String time) {
+    return 'Roll call by $who at $time';
+  }
+
+  @override
+  String rollCallAnswered(int answered, int total) {
+    return '$answered of $total replied';
+  }
+
+  @override
+  String get rollCallOk => 'OK';
+
+  @override
+  String get rollCallNeedSupport => 'Need support';
+
+  @override
+  String get rollCallHurt => 'Hurt';
+
+  @override
+  String get rollCallNoReply => 'No reply';
+
+  @override
+  String rollCallIncoming(String who) {
+    return '$who started a roll call';
+  }
+
+  @override
+  String get rollCallReplyOk => 'Reply OK';
 }

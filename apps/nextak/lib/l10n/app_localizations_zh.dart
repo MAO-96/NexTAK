@@ -2579,6 +2579,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nightModeHint => '整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置';
+
+  @override
+  String get rollCall => '點名';
+
+  @override
+  String get rollCallHint => '在「所有聊天室」請大家回報狀態。隊友一鍵回覆；ATAK 使用者也看得到訊息，可以直接回「OK」。';
+
+  @override
+  String get rollCallStart => '發起點名';
+
+  @override
+  String get rollCallOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get rollCallNone => '目前沒有點名。';
+
+  @override
+  String rollCallBy(String who, String time) {
+    return '$who 於 $time 發起點名';
+  }
+
+  @override
+  String rollCallAnswered(int answered, int total) {
+    return '已回覆 $answered／$total 人';
+  }
+
+  @override
+  String get rollCallOk => 'OK';
+
+  @override
+  String get rollCallNeedSupport => '需要支援';
+
+  @override
+  String get rollCallHurt => '受傷';
+
+  @override
+  String get rollCallNoReply => '未回覆';
+
+  @override
+  String rollCallIncoming(String who) {
+    return '$who 發起點名';
+  }
+
+  @override
+  String get rollCallReplyOk => '回覆 OK';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5155,4 +5200,49 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get nightModeHint => '整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置';
+
+  @override
+  String get rollCall => '點名';
+
+  @override
+  String get rollCallHint => '在「所有聊天室」請大家回報狀態。隊友一鍵回覆；ATAK 使用者也看得到訊息，可以直接回「OK」。';
+
+  @override
+  String get rollCallStart => '發起點名';
+
+  @override
+  String get rollCallOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get rollCallNone => '目前沒有點名。';
+
+  @override
+  String rollCallBy(String who, String time) {
+    return '$who 於 $time 發起點名';
+  }
+
+  @override
+  String rollCallAnswered(int answered, int total) {
+    return '已回覆 $answered／$total 人';
+  }
+
+  @override
+  String get rollCallOk => 'OK';
+
+  @override
+  String get rollCallNeedSupport => '需要支援';
+
+  @override
+  String get rollCallHurt => '受傷';
+
+  @override
+  String get rollCallNoReply => '未回覆';
+
+  @override
+  String rollCallIncoming(String who) {
+    return '$who 發起點名';
+  }
+
+  @override
+  String get rollCallReplyOk => '回覆 OK';
 }
