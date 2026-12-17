@@ -28,6 +28,7 @@ import 'nav/routing_service.dart';
 import 'nav/voice.dart';
 import 'src/rust/frb_generated.dart';
 import 'settings/wipe.dart';
+import 'tracks/track_controller.dart';
 import 'map/coords.dart';
 import 'tak/location_source.dart';
 import 'tak/tak_bridge.dart';
@@ -105,6 +106,11 @@ Future<void> main() async {
     links: [tak.exerciseLink, mesh.exerciseLink],
   );
   await exercise.init();
+  // 移動軌跡（ROADMAP 1.7）：自己的軌跡存檔，隊友的只在記憶體。
+  final tracks = TrackController(
+    rootDir: Directory('${support.path}/${AppDataDirs.tracks}'),
+  );
+  await tracks.init();
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
@@ -180,6 +186,7 @@ Future<void> main() async {
       location: const DeviceLocationSource(),
       shareInbox: platformShareInbox(),
       displaySettings: displaySettings,
+      tracks: tracks,
       coords: const RustCoordBridge(),
       wiper: LocalDataWiper(
         supportDir: support,
@@ -217,6 +224,7 @@ class NexTakApp extends StatefulWidget {
     this.wiper,
     this.displaySettings,
     this.coords,
+    this.tracks,
   });
 
   final CoreBridge core;
@@ -245,6 +253,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 座標格式與前往座標；null 時不顯示。
   final CoordBridge? coords;
+
+  /// 移動軌跡；null 時不記錄、不顯示。
+  final TrackController? tracks;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -288,6 +299,7 @@ class _NexTakAppState extends State<NexTakApp> {
           wiper: widget.wiper,
           displaySettings: widget.displaySettings,
           coords: widget.coords,
+          tracks: widget.tracks,
         ),
       ),
     );

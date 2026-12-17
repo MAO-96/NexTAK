@@ -1108,5 +1108,17 @@
   "gotoAction": "Go",
   "markHere": "Mark here",
   "copy": "Copy",
-  "copied": "Copied"
+  "copied": "Copied",
+  "tracks": "Tracks",
+  "tracksShowOnMap": "Show tracks on map",
+  "tracksRetention": "Keep tracks for",
+  "tracksRetentionHint": "Your own track is kept across restarts; teammates' tracks only while the app runs",
+  "tracksEmpty": "No tracks yet. Your track is recorded while location is on; teammates' tracks while connected.",
+  "trackMine": "My track",
+  "trackSummary": "{km} km · {points} points",
+  "@trackSummary": {"placeholders": {"km": {"type": "String"}, "points": {"type": "int"}}},
+  "trackExport": "Export GPX",
+  "trackClear": "Clear track",
+  "trackExported": "Track exported",
+  "trackExportFailed": "Could not export the track"
 }

@@ -102,17 +102,28 @@ enum MapRouteKind {
 
   /// 隊友分享的路線。
   team,
+
+  /// 移動軌跡（ROADMAP 1.7）。
+  track,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
 class MapRoute {
-  const MapRoute({required this.id, required this.points, required this.kind});
+  const MapRoute({
+    required this.id,
+    required this.points,
+    required this.kind,
+    this.color,
+  });
 
   final String id;
 
   /// (緯度, 經度)
   final List<(double, double)> points;
   final MapRouteKind kind;
+
+  /// 線的顏色（#RRGGBB）；null 時依 [kind]。
+  final String? color;
 }
 
 /// 要畫在地圖上的單位（與地圖引擎無關）。
@@ -185,6 +196,9 @@ class _MapLibreController implements NexTakMapController {
   final ValueChanged<String> _onTap;
   final ValueChanged<String> _onRouteTap;
   final Map<String, Line> _lines = {};
+
+  /// 每條線上次畫的內容摘要；沒變就不再送給地圖引擎（軌跡可能有上萬點）。
+  final Map<String, String> _lineSigs = {};
   final Map<String, String> _lineIds = {};
   final Map<String, Circle> _units = {};
 
@@ -253,17 +267,33 @@ class _MapLibreController implements NexTakMapController {
     for (final id in _lines.keys.toList()) {
       if (!wanted.containsKey(id)) {
         final l = _lines.remove(id)!;
+        _lineSigs.remove(id);
         _lineIds.remove(l.id);
         await _c.removeLine(l);
       }
     }
     for (final r in routes) {
       if (r.points.length < 2) continue;
+      final sig =
+          '${r.kind.name}|${r.color}|${r.points.length}|'
+          '${r.points.first}|${r.points.last}';
+      if (_lines.containsKey(r.id) && _lineSigs[r.id] == sig) continue;
+      _lineSigs[r.id] = sig;
       final opts = LineOptions(
         geometry: [for (final (lat, lon) in r.points) LatLng(lat, lon)],
-        lineColor: r.kind == MapRouteKind.own ? '#2979FF' : '#AB47BC',
-        lineWidth: r.kind == MapRouteKind.own ? 6 : 4,
-        lineOpacity: 0.85,
+        lineColor:
+            r.color ??
+            switch (r.kind) {
+              MapRouteKind.own => '#2979FF',
+              MapRouteKind.team => '#AB47BC',
+              MapRouteKind.track => '#64B5F6',
+            },
+        lineWidth: switch (r.kind) {
+          MapRouteKind.own => 6,
+          MapRouteKind.team => 4,
+          MapRouteKind.track => 3,
+        },
+        lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );
       final existing = _lines[r.id];
       if (existing == null) {

@@ -272,6 +272,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | uid | `<ApplicationSupport>/tak/uid` |
 | 自己放的標記 | `<ApplicationSupport>/markers/markers.json` |
 | 地圖顯示設定：過期單位保留時間（ROADMAP 1.8）、座標格式（ROADMAP 1.9） | `<ApplicationSupport>/ui/display.json` |
+| 自己的移動軌跡與軌跡設定（ROADMAP 1.7；隊友軌跡不存檔） | `<ApplicationSupport>/tracks/self.json`、`prefs.json` |
 | 使用者憑證、伺服器 CA | `<ApplicationSupport>/tak/client.p12`、`ca.p12` |
 | 憑證密碼 | 系統安全儲存區（flutter_secure_storage：Android Keystore 加密、iOS Keychain、Windows DPAPI） |
 
@@ -570,3 +571,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 介面語言切換（ADR-017，ROADMAP 0.12）：設定頁語言選擇與存檔位置；Android `locales_config.xml`＋`android:localeConfig`、iOS `CFBundleLocalizations`；ARB 鍵一致檢查併入 `flutter test`；無新增相依 | 本 PR |
 | 2026-12-17 | 清除本機資料（ROADMAP 1.6）：新增 §5.8；Android MethodChannel `app.nextak/wipe`（`clearApplicationUserData`）；功能資料夾名稱集中於 `AppDataDirs` | 本 PR |
 | 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/display.json`（過期單位保留時間、座標格式）；座標格式與前往座標（ROADMAP 1.9）：nextak-model `coords` 模組、FFI `coord_format`／`coord_parse`，無新相依 | 本 PR |
+| 2026-12-17 | 移動軌跡（ROADMAP 1.7）：§5.5 資料存放新增 `tracks/`；GPX 匯出用既有 file_picker 的儲存對話框，無新相依 | 本 PR |

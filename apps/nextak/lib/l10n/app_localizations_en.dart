@@ -1808,4 +1808,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copied => 'Copied';
+
+  @override
+  String get tracks => 'Tracks';
+
+  @override
+  String get tracksShowOnMap => 'Show tracks on map';
+
+  @override
+  String get tracksRetention => 'Keep tracks for';
+
+  @override
+  String get tracksRetentionHint =>
+      'Your own track is kept across restarts; teammates\' tracks only while the app runs';
+
+  @override
+  String get tracksEmpty =>
+      'No tracks yet. Your track is recorded while location is on; teammates\' tracks while connected.';
+
+  @override
+  String get trackMine => 'My track';
+
+  @override
+  String trackSummary(String km, int points) {
+    return '$km km · $points points';
+  }
+
+  @override
+  String get trackExport => 'Export GPX';
+
+  @override
+  String get trackClear => 'Clear track';
+
+  @override
+  String get trackExported => 'Track exported';
+
+  @override
+  String get trackExportFailed => 'Could not export the track';
 }

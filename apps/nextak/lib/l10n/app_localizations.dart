@@ -3173,6 +3173,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied'**
   String get copied;
+
+  /// No description provided for @tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks'**
+  String get tracks;
+
+  /// No description provided for @tracksShowOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tracks on map'**
+  String get tracksShowOnMap;
+
+  /// No description provided for @tracksRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep tracks for'**
+  String get tracksRetention;
+
+  /// No description provided for @tracksRetentionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own track is kept across restarts; teammates\' tracks only while the app runs'**
+  String get tracksRetentionHint;
+
+  /// No description provided for @tracksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks yet. Your track is recorded while location is on; teammates\' tracks while connected.'**
+  String get tracksEmpty;
+
+  /// No description provided for @trackMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My track'**
+  String get trackMine;
+
+  /// No description provided for @trackSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km · {points} points'**
+  String trackSummary(String km, int points);
+
+  /// No description provided for @trackExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GPX'**
+  String get trackExport;
+
+  /// No description provided for @trackClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear track'**
+  String get trackClear;
+
+  /// No description provided for @trackExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Track exported'**
+  String get trackExported;
+
+  /// No description provided for @trackExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the track'**
+  String get trackExportFailed;
 }
 
 class _AppLocalizationsDelegate

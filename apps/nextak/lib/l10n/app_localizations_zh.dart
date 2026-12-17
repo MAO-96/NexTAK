@@ -1716,6 +1716,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get copied => '已複製';
+
+  @override
+  String get tracks => '移動軌跡';
+
+  @override
+  String get tracksShowOnMap => '在地圖顯示軌跡';
+
+  @override
+  String get tracksRetention => '軌跡保留時間';
+
+  @override
+  String get tracksRetentionHint => '自己的軌跡重開 App 仍保留；隊友的軌跡只在 App 執行期間';
+
+  @override
+  String get tracksEmpty => '還沒有軌跡。開啟定位時記錄自己的軌跡，連線時記錄隊友的軌跡。';
+
+  @override
+  String get trackMine => '我的軌跡';
+
+  @override
+  String trackSummary(String km, int points) {
+    return '$km 公里・$points 點';
+  }
+
+  @override
+  String get trackExport => '匯出 GPX';
+
+  @override
+  String get trackClear => '清除軌跡';
+
+  @override
+  String get trackExported => '已匯出軌跡';
+
+  @override
+  String get trackExportFailed => '無法匯出軌跡';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3429,4 +3464,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get copied => '已複製';
+
+  @override
+  String get tracks => '移動軌跡';
+
+  @override
+  String get tracksShowOnMap => '在地圖顯示軌跡';
+
+  @override
+  String get tracksRetention => '軌跡保留時間';
+
+  @override
+  String get tracksRetentionHint => '自己的軌跡重開 App 仍保留；隊友的軌跡只在 App 執行期間';
+
+  @override
+  String get tracksEmpty => '還沒有軌跡。開啟定位時記錄自己的軌跡，連線時記錄隊友的軌跡。';
+
+  @override
+  String get trackMine => '我的軌跡';
+
+  @override
+  String trackSummary(String km, int points) {
+    return '$km 公里・$points 點';
+  }
+
+  @override
+  String get trackExport => '匯出 GPX';
+
+  @override
+  String get trackClear => '清除軌跡';
+
+  @override
+  String get trackExported => '已匯出軌跡';
+
+  @override
+  String get trackExportFailed => '無法匯出軌跡';
 }

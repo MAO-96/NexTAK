@@ -30,6 +30,8 @@ import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
 import 'settings/settings_page.dart';
 import 'settings/wipe.dart';
+import 'tracks/track_controller.dart';
+import 'tracks/tracks_page.dart';
 import 'map/coords.dart';
 import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
@@ -64,6 +66,7 @@ class HomePage extends StatefulWidget {
     this.wiper,
     this.displaySettings,
     this.coords,
+    this.tracks,
   });
 
   final CoreBridge core;
@@ -107,6 +110,9 @@ class HomePage extends StatefulWidget {
   /// 座標格式與前往座標（ROADMAP 1.9）；null 時不顯示準星座標。
   final CoordBridge? coords;
 
+  /// 移動軌跡（ROADMAP 1.7）；null 時不記錄、不顯示。
+  final TrackController? tracks;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -123,6 +129,17 @@ class _HomePageState extends State<HomePage> {
   bool _centered = false;
 
   Timer? _fadeTimer;
+  AppLifecycleListener? _lifecycle;
+
+  /// 軌跡變動時最多每 3 秒重畫一次路線（軌跡點多，不必每點重畫）。
+  Timer? _tracksTimer;
+
+  void _onTracks() {
+    _tracksTimer ??= Timer(const Duration(seconds: 3), () {
+      _tracksTimer = null;
+      if (mounted) _syncRoutes();
+    });
+  }
 
   @override
   void initState() {
@@ -134,8 +151,14 @@ class _HomePageState extends State<HomePage> {
     widget.exercise?.addListener(_syncUnits);
     widget.emergency?.addListener(_syncUnits);
     widget.displaySettings?.addListener(_syncUnits);
+    widget.tracks?.addListener(_onTracks);
+    _lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(widget.tracks?.flush()),
+      onDetach: () => unawaited(widget.tracks?.flush()),
+    );
     // 久未更新的隊友逐步淡化（ROADMAP 1.8）：沒有新事件時也定期重畫。
     _fadeTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      widget.tracks?.tick();
       if ((widget.tak?.units.isNotEmpty ?? false) ||
           (widget.mesh?.units.isNotEmpty ?? false)) {
         _syncUnits();
@@ -302,6 +325,9 @@ class _HomePageState extends State<HomePage> {
     widget.exercise?.removeListener(_syncUnits);
     widget.emergency?.removeListener(_syncUnits);
     widget.displaySettings?.removeListener(_syncUnits);
+    widget.tracks?.removeListener(_onTracks);
+    _lifecycle?.dispose();
+    _tracksTimer?.cancel();
     _fadeTimer?.cancel();
     unawaited(_fixSub?.cancel());
     unawaited(_shareSub?.cancel());
@@ -312,12 +338,29 @@ class _HomePageState extends State<HomePage> {
   /// 把 TAK Server 與 Mesh 收到的單位、自己的位置畫到地圖上（同一 uid 以較新的來源為準）。
   void _syncUnits() {
     final tak = widget.tak;
+    final fix = _fix;
+    final units = _mergedUnits();
+    // 軌跡在沒有地圖（例如 Windows）時也記錄。
+    final tracks = widget.tracks;
+    if (tracks != null) {
+      // 自己的軌跡跟地圖上自己的位置用同一個來源。
+      if (fix != null) tracks.addOwn(fix.lat, fix.lon);
+      tracks.observeAll([
+        for (final u in units.values)
+          if (u.isContact)
+            (
+              uid: u.uid,
+              callsign: u.callsign,
+              lat: u.lat,
+              lon: u.lon,
+              receivedMs: u.receivedMs,
+            ),
+      ]);
+    }
     final map = _map;
     if (map == null) return;
     final nav = widget.nav;
-    final fix = _fix;
     final dest = nav?.active == true ? nav?.destination : null;
-    final units = _mergedUnits();
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
     map.setUnits([
       if (fix != null)
@@ -590,6 +633,7 @@ class _HomePageState extends State<HomePage> {
     final map = _map;
     if (map == null) return;
     final own = widget.nav?.route;
+    final units = _mergedUnits();
     map.setRoutes([
       if (own != null)
         MapRoute(
@@ -603,6 +647,16 @@ class _HomePageState extends State<HomePage> {
           points: [for (final p in r.points) (p.lat, p.lon)],
           kind: MapRouteKind.team,
         ),
+      if (widget.tracks case final tr? when tr.visible)
+        for (final t in tr.tracks)
+          MapRoute(
+            id: 'track:${t.uid}',
+            points: [for (final p in t.points) (p.lat, p.lon)],
+            kind: MapRouteKind.track,
+            color: t.uid == TrackController.selfId
+                ? null
+                : teamColorHex(units[t.uid]?.team),
+          ),
     ]);
   }
 
@@ -1013,6 +1067,20 @@ class _HomePageState extends State<HomePage> {
               icon: Icons.travel_explore,
               label: t.gotoCoordinate,
               onTap: () => go(() => unawaited(_openCoords(focusInput: true))),
+            ),
+          if (widget.tracks case final tr?)
+            ToolTile(
+              key: const Key('open-tracks'),
+              icon: Icons.timeline,
+              label: t.tracks,
+              onTap: () => go(
+                () => _open(
+                  TracksPage(
+                    controller: tr,
+                    selfName: widget.tak?.settings?.callsign ?? '',
+                  ),
+                ),
+              ),
             ),
           ToolTile(
             key: const Key('open-offline'),

@@ -512,5 +512,16 @@
   "gotoAction": "前往",
   "markHere": "在這裡放標記",
   "copy": "複製",
-  "copied": "已複製"
+  "copied": "已複製",
+  "tracks": "移動軌跡",
+  "tracksShowOnMap": "在地圖顯示軌跡",
+  "tracksRetention": "軌跡保留時間",
+  "tracksRetentionHint": "自己的軌跡重開 App 仍保留；隊友的軌跡只在 App 執行期間",
+  "tracksEmpty": "還沒有軌跡。開啟定位時記錄自己的軌跡，連線時記錄隊友的軌跡。",
+  "trackMine": "我的軌跡",
+  "trackSummary": "{km} 公里・{points} 點",
+  "trackExport": "匯出 GPX",
+  "trackClear": "清除軌跡",
+  "trackExported": "已匯出軌跡",
+  "trackExportFailed": "無法匯出軌跡"
 }
