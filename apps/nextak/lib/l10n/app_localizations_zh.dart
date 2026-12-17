@@ -2990,6 +2990,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get panelExpand => '全螢幕開啟';
+
+  @override
+  String get mapBtnLayers => '圖層';
+
+  @override
+  String get mapBtnLocate => '定位';
+
+  @override
+  String get linkShortOn => '在線';
+
+  @override
+  String get linkShortOff => '離線';
+
+  @override
+  String get linkShortWait => '連線中';
+
+  @override
+  String get linkShortSetup => '需設定';
+
+  @override
+  String get toolGroupComms => '通訊';
+
+  @override
+  String get toolGroupMap => '地圖與標記';
+
+  @override
+  String get toolGroupOps => '任務與演練';
+
+  @override
+  String get toolGroupSystem => '系統';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5977,4 +6007,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get panelExpand => '全螢幕開啟';
+
+  @override
+  String get mapBtnLayers => '圖層';
+
+  @override
+  String get mapBtnLocate => '定位';
+
+  @override
+  String get linkShortOn => '在線';
+
+  @override
+  String get linkShortOff => '離線';
+
+  @override
+  String get linkShortWait => '連線中';
+
+  @override
+  String get linkShortSetup => '需設定';
+
+  @override
+  String get toolGroupComms => '通訊';
+
+  @override
+  String get toolGroupMap => '地圖與標記';
+
+  @override
+  String get toolGroupOps => '任務與演練';
+
+  @override
+  String get toolGroupSystem => '系統';
 }

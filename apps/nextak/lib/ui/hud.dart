@@ -10,10 +10,14 @@ class MapButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.color,
+    this.label,
   });
 
   final IconData icon;
   final String tooltip;
+
+  /// 圖示下方的短字（圖層、3D、定位），不用猜圖示意思。
+  final String? label;
   final VoidCallback onPressed;
   final Color? color;
 
@@ -30,9 +34,24 @@ class MapButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
-          child: SizedBox.square(
-            dimension: kNexTakTouch,
-            child: Icon(icon, size: 28, color: color),
+          child: SizedBox(
+            width: kNexTakTouch,
+            height: label == null ? kNexTakTouch : kNexTakTouch + 10,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 26, color: color),
+                if (label case final l?)
+                  Text(
+                    l,
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: color),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -89,8 +108,10 @@ class StatusBar extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Material(
       color: NexTakColors.hud,
-      shape: const StadiumBorder(
-        side: BorderSide(color: NexTakColors.hudBorder),
+      // 狀態多時會換行，用圓角矩形（兩行時仍好看）。
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: NexTakColors.hudBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -127,10 +148,15 @@ class StatusBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                 ],
-                for (final (i, c) in chips.indexed) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  c,
-                ],
+                // 晶片多時換行，不會溢出畫面。
+                Flexible(
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: chips,
+                  ),
+                ),
               ],
             ),
           ),

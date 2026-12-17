@@ -2459,6 +2459,13 @@ class _HomePageState extends State<HomePage> {
       ? NexTakColors.ok
       : NexTakColors.warn;
 
+  /// 狀態列上的一兩個字：顏色之外也用文字說明連線狀態（色弱、強光下也看得懂）。
+  String _linkShort(AppLocalizations t, Color c) => c == NexTakColors.ok
+      ? t.linkShortOn
+      : c == NexTakColors.idle
+      ? t.linkShortOff
+      : t.linkShortWait;
+
   void _openTak() => _open(TakServerPage(controller: widget.tak!));
   void _openMesh() => _open(MeshPage(controller: widget.mesh!));
 
@@ -2668,6 +2675,7 @@ class _HomePageState extends State<HomePage> {
       if (tak != null || mesh != null)
         ToolDef(
           id: 'links',
+          group: ToolGroup.comms,
           key: const Key('open-links'),
           icon: Icons.hub_outlined,
           label: t.navLinks,
@@ -2679,6 +2687,7 @@ class _HomePageState extends State<HomePage> {
       if (chat != null)
         ToolDef(
           id: 'chat',
+          group: ToolGroup.comms,
           key: const Key('open-chat'),
           icon: Icons.chat_bubble_outline,
           label: t.chat,
@@ -2688,6 +2697,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.markers != null)
         ToolDef(
           id: 'mark',
+          group: ToolGroup.map,
           key: const Key('mark-center'),
           icon: Icons.add_location_alt,
           label: t.markAtCrosshair,
@@ -2697,6 +2707,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.nav != null && widget.routingData != null)
         ToolDef(
           id: 'nav',
+          group: ToolGroup.map,
           key: const Key('open-nav'),
           icon: Icons.directions,
           label: t.navigation,
@@ -2705,6 +2716,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.emergency case final em?)
         ToolDef(
           id: 'emergency',
+          group: ToolGroup.comms,
           key: const Key('open-emergency'),
           icon: Icons.sos,
           label: t.emergency,
@@ -2716,6 +2728,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.exercise case final ex?)
         ToolDef(
           id: 'exercise',
+          group: ToolGroup.ops,
           key: const Key('open-exercise'),
           icon: Icons.sports,
           label: t.exercise,
@@ -2726,6 +2739,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.coords != null)
         ToolDef(
           id: 'goto',
+          group: ToolGroup.map,
           key: const Key('open-goto'),
           icon: Icons.travel_explore,
           label: t.gotoCoordinate,
@@ -2734,6 +2748,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.tracks case final tr?)
         ToolDef(
           id: 'tracks',
+          group: ToolGroup.map,
           key: const Key('open-tracks'),
           icon: Icons.timeline,
           label: t.tracks,
@@ -2747,6 +2762,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.geofences case final gf?)
         ToolDef(
           id: 'geofences',
+          group: ToolGroup.map,
           key: const Key('open-geofences'),
           icon: Icons.fence,
           label: t.geofences,
@@ -2762,6 +2778,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.shapes case final sc?)
         ToolDef(
           id: 'shapes',
+          group: ToolGroup.map,
           key: const Key('open-shapes'),
           icon: Icons.draw_outlined,
           label: t.shapes,
@@ -2777,14 +2794,17 @@ class _HomePageState extends State<HomePage> {
       if (widget.displaySettings case final ds?)
         ToolDef(
           id: 'night-mode',
+          group: ToolGroup.system,
           key: const Key('toggle-night-mode'),
           icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
           label: t.nightMode,
+          color: ds.nightMode ? NexTakColors.ok : null,
           onTap: () => unawaited(ds.setNightMode(!ds.nightMode)),
         ),
       if (widget.aar case final aar?)
         ToolDef(
           id: 'aar',
+          group: ToolGroup.ops,
           key: const Key('open-aar'),
           icon: Icons.history,
           label: t.aar,
@@ -2799,6 +2819,7 @@ class _HomePageState extends State<HomePage> {
       if (_chat case final chat?)
         ToolDef(
           id: 'roll-call',
+          group: ToolGroup.comms,
           key: const Key('open-roll-call'),
           icon: Icons.how_to_reg_outlined,
           label: t.rollCall,
@@ -2807,6 +2828,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.routePlans case final rp?)
         ToolDef(
           id: 'routes',
+          group: ToolGroup.map,
           key: const Key('open-routes'),
           icon: Icons.route_outlined,
           label: t.routePlans,
@@ -2821,6 +2843,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.casualties case final cc?)
         ToolDef(
           id: 'casualty',
+          group: ToolGroup.comms,
           key: const Key('open-casualty'),
           icon: Icons.personal_injury_outlined,
           label: t.casualty,
@@ -2830,6 +2853,7 @@ class _HomePageState extends State<HomePage> {
       if (widget.markers != null && widget.photos != null)
         ToolDef(
           id: 'photo-marker',
+          group: ToolGroup.map,
           key: const Key('open-photo-marker'),
           icon: Icons.add_a_photo_outlined,
           label: t.photoMarker,
@@ -2838,6 +2862,7 @@ class _HomePageState extends State<HomePage> {
       if ((widget.markers, widget.workDir) case (final mk?, final dir?))
         ToolDef(
           id: 'datapackage',
+          group: ToolGroup.map,
           key: const Key('open-datapackage'),
           icon: Icons.archive_outlined,
           label: t.dataPackage,
@@ -2852,6 +2877,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ToolDef(
         id: 'offline',
+        group: ToolGroup.map,
         key: const Key('open-offline'),
         icon: Icons.download_for_offline_outlined,
         label: t.offlineMaps,
@@ -2860,6 +2886,7 @@ class _HomePageState extends State<HomePage> {
       if (updates != null)
         ToolDef(
           id: 'about',
+          group: ToolGroup.system,
           key: const Key('more-about'),
           icon: Icons.system_update_outlined,
           label: t.aboutAndUpdates,
@@ -2873,6 +2900,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ToolDef(
         id: 'settings',
+        group: ToolGroup.system,
         key: const Key('open-settings'),
         icon: Icons.settings_outlined,
         label: t.settings,
@@ -2941,38 +2969,77 @@ class _HomePageState extends State<HomePage> {
           listenable: _toolListen,
           builder: (context, _) {
             final rest = splitTools(_tools(t), _toolbarIds).rest;
-            return GridView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              // 固定格高，窄的側邊面板與直式下方面板都不會擠壓文字。
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 140,
-                mainAxisExtent: 120,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-              ),
-              children: [
-                for (final tool in rest)
-                  ToolTile(
-                    key: tool.key,
-                    icon: tool.icon,
-                    label: tool.label,
-                    dot: tool.dot || tool.badge > 0,
-                    color: tool.color,
-                    onTap: () => go(tool.onTap),
-                  ),
-                if (widget.displaySettings case final ds?)
-                  ToolTile(
+            Widget tile(ToolDef tool) => ToolTile(
+              key: tool.key,
+              icon: tool.icon,
+              label: tool.label,
+              dot: tool.dot || tool.badge > 0,
+              color: tool.color,
+              onTap: () => go(tool.onTap),
+            );
+            final edit = widget.displaySettings == null
+                ? null
+                : ToolTile(
                     key: const Key('toolbar-edit'),
                     icon: Icons.edit_outlined,
                     label: t.toolbarEdit,
                     onTap: () => go(
                       () => _open(
-                        ToolbarEditPage(settings: ds, tools: _tools(t)),
+                        ToolbarEditPage(
+                          settings: widget.displaySettings!,
+                          tools: _tools(t),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  );
+            // 依用途分段，每段有標題；空的段落不顯示。
+            final sections = [
+              for (final g in ToolGroup.values)
+                (
+                  g,
+                  [
+                    for (final x in rest)
+                      if (x.group == g) tile(x),
+                    if (g == ToolGroup.system) ?edit,
+                  ],
+                ),
+            ];
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (g, tiles) in sections)
+                    if (tiles.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+                        child: Text(
+                          toolGroupLabel(t, g),
+                          key: Key('tool-group-${g.name}'),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                      GridView(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        // 固定格高，窄的側邊面板與直式下方面板都不會擠壓文字。
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 140,
+                              mainAxisExtent: 120,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                            ),
+                        children: tiles,
+                      ),
+                    ],
+                ],
+              ),
             );
           },
         );
@@ -2984,10 +3051,12 @@ class _HomePageState extends State<HomePage> {
             title: Text(t.navMore),
             automaticallyImplyLeading: false,
           ),
-          body: grid(c, (f) {
-            _closePanel();
-            f();
-          }),
+          body: SingleChildScrollView(
+            child: grid(c, (f) {
+              _closePanel();
+              f();
+            }),
+          ),
         ),
       );
       return;
@@ -3017,15 +3086,21 @@ class _HomePageState extends State<HomePage> {
     if (widget.tak case final tak?)
       StatusChip(
         key: const Key('status-tak'),
-        icon: tak.status == TakStatus.idle ? Icons.cloud_off : Icons.cloud_done,
-        label: 'TAK',
+        icon: switch (tak.status) {
+          TakStatus.idle => Icons.cloud_off,
+          TakStatus.connected => Icons.cloud_done,
+          _ => Icons.cloud_sync,
+        },
+        label: 'TAK ${_linkShort(t, _takColor(tak.status))}',
         color: _takColor(tak.status),
       ),
     if (widget.mesh case final mesh?)
       StatusChip(
         key: const Key('status-mesh'),
         icon: Icons.cell_tower,
-        label: 'Mesh',
+        label: mesh.needsRegion
+            ? 'Mesh ${t.linkShortSetup}'
+            : 'Mesh ${_linkShort(t, _meshColor(mesh))}',
         color: _meshColor(mesh),
       ),
     if (widget.exercise case final ex? when ex.joined)
@@ -3249,6 +3324,7 @@ class _HomePageState extends State<HomePage> {
                 MapButton(
                   key: const Key('open-basemaps'),
                   icon: Icons.layers_outlined,
+                  label: t.mapBtnLayers,
                   tooltip: t.basemaps,
                   onPressed: () =>
                       BasemapSheet.show(context, widget.maps.store),
@@ -3257,6 +3333,7 @@ class _HomePageState extends State<HomePage> {
                 MapButton(
                   key: const Key('toggle-3d'),
                   icon: Icons.view_in_ar,
+                  label: _tilted ? '2D' : '3D',
                   tooltip: _tilted ? t.view2d : t.view3d,
                   color: _tilted ? NexTakColors.ok : null,
                   onPressed: () => unawaited(_toggle3d()),
@@ -3265,6 +3342,7 @@ class _HomePageState extends State<HomePage> {
                 MapButton(
                   key: const Key('locate-me'),
                   icon: Icons.my_location,
+                  label: t.mapBtnLocate,
                   tooltip: t.locateMe,
                   onPressed: _locateMe,
                 ),

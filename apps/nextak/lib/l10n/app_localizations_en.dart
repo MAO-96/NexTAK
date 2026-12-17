@@ -3117,4 +3117,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panelExpand => 'Open full screen';
+
+  @override
+  String get mapBtnLayers => 'Layers';
+
+  @override
+  String get mapBtnLocate => 'Me';
+
+  @override
+  String get linkShortOn => 'on';
+
+  @override
+  String get linkShortOff => 'off';
+
+  @override
+  String get linkShortWait => '…';
+
+  @override
+  String get linkShortSetup => 'setup';
+
+  @override
+  String get toolGroupComms => 'Comms';
+
+  @override
+  String get toolGroupMap => 'Map & markers';
+
+  @override
+  String get toolGroupOps => 'Ops & exercise';
+
+  @override
+  String get toolGroupSystem => 'System';
 }

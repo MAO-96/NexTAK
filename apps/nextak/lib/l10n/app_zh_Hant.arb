@@ -844,5 +844,15 @@
   "toolbarUnpin": "移到「更多」",
   "panelOpacity": "面板透明度",
   "panelClose": "關閉",
-  "panelExpand": "全螢幕開啟"
+  "panelExpand": "全螢幕開啟",
+  "mapBtnLayers": "圖層",
+  "mapBtnLocate": "定位",
+  "linkShortOn": "在線",
+  "linkShortOff": "離線",
+  "linkShortWait": "連線中",
+  "linkShortSetup": "需設定",
+  "toolGroupComms": "通訊",
+  "toolGroupMap": "地圖與標記",
+  "toolGroupOps": "任務與演練",
+  "toolGroupSystem": "系統"
 }

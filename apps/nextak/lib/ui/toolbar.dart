@@ -3,6 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'display_settings.dart';
 
+/// 「更多」裡的分類（依用途分段顯示，比較好找）。
+enum ToolGroup { comms, map, ops, system }
+
+String toolGroupLabel(AppLocalizations t, ToolGroup g) => switch (g) {
+  ToolGroup.comms => t.toolGroupComms,
+  ToolGroup.map => t.toolGroupMap,
+  ToolGroup.ops => t.toolGroupOps,
+  ToolGroup.system => t.toolGroupSystem,
+};
+
 /// 一個工具（ROADMAP 0.14）：可以放在常駐工具列，或收在「更多」裡。
 /// `id` 是存檔用的穩定名稱，`key` 是畫面與測試用的 Key。
 class ToolDef {
@@ -16,6 +26,7 @@ class ToolDef {
     this.dot = false,
     this.color,
     this.primary = false,
+    this.group = ToolGroup.system,
   });
 
   final String id;
@@ -29,6 +40,9 @@ class ToolDef {
 
   /// 直式時畫成中間的大圓鈕（在地圖準星放標記）。
   final bool primary;
+
+  /// 在「更多」裡顯示在哪一段。
+  final ToolGroup group;
 }
 
 /// 依使用者設定把工具分成常駐（依順序）與其他。設定裡有、但這台裝置

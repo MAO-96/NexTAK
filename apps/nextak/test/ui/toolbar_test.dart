@@ -70,6 +70,55 @@ void main() {
     expect(ds.toolbar, isNot(contains('offline')));
   });
 
+  testWidgets('更多依用途分段；地圖按鈕有文字標示', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      NexTakApp(
+        core: FakeCore(),
+        maps: fakeMaps(),
+        displaySettings: DisplaySettings(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('locate-me')),
+        matching: find.byType(Text),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('toggle-3d')),
+        matching: find.text('3D'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('open-more')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tool-group-map')), findsOneWidget);
+    expect(find.byKey(const Key('tool-group-system')), findsOneWidget);
+    // 離線地圖在「地圖」段，設定在「系統」段（標題在前）。
+    final mapY = tester.getTopLeft(find.byKey(const Key('tool-group-map'))).dy;
+    final sysY = tester
+        .getTopLeft(find.byKey(const Key('tool-group-system')))
+        .dy;
+    expect(
+      tester.getTopLeft(find.byKey(const Key('open-offline'))).dy,
+      allOf(greaterThan(mapY), lessThan(sysY)),
+    );
+    await tester.ensureVisible(find.byKey(const Key('open-settings')));
+    expect(
+      tester.getTopLeft(find.byKey(const Key('open-settings'))).dy,
+      greaterThan(
+        tester.getTopLeft(find.byKey(const Key('tool-group-system'))).dy,
+      ),
+    );
+  });
+
   testWidgets('手機橫拿：工具列在右上，更多開在右側面板，可調透明度與關閉', (tester) async {
     tester.view.physicalSize = const Size(2340, 1080);
     tester.view.devicePixelRatio = 2.6;

@@ -85,6 +85,7 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | `apps/nextak/rust_builder/` | 把 `core/nextak-ffi` 編進 App 的 Flutter FFI 外掛（Cargokit） |
 | `apps/nextak/lib/src/rust/` | 自動產生的 Dart 綁定（勿手改） |
 | `tools/frb-generate.sh` | 重新產生綁定 |
+| `tools/app-icon/build.py` | 產生 App 圖示：寫出 `apps/nextak/branding/*.svg`（原創向量圖），再輸出 Android 自適應圖示（`mipmap-*/ic_launcher*.png`、`mipmap-anydpi-v26/ic_launcher.xml`，含 Android 13 主題用 monochrome）、iOS `AppIcon.appiconset`（不透明）與 Windows `app_icon.ico`。需要 Python Pillow、Node.js 的 playwright（Chromium）；改圖示只改這支腳本再執行，不要手改 PNG |
 | `apps/nextak/lib/l10n/` | 介面字串 ARB（`app_en.arb` 範本、`app_zh_Hant.arb` 繁中、`app_zh.arb` gen-l10n 要求的基底檔）與產生的 `app_localizations*.dart`；`flutter pub get` 依 `l10n.yaml` 自動重新產生，改 ARB 後執行 `flutter gen-l10n` 並一起提交。`lib/l10n/locale.dart` 的 `LocaleController` 保存使用者選的語言（`<App 私有資料夾>/ui/settings.json`）；`test/l10n/arb_keys_test.dart` 在 `flutter test`（CI）檢查各 ARB 的鍵與參數一致 |
 | `apps/nextak/lib/map/` | 底圖清單（`basemap*.dart`）、匯入、離線下載（`offline/`） |
 | `apps/nextak/lib/tak/` | TAK Server 設定頁、連線控制（`tak_controller.dart`）、聊天頁、定位來源 |
@@ -615,8 +616,9 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 路線暴露檢查（ROADMAP 1.26）：沿用高程快取，無新相依；FFI `terrain_route_exposure`、`terrain_tiles_for_exposure`（已重新產生綁定） | PR #40 |
 | 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | PR #41 |
 | 2026-12-17 | 橫向版面、自訂工具列與半屏面板（ADR-029）：`ui/display.json` 新增 `toolbar`、`panelOpacity`；工具入口位置改為使用者自訂（預設同 ADR-026）；無新相依 | 本 PR |
-| 2026-12-17 | 導航方向箭頭（ROADMAP 1.31）：Android 新增 `HeadingStream.kt`（旋轉向量感測器，EventChannel `app.nextak/heading`，只在箭頭顯示且 App 在前景時開啟，依位置以 GeomagneticField 加上磁偏角換成真北），不需新權限；`nav/settings.json` 新增 `pointer` | 本 PR |
-| 2026-12-17 | 「設定 → 開源與資料來源」集中所有資料來源標示與開源授權（`lib/settings/credits_page.dart`），導航、通視、離線道路畫面移除各自的標示；地圖只留 (i)；無新相依 | 本 PR |
+| 2026-12-17 | App 圖示改為自有設計（`tools/app-icon/build.py` 產生，Android 改用自適應圖示 `mipmap-anydpi-v26/ic_launcher.xml`）；介面標示：狀態列連線文字、地圖按鈕短字、「更多」分段；版本 0.2.9+2009 | 本 PR |
+| 2026-12-17 | 導航方向箭頭（ROADMAP 1.31）：Android 新增 `HeadingStream.kt`（旋轉向量感測器，EventChannel `app.nextak/heading`，只在箭頭顯示且 App 在前景時開啟，依位置以 GeomagneticField 加上磁偏角換成真北），不需新權限；`nav/settings.json` 新增 `pointer` | PR #42 |
+| 2026-12-17 | 「設定 → 開源與資料來源」集中所有資料來源標示與開源授權（`lib/settings/credits_page.dart`），導航、通視、離線道路畫面移除各自的標示；地圖只留 (i)；無新相依 | PR #42 |
 | 2026-12-17 | 直升機降落區坡度檢查（ROADMAP 1.29）：沿用高程快取，無新相依；FFI `terrain_tiles_for_hlz`、`terrain_hlz`、`terrain_max_hlz_radius_m`（已重新產生綁定）；版本 0.2.8+2008 | PR #41 |
 | 2026-12-17 | 量測工具擴充（ROADMAP 1.28）：沿用高程快取，無新相依；FFI `terrain_tiles_for_points`、`terrain_elevations`（已重新產生綁定） | PR #41 |
 | 2026-12-17 | 可視範圍（ROADMAP 1.25）：沿用高程快取，無新相依；FFI `terrain_viewshed`、`terrain_tiles_for_area`（已重新產生綁定）；地圖新增疊圖（MapLibre image source） | PR #39 |

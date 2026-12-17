@@ -5170,6 +5170,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open full screen'**
   String get panelExpand;
+
+  /// Short label under the basemap map button
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get mapBtnLayers;
+
+  /// Short label under the locate-me map button
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get mapBtnLocate;
+
+  /// Status bar word after TAK/Mesh: connected
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get linkShortOn;
+
+  /// Status bar word: not connected
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get linkShortOff;
+
+  /// Status bar word: connecting or retrying
+  ///
+  /// In en, this message translates to:
+  /// **'…'**
+  String get linkShortWait;
+
+  /// Status bar word: Mesh needs region setup
+  ///
+  /// In en, this message translates to:
+  /// **'setup'**
+  String get linkShortSetup;
+
+  /// More menu section title
+  ///
+  /// In en, this message translates to:
+  /// **'Comms'**
+  String get toolGroupComms;
+
+  /// More menu section title
+  ///
+  /// In en, this message translates to:
+  /// **'Map & markers'**
+  String get toolGroupMap;
+
+  /// More menu section title
+  ///
+  /// In en, this message translates to:
+  /// **'Ops & exercise'**
+  String get toolGroupOps;
+
+  /// More menu section title
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get toolGroupSystem;
 }
 
 class _AppLocalizationsDelegate
