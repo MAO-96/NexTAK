@@ -4259,6 +4259,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not enough points for this shape'**
   String get shapeInvalid;
+
+  /// No description provided for @rangeRings.
+  ///
+  /// In en, this message translates to:
+  /// **'Range rings'**
+  String get rangeRings;
+
+  /// No description provided for @rangeRingsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Range rings from here'**
+  String get rangeRingsHere;
+
+  /// No description provided for @rangeRingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} rings'**
+  String rangeRingCount(int n);
+
+  /// No description provided for @rangeRingSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacing'**
+  String get rangeRingSpacing;
+
+  /// No description provided for @rangeRingBearingLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing lines every 45° (bullseye)'**
+  String get rangeRingBearingLines;
+
+  /// No description provided for @rangeRingFollowSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Center on me (follows my position)'**
+  String get rangeRingFollowSelf;
+
+  /// No description provided for @rangeRingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Range rings: {spacing} × {n} (outer {outer})'**
+  String rangeRingInfo(String spacing, int n, String outer);
+
+  /// No description provided for @rangeRingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get rangeRingRemove;
+
+  /// No description provided for @rangeRingsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all range rings'**
+  String get rangeRingsClear;
 }
 
 class _AppLocalizationsDelegate

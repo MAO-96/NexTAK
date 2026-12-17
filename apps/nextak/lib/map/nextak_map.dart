@@ -124,6 +124,9 @@ enum MapRouteKind {
 
   /// 使用者畫的圖形（ROADMAP 1.14）。
   shape,
+
+  /// 範圍環與靶心（ROADMAP 1.15）。
+  ring,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
@@ -366,6 +369,7 @@ class _MapLibreController implements NexTakMapController {
               MapRouteKind.hound => '#FF7043',
               MapRouteKind.fence => '#E040FB',
               MapRouteKind.shape => '#FFEB3B',
+              MapRouteKind.ring => '#00E5FF',
             },
         lineWidth: switch (r.kind) {
           MapRouteKind.own => 6,
@@ -374,6 +378,7 @@ class _MapLibreController implements NexTakMapController {
           MapRouteKind.measure || MapRouteKind.hound => 3,
           MapRouteKind.fence => 2,
           MapRouteKind.shape => 3,
+          MapRouteKind.ring => 2,
         },
         lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );

@@ -693,5 +693,14 @@
   "shapeFinish": "完成",
   "shapeNew": "新增圖形",
   "shapeDefaultName": "{kind} {n}",
-  "shapeInvalid": "點數不足，無法建立這種圖形"
+  "shapeInvalid": "點數不足，無法建立這種圖形",
+  "rangeRings": "範圍環",
+  "rangeRingsHere": "從這裡畫範圍環",
+  "rangeRingCount": "{n} 圈",
+  "rangeRingSpacing": "每圈間隔",
+  "rangeRingBearingLines": "每 45° 方位線（靶心）",
+  "rangeRingFollowSelf": "以我為中心（跟著我移動）",
+  "rangeRingInfo": "範圍環：每圈 {spacing} × {n} 圈（最外圈 {outer}）",
+  "rangeRingRemove": "移除",
+  "rangeRingsClear": "移除所有範圍環"
 }

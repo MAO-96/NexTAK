@@ -17,6 +17,7 @@ import 'map/map_services.dart';
 import 'map/share_inbox.dart';
 import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
+import 'map/range_rings.dart';
 import 'shapes/shape_controller.dart';
 import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
@@ -139,6 +140,11 @@ Future<void> main() async {
     links: [tak.shapeLink, mesh.shapeLink],
   );
   await shapes.init();
+  // 範圍環與靶心（ROADMAP 1.15）：只在本機。
+  final rangeRings = RangeRingController(
+    rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
+  );
+  await rangeRings.init();
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
@@ -218,6 +224,7 @@ Future<void> main() async {
       geofences: geofences,
       casualties: casualties,
       shapes: shapes,
+      rangeRings: rangeRings,
       workDir: await getTemporaryDirectory(),
       photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
@@ -263,6 +270,7 @@ class NexTakApp extends StatefulWidget {
     this.photos,
     this.casualties,
     this.shapes,
+    this.rangeRings,
   });
 
   final CoreBridge core;
@@ -307,6 +315,7 @@ class NexTakApp extends StatefulWidget {
   /// 傷患回報；null 時不顯示（測試用）。
   final CasualtyController? casualties;
   final ShapeController? shapes;
+  final RangeRingController? rangeRings;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -356,6 +365,7 @@ class _NexTakAppState extends State<NexTakApp> {
           photos: widget.photos,
           casualties: widget.casualties,
           shapes: widget.shapes,
+          rangeRings: widget.rangeRings,
         ),
       ),
     );

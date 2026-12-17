@@ -2569,4 +2569,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shapeInvalid => 'Not enough points for this shape';
+
+  @override
+  String get rangeRings => 'Range rings';
+
+  @override
+  String get rangeRingsHere => 'Range rings from here';
+
+  @override
+  String rangeRingCount(int n) {
+    return '$n rings';
+  }
+
+  @override
+  String get rangeRingSpacing => 'Spacing';
+
+  @override
+  String get rangeRingBearingLines => 'Bearing lines every 45° (bullseye)';
+
+  @override
+  String get rangeRingFollowSelf => 'Center on me (follows my position)';
+
+  @override
+  String rangeRingInfo(String spacing, int n, String outer) {
+    return 'Range rings: $spacing × $n (outer $outer)';
+  }
+
+  @override
+  String get rangeRingRemove => 'Remove';
+
+  @override
+  String get rangeRingsClear => 'Remove all range rings';
 }

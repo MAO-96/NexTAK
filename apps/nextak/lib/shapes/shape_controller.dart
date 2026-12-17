@@ -442,12 +442,16 @@ class ShapeController extends ChangeNotifier {
           {'uid': e.key, 'cotType': e.value.cotType, 'atMs': e.value.atMs},
       ],
     });
-    return _saving = _saving.then((_) async {
-      await f.parent.create(recursive: true);
-      final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(data);
-      await tmp.rename(f.path);
-    });
+    return _saving = _saving
+        .then((_) async {
+          await f.parent.create(recursive: true);
+          final tmp = File('${f.path}.tmp');
+          await tmp.writeAsString(data);
+          await tmp.rename(f.path);
+        })
+        .catchError((Object _) {
+          // 寫入失敗（例如空間不足）時保留記憶體中的內容，下次變更再寫；不讓之後的存檔卡住。
+        });
   }
 
   @override

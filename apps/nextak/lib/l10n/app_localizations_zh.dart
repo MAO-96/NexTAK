@@ -2460,6 +2460,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shapeInvalid => '點數不足，無法建立這種圖形';
+
+  @override
+  String get rangeRings => '範圍環';
+
+  @override
+  String get rangeRingsHere => '從這裡畫範圍環';
+
+  @override
+  String rangeRingCount(int n) {
+    return '$n 圈';
+  }
+
+  @override
+  String get rangeRingSpacing => '每圈間隔';
+
+  @override
+  String get rangeRingBearingLines => '每 45° 方位線（靶心）';
+
+  @override
+  String get rangeRingFollowSelf => '以我為中心（跟著我移動）';
+
+  @override
+  String rangeRingInfo(String spacing, int n, String outer) {
+    return '範圍環：每圈 $spacing × $n 圈（最外圈 $outer）';
+  }
+
+  @override
+  String get rangeRingRemove => '移除';
+
+  @override
+  String get rangeRingsClear => '移除所有範圍環';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4917,4 +4948,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shapeInvalid => '點數不足，無法建立這種圖形';
+
+  @override
+  String get rangeRings => '範圍環';
+
+  @override
+  String get rangeRingsHere => '從這裡畫範圍環';
+
+  @override
+  String rangeRingCount(int n) {
+    return '$n 圈';
+  }
+
+  @override
+  String get rangeRingSpacing => '每圈間隔';
+
+  @override
+  String get rangeRingBearingLines => '每 45° 方位線（靶心）';
+
+  @override
+  String get rangeRingFollowSelf => '以我為中心（跟著我移動）';
+
+  @override
+  String rangeRingInfo(String spacing, int n, String outer) {
+    return '範圍環：每圈 $spacing × $n 圈（最外圈 $outer）';
+  }
+
+  @override
+  String get rangeRingRemove => '移除';
+
+  @override
+  String get rangeRingsClear => '移除所有範圍環';
 }

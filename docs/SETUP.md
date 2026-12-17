@@ -273,6 +273,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 自己放的標記 | `<ApplicationSupport>/markers/markers.json` |
 | 標記照片（ROADMAP 1.13） | `<ApplicationSupport>/markers/photos/<uid 的 base64url>.<副檔名>`（只存在本機；資料包匯出時一併打包） |
 | 繪圖（ROADMAP 1.14） | `<ApplicationSupport>/shapes/shapes.json`（自己畫的圖形；隊友的圖形只在記憶體，過期 5 分鐘後移除） |
+| 範圍環（ROADMAP 1.15） | `<ApplicationSupport>/shapes/range_rings.json`（只在本機，不分享） |
 | 傷患回報（ROADMAP 1.2） | `<ApplicationSupport>/casualty/casualties.json`（自己的傷患與 9-Line，以標準文字保存）、`casualty/settings.json`（時區、平時版、第 2 行預設值） |
 | 地圖顯示設定：過期單位保留時間（ROADMAP 1.8）、座標格式（ROADMAP 1.9） | `<ApplicationSupport>/ui/display.json` |
 | 自己的移動軌跡與軌跡設定（ROADMAP 1.7；隊友軌跡不存檔） | `<ApplicationSupport>/tracks/self.json`、`prefs.json` |
@@ -581,4 +582,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 資料包匯出與匯入（ROADMAP 1.12）：nextak-tak 新增 `datapackage` 模組（用既有 zip 相依）、FFI `datapackage_build`／`datapackage_read`；打包暫存在 App 暫存資料夾、存檔用既有 file_picker；無新相依 | PR #24 |
 | 2026-12-17 | 拍照標記（ROADMAP 1.13）：Dart 直接相依 image_picker（§7）；iOS `NSPhotoLibraryUsageDescription`（§4.3）；§5.5 新增 `markers/photos/`；nextak-model `photo` 模組（EXIF GPS）、FFI `photo_gps`，資料包可帶照片附件 | PR #25 |
 | 2026-12-17 | 傷患回報（ROADMAP 1.2）：nextak-model `casualty` 模組、FFI `casualty_*`；§5.5 新增 `casualty/`；清除本機資料含 `casualty/`；無新相依 | PR #26 |
-| 2026-12-17 | 繪圖與圖形分享（ROADMAP 1.14）：nextak-model `shape`、nextak-tak `shape`、Mesh `DrawnShape`、FFI `shape_*`／`tak_send_shape`／`mesh_shape_packets`；§5.5 新增 `shapes/`；清除本機資料含 `shapes/`；無新相依 | 本 PR |
+| 2026-12-17 | 繪圖與圖形分享（ROADMAP 1.14）：nextak-model `shape`、nextak-tak `shape`、Mesh `DrawnShape`、FFI `shape_*`／`tak_send_shape`／`mesh_shape_packets`；§5.5 新增 `shapes/`；清除本機資料含 `shapes/`；無新相依 | PR #27 |
+| 2026-12-17 | 範圍環與靶心（ROADMAP 1.15）：§5.5 新增 `shapes/range_rings.json`（清除本機資料已含 `shapes/`）；純 Dart，無新相依 | 本 PR |

@@ -1329,5 +1329,16 @@
   "shapeNew": "New drawing",
   "shapeDefaultName": "{kind} {n}",
   "@shapeDefaultName": {"placeholders": {"kind": {"type": "String"}, "n": {"type": "int"}}},
-  "shapeInvalid": "Not enough points for this shape"
+  "shapeInvalid": "Not enough points for this shape",
+  "rangeRings": "Range rings",
+  "rangeRingsHere": "Range rings from here",
+  "rangeRingCount": "{n} rings",
+  "@rangeRingCount": {"placeholders": {"n": {"type": "int"}}},
+  "rangeRingSpacing": "Spacing",
+  "rangeRingBearingLines": "Bearing lines every 45\u00b0 (bullseye)",
+  "rangeRingFollowSelf": "Center on me (follows my position)",
+  "rangeRingInfo": "Range rings: {spacing} \u00d7 {n} (outer {outer})",
+  "@rangeRingInfo": {"placeholders": {"spacing": {"type": "String"}, "n": {"type": "int"}, "outer": {"type": "String"}}},
+  "rangeRingRemove": "Remove",
+  "rangeRingsClear": "Remove all range rings"
 }

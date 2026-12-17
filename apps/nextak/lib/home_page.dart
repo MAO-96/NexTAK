@@ -42,6 +42,8 @@ import 'map/coords.dart';
 import 'map/measure.dart';
 import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
+import 'map/range_ring_dialog.dart';
+import 'map/range_rings.dart';
 import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
@@ -83,6 +85,7 @@ class HomePage extends StatefulWidget {
     this.photos,
     this.casualties,
     this.shapes,
+    this.rangeRings,
   });
 
   final CoreBridge core;
@@ -144,6 +147,9 @@ class HomePage extends StatefulWidget {
   /// 繪圖（ROADMAP 1.14）；null 時不顯示（測試用）。
   final ShapeController? shapes;
 
+  /// 範圍環與靶心（ROADMAP 1.15）；null 時不顯示（測試用）。
+  final RangeRingController? rangeRings;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -186,6 +192,7 @@ class _HomePageState extends State<HomePage> {
     _measure.addListener(_onMeasure);
     widget.geofences?.addListener(_syncRoutes);
     widget.shapes?.addListener(_syncRoutes);
+    widget.rangeRings?.addListener(_syncRoutes);
     _lifecycle = AppLifecycleListener(
       onHide: () => unawaited(widget.tracks?.flush()),
       onDetach: () => unawaited(widget.tracks?.flush()),
@@ -641,6 +648,10 @@ class _HomePageState extends State<HomePage> {
       _showShape(id.substring(6));
       return;
     }
+    if (widget.rangeRings?.byLineId(id) case final ring?) {
+      _showRing(ring);
+      return;
+    }
     final line = _measure.pinnedById(id);
     if (line == null) {
       _showTeamRoute(id);
@@ -655,6 +666,45 @@ class _HomePageState extends State<HomePage> {
           onPressed: () => _measure.removePinned(id),
         ),
       ),
+    );
+  }
+
+  void _showRing(RangeRing r) {
+    final rr = widget.rangeRings;
+    if (rr == null) return;
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          t.rangeRingInfo(
+            formatDistance(r.spacingM),
+            r.count,
+            formatDistance(r.outerM),
+          ),
+        ),
+        action: SnackBarAction(
+          label: t.rangeRingRemove,
+          onPressed: () => unawaited(rr.remove(r.id)),
+        ),
+      ),
+    );
+  }
+
+  /// 長按點或自己位置的範圍環。
+  Future<void> _addRangeRings(double lat, double lon) async {
+    final rr = widget.rangeRings;
+    if (rr == null || !mounted) return;
+    // 還沒有定位時不能「以我為中心」（畫不出來，也點不到）。
+    final spec = await RangeRingDialog.show(
+      context,
+      canFollowSelf: _fix != null,
+    );
+    if (spec == null) return;
+    await rr.add(
+      center: spec.followSelf ? null : (lat, lon),
+      count: spec.count,
+      spacingM: spec.spacingM,
+      bearingLines: spec.bearingLines,
     );
   }
 
@@ -764,6 +814,7 @@ class _HomePageState extends State<HomePage> {
     widget.tracks?.removeListener(_onTracks);
     widget.geofences?.removeListener(_syncRoutes);
     widget.shapes?.removeListener(_syncRoutes);
+    widget.rangeRings?.removeListener(_syncRoutes);
     _measure
       ..removeListener(_onMeasure)
       ..dispose();
@@ -1212,6 +1263,10 @@ class _HomePageState extends State<HomePage> {
             kind: MapRouteKind.shape,
           ),
       ],
+      if (widget.rangeRings case final rr?)
+        for (final r in rr.rings)
+          for (final l in r.lines(_fix == null ? null : (_fix!.lat, _fix!.lon)))
+            MapRoute(id: l.id, points: l.points, kind: MapRouteKind.ring),
       if (_fenceDraft case final d?)
         MapRoute(
           id: 'fence:draft',
@@ -1295,6 +1350,20 @@ class _HomePageState extends State<HomePage> {
                 onTap: () => Navigator.pop(c, 'fence-polygon'),
               ),
             ],
+            if (widget.rangeRings != null)
+              ListTile(
+                key: const Key('rings-here'),
+                leading: const Icon(Icons.track_changes),
+                title: Text(t.rangeRingsHere),
+                onTap: () => Navigator.pop(c, 'rings'),
+              ),
+            if (widget.rangeRings?.rings.isNotEmpty ?? false)
+              ListTile(
+                key: const Key('rings-clear'),
+                leading: const Icon(Icons.layers_clear_outlined),
+                title: Text(t.rangeRingsClear),
+                onTap: () => Navigator.pop(c, 'rings-clear'),
+              ),
             if (widget.shapes != null)
               ListTile(
                 key: const Key('shape-here'),
@@ -1343,6 +1412,10 @@ class _HomePageState extends State<HomePage> {
         }
       case 'shape':
         await _startShape(lat, lon);
+      case 'rings':
+        await _addRangeRings(lat, lon);
+      case 'rings-clear':
+        await widget.rangeRings?.clear();
       case 'fence-circle':
         await _createFence([(lat, lon)], 100);
       case 'fence-polygon':
