@@ -826,18 +826,19 @@ fn v2_exercise_claim_and_award_fit() {
         deadline_s: None,
         ..claim.clone()
     };
-    for e in [claim, award] {
+    let objective = ExerciseEvent {
+        action: ExerciseAction::Objective,
+        token: None,
+        ..award.clone()
+    };
+    let award = ExerciseEvent {
+        name: None,
+        ..award
+    };
+    for e in [claim, award, objective] {
         let wire = tak::exercise_to_v2("NEXTAK-0123456789abcdef", &e).unwrap();
         assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
         let p = v2::decode(&wire).unwrap();
-        let Some(TakItem::Exercise(got)) = tak::from_v2(&p, NOW) else {
-            panic!("expected exercise")
-        };
-        // 名稱放不下時截短（不在簽章內），其他欄位與簽章內容不變。
-        assert_eq!(got.signing_payload(), e.signing_payload());
-        assert_eq!(got.signature, e.signature);
-        if let (Some(a), Some(b)) = (&got.name, &e.name) {
-            assert!(b.starts_with(a.as_str()));
-        }
+        assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
     }
 }

@@ -355,10 +355,36 @@ void main() {
     // 裁判確認 A，送出歸屬；A、B 收到後得分一致。
     await referee.handle(claim);
     final award = link.sent.last;
+    final named = link.sent[link.sent.length - 2];
     expect(award.action, ExerciseActionDto.award);
     expect(award.token, 'A');
+    expect(award.name, isNull, reason: '名稱另外簽章公布');
+    expect(named.action, ExerciseActionDto.objective);
     await a.handle(award);
+    await b.handle(named);
     await b.handle(award);
+    // 晚加入者先收到確認、後收到任務時間：得分不被清掉。
+    final late = make('C');
+    await late.init();
+    await late.join(cfg.toUri());
+    await late.handle(named);
+    await late.handle(award);
+    await late.handle(mission);
+    expect(late.scores, {'A': 20});
+    // 偽造名稱（簽章不符）不採用。
+    await late.handle(
+      ExerciseEventDto(
+        exerciseId: cfg.id,
+        action: ExerciseActionDto.objective,
+        targetUid: docs.id,
+        actorUid: 'B',
+        atS: named.atS,
+        name: MissionObjective.encodeName('假的'),
+        points: 20,
+        signature: 'XX',
+      ),
+    );
+    expect(late.claims.single.name, '機密資料 A');
     expect(a.pendingClaims, isEmpty);
     expect(referee.scores, {'A': 20});
     expect(b.scores, {'A': 20});
@@ -407,9 +433,27 @@ void main() {
     await referee.endMission();
     expect(referee.missionEnd, end);
 
-    // 新任務重新計分；上一場的確認重送不套用。
+    // 新任務重新計分；上一場的確認重送與申請都不套用。
+    now = now.add(const Duration(minutes: 1));
     await referee.startMission(const Duration(minutes: 10));
     expect(referee.scores, isEmpty);
+    await referee.handle(claim);
+    expect(referee.scores, isEmpty, reason: '上一場的申請不受理');
+    // 從清單移除的目標，印出的 QR code 仍可取得。
+    await referee.removeObjective(vip.id);
+    expect(referee.objectives.map((o) => o.id), [docs.id]);
+    final at2 = now.millisecondsSinceEpoch ~/ 1000;
+    await referee.handle(
+      ExerciseEventDto(
+        exerciseId: cfg.id,
+        action: ExerciseActionDto.claim,
+        targetUid: vip.id,
+        actorUid: 'A',
+        token: '${vip.token}-A-$at2',
+        atS: at2,
+      ),
+    );
+    expect(referee.scores, {'A': 50});
     await b.handle(
       link.sent.lastWhere((e) => e.action == ExerciseActionDto.mission),
     );

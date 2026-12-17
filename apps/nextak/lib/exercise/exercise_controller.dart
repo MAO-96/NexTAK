@@ -248,7 +248,8 @@ class ExerciseController extends ChangeNotifier {
   List<ExerciseLogEntry> get log => List.unmodifiable(_log.reversed);
 
   /// 裁判建立的任務目標（只有裁判裝置有）。
-  List<MissionObjective> get objectives => List.unmodifiable(_objectives);
+  List<MissionObjective> get objectives =>
+      List.unmodifiable(_objectives.where((o) => !_removed.contains(o.id)));
   DateTime? get missionStart => _missionStart;
   DateTime? get missionEnd => _missionEnd;
 
@@ -608,6 +609,10 @@ class ExerciseController extends ChangeNotifier {
       case ExerciseActionDto.award:
         if (!crypto.verify(c.refereeKey, e)) return;
         await _applyAward(e);
+      case ExerciseActionDto.objective:
+        if (!crypto.verify(c.refereeKey, e)) return;
+        _applyName(e);
+        await _save();
     }
   }
 
@@ -678,9 +683,9 @@ class ExerciseController extends ChangeNotifier {
     return o;
   }
 
-  /// 裁判刪除目標（已印出的 QR code 仍然有效，只是不再列出）。
+  /// 裁判從清單移除目標（已印出的 QR code 仍然有效，裁判仍會確認）。
   Future<void> removeObjective(String id) async {
-    _objectives.removeWhere((o) => o.id == id);
+    _removed.add(id);
     await _save();
     notifyListeners();
   }
@@ -724,9 +729,12 @@ class ExerciseController extends ChangeNotifier {
       // 新的任務：重新計分。
       _missionStart = at;
       _missionEnd = end;
-      _claims.clear();
-      _awardEvents.clear();
-      _pendingClaims.clear();
+      // 晚加入者可能先收到本場的確認，只清掉本場開始前的。
+      final startS = e.atS;
+      _claims.removeWhere((_, c) => c.atS < startS);
+      _awardEvents.removeWhere((_, a) => a.atS < startS);
+      _nameEvents.removeWhere((id, _) => !_awardEvents.containsKey(id));
+      _pendingClaims.removeWhere((_, p) => p.e.atS < startS);
     } else {
       // 提前結束：只會提早，不會延後原本的結束時間。
       _missionStart ??= at;
@@ -753,14 +761,11 @@ class ExerciseController extends ChangeNotifier {
     if (end != null && !now.isBefore(end)) return ClaimScanResult.ended;
     if (_claims.containsKey(qr.targetUid)) return ClaimScanResult.alreadyTaken;
     final at = now.millisecondsSinceEpoch ~/ 1000;
+    final qrName = MissionObjective.decodeName(qr.name);
+    if (qrName != null) _names[qr.targetUid] = qrName;
     if (isReferee) {
       unawaited(
-        _award(
-          qr.targetUid,
-          MissionObjective.decodeName(qr.name) ?? qr.targetUid,
-          qr.points ?? 1,
-          me,
-        ),
+        _award(qr.targetUid, qrName ?? qr.targetUid, qr.points ?? 1, me),
       );
       return ClaimScanResult.claimed;
     }
@@ -788,6 +793,12 @@ class ExerciseController extends ChangeNotifier {
     final o = _objectives.where((o) => o.id == e.targetUid).firstOrNull;
     final proof = e.token;
     if (o == null || proof == null) return;
+    // 本場任務開始前（上一場）或時間在未來太多的申請不受理。
+    final nowS = _clock().toUtc().millisecondsSinceEpoch ~/ 1000;
+    final startS = _missionStart == null
+        ? null
+        : _missionStart!.millisecondsSinceEpoch ~/ 1000;
+    if ((startS != null && e.atS < startS) || e.atS > nowS + 120) return;
     if (proof != crypto.claimProof(o.token, e.actorUid, e.atS)) return;
     // 已歸屬時重送確認（申請者可能沒收到）。
     final done = _claims[o.id];
@@ -816,15 +827,57 @@ class ExerciseController extends ChangeNotifier {
         actorUid: _uid ?? '',
         token: winner,
         atS: _clock().toUtc().millisecondsSinceEpoch ~/ 1000,
+        points: points,
+      ),
+    );
+    // 名稱另外簽章公布（只公布已歸屬的目標，未找到的目標名稱不外流）。
+    final n = crypto.sign(
+      sk,
+      ExerciseEventDto(
+        exerciseId: c.id,
+        action: ExerciseActionDto.objective,
+        targetUid: id,
+        actorUid: _uid ?? '',
+        atS: e.atS,
         name: MissionObjective.encodeName(name),
         points: points,
       ),
     );
+    _send(n);
     _send(e);
+    _applyName(n);
     await _applyAward(e);
   }
 
   final Map<String, ExerciseEventDto> _awardEvents = {};
+  final Map<String, ExerciseEventDto> _nameEvents = {};
+
+  /// 已知的目標名稱（裁判簽章公布、自己的目標清單）。
+  final Map<String, String> _names = {};
+  final Set<String> _removed = {};
+
+  String _nameOf(String id) =>
+      _names[id] ??
+      _objectives.where((o) => o.id == id).firstOrNull?.name ??
+      id;
+
+  void _applyName(ExerciseEventDto e) {
+    final n = MissionObjective.decodeName(e.name);
+    if (n == null) return;
+    _names[e.targetUid] = n;
+    _nameEvents[e.targetUid] = e;
+    final c = _claims[e.targetUid];
+    if (c != null) {
+      _claims[e.targetUid] = MissionClaim(
+        objectiveId: c.objectiveId,
+        name: n,
+        points: c.points,
+        actorUid: c.actorUid,
+        atS: c.atS,
+      );
+    }
+    notifyListeners();
+  }
 
   Future<void> _applyAward(ExerciseEventDto e) async {
     final winner = e.token;
@@ -834,7 +887,7 @@ class ExerciseController extends ChangeNotifier {
     if (s != null && e.atS < s.millisecondsSinceEpoch ~/ 1000) return;
     _claims[e.targetUid] = MissionClaim(
       objectiveId: e.targetUid,
-      name: MissionObjective.decodeName(e.name) ?? e.targetUid,
+      name: _nameOf(e.targetUid),
       points: e.points ?? 1,
       actorUid: winner,
       atS: e.atS,
@@ -847,6 +900,8 @@ class ExerciseController extends ChangeNotifier {
   }
 
   void _resendAward(String id) {
+    final n = _nameEvents[id];
+    if (n != null) _send(n);
     final e = _awardEvents[id];
     if (e != null) _send(e);
   }
@@ -868,7 +923,7 @@ class ExerciseController extends ChangeNotifier {
             _lastAwardSent == null ||
             now.difference(_lastAwardSent!) >= awardResendInterval)) {
       _lastAwardSent = now;
-      final list = _awardEvents.values.toList();
+      final list = [..._nameEvents.values, ..._awardEvents.values];
       if (force) {
         list.forEach(_send);
       } else {
@@ -900,6 +955,9 @@ class ExerciseController extends ChangeNotifier {
     _missionEvent = null;
     _claims.clear();
     _awardEvents.clear();
+    _nameEvents.clear();
+    _names.clear();
+    _removed.clear();
     _pendingClaims.clear();
   }
 
@@ -910,6 +968,9 @@ class ExerciseController extends ChangeNotifier {
     'at': _missionAt,
     'event': _missionEvent == null ? null : _eventJson(_missionEvent!),
     'awards': [for (final e in _awardEvents.values) _eventJson(e)],
+    'nameEvents': [for (final e in _nameEvents.values) _eventJson(e)],
+    'names': _names,
+    'removed': _removed.toList(),
   };
 
   static Map<String, Object?> _eventJson(ExerciseEventDto e) => {
@@ -961,6 +1022,21 @@ class ExerciseController extends ChangeNotifier {
     _missionEnd = _time(j['end']);
     _missionAt = j['at'] is int ? j['at'] as int : 0;
     _missionEvent = _eventFrom(j['event']);
+    final names = j['names'];
+    if (names is Map) {
+      for (final e in names.entries) {
+        if (e.key is String && e.value is String) {
+          _names[e.key as String] = e.value as String;
+        }
+      }
+    }
+    for (final r in (j['removed'] as List?) ?? const []) {
+      if (r is String) _removed.add(r);
+    }
+    for (final n in (j['nameEvents'] as List?) ?? const []) {
+      final e = _eventFrom(n);
+      if (e != null) _nameEvents[e.targetUid] = e;
+    }
     for (final a in (j['awards'] as List?) ?? const []) {
       final e = _eventFrom(a);
       final winner = e?.token;
@@ -968,7 +1044,7 @@ class ExerciseController extends ChangeNotifier {
       _awardEvents[e.targetUid] = e;
       _claims[e.targetUid] = MissionClaim(
         objectiveId: e.targetUid,
-        name: MissionObjective.decodeName(e.name) ?? e.targetUid,
+        name: _nameOf(e.targetUid),
         points: e.points ?? 1,
         actorUid: winner,
         atS: e.atS,

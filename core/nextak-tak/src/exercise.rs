@@ -3,7 +3,7 @@
 //! CoT 類型 [`EXERCISE_COT_TYPE`]，座標固定 0,0（不是地圖物件），detail 為
 //! `<__nextak><ex …/></__nextak>`。裁判事件以 Ed25519 簽章，公鑰放在加入演練的 QR code。
 
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use ring::rand::SystemRandom;
 use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
@@ -23,10 +23,8 @@ pub fn exercise_to_cot(uid: &str, e: &ExerciseEvent) -> Result<CotEvent, CotErro
             value: e.to_detail(),
         });
     }
-    let time = DateTime::<Utc>::from_timestamp(e.at_s, 0).ok_or(CotError::InvalidValue {
-        name: "time",
-        value: e.at_s.to_string(),
-    })?;
+    // CoT 時間用送出當下（事件時間在 detail 的 `w`）：裁判重送舊的簽章事件時不會一到就過期。
+    let time = Utc::now();
     Ok(CotEvent {
         version: "2.0".into(),
         uid: uid.into(),

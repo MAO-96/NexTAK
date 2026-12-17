@@ -31,8 +31,10 @@ pub enum ExerciseActionDto {
     /// 任務模式：掃到目標，向裁判申請（`token` 為 [`exercise_claim_proof`]）。
     /// 也用於驗證目標 QR code 上的裁判簽章（`token` 為目標代碼）。
     Claim,
-    /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`deadline_s` 任務開始時間）。
+    /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`points` 分數）。
     Award,
+    /// 任務模式：裁判公布已歸屬目標的名稱（需簽章；`name`、`points`）。
+    Objective,
 }
 
 /// 演練事件。
@@ -94,6 +96,7 @@ impl From<ExerciseAction> for ExerciseActionDto {
             ExerciseAction::Mission => Self::Mission,
             ExerciseAction::Claim => Self::Claim,
             ExerciseAction::Award => Self::Award,
+            ExerciseAction::Objective => Self::Objective,
         }
     }
 }
@@ -109,6 +112,7 @@ impl From<ExerciseActionDto> for ExerciseAction {
             ExerciseActionDto::Mission => Self::Mission,
             ExerciseActionDto::Claim => Self::Claim,
             ExerciseActionDto::Award => Self::Award,
+            ExerciseActionDto::Objective => Self::Objective,
         }
     }
 }

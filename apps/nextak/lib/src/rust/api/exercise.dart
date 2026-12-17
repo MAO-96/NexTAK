@@ -74,8 +74,11 @@ enum ExerciseActionDto {
   /// 也用於驗證目標 QR code 上的裁判簽章（`token` 為目標代碼）。
   claim,
 
-  /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`deadline_s` 任務開始時間）。
+  /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`points` 分數）。
   award,
+
+  /// 任務模式：裁判公布已歸屬目標的名稱（需簽章；`name`、`points`）。
+  objective,
 }
 
 /// 演練事件。

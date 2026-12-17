@@ -257,6 +257,9 @@ class ExercisePage extends StatelessWidget {
   String _what(AppLocalizations t, ExerciseLogEntry e) => switch (e.action) {
     ExerciseActionDto.claim => t.missionLogApply(_objectiveName(e.targetUid)),
     ExerciseActionDto.award => t.missionLogClaim(_objectiveName(e.targetUid)),
+    ExerciseActionDto.objective => t.missionLogClaim(
+      _objectiveName(e.targetUid),
+    ),
     ExerciseActionDto.mission => t.missionLogUpdate,
     ExerciseActionDto.revive => t.exerciseLogRevive,
     ExerciseActionDto.down => t.exerciseRefDown,

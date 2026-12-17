@@ -57,9 +57,11 @@ pub enum ExerciseAction {
     /// 目標 QR code 上的裁判簽章也用這個種類計算（見 [`ExerciseEvent::signing_payload`]），
     /// 只在掃描端驗證，不上網路。
     Claim,
-    /// 任務模式：裁判確認目標歸屬（需裁判簽章；`token` 為得分者 uid、`points` 分數、
-    /// `name` 目標名稱只供顯示、不在簽章內）。
+    /// 任務模式：裁判確認目標歸屬（需裁判簽章；`token` 為得分者 uid、`points` 分數）。
     Award,
+    /// 任務模式：裁判公布已歸屬目標的名稱（需裁判簽章；`name`、`points`）。
+    /// 與歸屬確認分開送，兩者都放得進一個 Mesh 封包。
+    Objective,
 }
 
 impl ExerciseAction {
@@ -73,6 +75,7 @@ impl ExerciseAction {
             Self::Mission => "ms",
             Self::Claim => "cl",
             Self::Award => "aw",
+            Self::Objective => "ob",
         }
     }
 
@@ -86,6 +89,7 @@ impl ExerciseAction {
             "ms" => Self::Mission,
             "cl" => Self::Claim,
             "aw" => Self::Award,
+            "ob" => Self::Objective,
             _ => return None,
         })
     }
@@ -94,7 +98,7 @@ impl ExerciseAction {
     pub fn needs_referee(self) -> bool {
         matches!(
             self,
-            Self::Down | Self::Kia | Self::Restore | Self::Mission | Self::Award
+            Self::Down | Self::Kia | Self::Restore | Self::Mission | Self::Award | Self::Objective
         )
     }
 }
@@ -125,8 +129,7 @@ pub struct ExerciseEvent {
     pub deadline_s: Option<i64>,
 }
 
-/// 目標名稱編碼後的長度上限（30 位元組 UTF-8，例如 10 個中文字）。Mesh 封包放不下時由
-/// 傳送端截短或省略（名稱不在簽章內）。
+/// 目標名稱編碼後的長度上限（30 位元組 UTF-8，例如 10 個中文字），含簽章仍放得進一個 Mesh 封包。
 pub const MAX_NAME_B64: usize = 40;
 
 fn safe(v: &str) -> bool {
@@ -155,6 +158,7 @@ impl ExerciseEvent {
                 ExerciseAction::Mission => self.deadline_s.is_some(),
                 ExerciseAction::Claim => self.token.is_some(),
                 ExerciseAction::Award => self.token.is_some() && self.points.is_some(),
+                ExerciseAction::Objective => self.name.is_some() && self.points.is_some(),
                 _ => true,
             }
     }
@@ -174,8 +178,16 @@ impl ExerciseEvent {
                 self.token.as_deref().unwrap_or("")
             );
         }
+        if self.action == ExerciseAction::Objective {
+            return format!(
+                "nx-on|{}|{}|{}|{}",
+                self.exercise_id,
+                self.target_uid,
+                self.name.as_deref().unwrap_or(""),
+                self.points.unwrap_or(1)
+            );
+        }
         if self.action == ExerciseAction::Award {
-            // 名稱不簽（只是顯示用），Mesh 封包放不下時可截短或省略。
             return format!(
                 "nx-aw|{}|{}|{}|{}|{}",
                 self.exercise_id,
@@ -355,15 +367,17 @@ mod tests {
         assert!(aw
             .signing_payload()
             .contains("nx-aw|a1b2c3d4|ob12ab|NEXTAK-0000000000000009|1765900000|10"));
+        let ob = ExerciseEvent {
+            action: ExerciseAction::Objective,
+            token: None,
+            ..aw.clone()
+        };
+        assert!(ob.is_valid() && ob.action.needs_referee());
         assert_eq!(
-            ExerciseEvent {
-                name: None,
-                ..aw.clone()
-            }
-            .signing_payload(),
-            aw.signing_payload(),
-            "名稱不在簽章內"
+            ob.signing_payload(),
+            "nx-on|a1b2c3d4|ob12ab|5qmf5a-G6LOH5paZ|10"
         );
+        assert_eq!(ExerciseEvent::from_detail(&ob.to_detail()), Some(ob));
         assert!(!ExerciseEvent { points: None, ..aw }.is_valid());
     }
 

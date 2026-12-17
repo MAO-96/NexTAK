@@ -2466,6 +2466,7 @@ impl SseDecode for crate::api::exercise::ExerciseActionDto {
             5 => crate::api::exercise::ExerciseActionDto::Mission,
             6 => crate::api::exercise::ExerciseActionDto::Claim,
             7 => crate::api::exercise::ExerciseActionDto::Award,
+            8 => crate::api::exercise::ExerciseActionDto::Objective,
             _ => unreachable!("Invalid variant for ExerciseActionDto: {}", inner),
         };
     }
@@ -3857,6 +3858,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::exercise::ExerciseActionDto {
             Self::Mission => 5.into_dart(),
             Self::Claim => 6.into_dart(),
             Self::Award => 7.into_dart(),
+            Self::Objective => 8.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4856,6 +4858,7 @@ impl SseEncode for crate::api::exercise::ExerciseActionDto {
                 crate::api::exercise::ExerciseActionDto::Mission => 5,
                 crate::api::exercise::ExerciseActionDto::Claim => 6,
                 crate::api::exercise::ExerciseActionDto::Award => 7,
+                crate::api::exercise::ExerciseActionDto::Objective => 8,
                 _ => {
                     unimplemented!("");
                 }

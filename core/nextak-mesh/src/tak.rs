@@ -444,28 +444,7 @@ pub fn exercise_to_v2(_own_uid: &str, e: &ExerciseEvent) -> Result<Vec<u8>, Mesh
         };
         v2::encode(&packet, EXERCISE_COT_TYPE)
     };
-    match encode(e) {
-        // 目標名稱不在簽章內，放不下時逐步截短，最後省略。
-        Err(MeshError::TooLarge(_)) if e.name.is_some() => {
-            let full = e.name.clone().unwrap_or_default();
-            let mut len = full.len();
-            while len > 4 {
-                len -= 4;
-                let short = ExerciseEvent {
-                    name: Some(full[..len].to_string()),
-                    ..e.clone()
-                };
-                if let Ok(w) = encode(&short) {
-                    return Ok(w);
-                }
-            }
-            encode(&ExerciseEvent {
-                name: None,
-                ..e.clone()
-            })
-        }
-        r => r,
-    }
+    encode(e)
 }
 
 fn link_uid_in(detail: &[u8]) -> Option<String> {
