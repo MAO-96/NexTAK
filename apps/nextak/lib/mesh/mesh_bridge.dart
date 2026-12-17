@@ -3,7 +3,9 @@ import 'dart:typed_data';
 import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/mesh.dart' as rust;
 import '../src/rust/api/route.dart' show SharedRouteDto;
+import '../src/rust/api/emergency.dart' show EmergencyAlertDto;
 import '../src/rust/api/exercise.dart' show ExerciseEventDto;
+import '../src/rust/api/shape.dart' show MapShapeDto;
 import '../src/rust/api/tak.dart' show ChatDto;
 
 export '../src/rust/api/mesh.dart'
@@ -33,11 +35,17 @@ abstract class MeshBridge {
     double? lat,
     double? lon,
   });
+  Future<List<Uint8List>> receiptPackets(
+    ChatDto original, {
+    required bool read,
+  });
   Future<List<Uint8List>> routePackets(SharedRouteDto route);
   Future<List<Uint8List>> deleteRoutePackets(String uid);
   Future<List<Uint8List>> markerPackets(MapMarkerDto marker);
   Future<List<Uint8List>> deleteMarkerPackets(String uid, String cotType);
+  Future<List<Uint8List>> shapePackets(MapShapeDto shape);
   Future<List<Uint8List>> exercisePackets(ExerciseEventDto event);
+  Future<List<Uint8List>> emergencyPackets(EmergencyAlertDto alert);
   rust.MeshChannelUrlDto parseChannelUrl(String url);
   Future<List<Uint8List>> joinPackets(String url, {required bool add});
   Future<List<Uint8List>> regionPackets(String region);
@@ -92,6 +100,12 @@ class RustMeshBridge implements MeshBridge {
   }) => rust.meshChatPackets(message: message, lat: lat, lon: lon);
 
   @override
+  Future<List<Uint8List>> receiptPackets(
+    ChatDto original, {
+    required bool read,
+  }) => rust.meshReceiptPackets(original: original, read: read);
+
+  @override
   Future<List<Uint8List>> routePackets(SharedRouteDto route) =>
       rust.meshRoutePackets(route: route);
 
@@ -104,12 +118,20 @@ class RustMeshBridge implements MeshBridge {
       rust.meshMarkerPackets(marker: marker);
 
   @override
+  Future<List<Uint8List>> emergencyPackets(EmergencyAlertDto alert) =>
+      rust.meshEmergencyPackets(alert: alert);
+
+  @override
   Future<List<Uint8List>> exercisePackets(ExerciseEventDto event) =>
       rust.meshExercisePackets(event: event);
 
   @override
   Future<List<Uint8List>> deleteMarkerPackets(String uid, String cotType) =>
       rust.meshDeleteMarkerPackets(uid: uid, cotType: cotType);
+
+  @override
+  Future<List<Uint8List>> shapePackets(MapShapeDto shape) =>
+      rust.meshShapePackets(shape: shape);
 
   @override
   rust.MeshChannelUrlDto parseChannelUrl(String url) =>

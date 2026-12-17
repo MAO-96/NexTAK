@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-17（Release workflow 快取 Gradle 依賴：§4.6；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-17（Release workflow 快取 Gradle 依賴：§4.6；地形通視分析 ROADMAP 1.24：§6 高程圖源與快取位置、§7 新相依 png；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -130,8 +130,9 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 
 - applicationId／namespace：`app.nextak.nextak`（**暫定**，網域與商標檢索 ROADMAP 0.9 完成後再定案；上架後不可更改）。
 - minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
-- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。語音導航：`<queries>` 宣告 `android.intent.action.TTS_SERVICE`（Android 11 起才能找到系統 TTS 引擎），不需權限；手機沒有中文語音資料時改用英文或不發聲，到系統設定 → 文字轉語音下載。
+- 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。MainActivity 另宣告 `SEND`（text/plain、XML、ZIP、octet-stream、SQLite）與 `VIEW`（只收 `content://` 的 XML、ZIP、SQLite；不收 `file://`，避免其他 App 讓 NexTAK 讀自己的私有檔案）intent-filter，讓其他 App 可「分享到 NexTAK」或「以 NexTAK 開啟」地圖來源與圖資包（`ShareInbox.kt` 複製到 `cacheDir/shared/`，Dart 依序匯入後刪除，MethodChannel `app.nextak/share`）。MainActivity 為 `launchMode="singleTask"`：分享時回到既有的 NexTAK，不在對方 App 的工作裡多開一個；系統回收後重建或從「最近使用」重開時不會重複匯入同一個分享。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。語音導航：`<queries>` 宣告 `android.intent.action.TTS_SERVICE`（Android 11 起才能找到系統 TTS 引擎），不需權限；手機沒有中文語音資料時改用英文或不發聲，到系統設定 → 文字轉語音下載。
 - **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。導航中也會啟動此服務（通知文字改為「導航中」），螢幕關閉時語音提示照常。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
+- **背景系統通知（ROADMAP 1.17）**：App 不在前景時，隊友的緊急求救、電子圍籬進出與聊天訊息發成系統通知；三個通知頻道「緊急警報」（高重要性、震動）、「電子圍籬警報」（高重要性）、「聊天訊息」（預設），使用者可在系統設定 → 應用程式 → NexTAK → 通知分別關閉。沿用 `POST_NOTIFICATIONS` 權限（第一次連線時詢問；未允許則不發通知，App 內提示照常）。同一隊友的警報、同一個對話只佔一則通知；警報取消或過期時收回，回到 App 時收回聊天通知；鎖定畫面只顯示通知種類，不顯示聊天內容、呼號與圍籬名稱。程式：`android/app/src/main/kotlin/app/nextak/nextak/AlertNotifications.kt`、`MainActivity.kt`（MethodChannel `app.nextak/alerts`）、`lib/background/alerts.dart`。iOS、Windows 不發（PLATFORM-GAPS IOS-18、WIN-20）。
 - 介面語言（ADR-017）：`res/xml/locales_config.xml`（`en`、`zh-Hant`）由 `AndroidManifest.xml` 的 `android:localeConfig` 引用；Android 13 起可在系統設定 → 應用程式 → NexTAK → 語言 單獨選語言，App 內「跟隨系統」會跟著它。Android 12 以下只能用 App 內設定或整機語言。新增語言時同步更新 ARB、此檔與 iOS `CFBundleLocalizations`。
 - **省電設定（實機必做）**：部分廠牌（例如小米、華為、OPPO、vivo、三星）會在背景強制停止前景服務。測試前把 NexTAK 的電池設定改為「不限制」或「不最佳化」（設定 → 應用程式 → NexTAK → 電池），三星另需從「深度睡眠應用程式」移除。耗電：GPS 持續定位（每 10 秒回報 TAK Server、60 秒回報 Mesh）加上 wake lock，量測結果待實機補上。
 - 簽署：正式版由 CI 以發佈金鑰簽署（§4.6）；金鑰只存在 GitHub Secrets 與產品負責人的備份，不進倉庫。本機 `flutter build apk --release` 沒有設定 `NEXTAK_KEYSTORE_BASE64`、`NEXTAK_KEYSTORE_PASSWORD` 環境變數時改用 debug 金鑰，只能自己測試，**不可發佈**，也無法透過 App 內更新升級。
@@ -149,7 +150,7 @@ flutter build ios --debug --no-codesign
 - Bundle ID：`app.nextak.nextak`（暫定）。顯示名稱 `NexTAK`。
 - 最低 iOS 版本：**15.5**（maplibre_gl 透過 Swift Package Manager 引入的 `maplibre-gl` 要求 15.5 以上；Flutter 模板預設 15.0）。
 - Rust target：`aarch64-apple-ios`、`aarch64-apple-ios-sim`（Cargokit 透過 CocoaPods 腳本自動編譯）。
-- 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）；`NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`（藍牙與 QR 掃描套件要求；iOS 建置不含 Meshtastic 協定，Mesh 頁顯示不支援，見 PLATFORM-GAPS IOS-08）。
+- 定位用途說明：`Info.plist` 的 `NSLocationWhenInUseUsageDescription`（連線 TAK Server 時回報位置）；`NSBluetoothAlwaysUsageDescription`、`NSCameraUsageDescription`（藍牙、QR 掃描與拍照標記）、`NSPhotoLibraryUsageDescription`（拍照標記從相簿選照片；iOS 建置不含 Meshtastic 協定，Mesh 頁顯示不支援，見 PLATFORM-GAPS IOS-08）。
 - 介面語言：`Info.plist` 的 `CFBundleLocalizations`（`en`、`zh-Hant`），iOS 設定 → NexTAK → 語言 可單獨選語言，App 內「跟隨系統」會跟著它（ADR-017）。
 - 待加入：Background Modes（`bluetooth-central`、`location`）、AccessorySetupKit、Multicast networking entitlement（見 PLATFORM-GAPS.md）。
 - 簽署：需要 Apple Developer 帳號（待決）。
@@ -198,7 +199,7 @@ Release workflow 以 `actions/setup-java` 的 `cache: gradle` 快取 Gradle 依�
 
 **App 端**：
 - 啟動時（設定可關閉）向 `https://api.github.com/repos/MAO-96/NexTAK/releases/latest` 查詢一次（未登入，每個 IP 每小時 60 次上限，足夠）；離線或失敗不提示。有新版時跳出提示，顯示更新內容。只看正式版，不看 draft、prerelease。
-- 主畫面右上「設定」（齒輪）→「關於與更新」：版本、手動檢查、下載進度、自動檢查開關、開放原始碼授權頁。有新版時齒輪與「關於與更新」出現紅點。
+- 主畫面底部「更多」→「關於與更新」（或「更多」→「設定」→「關於與更新」）：版本、手動檢查、下載進度、自動檢查開關、開放原始碼授權頁。有新版時「更多」與「關於與更新」出現紅點。
 - 下載到 App 快取的 `updates/`，大小與 GitHub 的 `sha256:` 摘要（沒有時讀 `.sha256` 附檔）必須相符；兩者都沒有就不安裝。
 - 交給系統前 Android 端再檢查：SHA-256、套件名稱 `app.nextak.nextak`、versionCode 比目前大、簽章憑證與目前安裝的 App 相同。全部通過才開啟系統安裝畫面。
 - 第一次更新時 Android 會開啟「安裝不明應用程式」設定，使用者允許 NexTAK 後回到 App 再按「安裝」。
@@ -256,14 +257,14 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 
 ### 5.5 NexTAK App 連線 TAK Server（ROADMAP 0.4）
 
-App 右上角雲朵圖示進入「TAK Server」頁。
+主畫面底部「連線」（或點上方狀態列）→「TAK Server」進入設定頁；也可從「更多」→「設定」→「連線」進入（ADR-026）。
 
 1. **取得連線資料**：向 TAK Server 管理者索取連線資料包（`.zip`，內含 `.pref` 設定、truststore `.p12`、使用者 `.p12`），或分別取得使用者 `.p12`、伺服器 CA（truststore `.p12` 或 `.pem`）與密碼。資料包只在手機上匯入，不提交到倉庫（AGENTS.md §5）。
 2. **匯入**：按「匯入資料包」，App 讀出 `connectString0`（`主機:埠:ssl`）並帶入位址與埠，CA 與使用者憑證以資料包內的密碼開啟；密碼不對時會詢問。也可手動輸入位址、埠，再分別按使用者憑證與 CA 旁的匯入鈕。
 3. **呼號、隊伍顏色、職務**：輸入自己的呼號（ATAK 地圖上顯示的名稱），選隊伍顏色與職務（與同隊使用相同顏色；TAK Server 與 Mesh 共用）。uid 由 App 第一次使用時產生（`NEXTAK-` 加 16 位十六進位），之後固定。
 4. **比對伺服器名稱**：預設關閉，因為 TAK Server 憑證常只有 IP 或主機名；關閉時仍驗證伺服器憑證是由匯入的 CA 簽發。憑證名稱與輸入的位址一致時建議開啟。
 5. **連線**：按「連線」，第一次會詢問定位權限。連上後狀態顯示「已連線」與伺服器版本；斷線自動重連（2 秒起指數退避，最長 60 秒），斷線期間送出的聊天排隊、重連後送出。
-6. **位置與聊天**：自己的位置每 10 秒送一次（stale 2 分鐘），帶自己選的隊伍色與職務（預設 Cyan、Team Member）、`takv`、`uid Droid`、移動方向與速度，ATAK 會把 NexTAK 列為使用者（聯絡人清單、可私訊），不是一般標記；他人位置（以對方的隊伍色畫，沒有隊伍資訊時為藍綠色）與標記（依敵我：友軍藍、敵軍紅、中立綠、不明黃，ATAK 的點標記橘色）畫在地圖上，點一下顯示呼號與隊伍職務或備註，過期 30 秒後移除；收到 `t-x-d-d` 刪除事件時移除。右上角聊天圖示：「所有聊天室」與各聯絡人的私訊。
+6. **位置與聊天**：自己的位置每 10 秒送一次（stale 2 分鐘），帶自己選的隊伍色與職務（預設 Cyan、Team Member）、`takv`、`uid Droid`、移動方向與速度，ATAK 會把 NexTAK 列為使用者（聯絡人清單、可私訊），不是一般標記；他人位置（以對方的隊伍色畫，沒有隊伍資訊時為藍綠色）與標記（依敵我：友軍藍、敵軍紅、中立綠、不明黃，ATAK 的點標記橘色）畫在地圖上，點一下顯示呼號與隊伍職務或備註，過期 30 秒後移除；收到 `t-x-d-d` 刪除事件時移除。底部「聊天」：「所有聊天室」與各聯絡人的私訊，未讀數顯示在圖示上。
 7. **放標記**：長按地圖 →「在這裡放標記」，輸入名稱、選友軍／敵軍／中立／不明、可加備註。標記存在手機，並送給所有已連線的 TAK Server 與 Mesh（Mesh 只有 TAK V2 網路）；沒連線時先存著，連上後自動補送。點自己的標記可編輯、導航過去或刪除（刪除時隊友地圖上的也會移除）。
 
 資料存放（App 私有，解除安裝即刪除）：
@@ -273,6 +274,15 @@ App 右上角雲朵圖示進入「TAK Server」頁。
 | 伺服器位址、埠、TLS、呼號、隊伍顏色、職務 | `<ApplicationSupport>/tak/server.json` |
 | uid | `<ApplicationSupport>/tak/uid` |
 | 自己放的標記 | `<ApplicationSupport>/markers/markers.json` |
+| 標記照片（ROADMAP 1.13） | `<ApplicationSupport>/markers/photos/<uid 的 base64url>.<副檔名>`（只存在本機；資料包匯出時一併打包） |
+| 繪圖（ROADMAP 1.14） | `<ApplicationSupport>/shapes/shapes.json`（自己畫的圖形；隊友的圖形只在記憶體，過期 5 分鐘後移除） |
+| 範圍環（ROADMAP 1.15） | `<ApplicationSupport>/shapes/range_rings.json`（只在本機，不分享） |
+| 規劃路線（ROADMAP 1.18） | `<ApplicationSupport>/routes/plans.json`（自己規劃與資料包匯入的路線；清除本機資料時刪除） |
+| 行動後檢討記錄（ROADMAP 1.21） | `<ApplicationSupport>/aar/<id>.jsonl`（JSON Lines，第一行為標頭；只在本機，清除本機資料時刪除） |
+| 傷患回報（ROADMAP 1.2） | `<ApplicationSupport>/casualty/casualties.json`（自己的傷患與 9-Line，以標準文字保存）、`casualty/settings.json`（時區、平時版、第 2 行預設值） |
+| 地圖顯示設定：過期單位保留時間（ROADMAP 1.8）、座標格式（ROADMAP 1.9） | `<ApplicationSupport>/ui/display.json` |
+| 自己的移動軌跡與軌跡設定（ROADMAP 1.7；隊友軌跡不存檔） | `<ApplicationSupport>/tracks/self.json`、`prefs.json` |
+| 電子圍籬（ROADMAP 1.11） | `<ApplicationSupport>/geofences/geofences.json` |
 | 使用者憑證、伺服器 CA | `<ApplicationSupport>/tak/client.p12`、`ca.p12` |
 | 憑證密碼 | 系統安全儲存區（flutter_secure_storage：Android Keystore 加密、iOS Keychain、Windows DPAPI） |
 
@@ -280,7 +290,7 @@ App 右上角雲朵圖示進入「TAK Server」頁。
 
 ### 5.1 Meshtastic 電台連線與測試（ROADMAP 0.6，ADR-013）
 
-App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows；iOS 版不含，IOS-08）。
+主畫面底部「連線」→「Meshtastic 電台」進入設定頁（Android、Windows；iOS 版不含，IOS-08）。
 
 1. **準備電台**：韌體 **2.8.0 以上**送 TAK 封包 V2（埠 78），2.7 以下送 V1（埠 72）；NexTAK 依握手取得的韌體版本自動選擇，網路上聽到 V1 封包時位置與聊天另送一份 V1。韌體用官方 Web Flasher 刷，NexTAK 不提供刷機。
 2. **中斷其他 App**：一台電台同時只接受一個藍牙 App，先在 Meshtastic App 中斷連線（或關閉其藍牙）。
@@ -352,18 +362,50 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 
 不需額外伺服器：事件經已連線的 TAK Server 與 Meshtastic 電台（TAK V2 網路）傳送；兩者都沒連線時只在本機運作。
 
-1. **建立**：裁判在主畫面「演練」（哨子圖示）→「建立演練（我是裁判）」→ 名稱、救援時間（15 秒～5 分鐘）、倒地後判定陣亡（不限時或 2～30 分鐘）。App 產生裁判金鑰（Ed25519），私鑰只存在這台裝置；頁面顯示加入演練的 QR code（內含演練代碼、兩個時間與裁判公鑰）。
+1. **建立**：裁判在主畫面「更多」→「演練」→「建立演練（我是裁判）」→ 名稱、救援時間（15 秒～5 分鐘）、倒地後判定陣亡（不限時或 2～30 分鐘）。App 產生裁判金鑰（Ed25519），私鑰只存在這台裝置；頁面顯示加入演練的 QR code（內含演練代碼、兩個時間與裁判公鑰）。
 2. **加入**：隊員在「演練」→「掃描加入演練」掃裁判的 QR code。掃描者不會取得裁判權限。
 3. **倒地**：隊員按「我倒地了」並確認，或裁判在隊員清單選「判定倒地」。倒地後整個畫面被蓋住，顯示救援 QR code（每次倒地重新產生代碼，不廣播）與陣亡倒數；重開 App 仍維持倒地。
 4. **救援**：隊友在「演練」→「掃描救援隊友」掃倒地者的 QR code，倒地者進入「救援中」，經過救援時間恢復行動。不檢查距離（Mao 2026-12-17 決定）。救援者沒看到對方進入救援中時每 10 秒重送，最多 3 次。
 5. **陣亡**：設定了陣亡時間時，倒地超過時間（救援中不計）判定陣亡；之後只有裁判能按「恢復行動」。裁判也可隨時「判定陣亡」。
 6. **紀錄**：「演練」頁列出最近 200 筆事件（誰、對誰、什麼），供裁判事後檢查。
 
-資料存放：`<ApplicationSupport>/exercise/exercise.json`（演練設定、自己的狀態、倒地代碼；裁判裝置另存裁判私鑰）。「離開演練」會刪除此檔。
+7. **任務模式**（ADR-028）：裁判在「演練」頁「任務」區按「新增目標」→ 名稱（例如「機密資料」「抓到目標人物」）與分數；點目標顯示全螢幕 QR code，截圖列印後放到現場（抓人任務交給被抓的人帶著）。按「開始任務」選時限（10 分鐘～3 小時），可按「結束任務」提前結束；開始新任務會清除得分。隊員找到目標後按「掃描任務目標」送出申請，裁判裝置（需在線）確認後才得分，每個目標由最先合格的申請者取得；倒地、陣亡、任務未開始或已結束時不能取得。得分與取得紀錄顯示在「任務」區，等待確認的申請也會列出。
+
+資料存放：`<ApplicationSupport>/exercise/exercise.json`（演練設定、自己的狀態、倒地代碼、任務時間、目標與得分；裁判裝置另存裁判私鑰與目標清單）。「離開演練」會刪除此檔。
 
 目前限制：沒有中央伺服器，作弊防護是「倒地者自己不能恢復、代碼每次倒地更新、裁判判定以簽章防偽造與重播」，無法防止改過的 App；Meshtastic V1 網路不送演練事件；ATAK 看不到倒地狀態（TAK-COMPATIBILITY #38）。
 
 **實機驗收步驟**（AC-31）：3 台 Android（裁判 A、隊員 B、C），先都連上同一個 TAK Server 測一次，再全部只連 Mesh 測一次：A 建立演練（救援 30 秒、陣亡 2 分鐘）→ B、C 掃描加入 → B 按「我倒地了」→ A、C 地圖上 B 的名稱後出現「倒地」→ C 掃 B 的 QR code → 30 秒後 B 恢復 → B 再倒地且無人救援 → 2 分鐘後陣亡 → C 掃舊 QR code 無效 → A 判定恢復 → B 恢復；強制關閉 B 的 App 重開狀態仍在；結果記入 TEST-PLAN。
+
+### 5.7 緊急求救（ADR-027）
+
+不需額外設定：警報經已連線的 TAK Server 與 Meshtastic 電台（TAK V2 網路）傳送。
+
+1. **發出**：主畫面「更多」→「緊急求救」→ 長按「911 求救」「接觸敵情」或「全員集合」（點一下不會送出）。狀態列出現紅色膠囊；之後每 30 秒以目前位置重送，強制關閉重開仍持續。
+2. **取消**：同一頁按「取消求救」，共送兩次取消；當時沒有連線時，連上後補送。頁面顯示「沒有送到任何網路」時，表示連線中的 Mesh 不是 TAK（V2）網路。
+3. **接收**：隊友（NexTAK 或 ATAK）的警報在地圖畫紅色大圓點，畫面上方紅色橫幅（點一下移到位置），並震動一次；2 分鐘沒再收到或對方取消時移除；在頁面按「關閉」後，同一警報的重送不再跳出（對方改種類才會）。對方沒有定位時只列在清單。
+
+資料存放：`<ApplicationSupport>/emergency/emergency.json`（自己啟動中的警報種類與最後位置）。
+
+目前限制：App 在背景時不跳系統通知；沒有警報音；Meshtastic V1 網路不送。
+
+**實機驗收步驟**（AC-33）：NexTAK A、NexTAK B、ATAK C 連同一個 TAK Server：A 長按「911 求救」→ B 地圖紅點、橫幅、震動；C 顯示 911 警報 → A 移動 50 公尺，30 秒內 B、C 位置更新 → A 取消 → B、C 警報消失 → C 發出 ATAK 911 → A、B 顯示；C 取消 → 消失。再只用 Mesh（A、B）重做 A 的部分。結果記入 TEST-PLAN。
+
+### 5.8 清除本機資料（ROADMAP 1.6）
+
+不需額外設定。手機遺失、借出或交給下一位使用者前使用。
+
+1. 主畫面「更多」→「設定」→「清除本機資料」。
+2. 選擇是否「同時刪除地圖與道路資料」（預設保留匯入的圖資、離線地圖區域與離線道路資料）。
+3. 按「清除並關閉 App」→ 第一次確認 →「長按清除」（點一下不會清除）。
+4. App 先中斷 TAK Server 與 Mesh 連線，再刪除：系統安全儲存內的所有密碼、`<ApplicationSupport>/` 下除了 `maps/`、`routing/` 與地圖引擎離線資料庫（`mbgl-*`）以外的全部資料（含 `tak/` 憑證與裝置 ID、`mesh/`、`markers/`、`exercise/`、`emergency/`、`nav/`、`ui/`、`update/`），以及 App 快取與暫存資料夾（iOS 的 `tmp/`，檔案選擇器的複本），刪檔後立即結束 App（刪檔到結束之間不讓其他功能寫回檔案）。勾選含地圖時，Android 改用系統「清除儲存空間」（`ActivityManager.clearApplicationUserData`，MethodChannel `app.nextak/wipe`），連同地圖一併刪除，系統結束 App。
+5. 清除後重開 App：沒有 TAK Server 設定、裝置 ID 是新的。
+
+資料夾名稱集中在 `lib/settings/wipe.dart` 的 `AppDataDirs`；新增功能資料夾時加在那裡，未列入的資料夾在清除時也會被刪除（只保留地圖類）。
+
+目前限制：聊天紀錄本來就不存檔；已送出的資料無法收回；與電台的系統藍牙配對需手動移除；還沒有「不解鎖快速清除」手勢與遠端清除。
+
+**實機驗收步驟**（AC-36）：連上 TAK Server、配對 Mesh 電台、放 2 個標記、下載一塊離線地圖 → 清除（保留地圖）→ App 關閉 → 重開：TAK Server 未設定、標記沒有、Mesh 未配對、離線地圖仍在、ATAK 端看到新的裝置 ID → 再清除（含地圖）→ 重開：離線地圖與匯入圖資都沒有。結果記入 TEST-PLAN。
 
 ## 6. 地圖與圖源
 
@@ -373,10 +415,13 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 | 自架 OSM 向量圖磚（PMTiles） | 大範圍離線、戰術樣式 | 可 | ODbL，須標示「© OpenStreetMap contributors」 | 暫不架設（ADR-021）；需要超過 OpenFreeMap 單次上限的大範圍時再評估（需伺服器費用） |
 | 可授權衛星影像 | 衛星底圖 | 依授權 | 待選定 | 尚未選定 |
 | 台灣 NLSC WMTS | 台灣地區底圖 | 待確認 | 待確認授權與流量規範 | 尚未確認 |
-| 使用者以 ATAK XML 匯入的圖源 | 自訂 | 可，App 寫成 MBTiles；單次上限 100,000 張圖磚、4 條連線；下載畫面提示使用者確認圖源條款 | 使用者負責 | 已實作（2026-12-15，主機測試） |
+| 使用者以 ATAK XML 匯入的圖源 | 自訂 | 可，App 寫成 MBTiles；單次上限 100,000 張圖磚、4 條連線；下載畫面提示使用者確認圖源條款 | 使用者負責 | 已實作（2026-12-15，主機測試）。匯入方式：「底圖」→ 匯入檔案、從網址或貼上 XML、掃描 QR code；Android 也可從其他 App「分享到 NexTAK」或「以 NexTAK 開啟」（2026-12-17）；匯入的來源可按 QR 圖示分享給隊友或複製 XML |
 | 使用者匯入的 MBTiles、PMTiles（點陣） | 自訂離線圖資 | 本身即離線 | 使用者負責 | 已實作（2026-12-15，主機測試）；向量圖資包尚未支援 |
+| 3D 建物（OpenFreeMap 向量圖磚的 OSM 建物輪廓與高度） | 地圖右下「3D」按鈕切換傾斜視角（傾斜 60°、至少 zoom 16），也可兩指上下拖曳；在 zoom 14 以上顯示立體建物 | 可：OpenFreeMap 離線區域須含 zoom 14（建物資料在 z14 圖磚，再放大沿用） | 同 OpenFreeMap（OSM ODbL） | 已實作（2026-12-17，主機測試）。點陣底圖（匯入的 XML、MBTiles、PMTiles）沒有建物資料，只會傾斜；擬真 3D（照片模型）與地形起伏不在範圍 |
+| Terrain Tiles on AWS（`s3.amazonaws.com/elevation-tiles-prod/terrarium/`，AWS 公開資料集，Terrarium PNG） | 通視分析的地形高程（ROADMAP 1.24），只抓 z12、每次最多 60 張、4 條連線，下載前詢問使用者（會讓伺服器知道該區域），存成本機 MBTiles 快取 | 可：公開資料集，下載後離線使用 | 依各來源資料授權標示（USGS SRTM／3DEP、GMTED2010、ETOPO1 為公有領域；Copernicus EU-DEM 等須標示），標示文字列於 NOTICE.md，通視頁顯示簡短標示 | 已實作（2026-12-17，主機測試） |
 | tile.openstreetmap.org | — | **禁止** | OSMF Tile Usage Policy 禁止離線與預抓 | 不使用 |
-| Google 圖磚 | — | **禁止** | Google Maps Platform 條款 3.2.3 | 不使用 |
+| Google 圖磚 | — | **禁止** | Google Maps Platform 條款 3.2.3 | 不內建、不提供預設設定檔。使用者自行匯入 Google 圖源 XML 時可顯示但不能離線下載（`_forbiddenHost`）；直接存取 Google 圖磚網址不在官方支援範圍，高倍率時常回傳「無圖磚」或被限制，屬預期的第三方限制（2026-12-17 Mao 回報） |
+| 衛星影像候選（2026-12-17 查證） | 衛星底圖 | 依來源 | Esri World Imagery：需 ArcGIS 金鑰，每月 200 萬張圖磚免費、之後付費；EOX Sentinel-2 cloudless：10 公尺解析度，非商業 CC BY-NC-SA，商業需另購授權；國土測繪中心正射影像：開放授權範圍待確認 | 尚未選定（待 Mao 決定） |
 
 內建底圖定義在 `apps/nextak/lib/map/basemap.dart`（`Basemap.openFreeMap`），禁止離線下載的網域清單在同檔 `_forbiddenHost`。下載送出的 User-Agent 為 `NexTAK/0.1 (+https://github.com/MAO-96/NexTAK)`（`offline/raster_downloader.dart`）。
 
@@ -386,6 +431,7 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 |---|---|
 | 底圖清單與目前選擇 | `<ApplicationSupport>/maps/basemaps.json` |
 | 匯入的 MBTiles、PMTiles 與點陣離線下載 | `<ApplicationSupport>/maps/files/` |
+| 通視分析高程快取（ROADMAP 1.24） | `<ApplicationSupport>/terrain/terrain.mbtiles`（Terrarium PNG，z12；圖磚範圍透露自己與目標的位置，清除本機資料時一定刪除） |
 | OpenFreeMap 離線區域 | MapLibre 原生離線資料庫（Android `files/mbgl-offline.db`；iOS `Library/Application Support`，系統空間不足時可能被清除，見 IOS-13） |
 
 地圖右下角的 (i) 按鈕顯示樣式內建的出處標示，不可關閉。
@@ -431,6 +477,7 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 | Cargokit（模板內含原始碼） | 建置工具 | 隨 frb 2.13.0 | MIT（Matej Knopp） | 在原生建置中編譯 Rust | 寬鬆授權，免核准 |
 | maplibre_gl | Dart | 0.28.1 | BSD-3-Clause | 地圖、離線區域（Android、iOS；Android 原生 SDK 13.7.1，支援 `mbtiles://`、`pmtiles://`） | 寬鬆授權，免核准 |
 | rusqlite（`bundled`，內含 SQLite） | Rust | 0.40 | MIT（SQLite：Public Domain） | MBTiles 讀寫 | 寬鬆授權，免核准 |
+| png | Rust | 0.18 | MIT OR Apache-2.0 | 解碼 Terrarium 高程圖磚（通視分析） | 寬鬆授權，免核准 |
 | zip（只開 `deflate`） | Rust | 7.x | MIT | ZIP 地圖包、Data Package 解壓 | 寬鬆授權，免核准 |
 | tempfile | Rust（僅測試） | 3 | MIT OR Apache-2.0 | 測試用暫存資料夾 | 寬鬆授權，免核准 |
 | path_provider | Dart | 2.1.6 | BSD-3-Clause | App 私有資料夾 | 寬鬆授權，免核准 |
@@ -454,6 +501,7 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 | osmpbf（關閉預設功能，只開 `rust-zlib`） | Rust（`nextak-route`） | 0.3.8 | MIT OR Apache-2.0 | 讀取 OSM PBF 道路資料 | 寬鬆授權，免核准 |
 | serde_json | Rust（`nextak-route`） | 1 | MIT OR Apache-2.0 | 解析線上路線回應、區域清單 | 寬鬆授權，免核准 |
 | flutter_tts | Dart | 4.2.5 | MIT | 語音導航（系統 TTS） | 寬鬆授權，免核准 |
+| image_picker（原本已是 flutter_zxing 的間接相依，改為直接相依） | Dart | 1.2.4 | BSD-3-Clause | 拍照標記：開系統相機或相簿（ROADMAP 1.13） | 寬鬆授權，免核准 |
 
 上表所有套件 iOS 皆可包含。2026-12-15 加入 Meshtastic 後重新掃描 Rust 相依樹（約 256 個），新增 BSD-3-Clause、BSD-2-Clause（zstd），仍全為寬鬆授權；唯一的第三方 GPL 內容是 §7.1 的 `.proto` 與字典。
 
@@ -535,3 +583,17 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-15 | 導航與分享行程（ADR-023）：新 crate `nextak-route`（osmpbf、serde_json）、Dart 相依 flutter_tts；Android `<queries>` TTS；§6.1 路線資料來源、條款與存放位置；導航中使用前景服務 | 本 PR |
 | 2026-12-16 | App 內更新與正式版發佈（ADR-024）：Release workflow（版本號改變時發佈發佈金鑰簽署的 APK 到 GitHub Releases）、release 簽署設定讀 `NEXTAK_KEYSTORE_*`、Android `REQUEST_INSTALL_PACKAGES` 與 FileProvider；§1、§4.2、§4.5、§4.6、§7.2 | 本 PR |
 | 2026-12-17 | 介面語言切換（ADR-017，ROADMAP 0.12）：設定頁語言選擇與存檔位置；Android `locales_config.xml`＋`android:localeConfig`、iOS `CFBundleLocalizations`；ARB 鍵一致檢查併入 `flutter test`；無新增相依 | 本 PR |
+| 2026-12-17 | 清除本機資料（ROADMAP 1.6）：新增 §5.8；Android MethodChannel `app.nextak/wipe`（`clearApplicationUserData`）；功能資料夾名稱集中於 `AppDataDirs` | 本 PR |
+| 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/display.json`（過期單位保留時間、座標格式）；座標格式與前往座標（ROADMAP 1.9）：nextak-model `coords` 模組、FFI `coord_format`／`coord_parse`，無新相依 | PR #32 |
+| 2026-12-17 | 移動軌跡（ROADMAP 1.7）：§5.5 資料存放新增 `tracks/`；GPX 匯出用既有 file_picker 的儲存對話框，無新相依 | 本 PR |
+| 2026-12-17 | 距離方位線與追蹤線（ROADMAP 1.10）、電子圍籬（ROADMAP 1.11）：§5.5 資料存放新增 `geofences/`；無新相依 | PR #23 |
+| 2026-12-17 | 資料包匯出與匯入（ROADMAP 1.12）：nextak-tak 新增 `datapackage` 模組（用既有 zip 相依）、FFI `datapackage_build`／`datapackage_read`；打包暫存在 App 暫存資料夾、存檔用既有 file_picker；無新相依 | PR #24 |
+| 2026-12-17 | 拍照標記（ROADMAP 1.13）：Dart 直接相依 image_picker（§7）；iOS `NSPhotoLibraryUsageDescription`（§4.3）；§5.5 新增 `markers/photos/`；nextak-model `photo` 模組（EXIF GPS）、FFI `photo_gps`，資料包可帶照片附件 | PR #25 |
+| 2026-12-17 | 傷患回報（ROADMAP 1.2）：nextak-model `casualty` 模組、FFI `casualty_*`；§5.5 新增 `casualty/`；清除本機資料含 `casualty/`；無新相依 | PR #26 |
+| 2026-12-17 | 繪圖與圖形分享（ROADMAP 1.14）：nextak-model `shape`、nextak-tak `shape`、Mesh `DrawnShape`、FFI `shape_*`／`tak_send_shape`／`mesh_shape_packets`；§5.5 新增 `shapes/`；清除本機資料含 `shapes/`；無新相依 | PR #27 |
+| 2026-12-17 | 範圍環與靶心（ROADMAP 1.15）：§5.5 新增 `shapes/range_rings.json`（清除本機資料已含 `shapes/`）；純 Dart，無新相依 | PR #30 |
+| 2026-12-17 | 敵我框形標記（ROADMAP 1.16）：地圖框形圖示由 App 以 Flutter 繪製後加入 MapLibre（`addImage`），無新相依、無新檔案；換底圖後重畫所有註記 | PR #31 |
+| 2026-12-17 | 背景系統通知（ROADMAP 1.17）：§4 新增 `AlertNotifications.kt` 與 MethodChannel `app.nextak/alerts`、三個通知頻道；沿用 `POST_NOTIFICATIONS`，無新權限、無新相依 | PR #31 |
+| 2026-12-17 | 路線規劃（ROADMAP 1.18）：§5.5 新增 `routes/plans.json`（清除本機資料含 `routes/`）；FFI `datapackage_build` 多 `routes` 參數、`DataPackageDto.routes`（已重新產生綁定）；無新相依 | PR #32 |
+| 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | PR #35 |
+| 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | 本 PR |

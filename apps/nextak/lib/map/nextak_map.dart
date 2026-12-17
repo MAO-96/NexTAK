@@ -7,6 +7,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../l10n/app_localizations.dart';
 import 'geo.dart';
 import 'map_config.dart';
+import 'unit_symbols.dart';
 
 /// 地圖引擎是否支援目前平台。maplibre_gl 0.28 只支援 Android、iOS、Web；
 /// Windows 缺口見 docs/PLATFORM-GAPS.md WIN-04。
@@ -22,6 +23,8 @@ class NexTakMap extends StatefulWidget {
     this.onUnitTap,
     this.onLongPress,
     this.onRouteTap,
+    this.onTiltChanged,
+    this.onIdle,
   });
 
   /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
@@ -36,6 +39,12 @@ class NexTakMap extends StatefulWidget {
 
   /// 點選路線時呼叫（參數為路線 id）。
   final ValueChanged<String>? onRouteTap;
+
+  /// 畫面停止移動後回報是否為傾斜（3D）視角，包含使用者以兩指手勢傾斜。
+  final ValueChanged<bool>? onTiltChanged;
+
+  /// 畫面停止移動後呼叫（更新準星座標等）。
+  final VoidCallback? onIdle;
 
   @override
   State<NexTakMap> createState() => _NexTakMapState();
@@ -62,6 +71,22 @@ class _NexTakMapState extends State<NexTakMap> {
         target: LatLng(MapConfig.initialLat, MapConfig.initialLon),
         zoom: MapConfig.initialZoom,
       ),
+      // 追蹤視角，center()、3D 切換與傾斜狀態才會是目前畫面而不是啟動時的位置。
+      trackCameraPosition: true,
+      // 圖形填色在最下層：不蓋住隊友圓點、標記與線，也不搶它們的點選。
+      annotationOrder: const [
+        AnnotationType.fill,
+        AnnotationType.line,
+        AnnotationType.symbol,
+        AnnotationType.circle,
+      ],
+      onCameraIdle: () {
+        final c = _controller;
+        if (c != null) widget.onTiltChanged?.call(c.tilted);
+        widget.onIdle?.call();
+      },
+      // 換底圖時 MapLibre 會清掉所有圖示、圓點與線，樣式載入後重畫。
+      onStyleLoadedCallback: () => _controller?.onStyleLoaded(),
       onMapLongClick: (_, latLng) =>
           widget.onLongPress?.call(latLng.latitude, latLng.longitude),
       onMapCreated: (c) {
@@ -78,7 +103,7 @@ class _NexTakMapState extends State<NexTakMap> {
 }
 
 /// 地圖上的單位種類。
-enum MapUnitKind { self, contact, marker, destination }
+enum MapUnitKind { self, contact, marker, destination, emergency }
 
 /// 地圖上的路線種類。
 enum MapRouteKind {
@@ -87,17 +112,52 @@ enum MapRouteKind {
 
   /// 隊友分享的路線。
   team,
+
+  /// 移動軌跡（ROADMAP 1.7）。
+  track,
+
+  /// 距離方位線（ROADMAP 1.10）。
+  measure,
+
+  /// 追蹤線（bloodhound，ROADMAP 1.10）。
+  hound,
+
+  /// 電子圍籬外框（ROADMAP 1.11）。
+  fence,
+
+  /// 使用者畫的圖形（ROADMAP 1.14）。
+  shape,
+
+  /// 範圍環與靶心（ROADMAP 1.15）。
+  ring,
+
+  /// 規劃路線（ROADMAP 1.18）。
+  plan,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
 class MapRoute {
-  const MapRoute({required this.id, required this.points, required this.kind});
+  const MapRoute({
+    required this.id,
+    required this.points,
+    required this.kind,
+    this.color,
+    this.fillColor,
+    this.fillOpacity = 0.25,
+  });
 
   final String id;
 
   /// (緯度, 經度)
   final List<(double, double)> points;
   final MapRouteKind kind;
+
+  /// 線的顏色（#RRGGBB）；null 時依 [kind]。
+  final String? color;
+
+  /// 封閉圖形的填色（#RRGGBB）；null 時不填色。[points] 需首尾相同。
+  final String? fillColor;
+  final double fillOpacity;
 }
 
 /// 要畫在地圖上的單位（與地圖引擎無關）。
@@ -109,6 +169,8 @@ class MapUnit {
     required this.label,
     required this.kind,
     this.color,
+    this.opacity = 1,
+    this.frame,
   });
 
   final String id;
@@ -119,6 +181,12 @@ class MapUnit {
 
   /// 圓點顏色（#RRGGBB，例如隊友的隊伍色）；null 時依 [kind] 的預設色。
   final String? color;
+
+  /// 不透明度（0–1）；久未更新或已過期的單位淡化（ROADMAP 1.8）。
+  final double opacity;
+
+  /// 敵我框形（ROADMAP 1.16）；有值時畫成框形圖示加名稱，否則畫圓點。
+  final UnitFrame? frame;
 }
 
 /// 與地圖引擎無關的地圖操作介面。
@@ -137,7 +205,18 @@ abstract class NexTakMapController {
 
   /// 移動視角（導航跟隨用）。
   Future<void> moveTo(double lat, double lon, {double? zoom});
+
+  /// 切換平面／傾斜（3D）視角；回傳切換後是否為 3D。
+  /// OpenFreeMap 底圖在 3D 視角下顯示建物高度（OSM 建物資料，離線區域也有）。
+  Future<bool> toggle3d();
 }
+
+/// 3D 視角的傾斜角度與最小縮放（建物從 zoom 14 起才有高度）。
+const double kTilt3d = 60;
+const double kZoom3d = 16;
+
+/// 傾斜超過這個角度就視為 3D 視角。
+const double kTiltThreshold = 5;
 
 class _MapLibreController implements NexTakMapController {
   _MapLibreController(this._c, this._onTap, this._onRouteTap) {
@@ -149,12 +228,93 @@ class _MapLibreController implements NexTakMapController {
       final id = _lineIds[line.id];
       if (id != null) _onRouteTap(id);
     });
+    _c.onFillTapped.add((fill) {
+      final id = _fillIds[fill.id];
+      if (id != null) _onRouteTap(id);
+    });
+    _c.onSymbolTapped.add((symbol) {
+      final id = _symbolIds[symbol.id];
+      if (id != null) _onTap(id);
+    });
   }
+
+  /// 框形標記（ROADMAP 1.16）：單位 id → 圖示；圖示 id → 單位 id。
+  final Map<String, Symbol> _symbols = {};
+  final Map<String, String> _symbolIds = {};
+
+  /// 已加進目前樣式的圖示：「框形|名稱」→ 圖示名稱。
+  final Map<String, String> _images = {};
+  int _imageSeq = 0;
+
+  /// 最後一次要求畫的單位與路線，樣式重新載入後重畫用。
+  List<MapUnit> _lastUnits = const [];
+  List<MapRoute> _lastRoutes = const [];
+
+  /// 樣式載入（首次或換底圖）後，MapLibre 已清空所有註記與圖片：
+  /// 清掉本地對照表，再把最後一次的單位與路線重畫一次。
+  void onStyleLoaded() {
+    _pending = _pending
+        .then((_) async {
+          _units.clear();
+          _unitIds.clear();
+          _symbols.clear();
+          _symbolIds.clear();
+          _images.clear();
+          _lines.clear();
+          _lineSigs.clear();
+          _lineIds.clear();
+          _fills.clear();
+          _fillSigs.clear();
+          _fillIds.clear();
+          // 樣式載入前已排隊的更新可能把舊物件寫進新的註記管理器，
+          // 先全部清掉，避免留下沒人追蹤、永遠不會移除的殘影。
+          for (final clear in [
+            _c.clearCircles,
+            _c.clearSymbols,
+            _c.clearLines,
+            _c.clearFills,
+          ]) {
+            try {
+              await clear();
+            } catch (_) {}
+          }
+          try {
+            await _c.setSymbolIconAllowOverlap(true);
+            await _c.setSymbolIconIgnorePlacement(true);
+          } catch (_) {}
+          try {
+            await _apply(_lastUnits);
+          } catch (_) {}
+          try {
+            await _applyRoutes(_lastRoutes);
+          } catch (_) {}
+        })
+        .catchError((_) {});
+  }
+
+  Future<String> _imageFor(UnitFrame frame, String label) async {
+    final key = '${frame.name}|${unitLabelText(label)}';
+    final have = _images[key];
+    if (have != null) return have;
+    final img = await renderUnitSymbol(frame, label);
+    final name = 'nx-unit-${_imageSeq++}';
+    await _c.addImage(name, img.png, false, img.pixelRatio);
+    _images[key] = name;
+    return name;
+  }
+
+  /// 圖形填色（ROADMAP 1.14）：路線 id → 填色、內容摘要；填色 id → 路線 id。
+  final Map<String, Fill> _fills = {};
+  final Map<String, String> _fillSigs = {};
+  final Map<String, String> _fillIds = {};
 
   final MapLibreMapController _c;
   final ValueChanged<String> _onTap;
   final ValueChanged<String> _onRouteTap;
   final Map<String, Line> _lines = {};
+
+  /// 每條線上次畫的內容摘要；沒變就不再送給地圖引擎（軌跡可能有上萬點）。
+  final Map<String, String> _lineSigs = {};
   final Map<String, String> _lineIds = {};
   final Map<String, Circle> _units = {};
 
@@ -167,66 +327,182 @@ class _MapLibreController implements NexTakMapController {
     MapUnitKind.contact => '#00BCD4',
     MapUnitKind.marker => '#FFC107',
     MapUnitKind.destination => '#E53935',
+    MapUnitKind.emergency => '#FF1744',
   };
 
   @override
   Future<void> setUnits(List<MapUnit> units) {
     // 依序執行，避免兩次更新交錯造成重複的圓點。
+    _lastUnits = units;
     return _pending = _pending.then((_) => _apply(units)).catchError((_) {});
   }
 
   Future<void> _apply(List<MapUnit> units) async {
+    // 先依 id 去重（同 id 以最後一筆為準），再分成圓點與框形。
     final wanted = {for (final u in units) u.id: u};
+    final circles = {
+      for (final u in wanted.values)
+        if (u.frame == null) u.id: u,
+    };
+    final framed = {
+      for (final u in wanted.values)
+        if (u.frame != null) u.id: u,
+    };
     for (final id in _units.keys.toList()) {
-      if (!wanted.containsKey(id)) {
+      if (!circles.containsKey(id)) {
         final c = _units.remove(id)!;
         _unitIds.remove(c.id);
         await _c.removeCircle(c);
       }
     }
-    for (final u in units) {
-      final opts = CircleOptions(
-        geometry: LatLng(u.lat, u.lon),
-        circleRadius: u.kind == MapUnitKind.self ? 9 : 7,
-        circleColor: u.color ?? _color(u.kind),
-        circleStrokeWidth: 2,
-        circleStrokeColor: '#FFFFFF',
-      );
-      final existing = _units[u.id];
-      if (existing == null) {
-        final c = await _c.addCircle(opts);
-        _units[u.id] = c;
-        _unitIds[c.id] = u.id;
-      } else {
-        await _c.updateCircle(existing, opts);
-        _unitIds[existing.id] = u.id;
+    for (final id in _symbols.keys.toList()) {
+      if (!framed.containsKey(id)) {
+        final s = _symbols.remove(id)!;
+        _symbolIds.remove(s.id);
+        await _c.removeSymbol(s);
+      }
+    }
+    for (final u in framed.values) {
+      try {
+        final opts = SymbolOptions(
+          geometry: LatLng(u.lat, u.lon),
+          iconImage: await _imageFor(u.frame!, u.label),
+          iconOpacity: u.opacity,
+        );
+        final existing = _symbols[u.id];
+        if (existing == null) {
+          final s = await _c.addSymbol(opts);
+          _symbols[u.id] = s;
+          _symbolIds[s.id] = u.id;
+        } else {
+          await _c.updateSymbol(existing, opts);
+        }
+      } catch (_) {
+        // 單一圖示失敗不影響其他單位。
+      }
+    }
+    for (final u in circles.values) {
+      try {
+        final opts = CircleOptions(
+          geometry: LatLng(u.lat, u.lon),
+          circleRadius: switch (u.kind) {
+            MapUnitKind.emergency => 11,
+            MapUnitKind.self => 9,
+            _ => 7,
+          },
+          circleColor: u.color ?? _color(u.kind),
+          circleStrokeWidth: u.kind == MapUnitKind.emergency ? 4 : 2,
+          circleStrokeColor: '#FFFFFF',
+          circleOpacity: u.opacity,
+          circleStrokeOpacity: u.opacity,
+        );
+        final existing = _units[u.id];
+        if (existing == null) {
+          final c = await _c.addCircle(opts);
+          _units[u.id] = c;
+          _unitIds[c.id] = u.id;
+        } else {
+          await _c.updateCircle(existing, opts);
+          _unitIds[existing.id] = u.id;
+        }
+      } catch (_) {
+        // 單一圓點失敗不影響其他單位。
       }
     }
   }
 
   @override
   Future<void> setRoutes(List<MapRoute> routes) {
+    _lastRoutes = routes;
     return _pending = _pending
         .then((_) => _applyRoutes(routes))
         .catchError((_) {});
   }
 
+  Future<void> _applyFills(List<MapRoute> routes) async {
+    final wanted = {
+      for (final r in routes)
+        if (r.fillColor != null && r.points.length >= 4) r.id: r,
+    };
+    for (final id in _fills.keys.toList()) {
+      if (!wanted.containsKey(id)) {
+        final f = _fills.remove(id)!;
+        _fillSigs.remove(id);
+        _fillIds.remove(f.id);
+        await _c.removeFill(f);
+      }
+    }
+    for (final r in wanted.values) {
+      final sig = '${r.fillColor}|${r.fillOpacity}|${Object.hashAll(r.points)}';
+      if (_fills.containsKey(r.id) && _fillSigs[r.id] == sig) continue;
+      _fillSigs[r.id] = sig;
+      final opts = FillOptions(
+        geometry: [
+          [for (final (lat, lon) in r.points) LatLng(lat, lon)],
+        ],
+        fillColor: r.fillColor,
+        fillOpacity: r.fillOpacity,
+      );
+      final existing = _fills[r.id];
+      if (existing == null) {
+        final f = await _c.addFill(opts);
+        _fills[r.id] = f;
+        _fillIds[f.id] = r.id;
+      } else {
+        await _c.updateFill(existing, opts);
+      }
+    }
+  }
+
   Future<void> _applyRoutes(List<MapRoute> routes) async {
+    try {
+      await _applyFills(routes);
+    } catch (_) {
+      // 填色失敗（例如不合法的匯入圖形）不影響路線與軌跡的更新。
+    }
     final wanted = {for (final r in routes) r.id: r};
     for (final id in _lines.keys.toList()) {
       if (!wanted.containsKey(id)) {
         final l = _lines.remove(id)!;
+        _lineSigs.remove(id);
         _lineIds.remove(l.id);
         await _c.removeLine(l);
       }
     }
     for (final r in routes) {
       if (r.points.length < 2) continue;
+      final sig =
+          '${r.kind.name}|${r.color}|${r.points.length}|'
+          '${r.points.first}|${r.points.last}'
+          '${r.kind == MapRouteKind.shape ? '|${Object.hashAll(r.points)}' : ''}';
+      if (_lines.containsKey(r.id) && _lineSigs[r.id] == sig) continue;
+      _lineSigs[r.id] = sig;
       final opts = LineOptions(
         geometry: [for (final (lat, lon) in r.points) LatLng(lat, lon)],
-        lineColor: r.kind == MapRouteKind.own ? '#2979FF' : '#AB47BC',
-        lineWidth: r.kind == MapRouteKind.own ? 6 : 4,
-        lineOpacity: 0.85,
+        lineColor:
+            r.color ??
+            switch (r.kind) {
+              MapRouteKind.own => '#2979FF',
+              MapRouteKind.team => '#AB47BC',
+              MapRouteKind.track => '#64B5F6',
+              MapRouteKind.measure => '#FFEB3B',
+              MapRouteKind.hound => '#FF7043',
+              MapRouteKind.fence => '#E040FB',
+              MapRouteKind.shape => '#FFEB3B',
+              MapRouteKind.ring => '#00E5FF',
+              MapRouteKind.plan => '#FF9800',
+            },
+        lineWidth: switch (r.kind) {
+          MapRouteKind.own => 6,
+          MapRouteKind.team => 4,
+          MapRouteKind.track => 3,
+          MapRouteKind.measure || MapRouteKind.hound => 3,
+          MapRouteKind.fence => 2,
+          MapRouteKind.shape => 3,
+          MapRouteKind.ring => 2,
+          MapRouteKind.plan => 4,
+        },
+        lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );
       final existing = _lines[r.id];
       if (existing == null) {
@@ -248,6 +524,28 @@ class _MapLibreController implements NexTakMapController {
       );
 
   Future<void> setStyle(String style) => _c.setStyle(style);
+
+  bool get tilted => (_c.cameraPosition?.tilt ?? 0) > kTiltThreshold;
+
+  @override
+  Future<bool> toggle3d() async {
+    final cam = _c.cameraPosition;
+    final target =
+        cam?.target ?? const LatLng(MapConfig.initialLat, MapConfig.initialLon);
+    final zoom = cam?.zoom ?? MapConfig.initialZoom;
+    final to3d = !tilted;
+    await _c.animateCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(
+          target: target,
+          zoom: to3d && zoom < kZoom3d ? kZoom3d : zoom,
+          bearing: cam?.bearing ?? 0,
+          tilt: to3d ? kTilt3d : 0,
+        ),
+      ),
+    );
+    return to3d;
+  }
 
   @override
   Future<void> showMarker(double lat, double lon) async {

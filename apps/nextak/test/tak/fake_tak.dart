@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'package:nextak/tak/location_source.dart';
 import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
+import 'package:nextak/src/rust/api/emergency.dart' show EmergencyAlertDto;
 import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
+import 'package:nextak/src/rust/api/shape.dart' show MapShapeDto;
 import 'package:nextak/tak/tak_bridge.dart';
 
 /// 不載入原生函式庫的假 TAK 閘道：記錄送出的資料，事件由測試注入。
@@ -66,6 +68,20 @@ class FakeTakBridge implements TakBridge {
     return true;
   }
 
+  /// 送出的回條：(原訊息 id, 是否已讀)。
+  final receipts = <(String, bool)>[];
+
+  @override
+  bool sendReceipt(
+    ChatDto original, {
+    required bool read,
+    double? lat,
+    double? lon,
+  }) {
+    receipts.add((original.messageId, read));
+    return true;
+  }
+
   void emit(TakEventDto e) => events!.add(e);
 
   @override
@@ -86,9 +102,25 @@ class FakeTakBridge implements TakBridge {
     return events != null;
   }
 
+  final shapes = <MapShapeDto>[];
+
+  @override
+  bool sendShape(MapShapeDto shape) {
+    shapes.add(shape);
+    return events != null;
+  }
+
   @override
   bool deleteMarker(String uid, String cotType) {
     deletedMarkers.add((uid, cotType));
+    return events != null;
+  }
+
+  final emergencies = <EmergencyAlertDto>[];
+
+  @override
+  bool sendEmergency(EmergencyAlertDto alert) {
+    emergencies.add(alert);
     return events != null;
   }
 
@@ -114,6 +146,7 @@ TakEventDto ev(
   String? uid,
   ChatDto? message,
   SharedRouteDto? route,
+  String? cotType,
 }) => TakEventDto(
   kind: kind,
   code: code,
@@ -121,7 +154,7 @@ TakEventDto ev(
   version: version,
   position: position,
   isContact: isContact,
-  cotType: position == null ? null : 'a-f-G-U-C',
+  cotType: cotType ?? (position == null ? null : 'a-f-G-U-C'),
   team: team,
   role: role,
   remarks: remarks,

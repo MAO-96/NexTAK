@@ -10,7 +10,9 @@ import 'package:nextak/mesh/mesh_link.dart';
 import 'package:nextak/mesh/mesh_settings.dart';
 import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
+import 'package:nextak/src/rust/api/emergency.dart' show EmergencyAlertDto;
 import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
+import 'package:nextak/src/rust/api/shape.dart' show MapShapeDto;
 import 'package:nextak/tak/location_source.dart';
 
 import '../tak/fake_tak.dart' show FakeLocation;
@@ -168,6 +170,20 @@ class FakeMeshBridge implements MeshBridge {
   @override
   List<String> regions() => const ['TW', 'US'];
 
+  /// 送出的回條：(原訊息 id, 是否已讀)。
+  final receipts = <(String, bool)>[];
+
+  @override
+  Future<List<Uint8List>> receiptPackets(
+    ChatDto original, {
+    required bool read,
+  }) async {
+    receipts.add((original.messageId, read));
+    return [
+      Uint8List.fromList([0xB5]),
+    ];
+  }
+
   final sharedRoutes = <SharedRouteDto>[];
   final deletedRoutes = <String>[];
 
@@ -184,6 +200,16 @@ class FakeMeshBridge implements MeshBridge {
     deletedRoutes.add(uid);
     return [
       Uint8List.fromList([0xA1]),
+    ];
+  }
+
+  final emergencies = <EmergencyAlertDto>[];
+
+  @override
+  Future<List<Uint8List>> emergencyPackets(EmergencyAlertDto alert) async {
+    emergencies.add(alert);
+    return [
+      Uint8List.fromList([0xE1]),
     ];
   }
 
@@ -208,6 +234,16 @@ class FakeMeshBridge implements MeshBridge {
     ];
   }
 
+  final sharedShapes = <MapShapeDto>[];
+
+  @override
+  Future<List<Uint8List>> shapePackets(MapShapeDto shape) async {
+    sharedShapes.add(shape);
+    return [
+      Uint8List.fromList([0xB2]),
+    ];
+  }
+
   @override
   Future<List<Uint8List>> deleteMarkerPackets(
     String uid,
@@ -225,13 +261,17 @@ MeshEventDto _ev(
   PositionDto? position,
   bool isContact = false,
   ChatDto? message,
+  bool nativeText = false,
+  String? uid,
+  String? cotType,
 }) => MeshEventDto(
   kind: kind,
   position: position,
   isContact: isContact,
-  cotType: position == null ? null : 'a-f-G-U-C',
+  cotType: cotType ?? (position == null ? null : 'a-f-G-U-C'),
   message: message,
-  nativeText: false,
+  nativeText: nativeText,
+  uid: uid,
 );
 
 void main() {
@@ -370,6 +410,37 @@ void main() {
     expect(link.written, contains(equals([0xB1])));
     expect(c.sendChat('字' * 80), isFalse);
     expect(c.errorCode, 'MESH_TOO_LARGE');
+  });
+
+  test('私訊回條：只回已讀、一般文字不回、收到回條更新狀態', () async {
+    await connectReady();
+    final ms = now.millisecondsSinceEpoch;
+    ChatDto dm(String id) => ChatDto(
+      messageId: id,
+      senderUid: 'ANDROID-1',
+      senderCallsign: 'BRAVO',
+      toUid: 'NEXTAK-0000000000000001',
+      toCallsign: 'ALPHA',
+      text: 'hi',
+      timestampMs: ms,
+    );
+    expect(c.sendChat('到達', toUid: 'ANDROID-1', toCallsign: 'BRAVO'), isTrue);
+    final mine = bridge.chats.single.messageId;
+    bridge.scripted[0x03] = [
+      _ev(MeshEventKind.chat, message: dm('tak1')),
+      _ev(MeshEventKind.chat, message: dm('native1'), nativeText: true),
+      _ev(MeshEventKind.chatReceipt, uid: mine, cotType: 'b-t-f-r'),
+    ];
+    link.reads.add(Uint8List.fromList([0x03]));
+    await c.setRegion('TW');
+    await pumpEventQueue();
+    expect(bridge.receipts, isEmpty, reason: 'LoRa 不回送達回條');
+    expect(c.receiptOf(mine), ReceiptState.read);
+
+    c.markRead('ANDROID-1');
+    await pumpEventQueue();
+    expect(bridge.receipts, [('tak1', true)]);
+    expect(link.written, contains(equals([0xB5])));
   });
 
   test('加入頻道：解析錯誤丟出錯誤碼，正確時寫入', () async {

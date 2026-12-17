@@ -1,16 +1,29 @@
+import 'dart:async';
+
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'background/alerts.dart';
 import 'background/link_service.dart';
 import 'core/core_bridge.dart';
+import 'emergency/emergency_controller.dart';
 import 'exercise/exercise_controller.dart';
 import 'home_page.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
 import 'map/map_services.dart';
+import 'map/share_inbox.dart';
+import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
+import 'map/range_rings.dart';
+import 'routes/route_plan_controller.dart';
+import 'terrain/terrain_service.dart';
+import 'aar/aar_recorder.dart';
+import 'shapes/shape_controller.dart';
+import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_link.dart';
@@ -22,11 +35,18 @@ import 'nav/routing_data.dart';
 import 'nav/routing_service.dart';
 import 'nav/voice.dart';
 import 'src/rust/frb_generated.dart';
+import 'settings/wipe.dart';
+import 'geofence/geofence_controller.dart';
+import 'tracks/track_controller.dart';
+import 'map/coords.dart';
 import 'tak/location_source.dart';
 import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_settings.dart';
 import 'tak/team.dart';
+import 'ui/night_mode.dart';
+import 'ui/theme.dart';
+import 'ui/display_settings.dart';
 import 'update/update_controller.dart';
 import 'update/update_platform.dart';
 
@@ -36,15 +56,23 @@ Future<void> main() async {
   final maps = await MapServices.create();
   final support = await getApplicationSupportDirectory();
   // 介面語言（ADR-017）：跟隨系統或使用者在設定頁固定的語言。
-  final locale = LocaleController(rootDir: Directory('${support.path}/ui'));
+  final locale = LocaleController(
+    rootDir: Directory('${support.path}/${AppDataDirs.ui}'),
+  );
   await locale.init();
+  // 過期單位保留時間（ROADMAP 1.8）。
+  final displaySettings = DisplaySettings(
+    rootDir: Directory('${support.path}/${AppDataDirs.ui}'),
+  );
+  await displaySettings.init();
   final tak = TakController(
     bridge: const RustTakBridge(),
     settingsStore: TakSettingsStore(
-      rootDir: Directory('${support.path}/tak'),
+      rootDir: Directory('${support.path}/${AppDataDirs.tak}'),
       secrets: const SecureSecretStore(),
     ),
     location: const DeviceLocationSource(),
+    keepStale: () => displaySettings.keepStale,
   );
   await tak.init();
   // Meshtastic 與 TAK Server 共用 uid 與呼號，ATAK 端看到的是同一個人。
@@ -53,8 +81,9 @@ Future<void> main() async {
     link: BleMeshLink(),
     location: const DeviceLocationSource(),
     settingsStore: MeshSettingsStore(
-      rootDir: Directory('${support.path}/mesh'),
+      rootDir: Directory('${support.path}/${AppDataDirs.mesh}'),
     ),
+    keepStale: () => displaySettings.keepStale,
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final s = tak.settings;
@@ -70,7 +99,7 @@ Future<void> main() async {
   await mesh.init();
   // 自己放的地圖標記：存在本機，分享給 TAK Server 與 Mesh 上的隊友，重新連上時補送。
   final markers = MarkerController(
-    rootDir: Directory('${support.path}/markers'),
+    rootDir: Directory('${support.path}/${AppDataDirs.markers}'),
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final callsign = tak.settings?.callsign ?? '';
@@ -81,16 +110,102 @@ Future<void> main() async {
   await markers.init();
   // 演練「倒地與救援」（ADR-025）：狀態存在本機，事件經 TAK Server 與 Mesh 傳送。
   final exercise = ExerciseController(
-    rootDir: Directory('${support.path}/exercise'),
+    rootDir: Directory('${support.path}/${AppDataDirs.exercise}'),
     identity: tak.settingsStore.uid,
     crypto: const RustExerciseCrypto(),
     links: [tak.exerciseLink, mesh.exerciseLink],
   );
   await exercise.init();
+  // 移動軌跡（ROADMAP 1.7）：自己的軌跡存檔，隊友的只在記憶體。
+  final tracks = TrackController(
+    rootDir: Directory('${support.path}/${AppDataDirs.tracks}'),
+  );
+  await tracks.init();
+  // 電子圍籬（ROADMAP 1.11）。
+  final geofences = GeofenceController(
+    rootDir: Directory('${support.path}/${AppDataDirs.geofences}'),
+  );
+  await geofences.init();
+  // 傷患回報（ADR-012）：MIST、9-Line 經 TAK 聊天（多行）與 Mesh（精簡格式）。
+  final casualties = CasualtyController(
+    rootDir: Directory('${support.path}/${AppDataDirs.casualty}'),
+    bridge: const RustCasualtyBridge(),
+    tak: tak,
+    mesh: mesh,
+  );
+  await casualties.init();
+  // 繪圖（ROADMAP 1.14）：自己的圖形存檔並分享，隊友的圖形只在記憶體。
+  final shapes = ShapeController(
+    rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
+    identity: () async {
+      final uid = await tak.settingsStore.uid();
+      final callsign = tak.settings?.callsign ?? '';
+      return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
+    },
+    links: [tak.shapeLink, mesh.shapeLink],
+  );
+  await shapes.init();
+  // 範圍環與靶心（ROADMAP 1.15）：只在本機。
+  final rangeRings = RangeRingController(
+    rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
+  );
+  await rangeRings.init();
+  // 規劃路線（ROADMAP 1.18）：存檔，可分享與打包進資料包。
+  final routePlans = RoutePlanController(
+    rootDir: Directory('${support.path}/${AppDataDirs.routes}'),
+    identity: () async {
+      final uid = await tak.settingsStore.uid();
+      final callsign = tak.settings?.callsign ?? '';
+      return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
+    },
+    sharers: [tak.routeSharer, mesh.routeSharer],
+    links: Listenable.merge([tak, mesh]),
+    simplify: const RustRouteBridge().simplify,
+  );
+  await routePlans.init();
+  // 行動後檢討記錄（ROADMAP 1.21）：只存在本機。
+  final aar = AarRecorder(
+    rootDir: Directory('${support.path}/${AppDataDirs.aar}'),
+  );
+  await aar.init();
+  // 通視分析（ROADMAP 1.24）：高程圖磚快取。
+  final terrain = TerrainService(
+    rootDir: Directory('${support.path}/${AppDataDirs.terrain}'),
+  );
+  AlertCenter? alerts;
+  // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
+  final emergency = EmergencyController(
+    rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
+    identity: () async {
+      final uid = await tak.settingsStore.uid();
+      final callsign = tak.settings?.callsign ?? '';
+      return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
+    },
+    position: () {
+      final f =
+          (tak.active ? tak.fix : null) ?? (mesh.active ? mesh.fix : null);
+      return f == null ? null : (lat: f.lat, lon: f.lon);
+    },
+    links: [tak.emergencyLink, mesh.emergencyLink],
+    onIncoming: (a) {
+      unawaited(HapticFeedback.vibrate());
+      alerts?.onEmergency(a);
+    },
+  );
+  // App 不在前景時發系統通知：緊急求救、電子圍籬、聊天（ROADMAP 1.17）。
+  alerts = AlertCenter(
+    notifier: platformAlertNotifier(locale.strings),
+    strings: locale.strings,
+    emergency: emergency,
+  )..attachLifecycle();
+  tak.onIncomingMessage = alerts.onChat;
+  mesh.onIncomingMessage = alerts.onChat;
+  geofences.onEvent = alerts.onFence;
+  await emergency.init();
   // 導航：離線道路資料、線上／離線算路、分享路線給 TAK Server 與 Mesh 上的隊友（ADR-023）。
   const routeBridge = RustRouteBridge();
   final routingData = RoutingDataController(
-    rootDir: Directory('${support.path}/routing'),
+    rootDir: Directory('${support.path}/${AppDataDirs.routing}'),
     bridge: routeBridge,
   );
   await routingData.init();
@@ -98,7 +213,9 @@ Future<void> main() async {
     routing: RoutingService(bridge: routeBridge, data: routingData),
     bridge: routeBridge,
     location: const DeviceLocationSource(),
-    settingsStore: NavSettingsStore(rootDir: Directory('${support.path}/nav')),
+    settingsStore: NavSettingsStore(
+      rootDir: Directory('${support.path}/${AppDataDirs.nav}'),
+    ),
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final callsign = tak.settings?.callsign ?? '';
@@ -112,7 +229,7 @@ Future<void> main() async {
   // App 內更新：查詢 GitHub Releases 的正式版（ADR-024，只有 Android）。
   final updates = UpdateController(
     platform: platformUpdater(),
-    settingsDir: Directory('${support.path}/update'),
+    settingsDir: Directory('${support.path}/${AppDataDirs.update}'),
     cacheDir: await getApplicationCacheDirectory(),
   );
   await updates.init();
@@ -134,11 +251,40 @@ Future<void> main() async {
       locale: locale,
       markers: markers,
       exercise: exercise,
+      emergency: emergency,
       tak: tak,
       mesh: mesh,
       nav: nav,
       routingData: routingData,
       updates: updates,
+      location: const DeviceLocationSource(),
+      shareInbox: platformShareInbox(),
+      displaySettings: displaySettings,
+      tracks: tracks,
+      geofences: geofences,
+      casualties: casualties,
+      shapes: shapes,
+      rangeRings: rangeRings,
+      routePlans: routePlans,
+      aar: aar,
+      terrain: terrain,
+      workDir: await getTemporaryDirectory(),
+      photos: DevicePhotoSource(),
+      coords: const RustCoordBridge(),
+      wiper: LocalDataWiper(
+        supportDir: support,
+        cacheDir: await getApplicationCacheDirectory(),
+        tempDir: await getTemporaryDirectory(),
+        secrets: const SecureSecretStore(),
+        platform: platformWipe(),
+        beforeWipe: () async {
+          await aar.stop();
+          await Future.wait([
+            tak.disconnect(),
+            mesh.disconnect(remember: false),
+          ]);
+        },
+      ),
     ),
   );
 }
@@ -151,11 +297,27 @@ class NexTakApp extends StatefulWidget {
     this.locale,
     this.markers,
     this.exercise,
+    this.emergency,
     this.tak,
     this.mesh,
     this.nav,
     this.routingData,
     this.updates,
+    this.location,
+    this.shareInbox,
+    this.wiper,
+    this.displaySettings,
+    this.coords,
+    this.tracks,
+    this.geofences,
+    this.workDir,
+    this.photos,
+    this.casualties,
+    this.shapes,
+    this.rangeRings,
+    this.routePlans,
+    this.aar,
+    this.terrain,
   });
 
   final CoreBridge core;
@@ -165,11 +327,45 @@ class NexTakApp extends StatefulWidget {
   final LocaleController? locale;
   final MarkerController? markers;
   final ExerciseController? exercise;
+  final EmergencyController? emergency;
   final TakController? tak;
   final MeshController? mesh;
   final NavController? nav;
   final RoutingDataController? routingData;
   final UpdateController? updates;
+
+  /// 主畫面的本機定位；null 時不取得定位（測試用）。
+  final LocationSource? location;
+  final ShareInbox? shareInbox;
+
+  /// 清除本機資料（設定頁）；null 時不顯示。
+  final DataWiper? wiper;
+
+  /// 過期單位保留時間；null 時用預設值、設定頁不顯示。
+  final DisplaySettings? displaySettings;
+
+  /// 座標格式與前往座標；null 時不顯示。
+  final CoordBridge? coords;
+
+  /// 移動軌跡；null 時不記錄、不顯示。
+  final TrackController? tracks;
+
+  /// 電子圍籬；null 時不顯示。
+  final GeofenceController? geofences;
+
+  /// 暫存檔資料夾（打包資料包等）；null 時不顯示需要它的功能（測試用）。
+  final Directory? workDir;
+
+  /// 相機與相簿（拍照標記）；null 時不顯示（測試用）。
+  final PhotoSource? photos;
+
+  /// 傷患回報；null 時不顯示（測試用）。
+  final CasualtyController? casualties;
+  final ShapeController? shapes;
+  final RangeRingController? rangeRings;
+  final RoutePlanController? routePlans;
+  final AarRecorder? aar;
+  final TerrainService? terrain;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -181,15 +377,17 @@ class _NexTakAppState extends State<NexTakApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _locale,
+      listenable: Listenable.merge([_locale, ?widget.displaySettings]),
       builder: (context, _) => MaterialApp(
-        onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF2E7D32),
-            brightness: Brightness.dark,
-          ),
+        // 夜間紅光模式（ROADMAP 1.19）。
+        builder: (context, child) => NightModeFilter(
+          enabled: widget.displaySettings?.nightMode ?? false,
+          child: child ?? const SizedBox.shrink(),
         ),
+        debugShowCheckedModeBanner: false,
+        onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
+        // 深色戰術主題（ADR-026），全 App 共用。
+        theme: buildNexTakTheme(),
         // material_ui 的 GlobalMaterialLocalizations.delegates 涵蓋 Material、Cupertino、Widgets。
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -205,11 +403,27 @@ class _NexTakAppState extends State<NexTakApp> {
           locale: _locale,
           markers: widget.markers,
           exercise: widget.exercise,
+          emergency: widget.emergency,
           tak: widget.tak,
           mesh: widget.mesh,
           nav: widget.nav,
           routingData: widget.routingData,
           updates: widget.updates,
+          location: widget.location,
+          shareInbox: widget.shareInbox,
+          wiper: widget.wiper,
+          displaySettings: widget.displaySettings,
+          coords: widget.coords,
+          tracks: widget.tracks,
+          geofences: widget.geofences,
+          workDir: widget.workDir,
+          photos: widget.photos,
+          casualties: widget.casualties,
+          shapes: widget.shapes,
+          rangeRings: widget.rangeRings,
+          routePlans: widget.routePlans,
+          aar: widget.aar,
+          terrain: widget.terrain,
         ),
       ),
     );

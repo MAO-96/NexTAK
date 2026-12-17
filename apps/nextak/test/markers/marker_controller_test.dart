@@ -91,10 +91,12 @@ void main() {
     expect(sharer.shared, isEmpty);
     now = now.add(const Duration(hours: 1));
     sharer.setUp(true);
+    await Future<void>.delayed(Duration.zero);
     expect(sharer.shared.single.name, 'A');
     expect(sharer.shared.single.timestampMs, now.millisecondsSinceEpoch);
     // 已連線時狀態變化不重送。
     sharer.setUp(true);
+    await Future<void>.delayed(Duration.zero);
     expect(sharer.shared, hasLength(1));
   });
 

@@ -26,6 +26,15 @@ pub enum ExerciseActionDto {
     Kia,
     /// 裁判讓隊員恢復行動（需簽章）。
     Restore,
+    /// 任務模式：裁判開始或結束任務（需簽章，`deadline_s`）。
+    Mission,
+    /// 任務模式：掃到目標，向裁判申請（`token` 為 [`exercise_claim_proof`]）。
+    /// 也用於驗證目標 QR code 上的裁判簽章（`token` 為目標代碼）。
+    Claim,
+    /// 任務模式：裁判確認目標歸屬（需簽章；`token` 得分者、`points` 分數）。
+    Award,
+    /// 任務模式：裁判公布已歸屬目標的名稱（需簽章；`name`、`points`）。
+    Objective,
 }
 
 /// 演練事件。
@@ -40,6 +49,11 @@ pub struct ExerciseEventDto {
     /// Unix 秒。
     pub at_s: i64,
     pub signature: Option<String>,
+    /// 任務目標名稱（UTF-8 的 base64url，無補位）。
+    pub name: Option<String>,
+    pub points: Option<u32>,
+    /// 任務結束時間，Unix 秒。
+    pub deadline_s: Option<i64>,
 }
 
 /// 裁判金鑰（base64url）。私鑰只留在裁判裝置。
@@ -79,6 +93,10 @@ impl From<ExerciseAction> for ExerciseActionDto {
             ExerciseAction::Down => Self::Down,
             ExerciseAction::Kia => Self::Kia,
             ExerciseAction::Restore => Self::Restore,
+            ExerciseAction::Mission => Self::Mission,
+            ExerciseAction::Claim => Self::Claim,
+            ExerciseAction::Award => Self::Award,
+            ExerciseAction::Objective => Self::Objective,
         }
     }
 }
@@ -91,6 +109,10 @@ impl From<ExerciseActionDto> for ExerciseAction {
             ExerciseActionDto::Down => Self::Down,
             ExerciseActionDto::Kia => Self::Kia,
             ExerciseActionDto::Restore => Self::Restore,
+            ExerciseActionDto::Mission => Self::Mission,
+            ExerciseActionDto::Claim => Self::Claim,
+            ExerciseActionDto::Award => Self::Award,
+            ExerciseActionDto::Objective => Self::Objective,
         }
     }
 }
@@ -106,6 +128,9 @@ impl From<ExerciseEvent> for ExerciseEventDto {
             token: e.token,
             at_s: e.at_s,
             signature: e.signature,
+            name: e.name,
+            points: e.points,
+            deadline_s: e.deadline_s,
         }
     }
 }
@@ -121,6 +146,9 @@ impl From<ExerciseEventDto> for ExerciseEvent {
             token: e.token,
             at_s: e.at_s,
             signature: e.signature,
+            name: e.name,
+            points: e.points,
+            deadline_s: e.deadline_s,
         }
     }
 }
@@ -148,6 +176,12 @@ pub fn exercise_sign(
     let mut e: ExerciseEvent = event.into();
     ex::referee_sign(&private_key, &mut e).map_err(eerr)?;
     Ok(e.into())
+}
+
+/// 任務模式取得目標的證明（ADR-028）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn exercise_claim_proof(token: String, actor_uid: String, at_s: i64) -> String {
+    ex::claim_proof(&token, &actor_uid, at_s)
 }
 
 /// 檢查裁判簽章。
@@ -178,6 +212,9 @@ mod tests {
             token: None,
             at_s: 1_765_900_000,
             signature: None,
+            name: None,
+            points: None,
+            deadline_s: None,
         };
         assert!(exercise_event_valid(e.clone()));
         let signed = exercise_sign(k.private_key.clone(), e.clone()).unwrap();

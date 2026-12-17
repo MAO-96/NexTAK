@@ -9,17 +9,24 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
+use nextak_model::emergency::EmergencyAlert;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
-use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute, TeamGroup, UnitKind};
+use nextak_model::shape::MapShape;
+use nextak_model::{
+    ChatMessage, ChatReceipt, MapMarker, PositionReport, ReceiptKind, SharedRoute, TeamGroup,
+    UnitKind,
+};
 use nextak_net::{ByteStream, Endpoint};
 
-use crate::chat::{chat_to_cot, cot_to_chat};
+use crate::chat::{chat_to_cot, cot_to_chat, cot_to_receipt, receipt_to_cot};
 use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
+use crate::emergency::{cot_emergency, emergency_to_cot};
 use crate::exercise::{cot_exercise, exercise_to_cot};
 use crate::framer::EventFramer;
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
 use crate::marker::marker_to_cot;
 use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
+use crate::shape::{cot_to_shape, is_shape_type, shape_to_cot};
 
 /// 斷線期間最多排隊的聊天數。
 pub const MAX_QUEUED_CHATS: usize = 100;
@@ -69,20 +76,29 @@ pub enum ClientEvent {
     /// 單位、標記或路線被刪除（uid）。
     UnitRemoved(String),
     Chat(ChatMessage),
+    /// 對方對自己私訊的送達／已讀回條（ROADMAP 1.23）。
+    ChatReceipt(ChatReceipt),
     /// 隊友分享的路線（新增或更新）。
     Route(SharedRoute),
     /// 演練事件（倒地與救援，ADR-025）；簽章由上層檢查。
     Exercise(ExerciseEvent),
+    /// 緊急警報或取消（ADR-027）。
+    Emergency(EmergencyAlert),
+    /// 隊友畫的圖形（新增或更新，ROADMAP 1.14）。
+    Shape(MapShape),
 }
 
 enum Command {
     Position(PositionReport, TeamGroup),
     Chat(ChatMessage, Option<(f64, f64)>),
+    Receipt(ChatMessage, ReceiptKind, Option<(f64, f64)>),
     Route(SharedRoute),
     Marker(MapMarker),
+    Shape(MapShape),
     /// 刪除（target uid, target CoT type）。
     Delete(String, String),
     Exercise(ExerciseEvent),
+    Emergency(EmergencyAlert),
     Stop,
 }
 
@@ -119,6 +135,16 @@ impl TakClient {
         let _ = self.tx.send(Command::Chat(msg, position));
     }
 
+    /// 對收到的私訊 `original` 回送達／已讀回條。斷線期間與聊天一起排隊。
+    pub fn send_receipt(
+        &self,
+        original: ChatMessage,
+        kind: ReceiptKind,
+        position: Option<(f64, f64)>,
+    ) {
+        let _ = self.tx.send(Command::Receipt(original, kind, position));
+    }
+
     /// 分享（或更新）路線。斷線期間只保留每條路線的最新一版。
     pub fn send_route(&self, r: SharedRoute) {
         let _ = self.tx.send(Command::Route(r));
@@ -129,7 +155,12 @@ impl TakClient {
         let _ = self.tx.send(Command::Marker(m));
     }
 
-    /// 要求所有用戶端移除自己放的標記。
+    /// 分享（或更新）自己畫的圖形。斷線期間只保留每個圖形的最新一版。
+    pub fn send_shape(&self, s: MapShape) {
+        let _ = self.tx.send(Command::Shape(s));
+    }
+
+    /// 要求所有用戶端移除自己放的標記或圖形（`cot_type` 為該物件的類型）。
     pub fn delete_marker(&self, uid: String, cot_type: String) {
         let _ = self.tx.send(Command::Delete(uid, cot_type));
     }
@@ -137,6 +168,11 @@ impl TakClient {
     /// 送出演練事件。斷線期間最多保留 [`MAX_QUEUED_EXERCISE`] 則。
     pub fn send_exercise(&self, e: ExerciseEvent) {
         let _ = self.tx.send(Command::Exercise(e));
+    }
+
+    /// 發出或取消緊急警報。斷線期間只保留每個警報 uid 的最新一則。
+    pub fn send_emergency(&self, a: EmergencyAlert) {
+        let _ = self.tx.send(Command::Emergency(a));
     }
 
     /// 要求所有用戶端移除路線（例如抵達後撤除）。
@@ -163,6 +199,9 @@ impl Drop for TakClient {
     }
 }
 
+/// 待送出的回條：原訊息、種類、自己的位置。
+type PendingReceipt = (ChatMessage, ReceiptKind, Option<(f64, f64)>);
+
 struct Session<F> {
     config: ClientConfig,
     rx: Receiver<Command>,
@@ -171,11 +210,15 @@ struct Session<F> {
     /// 上一筆送出的位置與推算的移動方向。
     last_sent: Option<(PositionReport, Option<Track>)>,
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
+    /// 待送出的回條（同一則訊息只留最新的種類）。
+    pending_receipts: Vec<PendingReceipt>,
     /// 待送出的路線（每個 uid 只留最新一版）。
     pending_routes: Vec<SharedRoute>,
     pending_markers: Vec<MapMarker>,
+    pending_shapes: Vec<MapShape>,
     pending_deletes: Vec<(String, String)>,
     pending_exercise: Vec<ExerciseEvent>,
+    pending_emergency: Vec<EmergencyAlert>,
     stopped: bool,
 }
 
@@ -193,10 +236,13 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             last_position: None,
             last_sent: None,
             pending_chats: Vec::new(),
+            pending_receipts: Vec::new(),
             pending_routes: Vec::new(),
             pending_markers: Vec::new(),
+            pending_shapes: Vec::new(),
             pending_deletes: Vec::new(),
             pending_exercise: Vec::new(),
+            pending_emergency: Vec::new(),
             stopped: false,
         }
     }
@@ -276,6 +322,23 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 }
                 self.pending_chats.push((m, pos));
             }
+            Command::Receipt(m, kind, pos) => {
+                // 已讀包含送達：已排了已讀時不再排送達。
+                if kind == ReceiptKind::Delivered
+                    && self
+                        .pending_receipts
+                        .iter()
+                        .any(|(x, k, _)| x.message_id == m.message_id && *k == ReceiptKind::Read)
+                {
+                    return true;
+                }
+                self.pending_receipts
+                    .retain(|(x, _, _)| x.message_id != m.message_id);
+                if self.pending_receipts.len() >= MAX_QUEUED_CHATS {
+                    self.pending_receipts.remove(0);
+                }
+                self.pending_receipts.push((m, kind, pos));
+            }
             Command::Route(r) => {
                 self.pending_routes.retain(|x| x.uid != r.uid);
                 self.pending_deletes.retain(|(u, _)| *u != r.uid);
@@ -286,9 +349,15 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 self.pending_deletes.retain(|(u, _)| *u != m.uid);
                 self.pending_markers.push(m);
             }
+            Command::Shape(x) => {
+                self.pending_shapes.retain(|y| y.uid != x.uid);
+                self.pending_deletes.retain(|(u, _)| *u != x.uid);
+                self.pending_shapes.push(x);
+            }
             Command::Delete(uid, ty) => {
                 self.pending_routes.retain(|x| x.uid != uid);
                 self.pending_markers.retain(|x| x.uid != uid);
+                self.pending_shapes.retain(|x| x.uid != uid);
                 if !self.pending_deletes.iter().any(|(u, _)| *u == uid) {
                     self.pending_deletes.push((uid, ty));
                 }
@@ -298,6 +367,10 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     self.pending_exercise.remove(0);
                 }
                 self.pending_exercise.push(e);
+            }
+            Command::Emergency(a) => {
+                self.pending_emergency.retain(|x| x.uid != a.uid);
+                self.pending_emergency.push(a);
             }
             Command::Stop => {
                 self.stopped = true;
@@ -346,6 +419,12 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     out.push(e.to_xml());
                 }
             }
+            let now_ms = Utc::now().timestamp_millis();
+            for (m, kind, pos) in self.pending_receipts.drain(..) {
+                if let Ok(e) = receipt_to_cot(&m, kind, &self.config.uid, pos, now_ms) {
+                    out.push(e.to_xml());
+                }
+            }
             for r in self.pending_routes.drain(..) {
                 if let Ok(e) = route_to_cot(&r) {
                     out.push(e.to_xml());
@@ -356,9 +435,18 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     out.push(e.to_xml());
                 }
             }
-            let now_ms = Utc::now().timestamp_millis();
+            for x in self.pending_shapes.drain(..) {
+                if let Ok(e) = shape_to_cot(&x) {
+                    out.push(e.to_xml());
+                }
+            }
             for (uid, ty) in self.pending_deletes.drain(..) {
                 out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms).to_xml());
+            }
+            for a in self.pending_emergency.drain(..) {
+                if let Ok(c) = emergency_to_cot(&a) {
+                    out.push(c.to_xml());
+                }
             }
             for e in self.pending_exercise.drain(..) {
                 let uid = format!(
@@ -427,15 +515,34 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
             .map(|m| vec![ClientEvent::Chat(m)])
             .unwrap_or_default();
     }
+    if t == "b-t-f-d" || t == "b-t-f-r" {
+        // 不依 link uid 過濾自己：對方的回條可能沿用原訊息的 link（即自己的 uid）。
+        // 自己送出的回條就算被轉回來，App 也只接受「自己送出的私訊」的回條，不會誤記。
+        return cot_to_receipt(e)
+            .map(|r| vec![ClientEvent::ChatReceipt(r)])
+            .unwrap_or_default();
+    }
     if t == "t-x-d-d" {
         return detail_attr(&e.detail_xml, b"link", b"uid")
             .map(|u| vec![ClientEvent::UnitRemoved(u)])
+            .unwrap_or_default();
+    }
+    if t.starts_with("b-a-") {
+        return cot_emergency(e)
+            .filter(|a| a.author_uid != own_uid)
+            .map(|a| vec![ClientEvent::Emergency(a)])
             .unwrap_or_default();
     }
     if t == EXERCISE_COT_TYPE {
         return cot_exercise(e)
             .filter(|x| x.actor_uid != own_uid)
             .map(|x| vec![ClientEvent::Exercise(x)])
+            .unwrap_or_default();
+    }
+    if is_shape_type(t) {
+        return cot_to_shape(e)
+            .filter(|x| x.creator_uid != own_uid)
+            .map(|x| vec![ClientEvent::Shape(x)])
             .unwrap_or_default();
     }
     if t == ROUTE_TYPE {
@@ -503,6 +610,50 @@ mod tests {
     }
 
     #[test]
+    fn interprets_emergency() {
+        use nextak_model::emergency::EmergencyKind;
+        let a = EmergencyAlert {
+            uid: "OTHER-9-1-1".into(),
+            author_uid: "OTHER".into(),
+            callsign: "BRAVO".into(),
+            kind: EmergencyKind::Alert911,
+            cancelled: false,
+            lat: 25.0,
+            lon: 121.0,
+            timestamp_ms: 1_765_900_000_000,
+            stale_ms: 1_765_900_060_000,
+        };
+        let cot = emergency_to_cot(&a).unwrap();
+        assert_eq!(interpret(&cot, "ME"), vec![ClientEvent::Emergency(a)]);
+        assert!(interpret(&cot, "OTHER").is_empty());
+    }
+
+    #[test]
+    fn interprets_chat_receipts() {
+        let original = ChatMessage {
+            message_id: "MSG-1".into(),
+            sender_uid: "ME".into(),
+            sender_callsign: "ALPHA".into(),
+            target: ChatTarget::Direct {
+                uid: "PEER".into(),
+                callsign: "BRAVO".into(),
+            },
+            text: "hi".into(),
+            timestamp_ms: 0,
+        };
+        let cot =
+            crate::chat::receipt_to_cot(&original, ReceiptKind::Read, "PEER", None, 0).unwrap();
+        assert_eq!(
+            interpret(&cot, "ME"),
+            vec![ClientEvent::ChatReceipt(ChatReceipt {
+                message_id: "MSG-1".into(),
+                kind: ReceiptKind::Read,
+                from: Some("PEER".into()),
+            })]
+        );
+    }
+
+    #[test]
     fn interprets_exercise_events() {
         use nextak_model::exercise::{CasualtyState, ExerciseAction};
         let ev = ExerciseEvent {
@@ -514,6 +665,9 @@ mod tests {
             token: None,
             at_s: 1_765_900_000,
             signature: None,
+            name: None,
+            points: None,
+            deadline_s: None,
         };
         let cot = exercise_to_cot("x", &ev).unwrap();
         assert_eq!(
@@ -572,6 +726,32 @@ mod tests {
             timestamp_ms: now,
             stale_ms: now + 600_000,
         }
+    }
+
+    #[test]
+    fn interprets_shapes_and_ignores_own() {
+        use nextak_model::shape::{ShapeKind, DEFAULT_STROKE_ARGB};
+        let s = MapShape {
+            uid: "S-1".into(),
+            name: "OBJ".into(),
+            kind: ShapeKind::Circle,
+            points: vec![(24.0, 120.0)],
+            radius_m: 100.0,
+            stroke_argb: DEFAULT_STROKE_ARGB,
+            stroke_weight: 3.0,
+            fill_argb: None,
+            remarks: String::new(),
+            creator_uid: "ANDROID-2".into(),
+            creator_callsign: "ALPHA".into(),
+            timestamp_ms: 1_767_225_600_000,
+            stale_ms: 1_767_225_700_000,
+        };
+        let e = shape_to_cot(&s).unwrap();
+        match interpret(&e, "NEXTAK-ME").as_slice() {
+            [ClientEvent::Shape(x)] => assert_eq!(x.name, "OBJ"),
+            other => panic!("{other:?}"),
+        }
+        assert!(interpret(&e, "ANDROID-2").is_empty());
     }
 
     #[test]

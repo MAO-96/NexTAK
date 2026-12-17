@@ -1,7 +1,7 @@
 name: nextak
 description: "NexTAK：TAK 相容的跨平台情境感知 App（Phase 0 原型）"
 publish_to: 'none'
-version: 0.2.2+2002
+version: 0.2.7+2007
 
 environment:
   sdk: ^3.14.3
@@ -25,6 +25,7 @@ dependencies:
   universal_ble: ^3.4.2
   flutter_zxing: ^4.2.0
   flutter_tts: ^4.2.5
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

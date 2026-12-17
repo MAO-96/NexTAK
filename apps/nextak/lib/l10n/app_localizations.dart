@@ -1359,7 +1359,7 @@ abstract class AppLocalizations {
   /// No description provided for @navLongPressHint.
   ///
   /// In en, this message translates to:
-  /// **'Long-press the map to pick a destination.'**
+  /// **'Tip: long-press anywhere on the map to navigate there or drop a marker.'**
   String get navLongPressHint;
 
   /// No description provided for @navRerouted.
@@ -2501,6 +2501,2286 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Me'**
   String get exerciseMe;
+
+  /// No description provided for @navLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get navLinks;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @markAtCrosshair.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get markAtCrosshair;
+
+  /// No description provided for @locateMe.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get locateMe;
+
+  /// Tooltip of the map button that tilts the map to show 3D buildings
+  ///
+  /// In en, this message translates to:
+  /// **'3D view (buildings show on the OpenFreeMap basemap; two-finger drag also tilts)'**
+  String get view3d;
+
+  /// No description provided for @view2d.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat view'**
+  String get view2d;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No location fix yet. Check that location is on and allowed.'**
+  String get locationUnavailable;
+
+  /// No description provided for @devTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools'**
+  String get devTools;
+
+  /// No description provided for @devToolsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-tests for troubleshooting. Not needed for normal use.'**
+  String get devToolsNote;
+
+  /// No description provided for @settingsLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get settingsLinks;
+
+  /// No description provided for @settingsMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get settingsMap;
+
+  /// No description provided for @updateAvailableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableShort;
+
+  /// No description provided for @meshNeedsRegionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, region not set'**
+  String get meshNeedsRegionShort;
+
+  /// No description provided for @linksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK Server and Mesh can run at the same time. Teammates from both appear on the same map.'**
+  String get linksNote;
+
+  /// No description provided for @navCenterDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive to crosshair'**
+  String get navCenterDrive;
+
+  /// No description provided for @navCenterWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk to crosshair'**
+  String get navCenterWalk;
+
+  /// No description provided for @navToMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my marker'**
+  String get navToMarker;
+
+  /// No description provided for @navSettingsAndData.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation settings and offline roads'**
+  String get navSettingsAndData;
+
+  /// No description provided for @emergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergency;
+
+  /// No description provided for @emergencyAlert911.
+  ///
+  /// In en, this message translates to:
+  /// **'911 alert'**
+  String get emergencyAlert911;
+
+  /// No description provided for @emergencyInContact.
+  ///
+  /// In en, this message translates to:
+  /// **'In contact'**
+  String get emergencyInContact;
+
+  /// No description provided for @emergencyRingTheBell.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring the bell'**
+  String get emergencyRingTheBell;
+
+  /// No description provided for @emergencyGeofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence breached'**
+  String get emergencyGeofence;
+
+  /// No description provided for @emergencyCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergencyCustom;
+
+  /// No description provided for @emergencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold to send. The alert repeats every 30 s with your position until you cancel it. ATAK teammates see it too.'**
+  String get emergencyHint;
+
+  /// No description provided for @emergencyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending: {kind}'**
+  String emergencyActive(String kind);
+
+  /// No description provided for @emergencyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel alert'**
+  String get emergencyCancel;
+
+  /// No description provided for @emergencyIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammate alerts'**
+  String get emergencyIncoming;
+
+  /// No description provided for @emergencyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign}: {kind}'**
+  String emergencyFrom(String callsign, String kind);
+
+  /// No description provided for @emergencyNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected. The alert is sent as soon as TAK Server or Mesh connects.'**
+  String get emergencyNoLink;
+
+  /// No description provided for @emergencyDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get emergencyDismiss;
+
+  /// No description provided for @emergencyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts.'**
+  String get emergencyNone;
+
+  /// No description provided for @emergencyNotDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'The alert reached no network. Mesh needs a TAK (V2) network; check the link.'**
+  String get emergencyNotDelivered;
+
+  /// No description provided for @emergencyNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position unknown'**
+  String get emergencyNoPosition;
+
+  /// No description provided for @missionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission'**
+  String get missionTitle;
+
+  /// No description provided for @missionNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get missionNotStarted;
+
+  /// No description provided for @missionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running · {remaining} left'**
+  String missionRunning(String remaining);
+
+  /// No description provided for @missionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get missionEnded;
+
+  /// No description provided for @missionFree.
+  ///
+  /// In en, this message translates to:
+  /// **'No time limit (the referee has not started a mission)'**
+  String get missionFree;
+
+  /// No description provided for @missionScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan objective'**
+  String get missionScan;
+
+  /// No description provided for @missionScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get missionScores;
+
+  /// No description provided for @missionClaimLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {who} (+{points})'**
+  String missionClaimLine(String name, String who, int points);
+
+  /// No description provided for @missionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start mission'**
+  String get missionStart;
+
+  /// No description provided for @missionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End mission'**
+  String get missionEnd;
+
+  /// No description provided for @missionLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get missionLimit;
+
+  /// No description provided for @missionObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives (print the QR codes and place them)'**
+  String get missionObjectives;
+
+  /// No description provided for @missionAddObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Add objective'**
+  String get missionAddObjective;
+
+  /// No description provided for @missionObjectiveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (e.g. classified documents, capture the VIP)'**
+  String get missionObjectiveName;
+
+  /// No description provided for @missionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get missionPoints;
+
+  /// No description provided for @missionObjectiveQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print this QR code or show it at the objective (or give it to the person to be captured). Players scan it to claim the objective.'**
+  String get missionObjectiveQrHint;
+
+  /// No description provided for @missionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get missionRemove;
+
+  /// No description provided for @missionClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed {name} (+{points})'**
+  String missionClaimed(String name, int points);
+
+  /// No description provided for @missionForged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid objective for this exercise'**
+  String get missionForged;
+
+  /// No description provided for @missionNotStartedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The mission has not started'**
+  String get missionNotStartedYet;
+
+  /// No description provided for @missionAlreadyEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The mission has ended'**
+  String get missionAlreadyEnded;
+
+  /// No description provided for @missionAlreadyTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This objective has already been claimed'**
+  String get missionAlreadyTaken;
+
+  /// No description provided for @missionLogClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'claimed {name}'**
+  String missionLogClaim(String name);
+
+  /// No description provided for @missionLogUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'mission time updated'**
+  String get missionLogUpdate;
+
+  /// No description provided for @missionNoClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'No objective claimed yet'**
+  String get missionNoClaims;
+
+  /// No description provided for @missionClaimSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Waiting for the referee to confirm.'**
+  String get missionClaimSent;
+
+  /// No description provided for @missionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} claim(s) waiting for the referee'**
+  String missionPending(int count);
+
+  /// No description provided for @missionLogApply.
+  ///
+  /// In en, this message translates to:
+  /// **'requested {name}'**
+  String missionLogApply(String name);
+
+  /// No description provided for @importMapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from link or text'**
+  String get importMapText;
+
+  /// No description provided for @importMapTextSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link to a map source / map package, or the XML itself'**
+  String get importMapTextSubtitle;
+
+  /// No description provided for @importMapTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://… or <customMapSource>…'**
+  String get importMapTextHint;
+
+  /// No description provided for @importMapQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan map source QR'**
+  String get importMapQr;
+
+  /// No description provided for @importMapQrSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From a teammate\'s NexTAK, or a QR with a link'**
+  String get importMapQrSubtitle;
+
+  /// No description provided for @shareMapSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Share map source'**
+  String get shareMapSource;
+
+  /// No description provided for @shareMapSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates scan this in Base maps → Scan map source QR.'**
+  String get shareMapSourceHint;
+
+  /// No description provided for @shareMapSourceTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This source is too long for a QR code. Copy the XML and send it instead.'**
+  String get shareMapSourceTooLong;
+
+  /// No description provided for @copyXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy XML'**
+  String get copyXml;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @errMapUrlFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download from this link'**
+  String get errMapUrlFailed;
+
+  /// No description provided for @errMapUrlTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file at this link is too large'**
+  String get errMapUrlTooLarge;
+
+  /// No description provided for @wipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe local data'**
+  String get wipeTitle;
+
+  /// No description provided for @wipeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or handing over this phone: erase credentials and data'**
+  String get wipeSubtitle;
+
+  /// No description provided for @wipeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Erases everything NexTAK keeps on this phone, then closes the app:'**
+  String get wipeIntro;
+
+  /// No description provided for @wipeItemTak.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK Server settings, certificates and passwords'**
+  String get wipeItemTak;
+
+  /// No description provided for @wipeItemMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh radio settings and paired radio'**
+  String get wipeItemMesh;
+
+  /// No description provided for @wipeItemData.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers, exercise, emergency and navigation data, language and update settings'**
+  String get wipeItemData;
+
+  /// No description provided for @wipeItemIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device ID and callsign (teammates will see a new device next time)'**
+  String get wipeItemIdentity;
+
+  /// No description provided for @wipeIncludeMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete maps and road data'**
+  String get wipeIncludeMaps;
+
+  /// No description provided for @wipeIncludeMapsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported maps, offline map areas and offline road data. Leave off to keep them for the next user.'**
+  String get wipeIncludeMapsHint;
+
+  /// No description provided for @wipeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history is not stored on the phone. Data already sent to the TAK Server or teammates cannot be recalled. Remove the phone\'s Bluetooth pairing with the radio in system settings.'**
+  String get wipeNote;
+
+  /// No description provided for @wipeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe and close app'**
+  String get wipeStart;
+
+  /// No description provided for @wipeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wiping…'**
+  String get wipeRunning;
+
+  /// No description provided for @wipeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe local data?'**
+  String get wipeConfirmTitle;
+
+  /// No description provided for @wipeConfirmKeepMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials, passwords and all NexTAK data will be erased. Maps are kept. This cannot be undone.'**
+  String get wipeConfirmKeepMaps;
+
+  /// No description provided for @wipeConfirmAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials, passwords, maps and all NexTAK data will be erased. This cannot be undone.'**
+  String get wipeConfirmAll;
+
+  /// No description provided for @wipeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get wipeContinue;
+
+  /// No description provided for @wipeFinalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Final confirmation'**
+  String get wipeFinalTitle;
+
+  /// No description provided for @wipeFinalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold the button to wipe. The app closes when done.'**
+  String get wipeFinalBody;
+
+  /// No description provided for @wipeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to wipe'**
+  String get wipeHold;
+
+  /// No description provided for @keepStaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep stale units'**
+  String get keepStaleTitle;
+
+  /// No description provided for @keepStaleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Units that stop updating fade out, then are removed after this time'**
+  String get keepStaleHint;
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String durationHours(int n);
+
+  /// No description provided for @unitUpdatedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {minutes} min ago'**
+  String unitUpdatedAgo(int minutes);
+
+  /// No description provided for @unitStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale (last update {minutes} min ago)'**
+  String unitStale(int minutes);
+
+  /// No description provided for @coordDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal degrees'**
+  String get coordDegrees;
+
+  /// No description provided for @coordDegreesMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Degrees, decimal minutes'**
+  String get coordDegreesMinutes;
+
+  /// No description provided for @coordDegreesMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Degrees, minutes, seconds'**
+  String get coordDegreesMinutesSeconds;
+
+  /// No description provided for @coordTwd97.
+  ///
+  /// In en, this message translates to:
+  /// **'TWD97 (TM2)'**
+  String get coordTwd97;
+
+  /// No description provided for @coordFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate format'**
+  String get coordFormat;
+
+  /// No description provided for @coordNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available at this location'**
+  String get coordNotAvailable;
+
+  /// No description provided for @crosshairCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Crosshair coordinates (tap a row to display it)'**
+  String get crosshairCoordinates;
+
+  /// No description provided for @gotoCoordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to coordinate'**
+  String get gotoCoordinate;
+
+  /// No description provided for @gotoCoordinateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lat/lon, MGRS, UTM or TWD97'**
+  String get gotoCoordinateHint;
+
+  /// No description provided for @gotoCoordinateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a recognised coordinate'**
+  String get gotoCoordinateInvalid;
+
+  /// No description provided for @gotoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get gotoAction;
+
+  /// No description provided for @markHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark here'**
+  String get markHere;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks'**
+  String get tracks;
+
+  /// No description provided for @tracksShowOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tracks on map'**
+  String get tracksShowOnMap;
+
+  /// No description provided for @tracksRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep tracks for'**
+  String get tracksRetention;
+
+  /// No description provided for @tracksRetentionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own track is kept across restarts; teammates\' tracks only while the app runs'**
+  String get tracksRetentionHint;
+
+  /// No description provided for @tracksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks yet. Your track is recorded while location is on; teammates\' tracks while connected.'**
+  String get tracksEmpty;
+
+  /// No description provided for @trackMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My track'**
+  String get trackMine;
+
+  /// No description provided for @trackSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km · {points} points'**
+  String trackSummary(String km, int points);
+
+  /// No description provided for @trackExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GPX'**
+  String get trackExport;
+
+  /// No description provided for @trackClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear track'**
+  String get trackClear;
+
+  /// No description provided for @trackExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Track exported'**
+  String get trackExported;
+
+  /// No description provided for @trackExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the track'**
+  String get trackExportFailed;
+
+  /// No description provided for @measureFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure distance and bearing from here'**
+  String get measureFromHere;
+
+  /// No description provided for @measureInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {bearing} · walk {eta}'**
+  String measureInfo(String distance, String bearing, String eta);
+
+  /// No description provided for @measurePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get measurePin;
+
+  /// No description provided for @measureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get measureRemove;
+
+  /// No description provided for @houndStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get houndStart;
+
+  /// No description provided for @houndStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get houndStop;
+
+  /// No description provided for @houndLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: position lost'**
+  String houndLost(String name);
+
+  /// No description provided for @houndNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no own position'**
+  String houndNoFix(String name);
+
+  /// No description provided for @houndArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived near {name}'**
+  String houndArrived(String name);
+
+  /// No description provided for @geofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence'**
+  String get geofence;
+
+  /// No description provided for @geofences.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofences'**
+  String get geofences;
+
+  /// No description provided for @geofenceHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the map to create a circular geofence there, or draw a polygon point by point with the crosshair. You are alerted when you (or teammates) enter or leave.'**
+  String get geofenceHowTo;
+
+  /// No description provided for @geofenceDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence {n}'**
+  String geofenceDefaultName(int n);
+
+  /// No description provided for @fenceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fenceName;
+
+  /// No description provided for @fenceRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius'**
+  String get fenceRadius;
+
+  /// No description provided for @fenceTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when'**
+  String get fenceTrigger;
+
+  /// No description provided for @fenceTriggerEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering'**
+  String get fenceTriggerEnter;
+
+  /// No description provided for @fenceTriggerExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving'**
+  String get fenceTriggerExit;
+
+  /// No description provided for @fenceTriggerBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering or leaving'**
+  String get fenceTriggerBoth;
+
+  /// No description provided for @fenceMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get fenceMonitor;
+
+  /// No description provided for @fenceMonitorSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get fenceMonitorSelf;
+
+  /// No description provided for @fenceMonitorEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Me and teammates'**
+  String get fenceMonitorEveryone;
+
+  /// No description provided for @fenceNotifyTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert teammates'**
+  String get fenceNotifyTeam;
+
+  /// No description provided for @fenceNotifyTeamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When you trigger it, teammates (NexTAK and ATAK) get a geofence alert'**
+  String get fenceNotifyTeamHint;
+
+  /// No description provided for @fenceCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle {radius}'**
+  String fenceCircle(String radius);
+
+  /// No description provided for @fencePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon, {n} points'**
+  String fencePolygon(int n);
+
+  /// No description provided for @fenceCircleHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Create circular geofence here'**
+  String get fenceCircleHere;
+
+  /// No description provided for @fencePolygonHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw polygon geofence from here'**
+  String get fencePolygonHere;
+
+  /// No description provided for @fenceDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence: {n} points. Move the crosshair and add points.'**
+  String fenceDraft(int n);
+
+  /// No description provided for @fenceAddPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add point'**
+  String get fenceAddPoint;
+
+  /// No description provided for @fenceFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get fenceFinish;
+
+  /// No description provided for @fenceYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get fenceYou;
+
+  /// No description provided for @fenceEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} entered {fence}'**
+  String fenceEntered(String who, String fence);
+
+  /// No description provided for @fenceExited.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} left {fence}'**
+  String fenceExited(String who, String fence);
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @dataPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Data package'**
+  String get dataPackage;
+
+  /// No description provided for @dataPackageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundle markers and drawings into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.'**
+  String get dataPackageHint;
+
+  /// No description provided for @dataPackageImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data package'**
+  String get dataPackageImport;
+
+  /// No description provided for @dataPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Package name'**
+  String get dataPackageName;
+
+  /// No description provided for @dataPackageNoMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers or drawings yet. Long-press the map to add one.'**
+  String get dataPackageNoMarkers;
+
+  /// No description provided for @dataPackageExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export selected'**
+  String get dataPackageExport;
+
+  /// No description provided for @dataPackageExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} items'**
+  String dataPackageExported(int count);
+
+  /// No description provided for @dataPackageExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the data package'**
+  String get dataPackageExportFailed;
+
+  /// No description provided for @dataPackageNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers or drawings found in this package ({skipped} items not supported)'**
+  String dataPackageNothing(int skipped);
+
+  /// No description provided for @dataPackageImportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {markers} items? {skipped} items are not supported and will be skipped.'**
+  String dataPackageImportConfirm(int markers, int skipped);
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction;
+
+  /// No description provided for @dataPackageImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} items'**
+  String dataPackageImported(int count);
+
+  /// No description provided for @dataPackageImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a readable data package'**
+  String get dataPackageImportFailed;
+
+  /// No description provided for @photoMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo marker'**
+  String get photoMarker;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoChoose;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get the photo. Check camera and photo permissions.'**
+  String get photoFailed;
+
+  /// No description provided for @photoAtExif.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed at the photo\'s location'**
+  String get photoAtExif;
+
+  /// No description provided for @photoAtMe.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo has no location; placed at your position'**
+  String get photoAtMe;
+
+  /// No description provided for @photoAtCrosshair.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo has no location; placed at the crosshair'**
+  String get photoAtCrosshair;
+
+  /// No description provided for @markerPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get markerPhotoAdd;
+
+  /// No description provided for @markerPhotoReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace photo'**
+  String get markerPhotoReplace;
+
+  /// No description provided for @markerPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get markerPhotoRemove;
+
+  /// No description provided for @markerPhotoRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo from the marker? The marker stays.'**
+  String get markerPhotoRemoveConfirm;
+
+  /// No description provided for @casualty.
+  ///
+  /// In en, this message translates to:
+  /// **'Casualty report'**
+  String get casualty;
+
+  /// No description provided for @casualtyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My casualties'**
+  String get casualtyMine;
+
+  /// No description provided for @casualtyReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get casualtyReceived;
+
+  /// No description provided for @casualtyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add casualty'**
+  String get casualtyNew;
+
+  /// No description provided for @casualtyAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add casualty here'**
+  String get casualtyAddHere;
+
+  /// No description provided for @casualtyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No casualties. Tap + to add one; only the evacuation category and litter/ambulatory are required.'**
+  String get casualtyEmpty;
+
+  /// No description provided for @casualtyReceivedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No casualty reports received. MIST and 9-Line messages from TAK chat or Mesh appear here.'**
+  String get casualtyReceivedEmpty;
+
+  /// No description provided for @casualtyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Casualty {n}'**
+  String casualtyNumber(int n);
+
+  /// No description provided for @casualtyNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get casualtyNotSent;
+
+  /// No description provided for @casualtySentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {time}'**
+  String casualtySentAt(String time);
+
+  /// No description provided for @casualtySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get casualtySend;
+
+  /// No description provided for @casualtySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent over TAK chat and Mesh (whichever is connected)'**
+  String get casualtySent;
+
+  /// No description provided for @casualtyNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to a TAK Server or Mesh radio. Saved on this phone.'**
+  String get casualtyNoLink;
+
+  /// No description provided for @casualtyIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the evacuation category and litter/ambulatory first.'**
+  String get casualtyIncomplete;
+
+  /// No description provided for @casualtyTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for one Mesh message. Remove some injuries or treatments.'**
+  String get casualtyTooLong;
+
+  /// No description provided for @casualtyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this casualty? This does not notify anyone.'**
+  String get casualtyDeleteConfirm;
+
+  /// No description provided for @casualtyPrecedenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evacuation category'**
+  String get casualtyPrecedenceTitle;
+
+  /// No description provided for @casualtyTransportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Litter or ambulatory'**
+  String get casualtyTransportTitle;
+
+  /// No description provided for @casualtyMechanismTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'M · Mechanism'**
+  String get casualtyMechanismTitle;
+
+  /// No description provided for @casualtyInjuriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I · Injuries'**
+  String get casualtyInjuriesTitle;
+
+  /// No description provided for @casualtySignsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'S · Signs'**
+  String get casualtySignsTitle;
+
+  /// No description provided for @casualtyTreatmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'T · Treatment'**
+  String get casualtyTreatmentTitle;
+
+  /// No description provided for @casualtyRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get casualtyRemarks;
+
+  /// No description provided for @casualtyAddInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Add injury'**
+  String get casualtyAddInjury;
+
+  /// No description provided for @casualtyEditInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury'**
+  String get casualtyEditInjury;
+
+  /// No description provided for @casualtySide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get casualtySide;
+
+  /// No description provided for @casualtyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get casualtyLeft;
+
+  /// No description provided for @casualtyRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get casualtyRight;
+
+  /// No description provided for @casualtyRegionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body region'**
+  String get casualtyRegionTitle;
+
+  /// No description provided for @casualtyInjuryKindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wound'**
+  String get casualtyInjuryKindTitle;
+
+  /// No description provided for @casualtyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get casualtyOther;
+
+  /// No description provided for @casualtyOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short text in English'**
+  String get casualtyOtherHint;
+
+  /// No description provided for @casualtyAvpuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consciousness (AVPU)'**
+  String get casualtyAvpuTitle;
+
+  /// No description provided for @casualtyBreathingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get casualtyBreathingTitle;
+
+  /// No description provided for @casualtyRadialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Radial pulse'**
+  String get casualtyRadialTitle;
+
+  /// No description provided for @casualtyRadialYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get casualtyRadialYes;
+
+  /// No description provided for @casualtyRadialNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get casualtyRadialNo;
+
+  /// No description provided for @casualtyRr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resp. rate /min'**
+  String get casualtyRr;
+
+  /// No description provided for @casualtyHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse /min'**
+  String get casualtyHr;
+
+  /// No description provided for @casualtyTqSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Tourniquet site'**
+  String get casualtyTqSite;
+
+  /// No description provided for @casualtyTqTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {time}'**
+  String casualtyTqTime(String time);
+
+  /// No description provided for @casualtyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get casualtyNone;
+
+  /// No description provided for @casualtyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {callsign}'**
+  String casualtyFrom(String callsign);
+
+  /// No description provided for @casualtyRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Original text'**
+  String get casualtyRaw;
+
+  /// No description provided for @casualtyMist.
+  ///
+  /// In en, this message translates to:
+  /// **'MIST {seq}/{total}'**
+  String casualtyMist(int seq, int total);
+
+  /// No description provided for @nineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'9-Line MEDEVAC'**
+  String get nineLine;
+
+  /// No description provided for @nineLineSendFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Send lines 1–5'**
+  String get nineLineSendFirst;
+
+  /// No description provided for @nineLineCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get nineLineCancel;
+
+  /// No description provided for @nineLineCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a cancel for this 9-Line to everyone?'**
+  String get nineLineCancelConfirm;
+
+  /// No description provided for @nineLineCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sent'**
+  String get nineLineCancelled;
+
+  /// No description provided for @nineLineCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Request time {time}'**
+  String nineLineCreated(String time);
+
+  /// No description provided for @nineLineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {n}'**
+  String nineLineLine(int n);
+
+  /// No description provided for @nineLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup location (MGRS)'**
+  String get nineLine1;
+
+  /// No description provided for @nineLine1Here.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my position'**
+  String get nineLine1Here;
+
+  /// No description provided for @nineLine2Freq.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get nineLine2Freq;
+
+  /// No description provided for @nineLine2Call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call sign'**
+  String get nineLine2Call;
+
+  /// No description provided for @nineLine3.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients by category'**
+  String get nineLine3;
+
+  /// No description provided for @nineLine4.
+  ///
+  /// In en, this message translates to:
+  /// **'Special equipment'**
+  String get nineLine4;
+
+  /// No description provided for @nineLine5.
+  ///
+  /// In en, this message translates to:
+  /// **'Litter / ambulatory'**
+  String get nineLine5;
+
+  /// No description provided for @nineLine6War.
+  ///
+  /// In en, this message translates to:
+  /// **'Security at pickup'**
+  String get nineLine6War;
+
+  /// No description provided for @nineLine6Peace.
+  ///
+  /// In en, this message translates to:
+  /// **'Number and type of wound'**
+  String get nineLine6Peace;
+
+  /// No description provided for @nineLine7.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup marking'**
+  String get nineLine7;
+
+  /// No description provided for @nineLine8.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient nationality and status'**
+  String get nineLine8;
+
+  /// No description provided for @nineLine9War.
+  ///
+  /// In en, this message translates to:
+  /// **'CBRN contamination'**
+  String get nineLine9War;
+
+  /// No description provided for @nineLine9Peace.
+  ///
+  /// In en, this message translates to:
+  /// **'Terrain and obstacles'**
+  String get nineLine9Peace;
+
+  /// No description provided for @nineLineCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'From your casualty list'**
+  String get nineLineCounted;
+
+  /// No description provided for @casualtySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Casualty report settings'**
+  String get casualtySettings;
+
+  /// No description provided for @casualtyZulu.
+  ///
+  /// In en, this message translates to:
+  /// **'Send times in Zulu (UTC)'**
+  String get casualtyZulu;
+
+  /// No description provided for @casualtyZuluHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: local time zone letter (for example H for UTC+8). Zones that are not whole hours always use Z.'**
+  String get casualtyZuluHint;
+
+  /// No description provided for @casualtyPeacetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Peacetime 9-Line'**
+  String get casualtyPeacetime;
+
+  /// No description provided for @casualtyPeacetimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines 6 and 9 become wound type and terrain text instead of security and CBRN.'**
+  String get casualtyPeacetimeHint;
+
+  /// No description provided for @casualtyDefaultFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Default frequency (line 2)'**
+  String get casualtyDefaultFreq;
+
+  /// No description provided for @casualtyDefaultCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Default call sign (line 2)'**
+  String get casualtyDefaultCall;
+
+  /// No description provided for @casualtyPrecedence.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, urgent{Urgent} urgentSurgical{Urgent surgical} priority{Priority} routine{Routine} convenience{Convenience} other{{code}}}'**
+  String casualtyPrecedence(String code);
+
+  /// No description provided for @casualtyTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, litter{Litter} ambulatory{Ambulatory} other{{code}}}'**
+  String casualtyTransport(String code);
+
+  /// No description provided for @casualtyMechanism.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, GSW{Gunshot} BLAST{Blast} FRAG{Fragment} MVC{Vehicle crash} FALL{Fall} BURN{Burn} BLUNT{Blunt} STAB{Stab} CRUSH{Crush} other{{code}}}'**
+  String casualtyMechanism(String code);
+
+  /// No description provided for @casualtyRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, HEAD{Head} FACE{Face} NECK{Neck} CHEST{Chest} ABD{Abdomen} PELV{Pelvis} UARM{Upper arm} FARM{Forearm} HAND{Hand} THIGH{Thigh} LEG{Lower leg} FOOT{Foot} UBACK{Upper back} LBACK{Lower back} BUTT{Buttock} other{{code}}}'**
+  String casualtyRegion(String code);
+
+  /// No description provided for @casualtyInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, BLEED{Bleeding} GSW{Gunshot} AMP{Amputation} FX{Fracture} BURN{Burn} LAC{Laceration} PEN{Penetrating} CONT{Contusion} PAIN{Pain} other{{code}}}'**
+  String casualtyInjury(String code);
+
+  /// No description provided for @casualtyTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, TQ{Tourniquet} PD{Pressure dressing} HEMO{Hemostatic} NPA{NPA airway} CS{Chest seal} NDC{Needle decompression} IVIO{IV / IO} TXA{TXA} PAINMED{Pain medication} ABX{Antibiotics} HYPO{Hypothermia prevention} other{{code}}}'**
+  String casualtyTreatment(String code);
+
+  /// No description provided for @casualtyAvpu.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, alert{Alert} voice{Voice} pain{Pain} unresponsive{Unresponsive} other{{code}}}'**
+  String casualtyAvpu(String code);
+
+  /// No description provided for @casualtyBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, normal{Normal} labored{Labored} absent{None} other{{code}}}'**
+  String casualtyBreathing(String code);
+
+  /// No description provided for @nineLineEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, A{None} B{Hoist} C{Extraction} D{Ventilator} other{{code}}}'**
+  String nineLineEquipment(String code);
+
+  /// No description provided for @nineLineSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, N{No enemy} P{Possible enemy} E{Enemy, approach with caution} X{Armed escort required} other{{code}}}'**
+  String nineLineSecurity(String code);
+
+  /// No description provided for @nineLineMarking.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, A{Panels} B{Pyrotechnic} C{Smoke} D{None} E{Other} other{{code}}}'**
+  String nineLineMarking(String code);
+
+  /// No description provided for @nineLineNationality.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, A{Our military} B{Our civilian} C{Other military} D{Other civilian} E{EPW / detainee} other{{code}}}'**
+  String nineLineNationality(String code);
+
+  /// No description provided for @nineLineCbrn.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, N{Nuclear} B{Biological} C{Chemical} other{{code}}}'**
+  String nineLineCbrn(String code);
+
+  /// No description provided for @shapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings'**
+  String get shapes;
+
+  /// No description provided for @shapeDrawHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw from here'**
+  String get shapeDrawHere;
+
+  /// No description provided for @shapeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get shapeLine;
+
+  /// No description provided for @shapePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon'**
+  String get shapePolygon;
+
+  /// No description provided for @shapeRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get shapeRectangle;
+
+  /// No description provided for @shapeCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get shapeCircle;
+
+  /// No description provided for @shapeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get shapeName;
+
+  /// No description provided for @shapeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get shapeColor;
+
+  /// No description provided for @shapeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill (semi-transparent)'**
+  String get shapeFill;
+
+  /// No description provided for @shapeRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'radius {m} m'**
+  String shapeRadius(int m);
+
+  /// No description provided for @shapePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} points'**
+  String shapePoints(int n);
+
+  /// No description provided for @shapeMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get shapeMine;
+
+  /// No description provided for @shapeTeammate.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammate'**
+  String get shapeTeammate;
+
+  /// No description provided for @shapeFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'From teammates'**
+  String get shapeFromTeam;
+
+  /// No description provided for @shapeShowReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show teammates\' drawings'**
+  String get shapeShowReceived;
+
+  /// No description provided for @shapesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No drawings yet. Long-press the map and choose \"Draw from here\".'**
+  String get shapesEmpty;
+
+  /// No description provided for @shapeHideLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my map'**
+  String get shapeHideLocal;
+
+  /// No description provided for @shapeDraftPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {n} points. Move the crosshair and add points.'**
+  String shapeDraftPoints(String kind, int n);
+
+  /// No description provided for @shapeDraftSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: move the crosshair to the other corner or the edge.'**
+  String shapeDraftSize(String kind);
+
+  /// No description provided for @shapeAddPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add point'**
+  String get shapeAddPoint;
+
+  /// No description provided for @shapeFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shapeFinish;
+
+  /// No description provided for @shapeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New drawing'**
+  String get shapeNew;
+
+  /// No description provided for @shapeDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} {n}'**
+  String shapeDefaultName(String kind, int n);
+
+  /// No description provided for @shapeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points for this shape'**
+  String get shapeInvalid;
+
+  /// No description provided for @rangeRings.
+  ///
+  /// In en, this message translates to:
+  /// **'Range rings'**
+  String get rangeRings;
+
+  /// No description provided for @rangeRingsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Range rings from here'**
+  String get rangeRingsHere;
+
+  /// No description provided for @rangeRingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} rings'**
+  String rangeRingCount(int n);
+
+  /// No description provided for @rangeRingSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacing'**
+  String get rangeRingSpacing;
+
+  /// No description provided for @rangeRingBearingLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing lines every 45° (bullseye)'**
+  String get rangeRingBearingLines;
+
+  /// No description provided for @rangeRingFollowSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Center on me (follows my position)'**
+  String get rangeRingFollowSelf;
+
+  /// No description provided for @rangeRingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Range rings: {spacing} × {n} (outer {outer})'**
+  String rangeRingInfo(String spacing, int n, String outer);
+
+  /// No description provided for @rangeRingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get rangeRingRemove;
+
+  /// No description provided for @rangeRingsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all range rings'**
+  String get rangeRingsClear;
+
+  /// No description provided for @alertChannelEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency alerts'**
+  String get alertChannelEmergency;
+
+  /// No description provided for @alertChannelGeofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence alerts'**
+  String get alertChannelGeofence;
+
+  /// No description provided for @alertChannelChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat messages'**
+  String get alertChannelChat;
+
+  /// No description provided for @alertEmergencyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} needs help. Open NexTAK to see the location.'**
+  String alertEmergencyBody(String callsign);
+
+  /// No description provided for @alertChatRoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} in All Chat Rooms'**
+  String alertChatRoomTitle(String callsign);
+
+  /// No description provided for @alertChatMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} ({count} messages)'**
+  String alertChatMore(String title, int count);
+
+  /// No description provided for @alertGeofenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} crossed a geofence. Open NexTAK to see the location.'**
+  String alertGeofenceBody(String callsign);
+
+  /// No description provided for @routePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get routePlans;
+
+  /// No description provided for @routePlansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes yet. Long-press the map and choose \"Plan a route from here\", or import a data package that contains routes.'**
+  String get routePlansEmpty;
+
+  /// No description provided for @routePlanHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a route from here'**
+  String get routePlanHere;
+
+  /// No description provided for @routePlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Route name'**
+  String get routePlanName;
+
+  /// No description provided for @routePlanNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New route'**
+  String get routePlanNew;
+
+  /// No description provided for @routePlanDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Route {count}'**
+  String routePlanDefaultName(int count);
+
+  /// No description provided for @routePlanShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with team'**
+  String get routePlanShare;
+
+  /// No description provided for @routePlanShareOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a TAK Server or radio first'**
+  String get routePlanShareOffline;
+
+  /// No description provided for @routePlanNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to the end point'**
+  String get routePlanNavigate;
+
+  /// No description provided for @routePlanShowOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get routePlanShowOnMap;
+
+  /// No description provided for @routePlanPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} points'**
+  String routePlanPoints(int count);
+
+  /// No description provided for @routePlanShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get routePlanShared;
+
+  /// No description provided for @routePlanDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Route: {count} points'**
+  String routePlanDraft(int count);
+
+  /// No description provided for @routePlanSharedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Route shared over {count} link(s)'**
+  String routePlanSharedToast(int count);
+
+  /// No description provided for @routePlanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Route saved'**
+  String get routePlanSaved;
+
+  /// No description provided for @nightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Night mode (red)'**
+  String get nightMode;
+
+  /// No description provided for @nightModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns the whole screen dark red so it is easier on night vision and less visible'**
+  String get nightModeHint;
+
+  /// No description provided for @rollCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll call'**
+  String get rollCall;
+
+  /// No description provided for @rollCallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask everyone in All Chat Rooms to report. Teammates reply with one tap; ATAK users see the message and can reply \"OK\".'**
+  String get rollCallHint;
+
+  /// No description provided for @rollCallStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a roll call'**
+  String get rollCallStart;
+
+  /// No description provided for @rollCallOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a TAK Server or radio first'**
+  String get rollCallOffline;
+
+  /// No description provided for @rollCallNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No roll call yet.'**
+  String get rollCallNone;
+
+  /// No description provided for @rollCallBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll call by {who} at {time}'**
+  String rollCallBy(String who, String time);
+
+  /// No description provided for @rollCallAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'{answered} of {total} replied'**
+  String rollCallAnswered(int answered, int total);
+
+  /// No description provided for @rollCallOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get rollCallOk;
+
+  /// No description provided for @rollCallNeedSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Need support'**
+  String get rollCallNeedSupport;
+
+  /// No description provided for @rollCallHurt.
+  ///
+  /// In en, this message translates to:
+  /// **'Hurt'**
+  String get rollCallHurt;
+
+  /// No description provided for @rollCallNoReply.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply'**
+  String get rollCallNoReply;
+
+  /// No description provided for @rollCallIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} started a roll call'**
+  String rollCallIncoming(String who);
+
+  /// No description provided for @rollCallReplyOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply OK'**
+  String get rollCallReplyOk;
+
+  /// No description provided for @aar.
+  ///
+  /// In en, this message translates to:
+  /// **'After-action review'**
+  String get aar;
+
+  /// No description provided for @aarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record positions, All Chat Rooms messages and emergency alerts during an operation, then replay them on the map. Recordings stay on this phone.'**
+  String get aarHint;
+
+  /// No description provided for @aarStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get aarStart;
+
+  /// No description provided for @aarStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording ({elapsed})'**
+  String aarStop(String elapsed);
+
+  /// No description provided for @aarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording name'**
+  String get aarName;
+
+  /// No description provided for @aarDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation {date}'**
+  String aarDefaultName(String date);
+
+  /// No description provided for @aarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet.'**
+  String get aarEmpty;
+
+  /// No description provided for @aarLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this recording'**
+  String get aarLoadFailed;
+
+  /// No description provided for @aarNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat or alerts yet at this time.'**
+  String get aarNoEvents;
+
+  /// No description provided for @aarAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign}: {kind}'**
+  String aarAlert(String callsign, String kind);
+
+  /// No description provided for @aarAlertCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} cancelled the alert'**
+  String aarAlertCancelled(String callsign);
+
+  /// No description provided for @routePlanFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow and report checkpoints'**
+  String get routePlanFollow;
+
+  /// No description provided for @routePlanFollowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each point is a checkpoint; reaching one sends a message to All Chat Rooms'**
+  String get routePlanFollowHint;
+
+  /// No description provided for @routePlanFollowStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop following'**
+  String get routePlanFollowStop;
+
+  /// No description provided for @routePlanCheckpointReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkpoint {index} of {name} reached.{reported}'**
+  String routePlanCheckpointReached(int index, String name, String reported);
+
+  /// No description provided for @routePlanEndReached.
+  ///
+  /// In en, this message translates to:
+  /// **'End of {name} reached.{reported}'**
+  String routePlanEndReached(String name, String reported);
+
+  /// No description provided for @routePlanReported.
+  ///
+  /// In en, this message translates to:
+  /// **' Reported to team.'**
+  String get routePlanReported;
+
+  /// No description provided for @chatReceiptDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get chatReceiptDelivered;
+
+  /// No description provided for @chatReceiptRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get chatReceiptRead;
+
+  /// No description provided for @losHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight from me to here'**
+  String get losHere;
+
+  /// No description provided for @losTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight'**
+  String get losTitle;
+
+  /// No description provided for @losObserverHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'My height above ground (m)'**
+  String get losObserverHeight;
+
+  /// No description provided for @losTargetHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Target height above ground (m)'**
+  String get losTargetHeight;
+
+  /// No description provided for @losRecalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate'**
+  String get losRecalculate;
+
+  /// No description provided for @losCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get losCalculating;
+
+  /// No description provided for @losDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading elevation data {done} / {total}'**
+  String losDownloading(int done, int total);
+
+  /// No description provided for @losVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible: nothing blocks the line of sight.'**
+  String get losVisible;
+
+  /// No description provided for @losBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by terrain at {distance} from you.'**
+  String losBlocked(String distance);
+
+  /// No description provided for @losSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance {distance}. Ground: you {observer} m, target {target} m. Lowest clearance {clearance} m.'**
+  String losSummary(String distance, int observer, int target, int clearance);
+
+  /// No description provided for @losNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation is about 30 m resolution and partly includes trees and buildings. Use the result as a guide only. Downloaded areas work offline.'**
+  String get losNote;
+
+  /// No description provided for @losAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation: Terrain Tiles on AWS (USGS SRTM / 3DEP, GMTED2010, ETOPO1, Copernicus EU-DEM and others).'**
+  String get losAttribution;
+
+  /// No description provided for @losErrorDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download elevation data. Connect to the internet once for this area, then try again.'**
+  String get losErrorDownload;
+
+  /// No description provided for @losErrorTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far. Line of sight works up to 50 km.'**
+  String get losErrorTooFar;
+
+  /// No description provided for @losErrorMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation data for this area is missing.'**
+  String get losErrorMissing;
+
+  /// No description provided for @losErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight failed ({code}).'**
+  String losErrorUnknown(String code);
+
+  /// No description provided for @losNeedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your location.'**
+  String get losNeedFix;
+
+  /// No description provided for @losDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download elevation data?'**
+  String get losDownloadTitle;
+
+  /// No description provided for @losDownloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs {count} elevation tiles from Terrain Tiles on AWS (Amazon S3). The download reveals the areas around you and the target to that server. After that, this area works offline.'**
+  String losDownloadBody(int count);
+
+  /// No description provided for @losDownloadOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get losDownloadOk;
+
+  /// No description provided for @losErrorTooManyTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs too much elevation data at once. Pick a closer point.'**
+  String get losErrorTooManyTiles;
+
+  /// No description provided for @losCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded. Analyse again when you want to download this area.'**
+  String get losCancelled;
 }
 
 class _AppLocalizationsDelegate

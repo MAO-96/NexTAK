@@ -5,14 +5,16 @@
 
 use std::sync::Mutex;
 
-use nextak_model::{ChatMessage, ChatTarget, UnitKind};
+use nextak_model::{ChatMessage, ChatTarget, ReceiptKind, UnitKind};
 use nextak_net::{Endpoint, TlsSettings, TransportError};
 use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
 
 use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
+use crate::api::emergency::EmergencyAlertDto;
 use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
+use crate::api::shape::MapShapeDto;
 use crate::frb_generated::StreamSink;
 
 static CLIENT: Mutex<Option<TakClient>> = Mutex::new(None);
@@ -113,10 +115,16 @@ pub enum TakEventKind {
     UnitRemoved,
     /// `message`。
     Chat,
+    /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d` 已送達／`b-t-f-r` 已讀）、`receipt_from`：私訊回條。
+    ChatReceipt,
     /// `route`：隊友分享的路線（新增或更新）。
     Route,
     /// `exercise`：演練事件（簽章由 App 檢查）。
     Exercise,
+    /// `emergency`：緊急警報或取消。
+    Emergency,
+    /// `shape`：隊友畫的圖形（新增或更新）。
+    Shape,
 }
 
 /// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
@@ -139,6 +147,10 @@ pub struct TakEventDto {
     pub message: Option<ChatDto>,
     pub route: Option<SharedRouteDto>,
     pub exercise: Option<ExerciseEventDto>,
+    pub emergency: Option<EmergencyAlertDto>,
+    pub shape: Option<MapShapeDto>,
+    /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
+    pub receipt_from: Option<String>,
 }
 
 impl TakEventDto {
@@ -159,6 +171,9 @@ impl TakEventDto {
             message: None,
             route: None,
             exercise: None,
+            emergency: None,
+            shape: None,
+            receipt_from: None,
         }
     }
 }
@@ -203,6 +218,12 @@ impl From<ClientEvent> for TakEventDto {
                 message: Some(m.into()),
                 ..Self::of(K::Chat)
             },
+            ClientEvent::ChatReceipt(r) => Self {
+                uid: Some(r.message_id),
+                cot_type: Some(r.kind.cot_type().into()),
+                receipt_from: r.from,
+                ..Self::of(K::ChatReceipt)
+            },
             ClientEvent::Route(r) => Self {
                 route: Some(r.into()),
                 ..Self::of(K::Route)
@@ -210,6 +231,14 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Exercise(e) => Self {
                 exercise: Some(e.into()),
                 ..Self::of(K::Exercise)
+            },
+            ClientEvent::Emergency(a) => Self {
+                emergency: Some(a.into()),
+                ..Self::of(K::Emergency)
+            },
+            ClientEvent::Shape(x) => Self {
+                shape: Some(x.into()),
+                ..Self::of(K::Shape)
             },
         }
     }
@@ -316,6 +345,18 @@ pub fn tak_send_position(position: PositionDto, team: String, role: String) -> b
     }
 }
 
+/// 發出或取消緊急警報（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_emergency(alert: EmergencyAlertDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_emergency(alert.into());
+            true
+        }
+        None => false,
+    }
+}
+
 /// 送出演練事件（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
 #[flutter_rust_bridge::frb(sync)]
 pub fn tak_send_exercise(event: ExerciseEventDto) -> bool {
@@ -340,7 +381,19 @@ pub fn tak_send_marker(marker: MapMarkerDto) -> bool {
     }
 }
 
-/// 要求所有用戶端移除自己放的標記。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
+/// 分享（或更新）自己畫的圖形（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_shape(shape: MapShapeDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_shape(shape.into());
+            true
+        }
+        None => false,
+    }
+}
+
+/// 要求所有用戶端移除自己放的標記或圖形。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
 #[flutter_rust_bridge::frb(sync)]
 pub fn tak_delete_marker(uid: String, cot_type: String) -> bool {
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
@@ -359,6 +412,23 @@ pub fn tak_send_chat(message: ChatDto, lat: Option<f64>, lon: Option<f64>) -> bo
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(c) => {
             c.send_chat(message.into(), pos);
+            true
+        }
+        None => false,
+    }
+}
+
+/// 對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_receipt(original: ChatDto, read: bool, lat: Option<f64>, lon: Option<f64>) -> bool {
+    let kind = if read {
+        ReceiptKind::Read
+    } else {
+        ReceiptKind::Delivered
+    };
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_receipt(original.into(), kind, lat.zip(lon));
             true
         }
         None => false,

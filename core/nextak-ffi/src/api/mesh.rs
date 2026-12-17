@@ -6,8 +6,10 @@
 //! iOS 建置不含 Meshtastic 協定（PLATFORM-GAPS IOS-08），所有函式回傳 `MESH_UNSUPPORTED_PLATFORM`。
 
 use crate::api::core::{MapMarkerDto, PositionDto};
+use crate::api::emergency::EmergencyAlertDto;
 use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
+use crate::api::shape::MapShapeDto;
 use crate::api::tak::ChatDto;
 use crate::mesh_impl as imp;
 
@@ -91,6 +93,8 @@ pub enum MeshEventKind {
     Unit,
     /// `message`、`native_text`。
     Chat,
+    /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d`／`b-t-f-r`）、`receipt_from`：私訊回條。
+    ChatReceipt,
     /// 無法解讀的 TAK 封包。
     Undecodable,
     /// `route`：隊友分享的路線。
@@ -99,6 +103,10 @@ pub enum MeshEventKind {
     Removed,
     /// `exercise`：演練事件（簽章由 App 檢查）。
     Exercise,
+    /// `emergency`：緊急警報或取消。
+    Emergency,
+    /// `shape`：隊友畫的圖形。
+    Shape,
 }
 
 /// 事件。依 `kind` 只填對應欄位。
@@ -120,6 +128,10 @@ pub struct MeshEventDto {
     pub route: Option<SharedRouteDto>,
     pub uid: Option<String>,
     pub exercise: Option<ExerciseEventDto>,
+    pub emergency: Option<EmergencyAlertDto>,
+    pub shape: Option<MapShapeDto>,
+    /// 回條發送者的呼號（`ChatReceipt`）；封包沒帶時為 None。
+    pub receipt_from: Option<String>,
 }
 
 /// 這個平台的建置是否包含 Meshtastic 功能。
@@ -189,9 +201,19 @@ pub fn mesh_chat_packets(
     imp::chat_packets(message, lat.zip(lon))
 }
 
+/// 對收到的私訊回送達（`read` 為 false）或已讀回條 → 要寫入電台的封包（只有 TAK V2；V1 回傳空清單）。
+pub fn mesh_receipt_packets(original: ChatDto, read: bool) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::receipt_packets(original, read)
+}
+
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 pub fn mesh_route_packets(route: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::route_packets(route)
+}
+
+/// 緊急警報或取消 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_emergency_packets(alert: EmergencyAlertDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::emergency_packets(alert)
 }
 
 /// 演練事件 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
@@ -204,7 +226,12 @@ pub fn mesh_marker_packets(marker: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>>
     imp::marker_packets(marker)
 }
 
-/// 移除自己放的標記 → 要寫入電台的封包（只有 TAK V2）。
+/// 自己畫的圖形 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_shape_packets(shape: MapShapeDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::shape_packets(shape)
+}
+
+/// 移除自己放的標記或圖形 → 要寫入電台的封包（只有 TAK V2）。
 pub fn mesh_delete_marker_packets(uid: String, cot_type: String) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::delete_packets(uid, cot_type)
 }

@@ -5,10 +5,14 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../ui/unit_age.dart' show localStaleMs, defaultAgingAfter;
+import '../emergency/emergency_controller.dart'
+    show EmergencyAlertDto, EmergencyLink;
 import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
+import '../shapes/shape_controller.dart' show MapShapeDto, ShapeLink;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 import '../src/rust/api/core.dart' show PositionDto;
 import '../tak/location_source.dart';
@@ -48,6 +52,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     required this.identity,
     this.appVersion = '0.1.0',
     DateTime Function()? clock,
+    this.keepStale,
     Random? random,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
@@ -88,8 +93,13 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 聊天內容上限（位元組）。
   static const maxChatBytes = 200;
 
-  /// 單位過期後再保留多久才從地圖移除。
-  static const staleGrace = Duration(seconds: 30);
+  /// 單位過期後再保留多久才從地圖移除（地圖上淡化顯示；設定可調，ROADMAP 1.8）。
+  Duration get staleGrace => keepStale?.call() ?? defaultStaleGrace;
+
+  static const defaultStaleGrace = Duration(seconds: 30);
+
+  /// 使用者設定的保留時間（DisplaySettings）；null 時用 [defaultStaleGrace]。
+  final Duration Function()? keepStale;
 
   MeshStatus _status = MeshStatus.idle;
   Duration _reportInterval = defaultReportInterval;
@@ -138,6 +148,11 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   late final RouteSharer routeSharer = _MeshRouteSharer(this);
   late final MarkerSharer markerSharer = _MeshMarkerSharer(this);
   late final ExerciseLink exerciseLink = _MeshExerciseLink(this);
+  late final EmergencyLink emergencyLink = _MeshEmergencyLink(this);
+  late final ShapeLink shapeLink = _MeshShapeLink(this);
+  final _shapes = StreamController<MapShapeDto>.broadcast();
+  final _removals = StreamController<String>.broadcast();
+  final _emergencies = StreamController<EmergencyAlertDto>.broadcast();
   final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
   @override
@@ -370,6 +385,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
         _nodes = bridge.nodes();
       case MeshEventKind.unit:
         final p = e.position!;
+        final received = _clock().toUtc().millisecondsSinceEpoch;
         _units[p.uid] = TakUnit(
           uid: p.uid,
           callsign: p.callsign,
@@ -377,13 +393,29 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
           lon: p.lon,
           isContact: e.isContact,
           cotType: e.cotType ?? '',
-          staleMs: p.staleMs,
+          staleMs: localStaleMs(
+            receivedMs: received,
+            timestampMs: p.timestampMs,
+            staleMs: p.staleMs,
+          ),
+          receivedMs: received,
+          // 隊友通常用相同回報間隔：錯過兩次回報才淡化。
+          agingAfter: _reportInterval * 2 > defaultAgingAfter
+              ? _reportInterval * 2
+              : defaultAgingAfter,
           team: e.team,
           role: e.role,
           remarks: e.remarks,
         );
       case MeshEventKind.chat:
+        // 一般 Meshtastic 文字不是 TAK GeoChat，對方不認得回條。
+        if (e.nativeText) _nativeTextIds.add(e.message!.messageId);
         addMessage(e.message!, incoming: true);
+      case MeshEventKind.chatReceipt:
+        final state = receiptStateOfCotType(e.cotType);
+        if (state != null && e.uid != null) {
+          applyReceipt(e.uid!, state, from: e.receiptFrom);
+        }
       case MeshEventKind.undecodable:
         _undecodable++;
       case MeshEventKind.route:
@@ -392,8 +424,13 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
       case MeshEventKind.removed:
         _units.remove(e.uid);
         _routes.remove(e.uid);
+        _removals.add(e.uid!);
       case MeshEventKind.exercise:
         _exerciseEvents.add(e.exercise!);
+      case MeshEventKind.emergency:
+        _emergencies.add(e.emergency!);
+      case MeshEventKind.shape:
+        _shapes.add(e.shape!);
     }
   }
 
@@ -478,6 +515,20 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     return true;
   }
 
+  final Set<String> _nativeTextIds = {};
+
+  /// LoRa 頻寬有限：只回已讀回條（已讀包含送達），不回送達回條。
+  @override
+  bool sendReceipt(ChatDto original, {required bool read}) {
+    // 不需要回的（送達、一般文字）視為已處理；沒連上時回 false，之後再試。
+    if (!read || _nativeTextIds.contains(original.messageId)) return true;
+    if (!active) return false;
+    unawaited(
+      bridge.receiptPackets(original, read: true).then(_write, onError: _fail),
+    );
+    return true;
+  }
+
   void _shareRoute(SharedRouteDto r) {
     if (!active) return;
     unawaited(bridge.routePackets(r).then(_write, onError: _fail));
@@ -498,9 +549,28 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(bridge.markerPackets(m).then(_write, onError: _fail));
   }
 
+  /// 送出警報；不是 TAK V2 網路（沒有封包）或失敗時回傳 false。
+  Future<bool> _sendEmergency(EmergencyAlertDto a) async {
+    if (!active) return false;
+    try {
+      final packets = await bridge.emergencyPackets(a);
+      if (packets.isEmpty) return false;
+      await _write(packets);
+      return true;
+    } catch (e) {
+      _fail(e);
+      return false;
+    }
+  }
+
   void _sendExercise(ExerciseEventDto e) {
     if (!active) return;
     unawaited(bridge.exercisePackets(e).then(_write, onError: _fail));
+  }
+
+  void _shareShape(MapShapeDto s) {
+    if (!active) return;
+    unawaited(bridge.shapePackets(s).then(_write, onError: _fail));
   }
 
   void _removeMarker(String uid, String cotType) {
@@ -589,6 +659,9 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   void dispose() {
     unawaited(disconnect(remember: false));
     unawaited(_exerciseEvents.close());
+    unawaited(_emergencies.close());
+    unawaited(_shapes.close());
+    unawaited(_removals.close());
     super.dispose();
   }
 }
@@ -648,4 +721,46 @@ class _MeshExerciseLink implements ExerciseLink {
 
   @override
   void send(ExerciseEventDto event) => _c._sendExercise(event);
+}
+
+class _MeshEmergencyLink implements EmergencyLink {
+  _MeshEmergencyLink(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<EmergencyAlertDto> get alerts => _c._emergencies.stream;
+
+  @override
+  Future<bool> send(EmergencyAlertDto alert) => _c._sendEmergency(alert);
+}
+
+class _MeshShapeLink implements ShapeLink {
+  _MeshShapeLink(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<MapShapeDto> get shapes => _c._shapes.stream;
+
+  @override
+  Stream<String> get removed => _c._removals.stream;
+
+  @override
+  void share(MapShapeDto shape) => _c._shareShape(shape);
+
+  @override
+  void remove(String uid, String cotType) => _c._removeMarker(uid, cotType);
 }

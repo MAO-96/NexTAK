@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../emergency/emergency_controller.dart'
+    show EmergencyAlertDto, EmergencyLink;
 import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
+import '../shapes/shape_controller.dart' show MapShapeDto, ShapeLink;
+import '../ui/unit_age.dart' show localStaleMs, defaultAgingAfter;
 import '../src/rust/api/route.dart' show SharedRouteDto;
 
 import 'location_source.dart';
@@ -26,6 +30,8 @@ class TakUnit {
     required this.isContact,
     required this.cotType,
     required this.staleMs,
+    required this.receivedMs,
+    this.agingAfter = defaultAgingAfter,
     this.team,
     this.role,
     this.remarks,
@@ -40,6 +46,12 @@ class TakUnit {
   final bool isContact;
   final String cotType;
   final int staleMs;
+
+  /// 本機收到最後一次更新的時間（UTC 毫秒），淡化顯示用。
+  final int receivedMs;
+
+  /// 超過多久沒更新開始淡化（Mesh 依回報間隔放寬）。
+  final Duration agingAfter;
 
   /// 使用者的隊伍顏色與職務（TAK 名稱）；標記為 null。
   final String? team;
@@ -56,6 +68,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     required this.settingsStore,
     required this.location,
     DateTime Function()? clock,
+    this.keepStale,
   }) : _clock = clock ?? DateTime.now;
 
   final TakBridge bridge;
@@ -69,8 +82,13 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 自己位置的 stale（對方超過此時間沒收到更新就視為過期）。
   static const selfStale = Duration(minutes: 2);
 
-  /// 單位過期後再保留多久才從地圖移除（容忍裝置時鐘誤差）。
-  static const staleGrace = Duration(seconds: 30);
+  /// 單位過期後再保留多久才從地圖移除（地圖上淡化顯示；設定可調，ROADMAP 1.8）。
+  Duration get staleGrace => keepStale?.call() ?? defaultStaleGrace;
+
+  static const defaultStaleGrace = Duration(seconds: 30);
+
+  /// 使用者設定的保留時間（DisplaySettings）；null 時用 [defaultStaleGrace]。
+  final Duration Function()? keepStale;
 
   TakServerSettings? _settings;
   String? _uid;
@@ -106,6 +124,11 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   late final RouteSharer routeSharer = _TakRouteSharer(this);
   late final MarkerSharer markerSharer = _TakMarkerSharer(this);
   late final ExerciseLink exerciseLink = _TakExerciseLink(this);
+  late final EmergencyLink emergencyLink = _TakEmergencyLink(this);
+  late final ShapeLink shapeLink = _TakShapeLink(this);
+  final _shapes = StreamController<MapShapeDto>.broadcast();
+  final _removals = StreamController<String>.broadcast();
+  final _emergencies = StreamController<EmergencyAlertDto>.broadcast();
   final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
   String? _clientSubject;
@@ -306,6 +329,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         _serverVersion = e.version;
       case TakEventKind.unit:
         final p = e.position!;
+        final received = _clock().toUtc().millisecondsSinceEpoch;
         _units[p.uid] = TakUnit(
           uid: p.uid,
           callsign: p.callsign,
@@ -313,7 +337,12 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
           lon: p.lon,
           isContact: e.isContact,
           cotType: e.cotType ?? '',
-          staleMs: p.staleMs,
+          staleMs: localStaleMs(
+            receivedMs: received,
+            timestampMs: p.timestampMs,
+            staleMs: p.staleMs,
+          ),
+          receivedMs: received,
           team: e.team,
           role: e.role,
           remarks: e.remarks,
@@ -321,13 +350,22 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
       case TakEventKind.unitRemoved:
         _units.remove(e.uid);
         _routes.remove(e.uid);
+        _removals.add(e.uid!);
       case TakEventKind.chat:
         addMessage(e.message!, incoming: true);
+      case TakEventKind.chatReceipt:
+        final state = receiptStateOfCotType(e.cotType);
+        if (state == null || e.uid == null) return;
+        if (!applyReceipt(e.uid!, state, from: e.receiptFrom)) return;
       case TakEventKind.route:
         final r = e.route!;
         _routes[r.uid] = r;
       case TakEventKind.exercise:
         _exerciseEvents.add(e.exercise!);
+      case TakEventKind.emergency:
+        _emergencies.add(e.emergency!);
+      case TakEventKind.shape:
+        _shapes.add(e.shape!);
     }
     notifyListeners();
   }
@@ -336,6 +374,17 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   Map<String, String> get contactPeers => {
     for (final u in _units.values.where((u) => u.isContact)) u.uid: u.callsign,
   };
+
+  @override
+  bool sendReceipt(ChatDto original, {required bool read}) {
+    if (_settings == null) return false;
+    return bridge.sendReceipt(
+      original,
+      read: read,
+      lat: _fix?.lat,
+      lon: _fix?.lon,
+    );
+  }
 
   /// 送出聊天；回傳 false 表示尚未設定連線。
   @override
@@ -370,6 +419,9 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   void dispose() {
     unawaited(disconnect());
     unawaited(_exerciseEvents.close());
+    unawaited(_emergencies.close());
+    unawaited(_shapes.close());
+    unawaited(_removals.close());
     super.dispose();
   }
 }
@@ -430,4 +482,49 @@ class _TakExerciseLink implements ExerciseLink {
 
   @override
   void send(ExerciseEventDto event) => _c.bridge.sendExercise(event);
+}
+
+class _TakEmergencyLink implements EmergencyLink {
+  _TakEmergencyLink(this._c);
+
+  final TakController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<EmergencyAlertDto> get alerts => _c._emergencies.stream;
+
+  @override
+  Future<bool> send(EmergencyAlertDto alert) async =>
+      _c.bridge.sendEmergency(alert);
+}
+
+class _TakShapeLink implements ShapeLink {
+  _TakShapeLink(this._c);
+
+  final TakController _c;
+
+  /// 只在真正連上時算可送：自動重連期間為 false，重新連上時就會補送全部圖形與刪除。
+  @override
+  bool get active => _c.status == TakStatus.connected;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<MapShapeDto> get shapes => _c._shapes.stream;
+
+  @override
+  Stream<String> get removed => _c._removals.stream;
+
+  @override
+  void share(MapShapeDto shape) => _c.bridge.sendShape(shape);
+
+  @override
+  void remove(String uid, String cotType) =>
+      _c.bridge.deleteMarker(uid, cotType);
 }

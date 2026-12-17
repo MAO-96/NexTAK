@@ -5,11 +5,13 @@
 
 import '../frb_generated.dart';
 import 'core.dart';
+import 'emergency.dart';
 import 'exercise.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'route.dart';
+import 'shape.dart';
 
 // These functions are ignored because they are not marked as `pub`: `of`, `terr`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
@@ -49,6 +51,10 @@ bool takSendPosition({
   role: role,
 );
 
+/// 發出或取消緊急警報（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+bool takSendEmergency({required EmergencyAlertDto alert}) =>
+    RustLib.instance.api.crateApiTakTakSendEmergency(alert: alert);
+
 /// 送出演練事件（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
 bool takSendExercise({required ExerciseEventDto event}) =>
     RustLib.instance.api.crateApiTakTakSendExercise(event: event);
@@ -57,7 +63,11 @@ bool takSendExercise({required ExerciseEventDto event}) =>
 bool takSendMarker({required MapMarkerDto marker}) =>
     RustLib.instance.api.crateApiTakTakSendMarker(marker: marker);
 
-/// 要求所有用戶端移除自己放的標記。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
+/// 分享（或更新）自己畫的圖形（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+bool takSendShape({required MapShapeDto shape}) =>
+    RustLib.instance.api.crateApiTakTakSendShape(shape: shape);
+
+/// 要求所有用戶端移除自己放的標記或圖形。`cot_type` 為標記的 CoT 類型（例如 `a-h-G`）。
 bool takDeleteMarker({required String uid, required String cotType}) =>
     RustLib.instance.api.crateApiTakTakDeleteMarker(uid: uid, cotType: cotType);
 
@@ -68,6 +78,19 @@ bool takSendChat({required ChatDto message, double? lat, double? lon}) =>
       lat: lat,
       lon: lon,
     );
+
+/// 對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。沒有連線設定時回傳 false。
+bool takSendReceipt({
+  required ChatDto original,
+  required bool read,
+  double? lat,
+  double? lon,
+}) => RustLib.instance.api.crateApiTakTakSendReceipt(
+  original: original,
+  read: read,
+  lat: lat,
+  lon: lon,
+);
 
 /// 分享（或更新）路線給 TAK Server 上的所有人（斷線時暫存最新一版）。沒有連線設定時回傳 false。
 bool takSendRoute({required SharedRouteDto route}) =>
@@ -198,6 +221,11 @@ class TakEventDto {
   final ChatDto? message;
   final SharedRouteDto? route;
   final ExerciseEventDto? exercise;
+  final EmergencyAlertDto? emergency;
+  final MapShapeDto? shape;
+
+  /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
+  final String? receiptFrom;
 
   const TakEventDto({
     required this.kind,
@@ -215,6 +243,9 @@ class TakEventDto {
     this.message,
     this.route,
     this.exercise,
+    this.emergency,
+    this.shape,
+    this.receiptFrom,
   });
 
   @override
@@ -233,7 +264,10 @@ class TakEventDto {
       uid.hashCode ^
       message.hashCode ^
       route.hashCode ^
-      exercise.hashCode;
+      exercise.hashCode ^
+      emergency.hashCode ^
+      shape.hashCode ^
+      receiptFrom.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -254,7 +288,10 @@ class TakEventDto {
           uid == other.uid &&
           message == other.message &&
           route == other.route &&
-          exercise == other.exercise;
+          exercise == other.exercise &&
+          emergency == other.emergency &&
+          shape == other.shape &&
+          receiptFrom == other.receiptFrom;
 }
 
 /// 連線事件種類。
@@ -277,11 +314,20 @@ enum TakEventKind {
   /// `message`。
   chat,
 
+  /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d` 已送達／`b-t-f-r` 已讀）、`receipt_from`：私訊回條。
+  chatReceipt,
+
   /// `route`：隊友分享的路線（新增或更新）。
   route,
 
   /// `exercise`：演練事件（簽章由 App 檢查）。
   exercise,
+
+  /// `emergency`：緊急警報或取消。
+  emergency,
+
+  /// `shape`：隊友畫的圖形（新增或更新）。
+  shape,
 }
 
 /// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。

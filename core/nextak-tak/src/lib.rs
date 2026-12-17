@@ -9,6 +9,8 @@
 pub mod chat;
 pub mod client;
 pub mod cot;
+pub mod datapackage;
+pub mod emergency;
 pub mod error;
 pub mod exercise;
 pub mod framer;
@@ -16,6 +18,7 @@ pub mod mapping;
 pub mod marker;
 pub mod package;
 pub mod route;
+pub mod shape;
 
 pub use cot::{CotEvent, CotPoint};
 pub use error::CotError;

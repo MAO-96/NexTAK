@@ -1,20 +1,31 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'casualty/casualty_controller.dart';
+import 'casualty/casualty_labels.dart';
+import 'casualty/casualty_page.dart';
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
-import 'core/cot_errors.dart';
+import 'emergency/emergency_controller.dart';
+import 'map/map_errors.dart';
+import 'map/share_inbox.dart';
+import 'emergency/emergency_page.dart';
 import 'exercise/exercise_controller.dart';
 import 'exercise/exercise_page.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
 import 'map/basemap_sheet.dart';
-import 'map/map_config.dart';
 import 'map/map_services.dart';
 import 'map/nextak_map.dart';
 import 'map/offline/offline_page.dart';
+import 'markers/data_package_page.dart';
 import 'markers/marker_controller.dart';
+import 'markers/photo_source.dart';
+import 'markers/photo_view.dart';
 import 'markers/marker_editor.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_page.dart';
@@ -25,14 +36,41 @@ import 'nav/nav_text.dart';
 import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
 import 'settings/settings_page.dart';
+import 'settings/wipe.dart';
+import 'tracks/track_controller.dart';
+import 'tracks/tracks_page.dart';
+import 'map/coords.dart';
+import 'map/measure.dart';
+import 'geofence/geofence_controller.dart';
+import 'geofence/geofence_page.dart';
+import 'map/range_ring_dialog.dart';
+import 'map/range_rings.dart';
+import 'map/unit_symbols.dart';
+import 'routes/route_plan_controller.dart';
+import 'routes/routes_page.dart';
+import 'terrain/line_of_sight_page.dart';
+import 'terrain/terrain_service.dart';
+import 'aar/aar_page.dart';
+import 'aar/aar_recorder.dart';
+import 'rollcall/roll_call.dart';
+import 'rollcall/roll_call_page.dart';
+import 'ui/night_mode.dart';
+import 'shapes/shape_controller.dart';
+import 'shapes/shape_page.dart';
+import 'ui/unit_age.dart';
+import 'ui/display_settings.dart';
+import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
 import 'tak/team.dart';
-import 'update/update_controller.dart';
+import 'ui/hud.dart';
+import 'ui/theme.dart';
+import 'update/update_controller.dart' show UpdateController;
 import 'update/update_page.dart';
 
-/// 主畫面：地圖（可換底圖、匯入、離線下載）、TAK Server 與 Meshtastic 連線、聊天、CoT 編解碼測試。
+/// 主畫面（ADR-026）：整面地圖，上方狀態列（呼號、隊伍色、連線狀態），右下地圖按鈕
+/// （圖層、定位），底部操作列（連線、聊天、標記、導航、更多）。長按地圖叫出就地動作。
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
@@ -46,6 +84,22 @@ class HomePage extends StatefulWidget {
     this.routingData,
     this.updates,
     this.exercise,
+    this.emergency,
+    this.location,
+    this.shareInbox,
+    this.wiper,
+    this.displaySettings,
+    this.coords,
+    this.tracks,
+    this.geofences,
+    this.workDir,
+    this.photos,
+    this.casualties,
+    this.shapes,
+    this.rangeRings,
+    this.routePlans,
+    this.aar,
+    this.terrain,
   });
 
   final CoreBridge core;
@@ -71,6 +125,54 @@ class HomePage extends StatefulWidget {
   /// 演練「倒地與救援」；null 時不顯示（測試用）。
   final ExerciseController? exercise;
 
+  /// 緊急求救；null 時不顯示（測試用）。
+  final EmergencyController? emergency;
+
+  /// 自己的位置（沒有任何連線時也顯示在地圖上、供「定位」使用）；null 時不取得定位（測試用）。
+  final LocationSource? location;
+
+  /// 從其他 App 分享進來的地圖來源；null 時不接收（測試用）。
+  final ShareInbox? shareInbox;
+
+  /// 清除本機資料（設定頁）；null 時不顯示。
+  final DataWiper? wiper;
+
+  /// 過期單位保留時間；null 時設定頁不顯示。
+  final DisplaySettings? displaySettings;
+
+  /// 座標格式與前往座標（ROADMAP 1.9）；null 時不顯示準星座標。
+  final CoordBridge? coords;
+
+  /// 移動軌跡（ROADMAP 1.7）；null 時不記錄、不顯示。
+  final TrackController? tracks;
+
+  /// 電子圍籬（ROADMAP 1.11）；null 時不顯示。
+  final GeofenceController? geofences;
+
+  /// 暫存檔資料夾（打包資料包）；null 時不顯示資料包（測試用）。
+  final Directory? workDir;
+
+  /// 相機與相簿（拍照標記）；null 時不顯示（測試用）。
+  final PhotoSource? photos;
+
+  /// 傷患回報；null 時不顯示（測試用）。
+  final CasualtyController? casualties;
+
+  /// 繪圖（ROADMAP 1.14）；null 時不顯示（測試用）。
+  final ShapeController? shapes;
+
+  /// 範圍環與靶心（ROADMAP 1.15）；null 時不顯示（測試用）。
+  final RangeRingController? rangeRings;
+
+  /// 規劃路線（ROADMAP 1.18）；null 時不顯示（測試用）。
+  final RoutePlanController? routePlans;
+
+  /// 行動後檢討記錄（ROADMAP 1.21）；null 時不記錄（測試用）。
+  final AarRecorder? aar;
+
+  /// 通視分析（ROADMAP 1.24）；null 時不顯示（測試用）。
+  final TerrainService? terrain;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -78,11 +180,152 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
-  String? _lastXml;
 
-  /// CoT 測試失敗時的核心錯誤碼（顯示時才依目前語言轉成訊息）。
-  String? _errorCode;
-  bool _mismatch = false;
+  /// 沒送出的檢查點回報（ROADMAP 1.22），連線恢復時補送。
+  final List<String> _pendingCpReports = [];
+  void _flushCpReports() {
+    final chat = _chat;
+    if (_pendingCpReports.isEmpty || chat == null || !chat.active) return;
+    final list = [..._pendingCpReports];
+    _pendingCpReports.clear();
+    for (final text in list) {
+      if (!chat.sendChat(text)) _pendingCpReports.add(text);
+    }
+  }
+
+  /// 到達跟隨中路線的檢查點：送到所有聊天室並提示（ROADMAP 1.22）。
+  void _checkCheckpoint(double lat, double lon) {
+    final hit = widget.routePlans?.onPosition(lat, lon);
+    if (hit == null || !mounted) return;
+    final name = hit.route.name;
+    final text = hit.end
+        ? '$name: END reached'
+        : '$name: CP${hit.index} reached';
+    final sent = _chat?.sendChat(text) ?? false;
+    // 沒有連線時排隊，連上後補送。
+    if (!sent) _pendingCpReports.add(text);
+    final t = AppLocalizations.of(context);
+    unawaited(HapticFeedback.vibrate());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          hit.end
+              ? t.routePlanEndReached(name, sent ? t.routePlanReported : '')
+              : t.routePlanCheckpointReached(
+                  hit.index,
+                  name,
+                  sent ? t.routePlanReported : '',
+                ),
+        ),
+      ),
+    );
+  }
+
+  /// 記錄中時把聊天寫進行動後檢討記錄（ROADMAP 1.21）。
+  void _recordChat() {
+    final aar = widget.aar;
+    final chat = _chat;
+    if (aar == null || chat == null || !aar.recording) return;
+    final msgs = chat.messages;
+    // 只看最後幾則：新訊息都在尾端，記錄器會去重。
+    for (final m in msgs.skip(math.max(0, msgs.length - 20))) {
+      if (m.toUid != null) continue;
+      aar.chat(
+        m.messageId,
+        m.senderUid,
+        m.senderCallsign,
+        m.text,
+        m.timestampMs,
+      );
+    }
+  }
+
+  /// 隊友緊急警報開始與取消（ROADMAP 1.21）。
+  final Map<String, EmergencyAlertDto> _aarAlerts = {};
+  String? _aarRecordingId;
+  void _recordEmergency() {
+    final aar = widget.aar;
+    final e = widget.emergency;
+    if (aar == null || e == null || !aar.recording) {
+      _aarAlerts.clear();
+      _aarRecordingId = null;
+      return;
+    }
+    // 新的記錄：開始當下已在發出的警報也要記一筆開始。
+    if (aar.activeId != _aarRecordingId) {
+      _aarRecordingId = aar.activeId;
+      _aarAlerts.clear();
+    }
+    final now = {for (final a in e.incoming) a.uid: a};
+    for (final a in now.values) {
+      final prev = _aarAlerts[a.uid];
+      if (prev == null || prev.kind != a.kind) {
+        aar.emergency(
+          a.authorUid,
+          a.callsign,
+          a.kind.name,
+          lat: EmergencyController.hasPosition(a) ? a.lat : null,
+          lon: EmergencyController.hasPosition(a) ? a.lon : null,
+        );
+      }
+    }
+    for (final a in _aarAlerts.values) {
+      if (!now.containsKey(a.uid)) {
+        aar.emergency(a.authorUid, a.callsign, a.kind.name, cancelled: true);
+      }
+    }
+    _aarAlerts
+      ..clear()
+      ..addAll(now);
+  }
+
+  /// 已提示過的點名 id（ROADMAP 1.20）。
+  String? _seenRollCall;
+
+  /// 隊友發起新的點名時提示，可直接回覆 OK。
+  void _checkRollCall() {
+    final chat = _chat;
+    if (chat == null || !mounted) return;
+    final rc = currentRollCall(chat.messages);
+    if (rc == null || rc.id == _seenRollCall) return;
+    _seenRollCall = rc.id;
+    // 連線後才補收到的舊點名不提示。
+    final age = DateTime.now().millisecondsSinceEpoch - rc.timestampMs;
+    if (age > rollCallUntaggedWindow.inMilliseconds) return;
+    if (rc.isMine(chat.uid) || rc.replies.containsKey(chat.uid)) return;
+    final t = AppLocalizations.of(context);
+    unawaited(HapticFeedback.vibrate());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 20),
+        content: Text(t.rollCallIncoming(rc.callerCallsign)),
+        action: SnackBarAction(
+          label: t.rollCallReplyOk,
+          onPressed: () => replyRollCall(chat, rc.id, RollCallStatus.ok),
+        ),
+      ),
+    );
+  }
+
+  /// 本機定位（不依賴任何連線）。
+  LocationFix? _ownFix;
+  StreamSubscription<LocationFix>? _fixSub;
+
+  /// 第一次取得定位時把地圖移到自己的位置。
+  bool _centered = false;
+
+  Timer? _fadeTimer;
+  AppLifecycleListener? _lifecycle;
+
+  /// 軌跡變動時最多每 3 秒重畫一次路線（軌跡點多，不必每點重畫）。
+  Timer? _tracksTimer;
+
+  void _onTracks() {
+    _tracksTimer ??= Timer(const Duration(seconds: 3), () {
+      _tracksTimer = null;
+      if (mounted) _syncRoutes();
+    });
+  }
 
   @override
   void initState() {
@@ -92,15 +335,710 @@ class _HomePageState extends State<HomePage> {
     widget.nav?.addListener(_onNav);
     widget.markers?.addListener(_syncUnits);
     widget.exercise?.addListener(_syncUnits);
+    widget.emergency?.addListener(_syncUnits);
+    widget.displaySettings?.addListener(_syncUnits);
+    widget.tracks?.addListener(_onTracks);
+    _measure.addListener(_onMeasure);
+    widget.geofences?.addListener(_syncRoutes);
+    widget.shapes?.addListener(_syncRoutes);
+    widget.rangeRings?.addListener(_syncRoutes);
+    widget.routePlans?.addListener(_syncRoutes);
+    _lifecycle = AppLifecycleListener(
+      onHide: () => unawaited(widget.tracks?.flush()),
+      onDetach: () => unawaited(widget.tracks?.flush()),
+    );
+    // 久未更新的隊友逐步淡化（ROADMAP 1.8）：沒有新事件時也定期重畫。
+    _fadeTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      widget.tracks?.tick();
+      if ((widget.tak?.units.isNotEmpty ?? false) ||
+          (widget.mesh?.units.isNotEmpty ?? false)) {
+        _syncUnits();
+      }
+    });
     final hubs = <ChatHub>[?widget.tak, ?widget.mesh];
     _chat = switch (hubs.length) {
       0 => null,
       1 => hubs.single,
       _ => CombinedChat(hubs),
     };
+    _chat?.addListener(_checkRollCall);
+    _chat?.addListener(_recordChat);
+    _chat?.addListener(_flushCpReports);
+    widget.emergency?.addListener(_recordEmergency);
+    widget.aar?.addListener(_recordEmergency);
+    // 開啟 App 前的點名不再提示。
+    _seenRollCall = currentRollCall(_chat?.messages ?? const [])?.id;
     if (widget.updates != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
     }
+    unawaited(_startLocation());
+    unawaited(_startShareInbox());
+  }
+
+  StreamSubscription<SharedItem>? _shareSub;
+
+  /// 分享或開啟到 NexTAK 的地圖來源：匯入並切換到新底圖。
+  Future<void> _startShareInbox() async {
+    final inbox = widget.shareInbox;
+    if (inbox == null) return;
+    _shareSub = inbox.items.listen((i) => unawaited(_queueShared(i)));
+    final first = await inbox.take();
+    if (first != null) await _queueShared(first);
+  }
+
+  /// 一次匯入一個分享，連續分享多個檔案時依序處理。
+  Future<void> _shareQueue = Future.value();
+
+  Future<void> _queueShared(SharedItem item) {
+    final next = _shareQueue.then((_) => _importShared(item));
+    _shareQueue = next.catchError((_) {});
+    return next;
+  }
+
+  Future<void> _importShared(SharedItem item) async {
+    final store = widget.maps.store;
+    String text;
+    try {
+      final added = await importShared(store, item);
+      if (added.isNotEmpty) await store.select(added.first.id);
+      if (!mounted) return;
+      text = AppLocalizations.of(context).importDone(added.length);
+    } catch (e) {
+      if (!mounted) return;
+      text = mapErrorMessage(AppLocalizations.of(context), e);
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _startLocation() async {
+    final loc = widget.location;
+    if (loc == null) return;
+    if (await loc.ensureAccess() != LocationAccess.granted || !mounted) return;
+    _fixSub = loc.fixes().listen((f) {
+      _ownFix = f;
+      widget.emergency?.notePosition(f.lat, f.lon);
+      if (!_centered && _map != null) {
+        _centered = true;
+        unawaited(_map!.moveTo(f.lat, f.lon, zoom: 15));
+      }
+      _syncUnits();
+    });
+  }
+
+  /// 目前最新的自己位置：連線中的來源優先，再來是本機定位。
+  LocationFix? get _fix {
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    return (tak?.active == true ? tak?.fix : null) ??
+        (mesh?.active == true ? mesh?.fix : null) ??
+        widget.nav?.fix ??
+        _ownFix;
+  }
+
+  /// 準星（畫面中心）位置，顯示座標用。
+  (double, double)? _center;
+
+  Future<void> _updateCenter() async {
+    final c = await _map?.center();
+    if (c != null && mounted && c != _center) {
+      setState(() => _center = c);
+      if (_measure.from != null || _fenceDraft != null || _shapeDraft != null) {
+        _syncRoutes();
+      }
+    }
+  }
+
+  /// 距離方位線與追蹤線（ROADMAP 1.10）。
+  final _measure = MeasureController();
+
+  void _onMeasure() {
+    if (!mounted) return;
+    setState(() {});
+    _syncRoutes();
+  }
+
+  /// 追蹤目標目前位置（隊友或標記）；目標消失時為 null。
+  (double, double)? _houndTarget() {
+    final uid = _measure.houndUid;
+    if (uid == null) return null;
+    final u = _mergedUnits()[uid];
+    return u == null ? null : (u.lat, u.lon);
+  }
+
+  String _rbText(AppLocalizations t, double m, double bearing) => t.measureInfo(
+    formatDistance(m),
+    formatBearing(bearing),
+    _etaText(walkingEta(m)),
+  );
+
+  String _etaText(Duration d) => d.inHours >= 1
+      ? '${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, '0')} h'
+      : '${d.inMinutes.clamp(1, 59)} min';
+
+  Widget? _measurePanel(AppLocalizations t) {
+    final from = _measure.from;
+    final center = _center;
+    String? text;
+    final actions = <Widget>[];
+    if (from != null && center != null) {
+      final m = distanceMeters(from.$1, from.$2, center.$1, center.$2);
+      text = _rbText(
+        t,
+        m,
+        bearingDegrees(from.$1, from.$2, center.$1, center.$2),
+      );
+      actions.addAll([
+        TextButton(
+          key: const Key('measure-pin'),
+          onPressed: () => _measure.pin(center),
+          child: Text(t.measurePin),
+        ),
+        TextButton(
+          key: const Key('measure-cancel'),
+          onPressed: _measure.cancelMeasure,
+          child: Text(t.cancel),
+        ),
+      ]);
+    } else if (_measure.houndUid != null) {
+      final target = _houndTarget();
+      final fix = _fix;
+      if (target == null) {
+        text = t.houndLost(_measure.houndName);
+      } else if (fix == null) {
+        text = t.houndNoFix(_measure.houndName);
+      } else {
+        final m = distanceMeters(fix.lat, fix.lon, target.$1, target.$2);
+        text =
+            '${_measure.houndName}：${_rbText(t, m, bearingDegrees(fix.lat, fix.lon, target.$1, target.$2))}';
+      }
+      actions.add(
+        TextButton(
+          key: const Key('hound-stop'),
+          onPressed: _measure.stopHound,
+          child: Text(t.houndStop),
+        ),
+      );
+    }
+    if (text == null) return null;
+    return Material(
+      key: const Key('measure-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(text)),
+            ...actions,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 畫多邊形圍籬時已加入的頂點；null 表示沒有在畫。
+  List<(double, double)>? _fenceDraft;
+
+  Widget? _fencePanel(AppLocalizations t) {
+    final draft = _fenceDraft;
+    if (draft == null) return null;
+    return Material(
+      key: const Key('fence-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(t.fenceDraft(draft.length))),
+            TextButton(
+              key: const Key('fence-add-point'),
+              onPressed: () {
+                final c = _center;
+                if (c == null || _nearLast(draft, c)) return;
+                setState(() => _fenceDraft = [...draft, c]);
+                _syncRoutes();
+              },
+              child: Text(t.fenceAddPoint),
+            ),
+            TextButton(
+              key: const Key('fence-finish'),
+              onPressed: isValidPolygon(_withCenter(draft))
+                  ? () => unawaited(_finishFence(_withCenter(draft)))
+                  : null,
+              child: Text(t.fenceFinish),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _fenceDraft = null);
+                _syncRoutes();
+              },
+              child: Text(t.cancel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 正在畫的圖形；null 表示沒有在畫。矩形、圓形只有第一點，第二點是準星。
+  ({ShapeKindDto kind, List<(double, double)> points})? _shapeDraft;
+
+  /// 草稿是規劃路線（ROADMAP 1.18）而不是圖形；畫法同折線。
+  bool _draftIsRoute = false;
+
+  /// 草稿加上準星後的頂點（矩形為四角；圓形為圓心與準星）。
+  List<(double, double)> _shapeDraftPoints() {
+    final d = _shapeDraft;
+    if (d == null) return const [];
+    final c = _center;
+    return switch (d.kind) {
+      ShapeKindDto.rectangle =>
+        c == null || _nearLast(d.points, c)
+            ? d.points
+            : widget.shapes!.geometry.rectangle(d.points.first, c),
+      ShapeKindDto.circle => d.points,
+      _ => _withCenter(d.points),
+    };
+  }
+
+  /// 草稿的圓半徑（公尺）：圓心到準星。
+  double _shapeDraftRadius() {
+    final d = _shapeDraft;
+    final c = _center;
+    if (d == null || c == null || d.kind != ShapeKindDto.circle) return 0;
+    return widget.shapes!.geometry.distanceM(d.points.first, c);
+  }
+
+  bool _shapeDraftReady() {
+    final d = _shapeDraft;
+    if (d == null) return false;
+    return switch (d.kind) {
+      ShapeKindDto.polyline => _shapeDraftPoints().length >= 2,
+      ShapeKindDto.polygon => isValidPolygon(_shapeDraftPoints()),
+      ShapeKindDto.rectangle => _shapeDraftPoints().length == 4,
+      ShapeKindDto.circle => _shapeDraftRadius() >= 1,
+    };
+  }
+
+  Widget? _shapePanel(AppLocalizations t) {
+    final d = _shapeDraft;
+    if (d == null) return null;
+    final kind = shapeKindLabel(t, d.kind);
+    final multi =
+        d.kind == ShapeKindDto.polyline || d.kind == ShapeKindDto.polygon;
+    return Material(
+      key: const Key('shape-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                _draftIsRoute
+                    ? t.routePlanDraft(d.points.length)
+                    : multi
+                    ? t.shapeDraftPoints(kind, d.points.length)
+                    : t.shapeDraftSize(kind),
+              ),
+            ),
+            if (multi)
+              TextButton(
+                key: const Key('shape-add-point'),
+                onPressed: () {
+                  final c = _center;
+                  if (c == null || _nearLast(d.points, c)) return;
+                  setState(
+                    () =>
+                        _shapeDraft = (kind: d.kind, points: [...d.points, c]),
+                  );
+                  _syncRoutes();
+                },
+                child: Text(t.shapeAddPoint),
+              ),
+            TextButton(
+              key: const Key('shape-finish'),
+              onPressed: _shapeDraftReady()
+                  ? () => unawaited(_finishShape())
+                  : null,
+              child: Text(t.shapeFinish),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() => _shapeDraft = null);
+                _syncRoutes();
+              },
+              child: Text(t.cancel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _finishShape() async {
+    final d = _shapeDraft;
+    final sc = widget.shapes;
+    if (d == null) return;
+    final points = _shapeDraftPoints();
+    final radius = _shapeDraftRadius();
+    final isRoute = _draftIsRoute;
+    setState(() => _shapeDraft = null);
+    _syncRoutes();
+    final t = AppLocalizations.of(context);
+    if (isRoute) {
+      await _saveRoutePlan(points);
+      return;
+    }
+    if (sc == null) return;
+    final kind = shapeKindLabel(t, d.kind);
+    final e = await ShapeEditDialog.show(
+      context,
+      title: t.shapeNew,
+      kind: d.kind,
+      name: t.shapeDefaultName(kind, sc.own.length + 1),
+      fill: d.kind != ShapeKindDto.polyline,
+    );
+    if (e == null) return;
+    final s = await sc.add(
+      kind: d.kind,
+      points: points,
+      radiusM: radius,
+      name: e.name,
+      strokeArgb: e.strokeArgb,
+      fill: e.fill,
+      remarks: e.remarks,
+    );
+    if (!mounted) return;
+    final shared =
+        (widget.tak?.active ?? false) || (widget.mesh?.active ?? false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          s == null
+              ? t.shapeInvalid
+              : (shared ? t.markerShared : t.markerLocalOnly),
+        ),
+      ),
+    );
+  }
+
+  /// 兩點相距 3 公尺內視為同一點。
+  static bool _nearLast(List<(double, double)> pts, (double, double) p) =>
+      pts.isNotEmpty &&
+      distanceMeters(pts.last.$1, pts.last.$2, p.$1, p.$2) < 3;
+
+  /// 預覽畫到準星，完成時也把準星點算進去。
+  List<(double, double)> _withCenter(List<(double, double)> draft) {
+    final c = _center;
+    return c == null || _nearLast(draft, c) ? draft : [...draft, c];
+  }
+
+  Future<void> _finishFence(List<(double, double)> points) async {
+    setState(() => _fenceDraft = null);
+    _syncRoutes();
+    await _createFence(points, null);
+  }
+
+  Future<void> _createFence(
+    List<(double, double)> points,
+    double? radiusM,
+  ) async {
+    final gf = widget.geofences;
+    if (gf == null) return;
+    final t = AppLocalizations.of(context);
+    final g = await FenceEditDialog.show(
+      context,
+      Geofence(
+        id: gf.newId(),
+        name: t.geofenceDefaultName(gf.fences.length + 1),
+        points: points,
+        radiusM: radiusM,
+      ),
+    );
+    if (g != null) await gf.put(g);
+  }
+
+  /// 檢查自己與隊友是否進出圍籬；觸發時震動、提示，必要時通知隊友。
+  void _checkFences((double, double)? self, Map<String, TakUnit> units) {
+    final gf = widget.geofences;
+    if (gf == null || gf.fences.isEmpty) return;
+    final events = gf.evaluate([
+      if (self != null)
+        (
+          uid: GeofenceController.selfUid,
+          name: widget.tak?.settings?.callsign ?? '',
+          lat: self.$1,
+          lon: self.$2,
+        ),
+      for (final u in units.values)
+        if (u.isContact) (uid: u.uid, name: u.callsign, lat: u.lat, lon: u.lon),
+    ]);
+    if (events.isEmpty || !mounted) return;
+    final t = AppLocalizations.of(context);
+    unawaited(HapticFeedback.vibrate());
+    for (final e in events) {
+      final who = e.uid == GeofenceController.selfUid ? t.fenceYou : e.name;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.entered
+                ? t.fenceEntered(who, e.fence.name)
+                : t.fenceExited(who, e.fence.name),
+          ),
+        ),
+      );
+      if (e.fence.notifyTeam && e.uid == GeofenceController.selfUid) {
+        unawaited(
+          widget.emergency?.sendGeofenceAlert(
+            fenceId: e.fence.id,
+            lat: e.lat,
+            lon: e.lon,
+          ),
+        );
+      }
+    }
+  }
+
+  void _onRouteTap(String id) {
+    if (id.startsWith('shape:')) {
+      _showShape(id.substring(6));
+      return;
+    }
+    if (widget.routePlans?.byLineId(id) case final plan?) {
+      unawaited(_showRoutePlan(plan));
+      return;
+    }
+    if (widget.rangeRings?.byLineId(id) case final ring?) {
+      _showRing(ring);
+      return;
+    }
+    final line = _measure.pinnedById(id);
+    if (line == null) {
+      _showTeamRoute(id);
+      return;
+    }
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_rbText(t, line.distanceM, line.bearing)),
+        action: SnackBarAction(
+          label: t.measureRemove,
+          onPressed: () => _measure.removePinned(id),
+        ),
+      ),
+    );
+  }
+
+  /// 規劃完成：命名、選交通方式後存檔（ROADMAP 1.18）。
+  Future<void> _saveRoutePlan(List<(double, double)> points) async {
+    final rp = widget.routePlans;
+    if (rp == null || points.length < 2 || !mounted) return;
+    final t = AppLocalizations.of(context);
+    final e = await RoutePlanDialog.show(
+      context,
+      title: t.routePlanNew,
+      name: t.routePlanDefaultName(rp.routes.length + 1),
+    );
+    if (e == null) return;
+    await rp.add(
+      name: e.name,
+      mode: e.mode,
+      points: [
+        for (final (lat, lon) in points) GeoPointDto(lat: lat, lon: lon),
+      ],
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.routePlanSaved)));
+    }
+  }
+
+  bool get _canShareRoutes =>
+      (widget.tak?.active ?? false) || (widget.mesh?.active ?? false);
+
+  Future<void> _showRoutePlan(PlannedRoute r) async {
+    final a = await showRoutePlanActions(
+      context,
+      r,
+      canShare: _canShareRoutes,
+      canNavigate: widget.nav != null,
+      following: widget.routePlans?.followingUid == r.uid,
+    );
+    if (a != null) await _routePlanAction(r, a);
+  }
+
+  Future<void> _routePlanAction(PlannedRoute r, RoutePlanAction a) async {
+    final rp = widget.routePlans;
+    if (rp == null || !mounted) return;
+    final t = AppLocalizations.of(context);
+    switch (a) {
+      case RoutePlanAction.show:
+        final p = r.points.first;
+        await _map?.moveTo(p.lat, p.lon, zoom: 14);
+      case RoutePlanAction.share:
+        final n = await rp.share(r.uid);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                n > 0 ? t.routePlanSharedToast(n) : t.routePlanShareOffline,
+              ),
+            ),
+          );
+        }
+      case RoutePlanAction.navigate:
+        await widget.nav?.planTo(r.points.last, mode: r.mode);
+      case RoutePlanAction.follow:
+        rp.follow(rp.followingUid == r.uid ? null : r.uid);
+        // 開始跟隨時先用目前位置檢查一次。
+        if (_fix case final f?) _checkCheckpoint(f.lat, f.lon);
+      case RoutePlanAction.edit:
+        final e = await RoutePlanDialog.show(
+          context,
+          title: t.edit,
+          name: r.name,
+          mode: r.mode,
+        );
+        if (e != null) await rp.update(r.uid, name: e.name, mode: e.mode);
+      case RoutePlanAction.delete:
+        await rp.remove(r.uid);
+    }
+  }
+
+  void _showRing(RangeRing r) {
+    final rr = widget.rangeRings;
+    if (rr == null) return;
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          t.rangeRingInfo(
+            formatDistance(r.spacingM),
+            r.count,
+            formatDistance(r.outerM),
+          ),
+        ),
+        action: SnackBarAction(
+          label: t.rangeRingRemove,
+          onPressed: () => unawaited(rr.remove(r.id)),
+        ),
+      ),
+    );
+  }
+
+  /// 長按點或自己位置的範圍環。
+  Future<void> _addRangeRings(double lat, double lon) async {
+    final rr = widget.rangeRings;
+    if (rr == null || !mounted) return;
+    // 還沒有定位時不能「以我為中心」（畫不出來，也點不到）。
+    final spec = await RangeRingDialog.show(
+      context,
+      canFollowSelf: _fix != null,
+    );
+    if (spec == null) return;
+    await rr.add(
+      center: spec.followSelf ? null : (lat, lon),
+      count: spec.count,
+      spacingM: spec.spacingM,
+      bearingLines: spec.bearingLines,
+    );
+  }
+
+  void _showShape(String uid) {
+    final sc = widget.shapes;
+    final s = sc?.byUid(uid);
+    if (sc == null || s == null) return;
+    final t = AppLocalizations.of(context);
+    final own = sc.isOwn(uid);
+    final name = s.name.isEmpty ? shapeKindLabel(t, s.kind) : s.name;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          [
+            '$name · ${shapeSubtitle(t, s, own: own)}',
+            if (s.remarks.isNotEmpty) s.remarks,
+          ].join('\n'),
+        ),
+        action: SnackBarAction(
+          label: own ? t.delete : t.shapeHideLocal,
+          onPressed: () => unawaited(sc.delete(uid)),
+        ),
+      ),
+    );
+  }
+
+  String? _coordText((double, double) p) {
+    final coords = widget.coords;
+    if (coords == null) return null;
+    final f =
+        widget.displaySettings?.coordFormat ??
+        DisplaySettings.defaultCoordFormat;
+    return coords.format(p.$1, p.$2, f) ??
+        coords.format(p.$1, p.$2, CoordFormatDto.degreesMinutesSeconds);
+  }
+
+  /// 準星座標的各種格式與「前往座標」；前往時移動地圖並可在該處放標記。
+  Future<void> _openCoords({bool focusInput = false}) async {
+    final coords = widget.coords;
+    if (coords == null) return;
+    final c = _center ?? await _map?.center();
+    if (c == null || !mounted) return;
+    final target = await CoordSheet.show(
+      context,
+      lat: c.$1,
+      lon: c.$2,
+      coords: coords,
+      settings: widget.displaySettings,
+      focusInput: focusInput,
+    );
+    if (target == null || !mounted) return;
+    await _map?.moveTo(target.$1, target.$2, zoom: 16);
+    if (!mounted) return;
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_coordText(target) ?? ''),
+        action: widget.markers == null
+            ? null
+            : SnackBarAction(
+                label: t.markHere,
+                onPressed: () => unawaited(_addMarker(target.$1, target.$2)),
+              ),
+      ),
+    );
+  }
+
+  /// 地圖目前是否為傾斜（3D）視角。
+  bool _tilted = false;
+
+  /// 按鈕狀態只跟著地圖回報的視角（onTiltChanged），手勢傾斜也同步。
+  Future<void> _toggle3d() async {
+    await _map?.toggle3d();
+  }
+
+  Future<void> _locateMe() async {
+    final f = _fix;
+    if (f == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).locationUnavailable),
+        ),
+      );
+      return;
+    }
+    await _map?.moveTo(f.lat, f.lon, zoom: 16);
   }
 
   /// 啟動時檢查新版；有新版才跳提示，離線或失敗不打擾。
@@ -119,6 +1057,26 @@ class _HomePageState extends State<HomePage> {
     widget.nav?.removeListener(_onNav);
     widget.markers?.removeListener(_syncUnits);
     widget.exercise?.removeListener(_syncUnits);
+    widget.emergency?.removeListener(_syncUnits);
+    widget.displaySettings?.removeListener(_syncUnits);
+    widget.tracks?.removeListener(_onTracks);
+    widget.geofences?.removeListener(_syncRoutes);
+    widget.shapes?.removeListener(_syncRoutes);
+    widget.rangeRings?.removeListener(_syncRoutes);
+    widget.routePlans?.removeListener(_syncRoutes);
+    _measure
+      ..removeListener(_onMeasure)
+      ..dispose();
+    _lifecycle?.dispose();
+    _tracksTimer?.cancel();
+    _fadeTimer?.cancel();
+    unawaited(_fixSub?.cancel());
+    unawaited(_shareSub?.cancel());
+    _chat?.removeListener(_checkRollCall);
+    _chat?.removeListener(_recordChat);
+    _chat?.removeListener(_flushCpReports);
+    widget.emergency?.removeListener(_recordEmergency);
+    widget.aar?.removeListener(_recordEmergency);
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }
@@ -126,18 +1084,64 @@ class _HomePageState extends State<HomePage> {
   /// 把 TAK Server 與 Mesh 收到的單位、自己的位置畫到地圖上（同一 uid 以較新的來源為準）。
   void _syncUnits() {
     final tak = widget.tak;
-    final mesh = widget.mesh;
+    final fix = _fix;
+    final units = _mergedUnits();
+    // 軌跡在沒有地圖（例如 Windows）時也記錄。
+    final tracks = widget.tracks;
+    if (tracks != null) {
+      // 自己的軌跡跟地圖上自己的位置用同一個來源。
+      if (fix != null) tracks.addOwn(fix.lat, fix.lon);
+      tracks.observeAll([
+        for (final u in units.values)
+          if (u.isContact)
+            (
+              uid: u.uid,
+              callsign: u.callsign,
+              lat: u.lat,
+              lon: u.lon,
+              receivedMs: u.receivedMs,
+            ),
+      ]);
+    }
+    // 跟隨規劃路線：到檢查點自動回報（ROADMAP 1.22）。
+    if (fix != null) _checkCheckpoint(fix.lat, fix.lon);
+    // 行動後檢討記錄（ROADMAP 1.21）。
+    if (widget.aar case final aar? when aar.recording) {
+      if (fix != null) {
+        aar.position(
+          AarRecorder.selfUid,
+          tak?.settings?.callsign ?? '',
+          fix.lat,
+          fix.lon,
+        );
+      }
+      for (final u in units.values) {
+        if (u.isContact) {
+          aar.position(u.uid, u.callsign, u.lat, u.lon, atMs: u.receivedMs);
+        }
+      }
+    }
+    // 追蹤中：面板上的距離方位跟著雙方位置更新。
+    if (_measure.houndUid != null && mounted) setState(() {});
+    if ((fix, _houndTarget()) case (final f?, final target?)) {
+      final m = distanceMeters(f.lat, f.lon, target.$1, target.$2);
+      if (_measure.checkArrival(m)) {
+        unawaited(HapticFeedback.vibrate());
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).houndArrived(_measure.houndName),
+            ),
+          ),
+        );
+      }
+    }
+    _checkFences(fix == null ? null : (fix.lat, fix.lon), units);
     final map = _map;
     if (map == null) return;
     final nav = widget.nav;
-    final fix =
-        (tak?.active == true ? tak?.fix : null) ??
-        (mesh?.active == true ? mesh?.fix : null) ??
-        nav?.fix;
     final dest = nav?.active == true ? nav?.destination : null;
-    final units = {
-      for (final u in [...?mesh?.units, ...?tak?.units]) u.uid: u,
-    };
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
     map.setUnits([
       if (fix != null)
         MapUnit(
@@ -155,16 +1159,37 @@ class _HomePageState extends State<HomePage> {
           label: _withCasualty(u.uid, u.callsign),
           kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
           color: u.isContact ? teamColorHex(u.team) : markerColorHex(u.cotType),
+          frame: u.isContact ? null : unitFrameForCot(u.cotType),
+          opacity: unitOpacity(
+            unitFreshness(
+              nowMs: now,
+              receivedMs: u.receivedMs,
+              staleMs: u.staleMs,
+              agingAfter: u.agingAfter,
+            ),
+          ),
         ),
+      // 匯入的別人標記若也即時收到，只畫即時那一份。
       for (final m in [...?widget.markers?.markers])
-        MapUnit(
-          id: '$_ownMarkerPrefix${m.uid}',
-          lat: m.lat,
-          lon: m.lon,
-          label: m.name,
-          kind: MapUnitKind.marker,
-          color: markerColorHex(markerCotType(m.affiliation)),
-        ),
+        if (!units.containsKey(m.uid))
+          MapUnit(
+            id: '$_ownMarkerPrefix${m.uid}',
+            lat: m.lat,
+            lon: m.lon,
+            label: m.name,
+            kind: MapUnitKind.marker,
+            color: markerColorHex(markerCotType(m.affiliation)),
+            frame: unitFrameForCot(markerCotType(m.affiliation)),
+          ),
+      for (final a in [...?widget.emergency?.incoming])
+        if (EmergencyController.hasPosition(a))
+          MapUnit(
+            id: '$_emergencyPrefix${a.uid}',
+            lat: a.lat,
+            lon: a.lon,
+            label: 'SOS ${a.callsign}',
+            kind: MapUnitKind.emergency,
+          ),
       if (dest != null)
         MapUnit(
           id: '__destination',
@@ -177,13 +1202,41 @@ class _HomePageState extends State<HomePage> {
     _syncRoutes();
   }
 
+  /// TAK Server 與 Mesh 收到的單位；同一 uid 兩邊都有時取較新收到的。
+  Map<String, TakUnit> _mergedUnits() {
+    final out = <String, TakUnit>{};
+    for (final u in [...?widget.mesh?.units, ...?widget.tak?.units]) {
+      final old = out[u.uid];
+      if (old == null || u.receivedMs >= old.receivedMs) out[u.uid] = u;
+    }
+    return out;
+  }
+
+  static final _noListen = ChangeNotifier();
+
   static const _ownMarkerPrefix = 'own-marker:';
+  static const _emergencyPrefix = 'emergency:';
 
   /// 演練中倒地、救援中、陣亡的隊友在名稱後加註。
   String _withCasualty(String uid, String label) {
     final s = widget.exercise?.others[uid];
     if (s == null || s == CasualtyStateDto.alive || !mounted) return label;
     return '$label (${casualtyLabel(AppLocalizations.of(context), s)})';
+  }
+
+  /// 緊急求救頁：發出、取消、查看隊友的警報（點選警報移到地圖位置）。
+  void _openEmergency() {
+    final em = widget.emergency;
+    if (em == null) return;
+    _open(
+      EmergencyPage(
+        controller: em,
+        onShowOnMap: (a) {
+          Navigator.of(context).pop();
+          unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16));
+        },
+      ),
+    );
   }
 
   Map<String, String> _contactNames() => {
@@ -193,15 +1246,17 @@ class _HomePageState extends State<HomePage> {
 
   /// 點選地圖上的圓點：自己的標記可編輯、刪除；其他人顯示名稱與隊伍或備註。
   void _onUnitTap(String id) {
+    if (id.startsWith(_emergencyPrefix) && widget.emergency != null) {
+      _openEmergency();
+      return;
+    }
     if (id.startsWith(_ownMarkerPrefix)) {
       final m = widget.markers?.byUid(id.substring(_ownMarkerPrefix.length));
       if (m != null) unawaited(_showOwnMarker(m));
       return;
     }
     final t = AppLocalizations.of(context);
-    final unit = {
-      for (final u in [...?widget.mesh?.units, ...?widget.tak?.units]) u.uid: u,
-    }[id];
+    final unit = _mergedUnits()[id];
     final label = id == '__self'
         ? (widget.tak?.settings?.callsign ?? '')
         : unit?.callsign ?? '';
@@ -214,9 +1269,38 @@ class _HomePageState extends State<HomePage> {
             teamRoleLabel(t, unit.role ?? defaultRole),
           )
         : unit.remarks;
+    final age = unit == null ? null : _ageText(t, unit);
+    final pos = unit != null
+        ? (unit.lat, unit.lon)
+        : (_fix == null ? null : (_fix!.lat, _fix!.lon));
+    final coord = pos == null ? null : _coordText(pos);
+    final lines = [label, ?extra, ?coord, ?age];
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(extra == null ? label : '$label\n$extra')),
+      SnackBar(
+        content: Text(lines.join('\n')),
+        action: unit == null
+            ? null
+            : SnackBarAction(
+                label: t.houndStart,
+                onPressed: () => _measure.startHound(unit.uid, label),
+              ),
+      ),
     );
+  }
+
+  /// 「3 分鐘前更新」或「已過期（5 分鐘前）」；剛更新時不顯示。
+  String? _ageText(AppLocalizations t, TakUnit u) {
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final f = unitFreshness(
+      nowMs: now,
+      receivedMs: u.receivedMs,
+      staleMs: u.staleMs,
+      agingAfter: u.agingAfter,
+    );
+    final min = minutesSince(nowMs: now, receivedMs: u.receivedMs);
+    if (f == UnitFreshness.stale) return t.unitStale(min);
+    if (min >= 1) return t.unitUpdatedAgo(min);
+    return null;
   }
 
   Future<void> _showOwnMarker(MapMarkerDto m) async {
@@ -239,12 +1323,28 @@ class _HomePageState extends State<HomePage> {
                 ].join('\n'),
               ),
             ),
+            if (markers.photoPath(m.uid) case final photo?)
+              MarkerPhotoThumb(
+                path: photo,
+                onTap: () => Navigator.pop(c, 'view-photo'),
+              ),
             ListTile(
               key: const Key('marker-edit'),
               leading: const Icon(Icons.edit),
               title: Text(t.markerEdit),
               onTap: () => Navigator.pop(c, 'edit'),
             ),
+            if (widget.photos != null)
+              ListTile(
+                key: const Key('marker-photo'),
+                leading: const Icon(Icons.add_a_photo_outlined),
+                title: Text(
+                  markers.photoPath(m.uid) == null
+                      ? t.markerPhotoAdd
+                      : t.markerPhotoReplace,
+                ),
+                onTap: () => Navigator.pop(c, 'photo'),
+              ),
             if (widget.nav != null)
               ListTile(
                 key: const Key('marker-nav'),
@@ -264,6 +1364,20 @@ class _HomePageState extends State<HomePage> {
     );
     if (!mounted) return;
     switch (action) {
+      case 'view-photo':
+        final photo = markers.photoPath(m.uid);
+        if (photo != null) {
+          _open(
+            MarkerPhotoPage(
+              title: m.name,
+              path: photo,
+              onRemove: () => markers.removePhoto(m.uid),
+            ),
+          );
+        }
+      case 'photo':
+        final path = await _pickPhoto();
+        if (path != null) await _savePhoto(m.uid, path);
       case 'edit':
         final e = await showMarkerEditor(
           context,
@@ -342,6 +1456,7 @@ class _HomePageState extends State<HomePage> {
     final map = _map;
     if (map == null) return;
     final own = widget.nav?.route;
+    final units = _mergedUnits();
     map.setRoutes([
       if (own != null)
         MapRoute(
@@ -355,6 +1470,100 @@ class _HomePageState extends State<HomePage> {
           points: [for (final p in r.points) (p.lat, p.lon)],
           kind: MapRouteKind.team,
         ),
+      if ((_measure.from, _center) case (final f?, final c?))
+        MapRoute(id: 'rb:live', points: [f, c], kind: MapRouteKind.measure),
+      for (final l in _measure.pinned)
+        MapRoute(id: l.id, points: [l.from, l.to], kind: MapRouteKind.measure),
+      if ((_fix, _houndTarget()) case (final f?, final target?))
+        MapRoute(
+          id: 'hound',
+          points: [(f.lat, f.lon), target],
+          kind: MapRouteKind.hound,
+        ),
+      for (final g in [...?widget.geofences?.fences])
+        if (g.enabled)
+          MapRoute(
+            id: 'fence:${g.id}',
+            points: g.outline(),
+            kind: MapRouteKind.fence,
+          ),
+      if (widget.shapes case final sc?) ...[
+        for (final s in sc.visible)
+          MapRoute(
+            id: 'shape:${s.uid}',
+            points: sc.geometry.outline(s),
+            kind: MapRouteKind.shape,
+            color: argbHex(s.strokeArgb),
+            fillColor: s.fillArgb == null || s.kind == ShapeKindDto.polyline
+                ? null
+                : argbHex(s.fillArgb!),
+            fillOpacity: s.fillArgb == null
+                ? 0
+                : ((s.fillArgb! >> 24) & 0xFF) / 255,
+          ),
+        if (_shapeDraft case final d?)
+          MapRoute(
+            id: 'shape:draft',
+            points: d.kind == ShapeKindDto.circle
+                ? (_shapeDraftRadius() >= 1
+                      ? sc.geometry.outline(
+                          MapShapeDto(
+                            uid: 'draft',
+                            name: '',
+                            kind: ShapeKindDto.circle,
+                            points: [
+                              GeoPointDto(
+                                lat: d.points.first.$1,
+                                lon: d.points.first.$2,
+                              ),
+                            ],
+                            radiusM: _shapeDraftRadius(),
+                            strokeArgb: 0xFFFFEB3B,
+                            strokeWeight: 3,
+                            remarks: '',
+                            creatorUid: '',
+                            creatorCallsign: '',
+                            timestampMs: 0,
+                            staleMs: 0,
+                          ),
+                        )
+                      : const [])
+                : [
+                    ..._shapeDraftPoints(),
+                    if (d.kind != ShapeKindDto.polyline &&
+                        _shapeDraftPoints().length > 2)
+                      _shapeDraftPoints().first,
+                  ],
+            kind: _draftIsRoute ? MapRouteKind.plan : MapRouteKind.shape,
+          ),
+      ],
+      if (widget.routePlans case final rp?)
+        for (final r in rp.routes)
+          MapRoute(
+            id: '${RoutePlanController.linePrefix}${r.uid}',
+            points: [for (final p in r.points) (p.lat, p.lon)],
+            kind: MapRouteKind.plan,
+          ),
+      if (widget.rangeRings case final rr?)
+        for (final r in rr.rings)
+          for (final l in r.lines(_fix == null ? null : (_fix!.lat, _fix!.lon)))
+            MapRoute(id: l.id, points: l.points, kind: MapRouteKind.ring),
+      if (_fenceDraft case final d?)
+        MapRoute(
+          id: 'fence:draft',
+          points: [...d, ?_center],
+          kind: MapRouteKind.fence,
+        ),
+      if (widget.tracks case final tr? when tr.visible)
+        for (final t in tr.tracks)
+          MapRoute(
+            id: 'track:${t.uid}',
+            points: [for (final p in t.points) (p.lat, p.lon)],
+            kind: MapRouteKind.track,
+            color: t.uid == TrackController.selfId
+                ? null
+                : teamColorHex(units[t.uid]?.team),
+          ),
     ]);
   }
 
@@ -389,7 +1598,6 @@ class _HomePageState extends State<HomePage> {
   Future<void> _onLongPress(double lat, double lon) async {
     final nav = widget.nav;
     final markers = widget.markers;
-    if (nav == null && markers == null) return;
     final t = AppLocalizations.of(context);
     final choice = await showModalBottomSheet<Object>(
       context: context,
@@ -399,9 +1607,72 @@ class _HomePageState extends State<HomePage> {
           children: [
             ListTile(
               title: Text(
-                '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
+                _coordText((lat, lon)) ??
+                    '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
               ),
             ),
+            ListTile(
+              key: const Key('measure-from-here'),
+              leading: const Icon(Icons.straighten),
+              title: Text(t.measureFromHere),
+              onTap: () => Navigator.pop(c, 'measure'),
+            ),
+            if (widget.terrain != null)
+              ListTile(
+                key: const Key('los-here'),
+                leading: const Icon(Icons.visibility_outlined),
+                title: Text(t.losHere),
+                onTap: () => Navigator.pop(c, 'los'),
+              ),
+            if (widget.geofences != null) ...[
+              ListTile(
+                key: const Key('fence-circle-here'),
+                leading: const Icon(Icons.radio_button_unchecked),
+                title: Text(t.fenceCircleHere),
+                onTap: () => Navigator.pop(c, 'fence-circle'),
+              ),
+              ListTile(
+                key: const Key('fence-polygon-here'),
+                leading: const Icon(Icons.pentagon_outlined),
+                title: Text(t.fencePolygonHere),
+                onTap: () => Navigator.pop(c, 'fence-polygon'),
+              ),
+            ],
+            if (widget.rangeRings != null)
+              ListTile(
+                key: const Key('rings-here'),
+                leading: const Icon(Icons.track_changes),
+                title: Text(t.rangeRingsHere),
+                onTap: () => Navigator.pop(c, 'rings'),
+              ),
+            if (widget.rangeRings?.rings.isNotEmpty ?? false)
+              ListTile(
+                key: const Key('rings-clear'),
+                leading: const Icon(Icons.layers_clear_outlined),
+                title: Text(t.rangeRingsClear),
+                onTap: () => Navigator.pop(c, 'rings-clear'),
+              ),
+            if (widget.routePlans != null)
+              ListTile(
+                key: const Key('route-plan-here'),
+                leading: const Icon(Icons.route_outlined),
+                title: Text(t.routePlanHere),
+                onTap: () => Navigator.pop(c, 'route-plan'),
+              ),
+            if (widget.shapes != null)
+              ListTile(
+                key: const Key('shape-here'),
+                leading: const Icon(Icons.draw_outlined),
+                title: Text(t.shapeDrawHere),
+                onTap: () => Navigator.pop(c, 'shape'),
+              ),
+            if (widget.casualties != null)
+              ListTile(
+                key: const Key('casualty-here'),
+                leading: const Icon(Icons.personal_injury_outlined),
+                title: Text(t.casualtyAddHere),
+                onTap: () => Navigator.pop(c, 'casualty'),
+              ),
             if (markers != null)
               ListTile(
                 key: const Key('add-marker'),
@@ -428,14 +1699,103 @@ class _HomePageState extends State<HomePage> {
       ),
     );
     switch (choice) {
+      case 'los':
+        await _openLineOfSight(lat, lon);
       case 'marker':
         await _addMarker(lat, lon);
+      case 'casualty':
+        if (widget.casualties case final cc? when mounted) {
+          await CasualtyPage.addAndEdit(context, cc, position: (lat, lon));
+        }
+      case 'shape':
+        await _startShape(lat, lon);
+      case 'route-plan':
+        _measure.cancelMeasure();
+        setState(() {
+          _fenceDraft = null;
+          _draftIsRoute = true;
+          _shapeDraft = (kind: ShapeKindDto.polyline, points: [(lat, lon)]);
+        });
+        await _updateCenter();
+        _syncRoutes();
+      case 'rings':
+        await _addRangeRings(lat, lon);
+      case 'rings-clear':
+        await widget.rangeRings?.clear();
+      case 'fence-circle':
+        await _createFence([(lat, lon)], 100);
+      case 'fence-polygon':
+        setState(() {
+          _shapeDraft = null;
+          _fenceDraft = [(lat, lon)];
+        });
+        await _updateCenter();
+        _syncRoutes();
+      case 'measure':
+        if (_shapeDraft != null) setState(() => _shapeDraft = null);
+        _measure.startMeasure(lat, lon);
+        // 準星還沒有位置時先記下，讓線馬上出現。
+        await _updateCenter();
       case final TravelModeDto mode:
         await nav?.planTo(
           GeoPointDto(lat: lat, lon: lon),
           mode: mode,
         );
     }
+  }
+
+  /// 從自己的位置到 (lat, lon) 的通視分析。
+  Future<void> _openLineOfSight(double lat, double lon) async {
+    final service = widget.terrain;
+    if (service == null || !mounted) return;
+    final fix = _fix;
+    if (fix == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).losNeedFix)),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LineOfSightPage(
+          service: service,
+          from: (fix.lat, fix.lon),
+          to: (lat, lon),
+        ),
+      ),
+    );
+  }
+
+  /// 選圖形種類，以長按點為第一點開始畫。
+  Future<void> _startShape(double lat, double lon) async {
+    if (!mounted) return;
+    final t = AppLocalizations.of(context);
+    final kind = await showModalBottomSheet<ShapeKindDto>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final k in ShapeKindDto.values)
+              ListTile(
+                key: Key('shape-kind-${k.name}'),
+                leading: Icon(shapeKindIcon(k)),
+                title: Text(shapeKindLabel(t, k)),
+                onTap: () => Navigator.pop(c, k),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (kind == null || !mounted) return;
+    _measure.cancelMeasure();
+    setState(() {
+      _fenceDraft = null;
+      _draftIsRoute = false;
+      _shapeDraft = (kind: kind, points: [(lat, lon)]);
+    });
+    await _updateCenter();
+    _syncRoutes();
   }
 
   Future<void> _chooseNavMode(double lat, double lon) async {
@@ -486,32 +1846,6 @@ class _HomePageState extends State<HomePage> {
   void _open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-  Future<void> _runCotTest() async {
-    final (lat, lon) =
-        await _map?.center() ?? (MapConfig.initialLat, MapConfig.initialLon);
-    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    final position = PositionDto(
-      uid: 'NEXTAK-PHASE0-DEMO',
-      callsign: 'NEXTAK-1',
-      lat: lat,
-      lon: lon,
-      timestampMs: now,
-      staleMs: now + 5 * 60 * 1000,
-    );
-    try {
-      final xml = widget.core.encodePositionCot(position);
-      final decoded = widget.core.decodePositionCot(xml);
-      await _map?.showMarker(decoded.lat, decoded.lon);
-      setState(() {
-        _lastXml = xml;
-        _errorCode = null;
-        _mismatch = decoded != position;
-      });
-    } catch (e) {
-      setState(() => _errorCode = cotErrorCode(e) ?? 'COT_UNKNOWN');
-    }
-  }
-
   void _openOffline() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -523,173 +1857,825 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Future<void> _openCasualties(CasualtyController cc) async {
+    final fix = _fix;
+    final at = fix == null ? await _map?.center() : (fix.lat, fix.lon);
+    if (!mounted) return;
+    final mgrs = fix == null
+        ? null
+        : widget.coords?.format(fix.lat, fix.lon, CoordFormatDto.mgrs);
+    _open(
+      CasualtyPage(
+        controller: cc,
+        position: at,
+        myMgrs: mgrs == null ? null : mgrs10m(mgrs),
+      ),
+    );
+  }
+
+  /// 把照片存到標記；失敗時提示並回傳 false。
+  Future<bool> _savePhoto(String uid, String path) async {
+    try {
+      await widget.markers?.setPhoto(uid, path);
+      return true;
+    } on FileSystemException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).photoFailed)),
+        );
+      }
+      return false;
+    }
+  }
+
+  /// 選相機或相簿，回傳照片暫存檔路徑；取消為 null。
+  Future<String?> _pickPhoto() async {
+    final photos = widget.photos;
+    if (photos == null) return null;
     final t = AppLocalizations.of(context);
-    final scaffold = Scaffold(
-      appBar: AppBar(
-        title: Text(t.appTitle),
-        actions: [
-          if (widget.tak case final tak?) ...[
-            ListenableBuilder(
-              listenable: tak,
-              builder: (context, _) => IconButton(
-                key: const Key('open-tak'),
-                tooltip: t.takServer,
-                icon: Icon(switch (tak.status) {
-                  TakStatus.idle => Icons.cloud_off,
-                  TakStatus.connected => Icons.cloud_done,
-                  _ => Icons.cloud_sync,
-                }),
-                color: tak.status == TakStatus.connected ? Colors.green : null,
-                onPressed: () => _open(TakServerPage(controller: tak)),
+    final camera = photos.canTakePhoto
+        ? await showModalBottomSheet<bool>(
+            context: context,
+            builder: (c) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    key: const Key('photo-camera'),
+                    leading: const Icon(Icons.photo_camera_outlined),
+                    title: Text(t.photoTake),
+                    onTap: () => Navigator.pop(c, true),
+                  ),
+                  ListTile(
+                    key: const Key('photo-gallery'),
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: Text(t.photoChoose),
+                    onTap: () => Navigator.pop(c, false),
+                  ),
+                ],
               ),
             ),
-          ],
-          if (widget.mesh case final mesh?)
-            ListenableBuilder(
-              listenable: mesh,
-              builder: (context, _) => IconButton(
-                key: const Key('open-mesh'),
-                tooltip: t.meshRadio,
-                icon: Icon(
-                  mesh.status == MeshStatus.idle
-                      ? Icons.cell_tower_outlined
-                      : Icons.cell_tower,
+          )
+        : false;
+    if (camera == null || !mounted) return null;
+    try {
+      return await photos.pick(camera: camera);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(t.photoFailed)));
+      }
+      return null;
+    }
+  }
+
+  /// 拍照標記（ROADMAP 1.13）：位置依序用照片的拍攝位置、自己的定位、地圖準星。
+  Future<void> _addPhotoMarker() async {
+    final markers = widget.markers;
+    final photos = widget.photos;
+    if (markers == null || photos == null) return;
+    final t = AppLocalizations.of(context);
+    final path = await _pickPhoto();
+    if (path == null || !mounted) return;
+    final exif = await photos.location(path).catchError((_) => null);
+    final fix = _fix;
+    final center = exif == null && fix == null ? await _map?.center() : null;
+    final (double, double)? at =
+        exif ?? (fix == null ? center : (fix.lat, fix.lon));
+    if (!mounted) return;
+    if (at == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.locationUnavailable)));
+      return;
+    }
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final callsign = widget.tak?.settings?.callsign ?? '';
+    final stamp = '${two(now.hour)}${two(now.minute)}${two(now.second)}';
+    final e = await showMarkerEditor(
+      context,
+      title: t.photoMarker,
+      name: callsign.isEmpty ? 'P.$stamp' : '$callsign.P$stamp',
+    );
+    if (e == null) return;
+    final m = await markers.add(
+      name: e.name,
+      affiliation: e.affiliation,
+      lat: at.$1,
+      lon: at.$2,
+      remarks: e.remarks,
+    );
+    final saved = await _savePhoto(m.uid, path);
+    unawaited(_map?.moveTo(at.$1, at.$2));
+    if (!mounted || !saved) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          exif != null
+              ? t.photoAtExif
+              : fix != null
+              ? t.photoAtMe
+              : t.photoAtCrosshair,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addMarkerAtCenter() async {
+    final c = await _map?.center();
+    if (c == null || !mounted) return;
+    await _addMarker(c.$1, c.$2);
+  }
+
+  String _takStatus(AppLocalizations t, TakStatus s) => switch (s) {
+    TakStatus.idle => t.takStatusIdle,
+    TakStatus.connecting => t.takStatusConnecting,
+    TakStatus.connected => t.takStatusConnected,
+    TakStatus.retrying => t.takStatusRetrying,
+  };
+
+  Color _takColor(TakStatus s) => switch (s) {
+    TakStatus.idle => NexTakColors.idle,
+    TakStatus.connected => NexTakColors.ok,
+    _ => NexTakColors.warn,
+  };
+
+  String _meshStatus(AppLocalizations t, MeshController m) => m.needsRegion
+      ? t.meshNeedsRegionShort
+      : switch (m.status) {
+          MeshStatus.idle => t.meshStatusIdle,
+          MeshStatus.connecting => t.meshStatusConnecting,
+          MeshStatus.handshaking => t.meshStatusHandshaking,
+          MeshStatus.ready => t.meshStatusReady,
+          MeshStatus.reconnecting => t.meshStatusReconnecting,
+        };
+
+  Color _meshColor(MeshController m) => m.status == MeshStatus.idle
+      ? NexTakColors.idle
+      : m.active && !m.needsRegion
+      ? NexTakColors.ok
+      : NexTakColors.warn;
+
+  void _openTak() => _open(TakServerPage(controller: widget.tak!));
+  void _openMesh() => _open(MeshPage(controller: widget.mesh!));
+
+  /// 連線面板：TAK Server 與 Mesh 電台的狀態，點進各自的設定。
+  Future<void> _showLinks() async {
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (c) {
+        final t = AppLocalizations.of(c);
+        return SafeArea(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([?tak, ?mesh]),
+            builder: (c, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(
+                    t.navLinks,
+                    style: Theme.of(c).textTheme.titleLarge,
+                  ),
                 ),
-                color: mesh.active
-                    ? (mesh.needsRegion ? Colors.orange : Colors.green)
-                    : null,
-                onPressed: () => _open(MeshPage(controller: mesh)),
+                if (tak != null)
+                  LinkCard(
+                    key: const Key('open-tak'),
+                    icon: Icons.cloud_outlined,
+                    title: t.takServer,
+                    status: _takStatus(t, tak.status),
+                    color: _takColor(tak.status),
+                    onTap: () {
+                      Navigator.pop(c);
+                      _openTak();
+                    },
+                  ),
+                if (mesh != null)
+                  LinkCard(
+                    key: const Key('open-mesh'),
+                    icon: Icons.cell_tower,
+                    title: t.meshRadio,
+                    status: _meshStatus(t, mesh),
+                    color: _meshColor(mesh),
+                    onTap: () {
+                      Navigator.pop(c);
+                      _openMesh();
+                    },
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: Text(
+                    t.linksNote,
+                    style: Theme.of(c).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// 導航面板：導航到準星位置、導航到自己的標記、導航設定。
+  Future<void> _showNavSheet() async {
+    final nav = widget.nav;
+    if (nav == null) return;
+    final t = AppLocalizations.of(context);
+    final markers = [...?widget.markers?.markers];
+    final choice = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(c).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                key: const Key('nav-center-drive'),
+                leading: const Icon(Icons.directions_car),
+                title: Text(t.navCenterDrive),
+                onTap: () => Navigator.pop(c, TravelModeDto.drive),
+              ),
+              ListTile(
+                key: const Key('nav-center-walk'),
+                leading: const Icon(Icons.directions_walk),
+                title: Text(t.navCenterWalk),
+                onTap: () => Navigator.pop(c, TravelModeDto.walk),
+              ),
+              if (markers.isNotEmpty) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                  child: Text(
+                    t.navToMarker,
+                    style: Theme.of(c).textTheme.titleSmall,
+                  ),
+                ),
+                for (final m in markers)
+                  ListTile(
+                    leading: const Icon(Icons.place_outlined),
+                    title: Text(m.name),
+                    onTap: () => Navigator.pop(c, m),
+                  ),
+              ],
+              const Divider(),
+              ListTile(
+                key: const Key('open-nav-settings'),
+                leading: const Icon(Icons.tune),
+                title: Text(t.navSettingsAndData),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pop(c, 'settings'),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                child: Text(
+                  t.navLongPressHint,
+                  style: Theme.of(c).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case final TravelModeDto mode:
+        final center = await _map?.center();
+        if (center == null) return;
+        await nav.planTo(
+          GeoPointDto(lat: center.$1, lon: center.$2),
+          mode: mode,
+        );
+      case final MapMarkerDto m:
+        await _chooseNavMode(m.lat, m.lon);
+      case 'settings':
+        _openNav();
+    }
+  }
+
+  void _openSettings() => _open(
+    SettingsPage(
+      locale: widget.locale,
+      updates: widget.updates,
+      coreVersion: widget.core.coreVersion(),
+      core: widget.core,
+      mapCenter: () async => _map?.center(),
+      wiper: widget.wiper,
+      displaySettings: widget.displaySettings,
+      links: [
+        if (widget.tak != null)
+          SettingsLink(
+            key: const Key('settings-tak'),
+            icon: Icons.cloud_outlined,
+            title: AppLocalizations.of(context).takServer,
+            onTap: _openTak,
+          ),
+        if (widget.mesh != null)
+          SettingsLink(
+            key: const Key('settings-mesh'),
+            icon: Icons.cell_tower,
+            title: AppLocalizations.of(context).meshRadio,
+            onTap: _openMesh,
+          ),
+      ],
+      maps: [
+        SettingsLink(
+          key: const Key('settings-basemaps'),
+          icon: Icons.layers_outlined,
+          title: AppLocalizations.of(context).basemaps,
+          onTap: () => BasemapSheet.show(context, widget.maps.store),
+        ),
+        SettingsLink(
+          key: const Key('settings-offline'),
+          icon: Icons.download_for_offline_outlined,
+          title: AppLocalizations.of(context).offlineMaps,
+          onTap: _openOffline,
+        ),
+        if (widget.nav != null && widget.routingData != null)
+          SettingsLink(
+            key: const Key('settings-nav'),
+            icon: Icons.alt_route,
+            title: AppLocalizations.of(context).navSettingsAndData,
+            onTap: _openNav,
+          ),
+      ],
+    ),
+  );
+
+  /// 「更多」面板：不常用但要找得到的功能，一律大圖示。
+  Future<void> _showMore() async {
+    final updates = widget.updates;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (c) {
+        final t = AppLocalizations.of(c);
+        void go(VoidCallback f) {
+          Navigator.pop(c);
+          f();
+        }
+
+        final tiles = <Widget>[
+          if (widget.emergency case final em?)
+            ToolTile(
+              key: const Key('open-emergency'),
+              icon: Icons.sos,
+              label: t.emergency,
+              color: em.active != null || em.incoming.isNotEmpty
+                  ? NexTakColors.danger
+                  : null,
+              onTap: () => go(_openEmergency),
+            ),
+          if (widget.exercise case final ex?)
+            ToolTile(
+              key: const Key('open-exercise'),
+              icon: Icons.sports,
+              label: t.exercise,
+              color: ex.joined ? NexTakColors.warn : null,
+              onTap: () => go(
+                () => _open(ExercisePage(controller: ex, names: _contactNames)),
+              ),
+            ),
+          if (widget.coords != null)
+            ToolTile(
+              key: const Key('open-goto'),
+              icon: Icons.travel_explore,
+              label: t.gotoCoordinate,
+              onTap: () => go(() => unawaited(_openCoords(focusInput: true))),
+            ),
+          if (widget.tracks case final tr?)
+            ToolTile(
+              key: const Key('open-tracks'),
+              icon: Icons.timeline,
+              label: t.tracks,
+              onTap: () => go(
+                () => _open(
+                  TracksPage(
+                    controller: tr,
+                    selfName: widget.tak?.settings?.callsign ?? '',
+                  ),
+                ),
+              ),
+            ),
+          if (widget.geofences case final gf?)
+            ToolTile(
+              key: const Key('open-geofences'),
+              icon: Icons.fence,
+              label: t.geofences,
+              onTap: () => go(
+                () => _open(
+                  GeofencePage(
+                    controller: gf,
+                    onShow: (f) => unawaited(
+                      _map?.moveTo(
+                        f.points.first.$1,
+                        f.points.first.$2,
+                        zoom: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (widget.shapes case final sc?)
+            ToolTile(
+              key: const Key('open-shapes'),
+              icon: Icons.draw_outlined,
+              label: t.shapes,
+              onTap: () => go(
+                () => _open(
+                  ShapesPage(
+                    controller: sc,
+                    onShow: (s) => unawaited(
+                      _map?.moveTo(
+                        s.points.first.lat,
+                        s.points.first.lon,
+                        zoom: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (widget.displaySettings case final ds?)
+            ToolTile(
+              key: const Key('toggle-night-mode'),
+              icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
+              label: t.nightMode,
+              onTap: () => go(() => unawaited(ds.setNightMode(!ds.nightMode))),
+            ),
+          if (widget.aar case final aar?)
+            ToolTile(
+              key: const Key('open-aar'),
+              icon: Icons.history,
+              label: t.aar,
+              dot: aar.recording,
+              onTap: () => go(
+                () => _open(
+                  AarPage(
+                    recorder: aar,
+                    mapStyle: widget.maps.store.selected.styleString(),
+                  ),
+                ),
               ),
             ),
           if (_chat case final chat?)
-            ListenableBuilder(
-              listenable: chat,
-              builder: (context, _) => IconButton(
-                key: const Key('open-chat'),
-                tooltip: t.chat,
-                icon: Badge(
-                  isLabelVisible: chat.unreadTotal > 0,
-                  label: Text('${chat.unreadTotal}'),
-                  child: const Icon(Icons.chat),
+            ToolTile(
+              key: const Key('open-roll-call'),
+              icon: Icons.how_to_reg_outlined,
+              label: t.rollCall,
+              onTap: () => go(() => _open(RollCallPage(chat: chat))),
+            ),
+          if (widget.routePlans case final rp?)
+            ToolTile(
+              key: const Key('open-routes'),
+              icon: Icons.route_outlined,
+              label: t.routePlans,
+              onTap: () => go(
+                () => _open(
+                  RoutesPage(
+                    controller: rp,
+                    canShare: _canShareRoutes,
+                    onAction: _routePlanAction,
+                  ),
                 ),
-                onPressed: () => _open(ChatListPage(controller: chat)),
               ),
             ),
-          if (widget.nav != null && widget.routingData != null)
-            IconButton(
-              key: const Key('open-nav'),
-              tooltip: t.navigation,
-              icon: const Icon(Icons.directions),
-              onPressed: _openNav,
+          if (widget.casualties case final cc?)
+            ToolTile(
+              key: const Key('open-casualty'),
+              icon: Icons.personal_injury_outlined,
+              label: t.casualty,
+              dot: cc.received.isNotEmpty,
+              onTap: () => go(() => unawaited(_openCasualties(cc))),
             ),
-          if (widget.exercise case final ex?)
-            ListenableBuilder(
-              listenable: ex,
-              builder: (context, _) => IconButton(
-                key: const Key('open-exercise'),
-                tooltip: t.exercise,
-                icon: const Icon(Icons.sports),
-                color: ex.joined ? Colors.orange : null,
-                onPressed: () =>
-                    _open(ExercisePage(controller: ex, names: _contactNames)),
+          if (widget.markers != null && widget.photos != null)
+            ToolTile(
+              key: const Key('open-photo-marker'),
+              icon: Icons.add_a_photo_outlined,
+              label: t.photoMarker,
+              onTap: () => go(() => unawaited(_addPhotoMarker())),
+            ),
+          if ((widget.markers, widget.workDir) case (final mk?, final dir?))
+            ToolTile(
+              key: const Key('open-datapackage'),
+              icon: Icons.archive_outlined,
+              label: t.dataPackage,
+              onTap: () => go(
+                () => _open(
+                  DataPackagePage(
+                    markers: mk,
+                    shapes: widget.shapes,
+                    routes: widget.routePlans,
+                    workDir: dir,
+                  ),
+                ),
               ),
             ),
-          IconButton(
-            key: const Key('open-basemaps'),
-            tooltip: t.basemaps,
-            icon: const Icon(Icons.layers),
-            onPressed: () => BasemapSheet.show(context, widget.maps.store),
-          ),
-          IconButton(
+          ToolTile(
             key: const Key('open-offline'),
-            tooltip: t.offlineMaps,
-            icon: const Icon(Icons.download_for_offline),
-            onPressed: _openOffline,
+            icon: Icons.download_for_offline_outlined,
+            label: t.offlineMaps,
+            onTap: () => go(_openOffline),
           ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Text(
-                widget.core.coreVersion(),
-                key: const Key('core-version'),
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
-            ),
-          ),
-          IconButton(
-            key: const Key('open-settings'),
-            tooltip: t.settings,
-            icon: widget.updates == null
-                ? const Icon(Icons.settings)
-                : ListenableBuilder(
-                    listenable: widget.updates!,
-                    builder: (context, _) => Badge(
-                      isLabelVisible: widget.updates!.hasUpdate,
-                      smallSize: 8,
-                      child: const Icon(Icons.settings),
-                    ),
+          if (updates != null)
+            ToolTile(
+              key: const Key('more-about'),
+              icon: Icons.system_update_outlined,
+              label: t.aboutAndUpdates,
+              dot: updates.hasUpdate,
+              onTap: () => go(
+                () => _open(
+                  AboutUpdatePage(
+                    controller: updates,
+                    coreVersion: widget.core.coreVersion(),
                   ),
-            onPressed: () => _open(
-              SettingsPage(
-                locale: widget.locale,
-                updates: widget.updates,
-                coreVersion: widget.core.coreVersion(),
+                ),
+              ),
+            ),
+          ToolTile(
+            key: const Key('open-settings'),
+            icon: Icons.settings_outlined,
+            label: t.settings,
+            onTap: () => go(_openSettings),
+          ),
+        ];
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.05,
+              children: tiles,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _statusChips(AppLocalizations t) => [
+    if (widget.emergency?.active case final kind?)
+      StatusChip(
+        key: const Key('status-emergency'),
+        icon: Icons.sos,
+        label: emergencyLabel(t, kind),
+        color: NexTakColors.danger,
+      ),
+    if (widget.tak case final tak?)
+      StatusChip(
+        key: const Key('status-tak'),
+        icon: tak.status == TakStatus.idle ? Icons.cloud_off : Icons.cloud_done,
+        label: 'TAK',
+        color: _takColor(tak.status),
+      ),
+    if (widget.mesh case final mesh?)
+      StatusChip(
+        key: const Key('status-mesh'),
+        icon: Icons.cell_tower,
+        label: 'Mesh',
+        color: _meshColor(mesh),
+      ),
+    if (widget.exercise case final ex? when ex.joined)
+      StatusChip(
+        key: const Key('status-exercise'),
+        icon: Icons.sports,
+        label: casualtyLabel(t, ex.state),
+        color: ex.state == CasualtyStateDto.alive
+            ? NexTakColors.ok
+            : NexTakColors.danger,
+      ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    final chat = _chat;
+    final updates = widget.updates;
+    final status = Listenable.merge([
+      ?tak,
+      ?mesh,
+      ?widget.exercise,
+      ?widget.emergency,
+    ]);
+    final scaffold = Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: widget.maps.store,
+              builder: (context, _) => NexTakMap(
+                style: widget.maps.store.selected.styleString(),
+                onReady: (c) {
+                  _map = c;
+                  final f = _fix;
+                  if (f != null && !_centered) {
+                    _centered = true;
+                    unawaited(c.moveTo(f.lat, f.lon, zoom: 15));
+                  }
+                  _syncUnits();
+                },
+                onUnitTap: _onUnitTap,
+                onLongPress: _onLongPress,
+                onIdle: () => unawaited(_updateCenter()),
+                onTiltChanged: (v) {
+                  if (mounted && v != _tilted) setState(() => _tilted = v);
+                },
+                onRouteTap: _onRouteTap,
               ),
             ),
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Stack(
+          if (widget.displaySettings case final ds?)
+            Positioned.fill(
+              child: ListenableBuilder(
+                listenable: ds,
+                builder: (context, _) => ds.nightMode
+                    ? const NightMapOverlay()
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          if (widget.markers != null ||
+              _measure.from != null ||
+              _fenceDraft != null ||
+              _shapeDraft != null)
+            const Crosshair(),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Positioned.fill(
+                if (widget.nav case final nav?) NavPanel(controller: nav),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: ListenableBuilder(
-                    listenable: widget.maps.store,
-                    builder: (context, _) => NexTakMap(
-                      style: widget.maps.store.selected.styleString(),
-                      onReady: (c) {
-                        _map = c;
-                        _syncUnits();
-                      },
-                      onUnitTap: _onUnitTap,
-                      onLongPress: _onLongPress,
-                      onRouteTap: _showTeamRoute,
+                    listenable: status,
+                    builder: (context, _) => StatusBar(
+                      key: const Key('status-bar'),
+                      callsign: tak?.settings?.callsign ?? '',
+                      teamColor: tak?.settings == null
+                          ? null
+                          : _hexColor(teamColorHex(tak!.settings!.team)),
+                      chips: _statusChips(t),
+                      onTap: tak == null && mesh == null ? null : _showLinks,
                     ),
                   ),
                 ),
-                if (widget.nav case final nav?)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: NavPanel(controller: nav),
+                if (widget.emergency case final em?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: EmergencyBanner(
+                        controller: em,
+                        onTap: (a) =>
+                            unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16)),
+                      ),
+                    ),
                   ),
               ],
             ),
           ),
-          if (_lastXml != null || _errorCode != null)
-            _CotPanel(
-              text: _errorCode != null
-                  ? t.errorWithMessage(cotErrorMessage(t, _errorCode!))
-                  : _mismatch
-                  ? t.errorWithMessage(t.cotMismatch)
-                  : '${t.cotRoundtripOk}\n$_lastXml',
+          if (_shapePanel(t) case final panel?)
+            Positioned(left: 12, right: 84, bottom: 104, child: panel)
+          else if (_fencePanel(t) case final panel?)
+            Positioned(left: 12, right: 84, bottom: 104, child: panel)
+          else if (_measurePanel(t) case final panel?)
+            Positioned(left: 12, right: 84, bottom: 104, child: panel),
+          if (widget.coords != null && _center != null)
+            // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
+            Positioned(
+              left: 12,
+              bottom: 56,
+              child: ListenableBuilder(
+                listenable: widget.displaySettings ?? _noListen,
+                builder: (context, _) => Material(
+                  color: NexTakColors.hud,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: NexTakColors.hudBorder),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: const Key('center-coord'),
+                    onTap: () => unawaited(_openCoords()),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        _coordText(_center!) ?? '',
+                        style: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
+          Positioned(
+            right: 12,
+            bottom: 16,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MapButton(
+                  key: const Key('open-basemaps'),
+                  icon: Icons.layers_outlined,
+                  tooltip: t.basemaps,
+                  onPressed: () =>
+                      BasemapSheet.show(context, widget.maps.store),
+                ),
+                const SizedBox(height: 12),
+                MapButton(
+                  key: const Key('toggle-3d'),
+                  icon: Icons.view_in_ar,
+                  tooltip: _tilted ? t.view2d : t.view3d,
+                  color: _tilted ? NexTakColors.ok : null,
+                  onPressed: () => unawaited(_toggle3d()),
+                ),
+                const SizedBox(height: 12),
+                MapButton(
+                  key: const Key('locate-me'),
+                  icon: Icons.my_location,
+                  tooltip: t.locateMe,
+                  onPressed: _locateMe,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('cot-test'),
-        onPressed: _runCotTest,
-        icon: const Icon(Icons.swap_vert),
-        label: Text(t.cotTest),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: Listenable.merge([status, ?chat, ?updates]),
+        builder: (context, _) => BottomDock(
+          left: [
+            if (tak != null || mesh != null)
+              DockItem(
+                key: const Key('open-links'),
+                icon: Icons.hub_outlined,
+                label: t.navLinks,
+                color:
+                    (tak?.status == TakStatus.connected ||
+                        (mesh?.active ?? false))
+                    ? NexTakColors.ok
+                    : null,
+                onTap: _showLinks,
+              ),
+            if (chat != null)
+              DockItem(
+                key: const Key('open-chat'),
+                icon: Icons.chat_bubble_outline,
+                label: t.chat,
+                badge: chat.unreadTotal,
+                onTap: () => _open(ChatListPage(controller: chat)),
+              ),
+          ],
+          primary: widget.markers == null
+              ? null
+              : DockItem(
+                  key: const Key('mark-center'),
+                  icon: Icons.add_location_alt,
+                  label: t.markAtCrosshair,
+                  onTap: _addMarkerAtCenter,
+                ),
+          right: [
+            if (widget.nav != null && widget.routingData != null)
+              DockItem(
+                key: const Key('open-nav'),
+                icon: Icons.directions,
+                label: t.navigation,
+                onTap: _showNavSheet,
+              ),
+            DockItem(
+              key: const Key('open-more'),
+              icon: Icons.apps,
+              label: t.navMore,
+              dot: updates?.hasUpdate ?? false,
+              onTap: _showMore,
+            ),
+          ],
+        ),
       ),
     );
     final ex = widget.exercise;
-    if (ex == null) return scaffold;
+    final body = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: scaffold,
+    );
+    if (ex == null) return body;
     // 倒地、救援中、陣亡時蓋住整個畫面，不能關閉。
     return ListenableBuilder(
       listenable: ex,
@@ -700,30 +2686,10 @@ class _HomePageState extends State<HomePage> {
             Positioned.fill(child: DownedOverlay(controller: ex)),
         ],
       ),
-      child: scaffold,
+      child: body,
     );
   }
 }
 
-class _CotPanel extends StatelessWidget {
-  const _CotPanel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxHeight: 180),
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.all(12),
-      child: SingleChildScrollView(
-        child: SelectableText(
-          text,
-          key: const Key('cot-result'),
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-        ),
-      ),
-    );
-  }
-}
+Color? _hexColor(String? hex) =>
+    hex == null ? null : Color(int.parse('FF${hex.substring(1)}', radix: 16));

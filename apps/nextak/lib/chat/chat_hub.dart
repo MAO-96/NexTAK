@@ -9,6 +9,16 @@ export '../src/rust/api/tak.dart' show ChatDto;
 /// 私訊或公開聊天室的識別：null 表示 All Chat Rooms。
 typedef ConversationId = String?;
 
+/// 自己送出的私訊目前收到的回條（ROADMAP 1.23）。已讀包含已送達。
+enum ReceiptState { delivered, read }
+
+/// 回條的 CoT 類型 → 狀態；不認得時為 null。
+ReceiptState? receiptStateOfCotType(String? cotType) => switch (cotType) {
+  'b-t-f-d' => ReceiptState.delivered,
+  'b-t-f-r' => ReceiptState.read,
+  _ => null,
+};
+
 /// 聊天來源（TAK Server、Meshtastic，或兩者合併）。聊天頁只依賴這個介面。
 abstract class ChatHub implements Listenable {
   /// 自己的 uid；尚未設定時為 null。
@@ -23,7 +33,12 @@ abstract class ChatHub implements Listenable {
   Map<String, String> get directPeers;
   int unread(ConversationId c);
   int get unreadTotal;
+
+  /// 把對話標為已讀，並對其中收到的私訊回已讀回條。
   void markRead(ConversationId c);
+
+  /// 自己送出的私訊收到的回條；沒有或不是自己的私訊時為 null。
+  ReceiptState? receiptOf(String messageId);
 
   /// 送出聊天；回傳 false 表示沒有可用的連線。`messageId` 由呼叫端指定時，
   /// 經多個來源送出的同一則訊息只顯示一次。
@@ -51,8 +66,17 @@ mixin ChatLog on ChangeNotifier {
   final List<ChatDto> _messages = [];
   final Set<String> _messageIds = {};
   final Map<ConversationId, int> _unread = {};
+  final Map<String, ReceiptState> _receipts = {};
+  final Set<String> _readAcked = {};
 
   String? get uid;
+
+  /// 經這個來源對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。
+  /// 回傳 false 表示沒送出也沒排隊（例如尚未連線），之後會再試已讀回條。
+  bool sendReceipt(ChatDto original, {required bool read});
+
+  /// 收到新的（不是自己送出、不是重複的）訊息時呼叫，例如背景系統通知（ROADMAP 1.17）。
+  void Function(ChatDto m)? onIncomingMessage;
 
   /// 地圖上可私訊的單位：uid → 呼號。
   Map<String, String> get contactPeers;
@@ -80,11 +104,49 @@ mixin ChatLog on ChangeNotifier {
     return peers;
   }
 
+  /// 這則訊息是別人私訊給自己的。
+  bool _isDirectToMe(ChatDto m) =>
+      m.toUid != null && uid != null && m.toUid == uid && m.senderUid != uid;
+
   void markRead(ConversationId c) {
+    if (c != null) {
+      for (final m in _messages) {
+        if (m.senderUid == c &&
+            _isDirectToMe(m) &&
+            !_readAcked.contains(m.messageId) &&
+            sendReceipt(m, read: true)) {
+          _readAcked.add(m.messageId);
+        }
+      }
+    }
     if (_unread.remove(c) != null) notifyListeners();
   }
 
+  ReceiptState? receiptOf(String messageId) => _receipts[messageId];
+
+  /// 收到對方的回條。只記錄自己送出的私訊；已讀不會被之後的送達蓋掉。
+  /// `from` 為回條發送者的 uid 或呼號：有帶時必須是原訊息的收件人
+  /// （或沿用原訊息欄位而帶自己的 uid），否則不接受。
+  /// 有變更時回傳 true（不會呼叫 notifyListeners）。
+  bool applyReceipt(String messageId, ReceiptState state, {String? from}) {
+    if (!_messageIds.contains(messageId)) return false;
+    final m = _messages.firstWhere((x) => x.messageId == messageId);
+    if (m.senderUid != uid || m.toUid == null) return false;
+    if (from != null &&
+        from.isNotEmpty &&
+        from != m.toUid &&
+        from != m.toCallsign &&
+        from != uid) {
+      return false;
+    }
+    final old = _receipts[messageId];
+    if (old == ReceiptState.read || old == state) return false;
+    _receipts[messageId] = state;
+    return true;
+  }
+
   /// 加入一則訊息；已存在（同 id）時回傳 false。不會呼叫 notifyListeners。
+  /// 收到別人私訊給自己的新訊息時回送達回條。
   bool addMessage(ChatDto m, {required bool incoming}) {
     if (!_messageIds.add(m.messageId)) return false;
     _messages.add(m);
@@ -92,6 +154,8 @@ mixin ChatLog on ChangeNotifier {
     if (incoming) {
       final c = conversationOf(m);
       _unread[c] = (_unread[c] ?? 0) + 1;
+      if (_isDirectToMe(m)) sendReceipt(m, read: false);
+      onIncomingMessage?.call(m);
     }
     return true;
   }
@@ -162,6 +226,17 @@ class CombinedChat extends ChangeNotifier implements ChatHub {
     for (final h in hubs) {
       h.markRead(c);
     }
+  }
+
+  @override
+  ReceiptState? receiptOf(String messageId) {
+    ReceiptState? best;
+    for (final h in hubs) {
+      final r = h.receiptOf(messageId);
+      if (r == ReceiptState.read) return r;
+      best ??= r;
+    }
+    return best;
   }
 
   @override

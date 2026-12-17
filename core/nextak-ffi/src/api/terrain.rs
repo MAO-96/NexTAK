@@ -1,0 +1,123 @@
+//! 地形與通視分析 API（ROADMAP 1.24）。高程圖磚由 App 下載後寫入本機 MBTiles，
+//! 這裡只讀本機檔案計算。錯誤訊息開頭是穩定錯誤碼（`TERRAIN_*`、`MAPDATA_*`）。
+
+use std::path::Path;
+
+use nextak_mapdata::terrain::{self, TerrainReader};
+use nextak_mapdata::MapDataError;
+
+use crate::api::map::TileIdDto;
+
+fn err(e: MapDataError) -> anyhow::Error {
+    anyhow::anyhow!("{}: {}", e.code(), e)
+}
+
+/// 剖面上的一點。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TerrainProfilePointDto {
+    pub distance_m: f64,
+    pub ground_m: f64,
+    /// 視線高度（已扣地球曲率與折射，可直接與地面比較）。
+    pub sight_m: f64,
+}
+
+/// 通視結果。
+#[derive(Debug, Clone, PartialEq)]
+pub struct LineOfSightDto {
+    pub visible: bool,
+    pub distance_m: f64,
+    pub observer_ground_m: f64,
+    pub target_ground_m: f64,
+    /// 第一個遮蔽點；看得到時為 None。
+    pub blocked_lat: Option<f64>,
+    pub blocked_lon: Option<f64>,
+    pub blocked_distance_m: Option<f64>,
+    /// 視線最低餘裕（負值為被遮蔽的最大深度）。
+    pub min_clearance_m: f64,
+    pub profile: Vec<TerrainProfilePointDto>,
+}
+
+/// 高程圖磚的縮放層級。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_zoom() -> u8 {
+    terrain::TERRAIN_ZOOM
+}
+
+/// 通視分析的最大距離（公尺）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_max_distance_m() -> f64 {
+    terrain::MAX_LOS_DISTANCE_M
+}
+
+/// `a`→`b` 通視需要的高程圖磚。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_tiles_for_line(
+    lat1: f64,
+    lon1: f64,
+    lat2: f64,
+    lon2: f64,
+) -> anyhow::Result<Vec<TileIdDto>> {
+    Ok(terrain::tiles_for_line((lat1, lon1), (lat2, lon2))
+        .map_err(err)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// 下載的檔案是否為有效的 Terrarium 高程圖磚（避免把錯誤頁面存進快取）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_tile_valid(data: Vec<u8>) -> bool {
+    terrain::decode_terrarium(&data).is_ok()
+}
+
+/// 用本機高程檔 `path` 計算通視。`observer_height_m`、`target_height_m` 為離地高度。
+pub fn terrain_line_of_sight(
+    path: String,
+    lat1: f64,
+    lon1: f64,
+    lat2: f64,
+    lon2: f64,
+    observer_height_m: f64,
+    target_height_m: f64,
+) -> anyhow::Result<LineOfSightDto> {
+    let mut reader = TerrainReader::open(Path::new(&path)).map_err(err)?;
+    let r = terrain::line_of_sight(
+        &mut reader,
+        (lat1, lon1),
+        (lat2, lon2),
+        observer_height_m,
+        target_height_m,
+    )
+    .map_err(err)?;
+    Ok(LineOfSightDto {
+        visible: r.visible,
+        distance_m: r.distance_m,
+        observer_ground_m: r.observer_ground_m,
+        target_ground_m: r.target_ground_m,
+        blocked_lat: r.blocked_at.map(|b| b.0),
+        blocked_lon: r.blocked_at.map(|b| b.1),
+        blocked_distance_m: r.blocked_at.map(|b| b.2),
+        min_clearance_m: r.min_clearance_m,
+        profile: r
+            .profile
+            .into_iter()
+            .map(|p| TerrainProfilePointDto {
+                distance_m: p.distance_m,
+                ground_m: p.ground_m,
+                sight_m: p.sight_m,
+            })
+            .collect(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn errors_carry_code_prefix() {
+        let e = terrain_tiles_for_line(25.0, 121.0, 25.0, 122.0).unwrap_err();
+        assert!(e.to_string().starts_with("TERRAIN_TOO_FAR: "));
+        assert!(!terrain_tile_valid(b"<html>".to_vec()));
+    }
+}

@@ -13,7 +13,11 @@ void main() {
       arb.keys.where((k) => !k.startsWith('@')).toSet();
 
   Set<String> placeholders(String text) =>
-      RegExp(r'\{(\w+)').allMatches(text).map((m) => m.group(1)!).toSet();
+      // select 分支（`urgent{Urgent}`）前面緊接英數字，不算參數。
+      RegExp(r'(?<!\w)\{(\w+)')
+          .allMatches(text)
+          .map((m) => m.group(1)!)
+          .toSet();
 
   final en = load('app_en.arb');
   for (final name in ['app_zh_Hant.arb', 'app_zh.arb']) {

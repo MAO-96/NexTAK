@@ -17,9 +17,11 @@ mod real {
     use nextak_model::{ChatMessage, ChatTarget};
 
     use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
+    use crate::api::emergency::EmergencyAlertDto;
     use crate::api::exercise::ExerciseEventDto;
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
+    use crate::api::shape::MapShapeDto;
     use crate::api::tak::ChatDto;
 
     pub const SUPPORTED: bool = true;
@@ -103,6 +105,9 @@ mod real {
             route: None,
             uid: None,
             exercise: None,
+            emergency: None,
+            shape: None,
+            receipt_from: None,
         }
     }
 
@@ -139,6 +144,12 @@ mod real {
                 message: Some(m.into()),
                 ..event(K::Chat)
             },
+            MeshEvent::Tak(TakItem::ChatReceipt(r)) => MeshEventDto {
+                uid: Some(r.message_id),
+                cot_type: Some(r.kind.cot_type().into()),
+                receipt_from: r.from,
+                ..event(K::ChatReceipt)
+            },
             MeshEvent::Tak(TakItem::Route(r)) => MeshEventDto {
                 route: Some(r.into()),
                 ..event(K::Route)
@@ -150,6 +161,14 @@ mod real {
             MeshEvent::Tak(TakItem::Exercise(e)) => MeshEventDto {
                 exercise: Some(e.into()),
                 ..event(K::Exercise)
+            },
+            MeshEvent::Tak(TakItem::Emergency(a)) => MeshEventDto {
+                emergency: Some(a.into()),
+                ..event(K::Emergency)
+            },
+            MeshEvent::Tak(TakItem::Shape(x)) => MeshEventDto {
+                shape: Some(x.into()),
+                ..event(K::Shape)
             },
             MeshEvent::Text {
                 from,
@@ -244,6 +263,15 @@ mod real {
         with(|s| s.chat_packets(&m.into(), pos))
     }
 
+    pub fn receipt_packets(m: ChatDto, read: bool) -> anyhow::Result<Vec<Vec<u8>>> {
+        let kind = if read {
+            nextak_model::ReceiptKind::Read
+        } else {
+            nextak_model::ReceiptKind::Delivered
+        };
+        with(|s| s.receipt_packets(&m.into(), kind))
+    }
+
     pub fn route_packets(r: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
         with(|s| s.route_packets(&r.into()))
     }
@@ -256,8 +284,16 @@ mod real {
         with(|s| s.marker_packets(&m.into()))
     }
 
+    pub fn shape_packets(x: MapShapeDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.shape_packets(&x.into()))
+    }
+
     pub fn exercise_packets(e: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {
         with(|s| s.exercise_packets(&e.into()))
+    }
+
+    pub fn emergency_packets(a: EmergencyAlertDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.emergency_packets(&a.into()))
     }
 
     pub fn delete_packets(uid: String, cot_type: String) -> anyhow::Result<Vec<Vec<u8>>> {
@@ -323,9 +359,11 @@ mod real {
 #[cfg(target_os = "ios")]
 mod stub {
     use crate::api::core::{MapMarkerDto, PositionDto};
+    use crate::api::emergency::EmergencyAlertDto;
     use crate::api::exercise::ExerciseEventDto;
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
+    use crate::api::shape::MapShapeDto;
     use crate::api::tak::ChatDto;
 
     pub const SUPPORTED: bool = false;
@@ -364,6 +402,9 @@ mod stub {
     pub fn chat_packets(_: ChatDto, _: Option<(f64, f64)>) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
+    pub fn receipt_packets(_: ChatDto, _: bool) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
     pub fn route_packets(_: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
@@ -373,7 +414,13 @@ mod stub {
     pub fn marker_packets(_: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
+    pub fn shape_packets(_: MapShapeDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
     pub fn exercise_packets(_: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn emergency_packets(_: EmergencyAlertDto) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn delete_packets(_: String, _: String) -> anyhow::Result<Vec<Vec<u8>>> {

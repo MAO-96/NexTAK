@@ -5,11 +5,13 @@
 
 import '../frb_generated.dart';
 import 'core.dart';
+import 'emergency.dart';
 import 'exercise.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'route.dart';
+import 'shape.dart';
 import 'tak.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
@@ -61,9 +63,23 @@ Future<List<Uint8List>> meshChatPackets({
   lon: lon,
 );
 
+/// 對收到的私訊回送達（`read` 為 false）或已讀回條 → 要寫入電台的封包（只有 TAK V2；V1 回傳空清單）。
+Future<List<Uint8List>> meshReceiptPackets({
+  required ChatDto original,
+  required bool read,
+}) => RustLib.instance.api.crateApiMeshMeshReceiptPackets(
+  original: original,
+  read: read,
+);
+
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 Future<List<Uint8List>> meshRoutePackets({required SharedRouteDto route}) =>
     RustLib.instance.api.crateApiMeshMeshRoutePackets(route: route);
+
+/// 緊急警報或取消 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+Future<List<Uint8List>> meshEmergencyPackets({
+  required EmergencyAlertDto alert,
+}) => RustLib.instance.api.crateApiMeshMeshEmergencyPackets(alert: alert);
 
 /// 演練事件 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 Future<List<Uint8List>> meshExercisePackets({
@@ -74,7 +90,11 @@ Future<List<Uint8List>> meshExercisePackets({
 Future<List<Uint8List>> meshMarkerPackets({required MapMarkerDto marker}) =>
     RustLib.instance.api.crateApiMeshMeshMarkerPackets(marker: marker);
 
-/// 移除自己放的標記 → 要寫入電台的封包（只有 TAK V2）。
+/// 自己畫的圖形 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+Future<List<Uint8List>> meshShapePackets({required MapShapeDto shape}) =>
+    RustLib.instance.api.crateApiMeshMeshShapePackets(shape: shape);
+
+/// 移除自己放的標記或圖形 → 要寫入電台的封包（只有 TAK V2）。
 Future<List<Uint8List>> meshDeleteMarkerPackets({
   required String uid,
   required String cotType,
@@ -194,6 +214,11 @@ class MeshEventDto {
   final SharedRouteDto? route;
   final String? uid;
   final ExerciseEventDto? exercise;
+  final EmergencyAlertDto? emergency;
+  final MapShapeDto? shape;
+
+  /// 回條發送者的呼號（`ChatReceipt`）；封包沒帶時為 None。
+  final String? receiptFrom;
 
   const MeshEventDto({
     required this.kind,
@@ -209,6 +234,9 @@ class MeshEventDto {
     this.route,
     this.uid,
     this.exercise,
+    this.emergency,
+    this.shape,
+    this.receiptFrom,
   });
 
   @override
@@ -225,7 +253,10 @@ class MeshEventDto {
       nativeText.hashCode ^
       route.hashCode ^
       uid.hashCode ^
-      exercise.hashCode;
+      exercise.hashCode ^
+      emergency.hashCode ^
+      shape.hashCode ^
+      receiptFrom.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -244,7 +275,10 @@ class MeshEventDto {
           nativeText == other.nativeText &&
           route == other.route &&
           uid == other.uid &&
-          exercise == other.exercise;
+          exercise == other.exercise &&
+          emergency == other.emergency &&
+          shape == other.shape &&
+          receiptFrom == other.receiptFrom;
 }
 
 /// 事件種類。
@@ -267,6 +301,9 @@ enum MeshEventKind {
   /// `message`、`native_text`。
   chat,
 
+  /// `uid`（原訊息 id）、`cot_type`（`b-t-f-d`／`b-t-f-r`）、`receipt_from`：私訊回條。
+  chatReceipt,
+
   /// 無法解讀的 TAK 封包。
   undecodable,
 
@@ -278,6 +315,12 @@ enum MeshEventKind {
 
   /// `exercise`：演練事件（簽章由 App 檢查）。
   exercise,
+
+  /// `emergency`：緊急警報或取消。
+  emergency,
+
+  /// `shape`：隊友畫的圖形。
+  shape,
 }
 
 /// Mesh 節點。

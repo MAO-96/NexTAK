@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nextak/chat/chat_hub.dart' show ReceiptState;
 import 'package:nextak/tak/location_source.dart';
 import 'package:nextak/tak/tak_bridge.dart';
 import 'package:nextak/tak/tak_controller.dart';
@@ -190,6 +191,45 @@ void main() {
     expect(c.conversation('ANDROID-1'), hasLength(2));
     await c.disconnect();
     expect(c.sendChat('offline'), isFalse);
+  });
+
+  test('私訊回條：收到私訊回送達、看過回已讀；自己私訊顯示回條', () async {
+    await connectPlain();
+    ChatDto msg(String id, {String? to}) => ChatDto(
+      messageId: id,
+      senderUid: 'ANDROID-1',
+      senderCallsign: 'BRAVO',
+      toUid: to,
+      toCallsign: to == null ? null : 'ALPHA',
+      text: 'x',
+      timestampMs: now.millisecondsSinceEpoch,
+    );
+    bridge.emit(ev(TakEventKind.chat, message: msg('d1', to: c.uid)));
+    bridge.emit(ev(TakEventKind.chat, message: msg('g1')));
+    await Future<void>.delayed(Duration.zero);
+    expect(bridge.receipts, [('d1', false)], reason: '公開聊天室不回條');
+
+    c.markRead('ANDROID-1');
+    c.markRead('ANDROID-1');
+    expect(bridge.receipts, [('d1', false), ('d1', true)], reason: '已讀只回一次');
+
+    expect(c.sendChat('hi', toUid: 'ANDROID-1', toCallsign: 'BRAVO'), isTrue);
+    final mine = bridge.chats.last.messageId;
+    expect(c.receiptOf(mine), isNull);
+    bridge.emit(ev(TakEventKind.chatReceipt, uid: mine, cotType: 'b-t-f-d'));
+    await Future<void>.delayed(Duration.zero);
+    expect(c.receiptOf(mine), ReceiptState.delivered);
+    bridge.emit(ev(TakEventKind.chatReceipt, uid: mine, cotType: 'b-t-f-r'));
+    bridge.emit(ev(TakEventKind.chatReceipt, uid: mine, cotType: 'b-t-f-d'));
+    await Future<void>.delayed(Duration.zero);
+    expect(c.receiptOf(mine), ReceiptState.read, reason: '已讀不被送達蓋掉');
+
+    // 別人的訊息或不認得的 id 不記錄。
+    bridge.emit(ev(TakEventKind.chatReceipt, uid: 'd1', cotType: 'b-t-f-r'));
+    bridge.emit(ev(TakEventKind.chatReceipt, uid: 'nope', cotType: 'b-t-f-r'));
+    await Future<void>.delayed(Duration.zero);
+    expect(c.receiptOf('d1'), isNull);
+    expect(c.receiptOf('nope'), isNull);
   });
 
   test('定位被拒時仍可連線，但不送位置', () async {

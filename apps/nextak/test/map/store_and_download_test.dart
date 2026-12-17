@@ -55,6 +55,54 @@ void main() {
     expect(reloaded.selected.id, Basemap.openFreeMapId);
   });
 
+  test('從文字、網址匯入地圖來源；保留原文供分享', () async {
+    const xml = '<customMapSource><name>Topo</name></customMapSource>';
+    final a = (await store.importText('  $xml\n')).single;
+    expect(a.sourceXml, xml);
+    final reloaded = BasemapStore(rootDir: dir, mapData: data);
+    await reloaded.load();
+    expect(reloaded.items.firstWhere((b) => b.id == a.id).sourceXml, xml);
+
+    final web = BasemapStore(
+      rootDir: dir,
+      mapData: data,
+      httpClient: () => MockClient((r) async {
+        if (r.url.path == '/share/abc') return http.Response(xml, 200);
+        if (r.url.path == '/area.mbtiles') return http.Response('x', 200);
+        return http.Response('no', 404);
+      }),
+    );
+    await web.load();
+    final b = (await web.importText('https://maps.example.com/share/abc'))
+        .single;
+    expect(b.sourceXml, xml);
+    final m = (await web.importUrl(
+      Uri.parse('https://maps.example.com/area.mbtiles'),
+    )).single;
+    expect(m.kind, BasemapKind.mbtiles);
+    await expectLater(
+      web.importText('https://maps.example.com/missing.xml'),
+      throwsA(
+        isA<MapImportException>().having(
+          (e) => e.code,
+          'code',
+          'MAP_URL_FAILED',
+        ),
+      ),
+    );
+    await expectLater(
+      web.importText('hello'),
+      throwsA(
+        isA<MapImportException>().having(
+          (e) => e.code,
+          'code',
+          'MAP_UNKNOWN_FILE_TYPE',
+        ),
+      ),
+    );
+    expect(Directory('${dir.path}/import-tmp').listSync(), isEmpty);
+  });
+
   test('向量圖資包、未知檔案、錯誤 XML 回傳錯誤碼', () async {
     data.info = const TilePackageInfoDto(
       format: TileFormat.pbf,

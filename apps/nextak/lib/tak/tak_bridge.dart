@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/route.dart' show SharedRouteDto;
+import '../src/rust/api/emergency.dart' show EmergencyAlertDto;
 import '../src/rust/api/exercise.dart' show ExerciseEventDto;
+import '../src/rust/api/shape.dart' show MapShapeDto;
 import '../src/rust/api/tak.dart' as rust;
 
 export '../src/rust/api/core.dart' show PositionDto;
@@ -27,6 +29,14 @@ abstract class TakBridge {
   bool sendPosition(PositionDto position, String team, String role);
   bool sendChat(rust.ChatDto message, {double? lat, double? lon});
 
+  /// 對收到的私訊回送達或已讀回條（斷線時排隊）；沒有連線設定時回傳 false。
+  bool sendReceipt(
+    rust.ChatDto original, {
+    required bool read,
+    double? lat,
+    double? lon,
+  });
+
   /// 分享（或更新）路線；沒有連線設定時回傳 false。
   bool sendRoute(SharedRouteDto route);
 
@@ -36,11 +46,17 @@ abstract class TakBridge {
   /// 分享（或更新）自己放的標記。
   bool sendMarker(MapMarkerDto marker);
 
-  /// 要求所有用戶端移除自己放的標記。
+  /// 要求所有用戶端移除自己放的標記或圖形。
   bool deleteMarker(String uid, String cotType);
+
+  /// 分享（或更新）自己畫的圖形（ROADMAP 1.14）。
+  bool sendShape(MapShapeDto shape);
 
   /// 送出演練事件（ADR-025）。
   bool sendExercise(ExerciseEventDto event);
+
+  /// 發出或取消緊急警報（ADR-027）。
+  bool sendEmergency(EmergencyAlertDto alert);
 }
 
 /// 透過 flutter_rust_bridge 呼叫 core/nextak-ffi。
@@ -75,6 +91,14 @@ class RustTakBridge implements TakBridge {
       rust.takSendChat(message: message, lat: lat, lon: lon);
 
   @override
+  bool sendReceipt(
+    rust.ChatDto original, {
+    required bool read,
+    double? lat,
+    double? lon,
+  }) => rust.takSendReceipt(original: original, read: read, lat: lat, lon: lon);
+
+  @override
   bool sendRoute(SharedRouteDto route) => rust.takSendRoute(route: route);
 
   @override
@@ -84,12 +108,19 @@ class RustTakBridge implements TakBridge {
   bool sendMarker(MapMarkerDto marker) => rust.takSendMarker(marker: marker);
 
   @override
+  bool sendEmergency(EmergencyAlertDto alert) =>
+      rust.takSendEmergency(alert: alert);
+
+  @override
   bool sendExercise(ExerciseEventDto event) =>
       rust.takSendExercise(event: event);
 
   @override
   bool deleteMarker(String uid, String cotType) =>
       rust.takDeleteMarker(uid: uid, cotType: cotType);
+
+  @override
+  bool sendShape(MapShapeDto shape) => rust.takSendShape(shape: shape);
 }
 
 /// 從例外訊息取出穩定錯誤碼（`TAK_*`、`TLS_*`、`NET_*`）。

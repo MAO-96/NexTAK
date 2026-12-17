@@ -50,12 +50,25 @@ MapServices fakeMaps() {
 }
 
 void main() {
-  testWidgets('主畫面顯示核心版本，CoT 測試按鈕可往返', (tester) async {
+  testWidgets('主畫面是整面地圖加底部操作列，CoT 測試在設定的開發者工具', (tester) async {
     await tester.pumpWidget(NexTakApp(core: FakeCore(), maps: fakeMaps()));
 
-    expect(find.text('nextak-core fake'), findsOneWidget);
     // 測試環境（桌面主機）不支援 MapLibre，應顯示替代畫面而非當機。
     expect(find.byKey(const Key('map-unsupported')), findsOneWidget);
+    // 主畫面沒有標題列，也沒有開發測試按鈕。
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byKey(const Key('cot-test')), findsNothing);
+    expect(find.byKey(const Key('open-more')), findsOneWidget);
+    expect(find.byKey(const Key('locate-me')), findsOneWidget);
+    expect(find.byKey(const Key('toggle-3d')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('open-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-devtools')));
+    await tester.pumpAndSettle();
+    expect(find.text('nextak-core fake'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('cot-test')));
     await tester.pumpAndSettle();
@@ -78,6 +91,8 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('open-more')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-offline')));
     await tester.pumpAndSettle();
     expect(find.text('No offline maps yet.'), findsOneWidget);

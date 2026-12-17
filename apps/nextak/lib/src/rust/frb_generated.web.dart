@@ -6,12 +6,18 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/casualty.dart';
+import 'api/coords.dart';
 import 'api/core.dart';
+import 'api/datapackage.dart';
+import 'api/emergency.dart';
 import 'api/exercise.dart';
 import 'api/map.dart';
 import 'api/mesh.dart';
 import 'api/route.dart';
+import 'api/shape.dart';
 import 'api/tak.dart';
+import 'api/terrain.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -44,19 +50,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AttachmentFileDto dco_decode_attachment_file_dto(dynamic raw);
+
+  @protected
+  AvpuDto dco_decode_avpu_dto(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
   BoundsDto dco_decode_bounds_dto(dynamic raw);
 
   @protected
+  AvpuDto dco_decode_box_autoadd_avpu_dto(dynamic raw);
+
+  @protected
+  bool dco_decode_box_autoadd_bool(dynamic raw);
+
+  @protected
   BoundsDto dco_decode_box_autoadd_bounds_dto(dynamic raw);
+
+  @protected
+  BreathingDto dco_decode_box_autoadd_breathing_dto(dynamic raw);
+
+  @protected
+  CasualtyReportDto dco_decode_box_autoadd_casualty_report_dto(dynamic raw);
 
   @protected
   CasualtyStateDto dco_decode_box_autoadd_casualty_state_dto(dynamic raw);
 
   @protected
   ChatDto dco_decode_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
+  EmergencyAlertDto dco_decode_box_autoadd_emergency_alert_dto(dynamic raw);
 
   @protected
   ExerciseEventDto dco_decode_box_autoadd_exercise_event_dto(dynamic raw);
@@ -74,6 +101,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MapMarkerDto dco_decode_box_autoadd_map_marker_dto(dynamic raw);
 
   @protected
+  MapShapeDto dco_decode_box_autoadd_map_shape_dto(dynamic raw);
+
+  @protected
   MeshNodeDto dco_decode_box_autoadd_mesh_node_dto(dynamic raw);
 
   @protected
@@ -83,10 +113,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MeshSelfDto dco_decode_box_autoadd_mesh_self_dto(dynamic raw);
 
   @protected
+  MilTimeDto dco_decode_box_autoadd_mil_time_dto(dynamic raw);
+
+  @protected
+  MistDto dco_decode_box_autoadd_mist_dto(dynamic raw);
+
+  @protected
   NavProgressDto dco_decode_box_autoadd_nav_progress_dto(dynamic raw);
 
   @protected
+  NineLineDto dco_decode_box_autoadd_nine_line_dto(dynamic raw);
+
+  @protected
   PositionDto dco_decode_box_autoadd_position_dto(dynamic raw);
+
+  @protected
+  PrecedenceDto dco_decode_box_autoadd_precedence_dto(dynamic raw);
 
   @protected
   RouteDto dco_decode_box_autoadd_route_dto(dynamic raw);
@@ -98,10 +140,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SharedRouteDto dco_decode_box_autoadd_shared_route_dto(dynamic raw);
 
   @protected
+  SideDto dco_decode_box_autoadd_side_dto(dynamic raw);
+
+  @protected
+  SiteDto dco_decode_box_autoadd_site_dto(dynamic raw);
+
+  @protected
   TakConnectDto dco_decode_box_autoadd_tak_connect_dto(dynamic raw);
 
   @protected
   TilePackageInfoDto dco_decode_box_autoadd_tile_package_info_dto(dynamic raw);
+
+  @protected
+  TransportDto dco_decode_box_autoadd_transport_dto(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_16(dynamic raw);
@@ -113,10 +164,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
+  BreathingDto dco_decode_breathing_dto(dynamic raw);
+
+  @protected
+  CasualtyReportDto dco_decode_casualty_report_dto(dynamic raw);
+
+  @protected
   CasualtyStateDto dco_decode_casualty_state_dto(dynamic raw);
 
   @protected
   ChatDto dco_decode_chat_dto(dynamic raw);
+
+  @protected
+  CoordFormatDto dco_decode_coord_format_dto(dynamic raw);
+
+  @protected
+  DataPackageDto dco_decode_data_package_dto(dynamic raw);
+
+  @protected
+  EmergencyAlertDto dco_decode_emergency_alert_dto(dynamic raw);
+
+  @protected
+  EmergencyKindDto dco_decode_emergency_kind_dto(dynamic raw);
 
   @protected
   ExerciseActionDto dco_decode_exercise_action_dto(dynamic raw);
@@ -143,7 +212,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  InjuryDto dco_decode_injury_dto(dynamic raw);
+
+  @protected
+  LineOfSightDto dco_decode_line_of_sight_dto(dynamic raw);
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<AttachmentFileDto> dco_decode_list_attachment_file_dto(dynamic raw);
 
   @protected
   List<ExtractedMapFileDto> dco_decode_list_extracted_map_file_dto(dynamic raw);
@@ -152,10 +230,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<GeoPointDto> dco_decode_list_geo_point_dto(dynamic raw);
 
   @protected
+  List<InjuryDto> dco_decode_list_injury_dto(dynamic raw);
+
+  @protected
   List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
 
   @protected
   List<ManeuverDto> dco_decode_list_maneuver_dto(dynamic raw);
+
+  @protected
+  List<MapMarkerDto> dco_decode_list_map_marker_dto(dynamic raw);
+
+  @protected
+  List<MapShapeDto> dco_decode_list_map_shape_dto(dynamic raw);
 
   @protected
   List<MeshChannelDto> dco_decode_list_mesh_channel_dto(dynamic raw);
@@ -170,6 +257,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Float64List dco_decode_list_prim_f_64_strict(dynamic raw);
 
   @protected
+  Uint16List dco_decode_list_prim_u_16_strict(dynamic raw);
+
+  @protected
   Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
 
   @protected
@@ -182,10 +272,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RouteRegionDto> dco_decode_list_route_region_dto(dynamic raw);
 
   @protected
+  List<SharedRouteDto> dco_decode_list_shared_route_dto(dynamic raw);
+
+  @protected
+  List<TerrainProfilePointDto> dco_decode_list_terrain_profile_point_dto(
+    dynamic raw,
+  );
+
+  @protected
   List<TileDataDto> dco_decode_list_tile_data_dto(dynamic raw);
 
   @protected
   List<TileIdDto> dco_decode_list_tile_id_dto(dynamic raw);
+
+  @protected
+  List<TreatmentDto> dco_decode_list_treatment_dto(dynamic raw);
 
   @protected
   ManeuverDto dco_decode_maneuver_dto(dynamic raw);
@@ -198,6 +299,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MapMarkerDto dco_decode_map_marker_dto(dynamic raw);
+
+  @protected
+  MapShapeDto dco_decode_map_shape_dto(dynamic raw);
 
   @protected
   MarkerAffiliationDto dco_decode_marker_affiliation_dto(dynamic raw);
@@ -224,16 +328,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MeshSelfDto dco_decode_mesh_self_dto(dynamic raw);
 
   @protected
+  MilTimeDto dco_decode_mil_time_dto(dynamic raw);
+
+  @protected
+  MistDto dco_decode_mist_dto(dynamic raw);
+
+  @protected
   ModifierDto dco_decode_modifier_dto(dynamic raw);
 
   @protected
   NavProgressDto dco_decode_nav_progress_dto(dynamic raw);
 
   @protected
+  NineLineDto dco_decode_nine_line_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  AvpuDto? dco_decode_opt_box_autoadd_avpu_dto(dynamic raw);
+
+  @protected
+  bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
+
+  @protected
   BoundsDto? dco_decode_opt_box_autoadd_bounds_dto(dynamic raw);
+
+  @protected
+  BreathingDto? dco_decode_opt_box_autoadd_breathing_dto(dynamic raw);
+
+  @protected
+  CasualtyReportDto? dco_decode_opt_box_autoadd_casualty_report_dto(
+    dynamic raw,
+  );
 
   @protected
   CasualtyStateDto? dco_decode_opt_box_autoadd_casualty_state_dto(dynamic raw);
@@ -242,13 +369,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChatDto? dco_decode_opt_box_autoadd_chat_dto(dynamic raw);
 
   @protected
+  EmergencyAlertDto? dco_decode_opt_box_autoadd_emergency_alert_dto(
+    dynamic raw,
+  );
+
+  @protected
   ExerciseEventDto? dco_decode_opt_box_autoadd_exercise_event_dto(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
+  GeoPointDto? dco_decode_opt_box_autoadd_geo_point_dto(dynamic raw);
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  MapShapeDto? dco_decode_opt_box_autoadd_map_shape_dto(dynamic raw);
 
   @protected
   MeshNodeDto? dco_decode_opt_box_autoadd_mesh_node_dto(dynamic raw);
@@ -257,10 +395,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MeshRadioDto? dco_decode_opt_box_autoadd_mesh_radio_dto(dynamic raw);
 
   @protected
+  MilTimeDto? dco_decode_opt_box_autoadd_mil_time_dto(dynamic raw);
+
+  @protected
+  MistDto? dco_decode_opt_box_autoadd_mist_dto(dynamic raw);
+
+  @protected
   NavProgressDto? dco_decode_opt_box_autoadd_nav_progress_dto(dynamic raw);
 
   @protected
+  NineLineDto? dco_decode_opt_box_autoadd_nine_line_dto(dynamic raw);
+
+  @protected
   PositionDto? dco_decode_opt_box_autoadd_position_dto(dynamic raw);
+
+  @protected
+  PrecedenceDto? dco_decode_opt_box_autoadd_precedence_dto(dynamic raw);
 
   @protected
   RouteGraphInfoDto? dco_decode_opt_box_autoadd_route_graph_info_dto(
@@ -269,6 +419,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SharedRouteDto? dco_decode_opt_box_autoadd_shared_route_dto(dynamic raw);
+
+  @protected
+  SideDto? dco_decode_opt_box_autoadd_side_dto(dynamic raw);
+
+  @protected
+  SiteDto? dco_decode_opt_box_autoadd_site_dto(dynamic raw);
+
+  @protected
+  TransportDto? dco_decode_opt_box_autoadd_transport_dto(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
@@ -286,6 +445,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PositionDto dco_decode_position_dto(dynamic raw);
 
   @protected
+  PrecedenceDto dco_decode_precedence_dto(dynamic raw);
+
+  @protected
   RefereeKeyDto dco_decode_referee_key_dto(dynamic raw);
 
   @protected
@@ -301,7 +463,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RouteRegionDto dco_decode_route_region_dto(dynamic raw);
 
   @protected
+  ShapeKindDto dco_decode_shape_kind_dto(dynamic raw);
+
+  @protected
   SharedRouteDto dco_decode_shared_route_dto(dynamic raw);
+
+  @protected
+  SideDto dco_decode_side_dto(dynamic raw);
+
+  @protected
+  SiteDto dco_decode_site_dto(dynamic raw);
 
   @protected
   TakConnectDto dco_decode_tak_connect_dto(dynamic raw);
@@ -314,6 +485,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TakPackageDto dco_decode_tak_package_dto(dynamic raw);
+
+  @protected
+  TerrainProfilePointDto dco_decode_terrain_profile_point_dto(dynamic raw);
 
   @protected
   TileDataDto dco_decode_tile_data_dto(dynamic raw);
@@ -331,7 +505,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TileSourceDto dco_decode_tile_source_dto(dynamic raw);
 
   @protected
+  TransportDto dco_decode_transport_dto(dynamic raw);
+
+  @protected
   TravelModeDto dco_decode_travel_mode_dto(dynamic raw);
+
+  @protected
+  TreatmentDto dco_decode_treatment_dto(dynamic raw);
 
   @protected
   int dco_decode_u_16(dynamic raw);
@@ -347,6 +527,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  VitalsDto dco_decode_vitals_dto(dynamic raw);
 
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
@@ -366,13 +549,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AttachmentFileDto sse_decode_attachment_file_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AvpuDto sse_decode_avpu_dto(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   BoundsDto sse_decode_bounds_dto(SseDeserializer deserializer);
 
   @protected
+  AvpuDto sse_decode_box_autoadd_avpu_dto(SseDeserializer deserializer);
+
+  @protected
+  bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
   BoundsDto sse_decode_box_autoadd_bounds_dto(SseDeserializer deserializer);
+
+  @protected
+  BreathingDto sse_decode_box_autoadd_breathing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CasualtyReportDto sse_decode_box_autoadd_casualty_report_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   CasualtyStateDto sse_decode_box_autoadd_casualty_state_dto(
@@ -381,6 +588,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto sse_decode_box_autoadd_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  EmergencyAlertDto sse_decode_box_autoadd_emergency_alert_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ExerciseEventDto sse_decode_box_autoadd_exercise_event_dto(
@@ -404,6 +616,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MapShapeDto sse_decode_box_autoadd_map_shape_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MeshNodeDto sse_decode_box_autoadd_mesh_node_dto(
     SseDeserializer deserializer,
   );
@@ -419,12 +636,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MilTimeDto sse_decode_box_autoadd_mil_time_dto(SseDeserializer deserializer);
+
+  @protected
+  MistDto sse_decode_box_autoadd_mist_dto(SseDeserializer deserializer);
+
+  @protected
   NavProgressDto sse_decode_box_autoadd_nav_progress_dto(
     SseDeserializer deserializer,
   );
 
   @protected
+  NineLineDto sse_decode_box_autoadd_nine_line_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PositionDto sse_decode_box_autoadd_position_dto(SseDeserializer deserializer);
+
+  @protected
+  PrecedenceDto sse_decode_box_autoadd_precedence_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RouteDto sse_decode_box_autoadd_route_dto(SseDeserializer deserializer);
@@ -440,12 +673,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  SideDto sse_decode_box_autoadd_side_dto(SseDeserializer deserializer);
+
+  @protected
+  SiteDto sse_decode_box_autoadd_site_dto(SseDeserializer deserializer);
+
+  @protected
   TakConnectDto sse_decode_box_autoadd_tak_connect_dto(
     SseDeserializer deserializer,
   );
 
   @protected
   TilePackageInfoDto sse_decode_box_autoadd_tile_package_info_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TransportDto sse_decode_box_autoadd_transport_dto(
     SseDeserializer deserializer,
   );
 
@@ -459,10 +703,32 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
+  BreathingDto sse_decode_breathing_dto(SseDeserializer deserializer);
+
+  @protected
+  CasualtyReportDto sse_decode_casualty_report_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CasualtyStateDto sse_decode_casualty_state_dto(SseDeserializer deserializer);
 
   @protected
   ChatDto sse_decode_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  CoordFormatDto sse_decode_coord_format_dto(SseDeserializer deserializer);
+
+  @protected
+  DataPackageDto sse_decode_data_package_dto(SseDeserializer deserializer);
+
+  @protected
+  EmergencyAlertDto sse_decode_emergency_alert_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EmergencyKindDto sse_decode_emergency_kind_dto(SseDeserializer deserializer);
 
   @protected
   ExerciseActionDto sse_decode_exercise_action_dto(
@@ -493,7 +759,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  InjuryDto sse_decode_injury_dto(SseDeserializer deserializer);
+
+  @protected
+  LineOfSightDto sse_decode_line_of_sight_dto(SseDeserializer deserializer);
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<AttachmentFileDto> sse_decode_list_attachment_file_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<ExtractedMapFileDto> sse_decode_list_extracted_map_file_dto(
@@ -504,12 +781,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<GeoPointDto> sse_decode_list_geo_point_dto(SseDeserializer deserializer);
 
   @protected
+  List<InjuryDto> sse_decode_list_injury_dto(SseDeserializer deserializer);
+
+  @protected
   List<Uint8List> sse_decode_list_list_prim_u_8_strict(
     SseDeserializer deserializer,
   );
 
   @protected
   List<ManeuverDto> sse_decode_list_maneuver_dto(SseDeserializer deserializer);
+
+  @protected
+  List<MapMarkerDto> sse_decode_list_map_marker_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MapShapeDto> sse_decode_list_map_shape_dto(SseDeserializer deserializer);
 
   @protected
   List<MeshChannelDto> sse_decode_list_mesh_channel_dto(
@@ -528,6 +816,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Float64List sse_decode_list_prim_f_64_strict(SseDeserializer deserializer);
 
   @protected
+  Uint16List sse_decode_list_prim_u_16_strict(SseDeserializer deserializer);
+
+  @protected
   Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
 
   @protected
@@ -542,10 +833,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<SharedRouteDto> sse_decode_list_shared_route_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TerrainProfilePointDto> sse_decode_list_terrain_profile_point_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TileDataDto> sse_decode_list_tile_data_dto(SseDeserializer deserializer);
 
   @protected
   List<TileIdDto> sse_decode_list_tile_id_dto(SseDeserializer deserializer);
+
+  @protected
+  List<TreatmentDto> sse_decode_list_treatment_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ManeuverDto sse_decode_maneuver_dto(SseDeserializer deserializer);
@@ -558,6 +864,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MapMarkerDto sse_decode_map_marker_dto(SseDeserializer deserializer);
+
+  @protected
+  MapShapeDto sse_decode_map_shape_dto(SseDeserializer deserializer);
 
   @protected
   MarkerAffiliationDto sse_decode_marker_affiliation_dto(
@@ -588,16 +897,41 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MeshSelfDto sse_decode_mesh_self_dto(SseDeserializer deserializer);
 
   @protected
+  MilTimeDto sse_decode_mil_time_dto(SseDeserializer deserializer);
+
+  @protected
+  MistDto sse_decode_mist_dto(SseDeserializer deserializer);
+
+  @protected
   ModifierDto sse_decode_modifier_dto(SseDeserializer deserializer);
 
   @protected
   NavProgressDto sse_decode_nav_progress_dto(SseDeserializer deserializer);
 
   @protected
+  NineLineDto sse_decode_nine_line_dto(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  AvpuDto? sse_decode_opt_box_autoadd_avpu_dto(SseDeserializer deserializer);
+
+  @protected
+  bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
   BoundsDto? sse_decode_opt_box_autoadd_bounds_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BreathingDto? sse_decode_opt_box_autoadd_breathing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CasualtyReportDto? sse_decode_opt_box_autoadd_casualty_report_dto(
     SseDeserializer deserializer,
   );
 
@@ -610,6 +944,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChatDto? sse_decode_opt_box_autoadd_chat_dto(SseDeserializer deserializer);
 
   @protected
+  EmergencyAlertDto? sse_decode_opt_box_autoadd_emergency_alert_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ExerciseEventDto? sse_decode_opt_box_autoadd_exercise_event_dto(
     SseDeserializer deserializer,
   );
@@ -618,7 +957,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
+  GeoPointDto? sse_decode_opt_box_autoadd_geo_point_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  MapShapeDto? sse_decode_opt_box_autoadd_map_shape_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   MeshNodeDto? sse_decode_opt_box_autoadd_mesh_node_dto(
@@ -631,12 +980,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MilTimeDto? sse_decode_opt_box_autoadd_mil_time_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MistDto? sse_decode_opt_box_autoadd_mist_dto(SseDeserializer deserializer);
+
+  @protected
   NavProgressDto? sse_decode_opt_box_autoadd_nav_progress_dto(
     SseDeserializer deserializer,
   );
 
   @protected
+  NineLineDto? sse_decode_opt_box_autoadd_nine_line_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PositionDto? sse_decode_opt_box_autoadd_position_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PrecedenceDto? sse_decode_opt_box_autoadd_precedence_dto(
     SseDeserializer deserializer,
   );
 
@@ -647,6 +1014,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SharedRouteDto? sse_decode_opt_box_autoadd_shared_route_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SideDto? sse_decode_opt_box_autoadd_side_dto(SseDeserializer deserializer);
+
+  @protected
+  SiteDto? sse_decode_opt_box_autoadd_site_dto(SseDeserializer deserializer);
+
+  @protected
+  TransportDto? sse_decode_opt_box_autoadd_transport_dto(
     SseDeserializer deserializer,
   );
 
@@ -664,6 +1042,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PositionDto sse_decode_position_dto(SseDeserializer deserializer);
+
+  @protected
+  PrecedenceDto sse_decode_precedence_dto(SseDeserializer deserializer);
 
   @protected
   RefereeKeyDto sse_decode_referee_key_dto(SseDeserializer deserializer);
@@ -685,7 +1066,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RouteRegionDto sse_decode_route_region_dto(SseDeserializer deserializer);
 
   @protected
+  ShapeKindDto sse_decode_shape_kind_dto(SseDeserializer deserializer);
+
+  @protected
   SharedRouteDto sse_decode_shared_route_dto(SseDeserializer deserializer);
+
+  @protected
+  SideDto sse_decode_side_dto(SseDeserializer deserializer);
+
+  @protected
+  SiteDto sse_decode_site_dto(SseDeserializer deserializer);
 
   @protected
   TakConnectDto sse_decode_tak_connect_dto(SseDeserializer deserializer);
@@ -698,6 +1088,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TakPackageDto sse_decode_tak_package_dto(SseDeserializer deserializer);
+
+  @protected
+  TerrainProfilePointDto sse_decode_terrain_profile_point_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TileDataDto sse_decode_tile_data_dto(SseDeserializer deserializer);
@@ -717,7 +1112,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TileSourceDto sse_decode_tile_source_dto(SseDeserializer deserializer);
 
   @protected
+  TransportDto sse_decode_transport_dto(SseDeserializer deserializer);
+
+  @protected
   TravelModeDto sse_decode_travel_mode_dto(SseDeserializer deserializer);
+
+  @protected
+  TreatmentDto sse_decode_treatment_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_16(SseDeserializer deserializer);
@@ -733,6 +1134,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  VitalsDto sse_decode_vitals_dto(SseDeserializer deserializer);
 
   @protected
   void sse_encode_AnyhowException(
@@ -756,14 +1160,41 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_attachment_file_dto(
+    AttachmentFileDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_avpu_dto(AvpuDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_bounds_dto(BoundsDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_avpu_dto(AvpuDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_bounds_dto(
     BoundsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_breathing_dto(
+    BreathingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_casualty_report_dto(
+    CasualtyReportDto self,
     SseSerializer serializer,
   );
 
@@ -775,6 +1206,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_chat_dto(ChatDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_emergency_alert_dto(
+    EmergencyAlertDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_exercise_event_dto(
@@ -804,6 +1241,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_map_shape_dto(
+    MapShapeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_mesh_node_dto(
     MeshNodeDto self,
     SseSerializer serializer,
@@ -822,14 +1265,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_mil_time_dto(
+    MilTimeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_mist_dto(MistDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_nav_progress_dto(
     NavProgressDto self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_box_autoadd_nine_line_dto(
+    NineLineDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_position_dto(
     PositionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_precedence_dto(
+    PrecedenceDto self,
     SseSerializer serializer,
   );
 
@@ -852,6 +1316,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_side_dto(SideDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_site_dto(SiteDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_tak_connect_dto(
     TakConnectDto self,
     SseSerializer serializer,
@@ -860,6 +1330,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_tile_package_info_dto(
     TilePackageInfoDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_transport_dto(
+    TransportDto self,
     SseSerializer serializer,
   );
 
@@ -873,6 +1349,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
 
   @protected
+  void sse_encode_breathing_dto(BreathingDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_casualty_report_dto(
+    CasualtyReportDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_casualty_state_dto(
     CasualtyStateDto self,
     SseSerializer serializer,
@@ -880,6 +1365,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_chat_dto(ChatDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_coord_format_dto(
+    CoordFormatDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_data_package_dto(
+    DataPackageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_emergency_alert_dto(
+    EmergencyAlertDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_emergency_kind_dto(
+    EmergencyKindDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_exercise_action_dto(
@@ -915,7 +1424,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_injury_dto(InjuryDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_line_of_sight_dto(
+    LineOfSightDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_attachment_file_dto(
+    List<AttachmentFileDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_extracted_map_file_dto(
@@ -930,6 +1454,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_injury_dto(
+    List<InjuryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_list_prim_u_8_strict(
     List<Uint8List> self,
     SseSerializer serializer,
@@ -938,6 +1468,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_maneuver_dto(
     List<ManeuverDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_map_marker_dto(
+    List<MapMarkerDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_map_shape_dto(
+    List<MapShapeDto> self,
     SseSerializer serializer,
   );
 
@@ -966,6 +1508,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_prim_u_16_strict(
+    Uint16List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_64_strict(
     Uint64List self,
     SseSerializer serializer,
@@ -987,6 +1535,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_shared_route_dto(
+    List<SharedRouteDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_terrain_profile_point_dto(
+    List<TerrainProfilePointDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_tile_data_dto(
     List<TileDataDto> self,
     SseSerializer serializer,
@@ -995,6 +1555,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_tile_id_dto(
     List<TileIdDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_treatment_dto(
+    List<TreatmentDto> self,
     SseSerializer serializer,
   );
 
@@ -1015,6 +1581,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_map_marker_dto(MapMarkerDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_map_shape_dto(MapShapeDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_marker_affiliation_dto(
@@ -1050,6 +1619,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_mesh_self_dto(MeshSelfDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_mil_time_dto(MilTimeDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mist_dto(MistDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_modifier_dto(ModifierDto self, SseSerializer serializer);
 
   @protected
@@ -1059,11 +1634,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_nine_line_dto(NineLineDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_avpu_dto(
+    AvpuDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_bounds_dto(
     BoundsDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_breathing_dto(
+    BreathingDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_casualty_report_dto(
+    CasualtyReportDto? self,
     SseSerializer serializer,
   );
 
@@ -1080,6 +1679,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_emergency_alert_dto(
+    EmergencyAlertDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_exercise_event_dto(
     ExerciseEventDto? self,
     SseSerializer serializer,
@@ -1089,8 +1694,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_geo_point_dto(
+    GeoPointDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_map_shape_dto(
+    MapShapeDto? self,
     SseSerializer serializer,
   );
 
@@ -1107,14 +1724,38 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_mil_time_dto(
+    MilTimeDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_mist_dto(
+    MistDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_nav_progress_dto(
     NavProgressDto? self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_nine_line_dto(
+    NineLineDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_position_dto(
     PositionDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_precedence_dto(
+    PrecedenceDto? self,
     SseSerializer serializer,
   );
 
@@ -1127,6 +1768,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_shared_route_dto(
     SharedRouteDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_side_dto(
+    SideDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_site_dto(
+    SiteDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_transport_dto(
+    TransportDto? self,
     SseSerializer serializer,
   );
 
@@ -1147,6 +1806,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_position_dto(PositionDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_precedence_dto(PrecedenceDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_referee_key_dto(RefereeKeyDto self, SseSerializer serializer);
@@ -1173,10 +1835,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_shape_kind_dto(ShapeKindDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_shared_route_dto(
     SharedRouteDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_side_dto(SideDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_site_dto(SiteDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_tak_connect_dto(TakConnectDto self, SseSerializer serializer);
@@ -1189,6 +1860,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_tak_package_dto(TakPackageDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_terrain_profile_point_dto(
+    TerrainProfilePointDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_tile_data_dto(TileDataDto self, SseSerializer serializer);
@@ -1209,7 +1886,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_tile_source_dto(TileSourceDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_transport_dto(TransportDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_travel_mode_dto(TravelModeDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_treatment_dto(TreatmentDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_16(int self, SseSerializer serializer);
@@ -1225,6 +1908,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_vitals_dto(VitalsDto self, SseSerializer serializer);
 }
 
 // Section: wire_class

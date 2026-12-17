@@ -4,9 +4,11 @@
 //! - 公開聊天室：`__chat` 的 `id`、`chatgrp uid1`、`remarks to` 都是 `All Chat Rooms`。
 //! - 私訊：上述三處為收件人 uid，`chatroom` 為收件人呼號，另加 `<marti><dest callsign>`。
 //! - `chatroom` 是隨手機語言改變的顯示名稱（例如「所有聊天室」），判斷聊天室一律用 `id`。
+//! - 送達／已讀回條（ROADMAP 1.23）：類型 `b-t-f-d`／`b-t-f-r`，detail 為 `__chatreceipt`
+//!   （欄位同原訊息的 `__chat`），event uid 為原訊息的 messageId。
 
 use chrono::{DateTime, Duration, Utc};
-use nextak_model::{ChatMessage, ChatTarget};
+use nextak_model::{ChatMessage, ChatReceipt, ChatTarget, ReceiptKind};
 use quick_xml::escape::escape;
 
 use crate::cot::{detail_attr, detail_text, format_time, CotEvent, CotPoint, UNKNOWN_ERROR};
@@ -111,6 +113,88 @@ pub fn cot_to_chat(e: &CotEvent) -> Option<ChatMessage> {
     })
 }
 
+/// 回條的有效期限。
+const RECEIPT_STALE_MINUTES: i64 = 10;
+
+/// 對收到的私訊 `original` 回送達／已讀回條。`me_uid` 為自己的 uid，`now_ms` 為現在時間。
+/// 只對私訊回條；公開聊天室的訊息回傳錯誤。
+pub fn receipt_to_cot(
+    original: &ChatMessage,
+    kind: ReceiptKind,
+    me_uid: &str,
+    position: Option<(f64, f64)>,
+    now_ms: i64,
+) -> Result<CotEvent, CotError> {
+    let ChatTarget::Direct {
+        uid: room_id,
+        callsign: room_name,
+    } = &original.target
+    else {
+        return Err(CotError::InvalidValue {
+            name: "receipt",
+            value: "只對私訊回條".into(),
+        });
+    };
+    if original.message_id.is_empty() || me_uid.is_empty() || original.sender_uid.is_empty() {
+        return Err(CotError::InvalidValue {
+            name: "receipt",
+            value: "message_id／uid 不可為空".into(),
+        });
+    }
+    let time =
+        DateTime::<Utc>::from_timestamp_millis(now_ms).ok_or_else(|| CotError::InvalidValue {
+            name: "time",
+            value: now_ms.to_string(),
+        })?;
+    let su = escape(&original.sender_uid);
+    let room = escape(room_id);
+    let detail = format!(
+        "<__chatreceipt parent=\"RootContactGroup\" groupOwner=\"false\" messageId=\"{mid}\" chatroom=\"{rn}\" id=\"{room}\" senderCallsign=\"{cs}\">\
+<chatgrp uid0=\"{su}\" uid1=\"{room}\" id=\"{room}\"/></__chatreceipt>\
+<link uid=\"{me}\" type=\"a-f-G-U-C\" relation=\"p-p\"/>\
+<marti><dest callsign=\"{cs}\"/></marti>",
+        mid = escape(&original.message_id),
+        rn = escape(room_name),
+        cs = escape(&original.sender_callsign),
+        me = escape(me_uid),
+    );
+    let (lat, lon) = position.unwrap_or((0.0, 0.0));
+    Ok(CotEvent {
+        version: "2.0".into(),
+        uid: original.message_id.clone(),
+        cot_type: kind.cot_type().into(),
+        how: "h-g-i-g-o".into(),
+        time,
+        start: time,
+        stale: time + Duration::minutes(RECEIPT_STALE_MINUTES),
+        point: CotPoint {
+            lat,
+            lon,
+            hae: UNKNOWN_ERROR,
+            ce: UNKNOWN_ERROR,
+            le: UNKNOWN_ERROR,
+        },
+        detail_xml: detail,
+    })
+}
+
+/// CoT → 回條。不是 `b-t-f-d`／`b-t-f-r` 時回傳 None。
+pub fn cot_to_receipt(e: &CotEvent) -> Option<ChatReceipt> {
+    let kind = ReceiptKind::from_cot_type(&e.cot_type)?;
+    let message_id = detail_attr(&e.detail_xml, b"__chatreceipt", b"messageId")
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| e.uid.clone());
+    if message_id.is_empty() {
+        return None;
+    }
+    let from = detail_attr(&e.detail_xml, b"link", b"uid").filter(|s| !s.is_empty());
+    Some(ChatReceipt {
+        message_id,
+        kind,
+        from,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -207,5 +291,56 @@ mod tests {
         let mut other = e.clone();
         other.cot_type = "a-f-G-U-C".into();
         assert!(cot_to_chat(&other).is_none());
+    }
+
+    #[test]
+    fn receipt_roundtrip_and_shape() {
+        let original = ChatMessage {
+            sender_uid: "ANDROID-1".into(),
+            sender_callsign: "BRAVO".into(),
+            ..msg(
+                ChatTarget::Direct {
+                    uid: "NEXTAK-TEST".into(),
+                    callsign: "ALPHA".into(),
+                },
+                "hi",
+            )
+        };
+        for kind in [ReceiptKind::Delivered, ReceiptKind::Read] {
+            let e =
+                receipt_to_cot(&original, kind, "NEXTAK-TEST", None, 1_767_225_660_000).unwrap();
+            assert_eq!(e.cot_type, kind.cot_type());
+            assert_eq!(e.uid, original.message_id);
+            assert!(e
+                .detail_xml
+                .contains("<marti><dest callsign=\"BRAVO\"/></marti>"));
+            let again = CotEvent::from_xml(&e.to_xml()).unwrap();
+            assert_eq!(
+                cot_to_receipt(&again).unwrap(),
+                ChatReceipt {
+                    message_id: original.message_id.clone(),
+                    kind,
+                    from: Some("NEXTAK-TEST".into()),
+                }
+            );
+            // 回條不是聊天訊息。
+            assert!(cot_to_chat(&again).is_none());
+        }
+    }
+
+    #[test]
+    fn no_receipt_for_group_chat() {
+        assert!(
+            receipt_to_cot(&msg(ChatTarget::All, "x"), ReceiptKind::Read, "ME", None, 0).is_err()
+        );
+    }
+
+    #[test]
+    fn receipt_falls_back_to_event_uid() {
+        let mut e = chat_to_cot(&msg(ChatTarget::All, "x"), None).unwrap();
+        e.cot_type = "b-t-f-r".into();
+        e.uid = "MSG-1".into();
+        e.detail_xml = "<__chatreceipt id=\"x\"/>".into();
+        assert_eq!(cot_to_receipt(&e).unwrap().message_id, "MSG-1");
     }
 }

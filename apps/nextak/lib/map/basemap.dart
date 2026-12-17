@@ -50,6 +50,7 @@ class Basemap {
     this.bounds,
     this.builtIn = false,
     this.download,
+    this.sourceXml,
   });
 
   final String id;
@@ -71,6 +72,9 @@ class Basemap {
 
   /// 由 NexTAK 離線下載產生的 MBTiles 才有。
   final RasterDownload? download;
+
+  /// 由地圖來源 XML 匯入時保留原文，可原樣分享給隊友（QR code、複製）。
+  final String? sourceXml;
 
   static const openFreeMapId = 'openfreemap-liberty';
 
@@ -187,6 +191,7 @@ class Basemap {
     bounds: bounds,
     builtIn: builtIn,
     download: download ?? this.download,
+    sourceXml: sourceXml,
   );
 
   Map<String, Object?> toJson() => {
@@ -204,6 +209,7 @@ class Basemap {
     'attribution': attribution,
     'bounds': bounds?.toJson(),
     'download': download?.toJson(),
+    'sourceXml': ?sourceXml,
   };
 
   factory Basemap.fromJson(Map<String, dynamic> j) => Basemap(
@@ -227,6 +233,7 @@ class Basemap {
         : RasterDownload.fromJson(
             (j['download'] as Map).cast<String, dynamic>(),
           ),
+    sourceXml: j['sourceXml'] as String?,
   );
 }
 

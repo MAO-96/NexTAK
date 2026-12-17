@@ -712,10 +712,133 @@ fn v2_exercise_roundtrip_fits_with_signature() {
         state: None,
         token: Some("0011223344556677".into()),
         at_s: 1_765_900_000,
-        signature: Some("A".repeat(86)),
+        signature: Some(noisy(86, 3)),
+        name: None,
+        points: None,
+        deadline_s: None,
     };
     let wire = tak::exercise_to_v2("NEXTAK-fedcba9876543210", &e).unwrap();
     assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
     let p = v2::decode(&wire).unwrap();
     assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
+}
+
+#[test]
+fn v2_emergency_roundtrip() {
+    use nextak_model::emergency::{EmergencyAlert, EmergencyKind};
+    let a = EmergencyAlert {
+        uid: "NEXTAK-0123456789abcdef-9-1-1".into(),
+        author_uid: "NEXTAK-0123456789abcdef".into(),
+        callsign: "ALPHA".into(),
+        kind: EmergencyKind::Alert911,
+        cancelled: false,
+        lat: 25.0331,
+        lon: 121.5651,
+        timestamp_ms: NOW,
+        stale_ms: NOW + 120_000,
+    };
+    let wire = tak::emergency_to_v2(&a).unwrap();
+    let p = v2::decode(&wire).unwrap();
+    let Some(TakItem::Emergency(b)) = tak::from_v2(&p, NOW) else {
+        panic!("expected emergency")
+    };
+    assert_eq!(b.kind, EmergencyKind::Alert911);
+    assert_eq!(b.uid, a.uid);
+    assert_eq!(b.author_uid, a.author_uid);
+    assert!(!b.cancelled);
+    assert!((b.lat - a.lat).abs() < 1e-6);
+
+    let c = EmergencyAlert {
+        cancelled: true,
+        ..a.clone()
+    };
+    let p = v2::decode(&tak::emergency_to_v2(&c).unwrap()).unwrap();
+    let Some(TakItem::Emergency(d)) = tak::from_v2(&p, NOW) else {
+        panic!("expected cancel")
+    };
+    assert!(d.cancelled);
+    assert_eq!(d.uid, a.uid);
+}
+
+#[test]
+fn v2_emergency_long_callsign_fits() {
+    use nextak_model::emergency::{EmergencyAlert, EmergencyKind};
+    for cancelled in [false, true] {
+        let a = EmergencyAlert {
+            uid: "NEXTAK-0123456789abcdef-9-1-1".into(),
+            author_uid: "NEXTAK-0123456789abcdef".into(),
+            callsign: "長".repeat(60),
+            kind: EmergencyKind::InContact,
+            cancelled,
+            lat: 25.0331,
+            lon: 121.5651,
+            timestamp_ms: NOW,
+            stale_ms: NOW + 120_000,
+        };
+        let wire = tak::emergency_to_v2(&a).expect("long callsign must still fit");
+        let p = v2::decode(&wire).unwrap();
+        let Some(TakItem::Emergency(b)) = tak::from_v2(&p, NOW) else {
+            panic!("expected emergency")
+        };
+        assert_eq!(b.uid, a.uid);
+        assert_eq!(b.cancelled, cancelled);
+    }
+}
+
+/// 不易壓縮的 base64url 字串（模擬真實簽章與名稱）。
+fn noisy(len: usize, seed: u64) -> String {
+    const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut x = seed;
+    (0..len)
+        .map(|_| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            A[(x % 64) as usize] as char
+        })
+        .collect()
+}
+
+#[test]
+fn v2_exercise_claim_and_award_fit() {
+    use nextak_model::exercise::{ExerciseAction, ExerciseEvent, MAX_NAME_B64};
+    // 任務模式（ADR-028）：以真實長度、不易壓縮的值驗證放得進一個封包。
+    let claim = ExerciseEvent {
+        exercise_id: "a1b2c3d4".into(),
+        action: ExerciseAction::Claim,
+        target_uid: "o3fa9c1".into(),
+        actor_uid: "NEXTAK-fedcba9876543210".into(),
+        state: None,
+        token: Some("9c1e44b07d2a6f13".into()),
+        at_s: 1_765_900_000,
+        signature: None,
+        name: None,
+        points: None,
+        deadline_s: None,
+    };
+    let award = ExerciseEvent {
+        action: ExerciseAction::Award,
+        actor_uid: "r".into(),
+        token: Some("NEXTAK-fedcba9876543210".into()),
+        signature: Some(noisy(86, 7)),
+        name: Some(noisy(MAX_NAME_B64, 11)),
+        points: Some(999),
+        deadline_s: None,
+        ..claim.clone()
+    };
+    let objective = ExerciseEvent {
+        action: ExerciseAction::Objective,
+        token: None,
+        ..award.clone()
+    };
+    let award = ExerciseEvent {
+        name: None,
+        ..award
+    };
+    for e in [claim, award, objective] {
+        let wire = tak::exercise_to_v2("NEXTAK-0123456789abcdef", &e).unwrap();
+        assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
+        let p = v2::decode(&wire).unwrap();
+        assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
+    }
 }

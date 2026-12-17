@@ -1,15 +1,51 @@
 package app.nextak.nextak
 
 import android.Manifest
+import android.app.ActivityManager
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var shareChannel: MethodChannel? = null
+
+    /** 啟動 App 的 Intent（Dart 準備好後以 take 取走其中的分享）。 */
+    private var launchIntent: Intent? = null
+
+    /** 程序被系統回收後重建、或從「最近使用」重開時，啟動 Intent 是舊的分享，不再匯入一次。 */
+    private var staleLaunch = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        staleLaunch = savedInstanceState != null ||
+            (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // 分享或開啟到 NexTAK 的地圖來源（lib/map/share_inbox.dart）。
+        launchIntent = if (staleLaunch) null else intent
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/share")
+            .apply {
+                setMethodCallHandler { call, result ->
+                    when (call.method) {
+                        "take" -> {
+                            val start = launchIntent
+                            launchIntent = null
+                            // 複製大檔要時間，不佔用主執行緒。
+                            Thread {
+                                val item = readShare(start)
+                                runOnUiThread { result.success(item) }
+                            }.start()
+                        }
+                        else -> result.notImplemented()
+                    }
+                }
+            }
         // 背景連線前景服務（lib/background/link_service.dart）。
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/link_service")
             .setMethodCallHandler { call, result ->
@@ -30,6 +66,40 @@ class MainActivity : FlutterActivity() {
                     "stop" -> {
                         LinkService.stop(applicationContext)
                         result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        // 背景系統通知（lib/background/alerts.dart，ROADMAP 1.17）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/alerts")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "show" -> {
+                        AlertNotifications.show(
+                            applicationContext,
+                            kind = call.argument<String>("kind") ?: "chat",
+                            id = call.argument<Int>("id") ?: 0,
+                            title = call.argument<String>("title") ?: "NexTAK",
+                            body = call.argument<String>("body") ?: "",
+                            channelName = call.argument<String>("channel") ?: "NexTAK",
+                        )
+                        result.success(null)
+                    }
+                    "cancel" -> {
+                        AlertNotifications.cancel(applicationContext, call.argument<Int>("id") ?: 0)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        // 清除本機資料（lib/settings/wipe.dart，ROADMAP 1.6）：等同系統「清除儲存空間」，完成後系統結束 App。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/wipe")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "clearAll" -> {
+                        LinkService.stop(applicationContext)
+                        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+                        result.success(am.clearApplicationUserData())
                     }
                     else -> result.notImplemented()
                 }
@@ -55,6 +125,23 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        Thread {
+            val item = readShare(intent) ?: return@Thread
+            runOnUiThread { shareChannel?.invokeMethod("shared", item) }
+        }.start()
+    }
+
+    /** 同一個 Intent 只處理一次（例如設定變更後 Activity 重建）。 */
+    @Synchronized
+    private fun readShare(intent: Intent?): Map<String, String>? {
+        if (intent == null || intent.getBooleanExtra("nextak_share_done", false)) return null
+        intent.putExtra("nextak_share_done", true)
+        return ShareInbox.read(applicationContext, intent)
     }
 
     override fun onDestroy() {

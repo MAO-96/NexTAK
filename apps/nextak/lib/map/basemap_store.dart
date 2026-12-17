@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import 'basemap.dart';
 import 'geo.dart';
@@ -21,7 +22,14 @@ class MapImportException implements Exception {
 /// 底圖清單：內建＋匯入＋離線下載產生。存成 App 資料夾下的 `maps/basemaps.json`，
 /// 匯入的檔案複製到 `maps/files/`。
 class BasemapStore extends ChangeNotifier {
-  BasemapStore({required this.rootDir, required this.mapData});
+  BasemapStore({
+    required this.rootDir,
+    required this.mapData,
+    http.Client Function()? httpClient,
+  }) : httpClient = httpClient ?? http.Client.new;
+
+  /// 網址匯入用（測試可換掉）。
+  final http.Client Function() httpClient;
 
   /// App 私有資料夾（`getApplicationSupportDirectory()/maps`）。
   final Directory rootDir;
@@ -55,7 +63,16 @@ class BasemapStore extends ChangeNotifier {
     }
   }
 
-  Future<void> _save() async {
+  /// 寫入排隊進行：同時有多個匯入時，共用的暫存檔不會被交錯寫壞。
+  Future<void> _saving = Future.value();
+
+  Future<void> _save() {
+    final next = _saving.then((_) => _write());
+    _saving = next.catchError((_) {});
+    return next;
+  }
+
+  Future<void> _write() async {
     await rootDir.create(recursive: true);
     final tmp = File('${_indexFile.path}.tmp');
     await tmp.writeAsString(
@@ -146,6 +163,80 @@ class BasemapStore extends ChangeNotifier {
     return added;
   }
 
+  /// 匯入貼上或掃描到的文字：地圖來源 XML 原文，或指向 XML／圖資包的網址。
+  Future<List<Basemap>> importText(String text) async {
+    final t = text.trim();
+    if (t.startsWith('<')) {
+      final b = _fromSource(t);
+      await put(b);
+      return [b];
+    }
+    final uri = Uri.tryParse(t);
+    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+      return importUrl(uri);
+    }
+    throw const MapImportException('MAP_UNKNOWN_FILE_TYPE');
+  }
+
+  /// 從網址下載並匯入：地圖來源 XML 直接解析，其他（ZIP、MBTiles、PMTiles）存成暫存檔再匯入。
+  Future<List<Basemap>> importUrl(Uri uri) async {
+    final client = httpClient();
+    final tmpDir = await Directory('${rootDir.path}/import-tmp')
+        .create(recursive: true);
+    final name = uri.pathSegments.where((s) => s.isNotEmpty).lastOrNull ?? '';
+    final tmp = File(
+      '${tmpDir.path}/${DateTime.now().microsecondsSinceEpoch}-'
+      '${name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')}',
+    );
+    try {
+      try {
+        final res = await client.send(http.Request('GET', uri));
+        if (res.statusCode != 200) {
+          throw const MapImportException('MAP_URL_FAILED');
+        }
+        final sink = tmp.openWrite();
+        var size = 0;
+        try {
+          await for (final chunk in res.stream) {
+            size += chunk.length;
+            if (size > maxUrlImportBytes) {
+              throw const MapImportException('MAP_URL_TOO_LARGE');
+            }
+            sink.add(chunk);
+          }
+        } finally {
+          await sink.close();
+        }
+      } on http.ClientException {
+        throw const MapImportException('MAP_URL_FAILED');
+      } on IOException {
+        throw const MapImportException('MAP_URL_FAILED');
+      } finally {
+        client.close();
+      }
+      // 下載完成；之後的錯誤（例如圖資包格式不符）照原錯誤碼回報。
+      final lower = name.toLowerCase();
+      final known = [
+        '.zip',
+        '.mbtiles',
+        '.pmtiles',
+        '.xml',
+      ].any(lower.endsWith);
+      if (known) return await importFile(tmp.path, displayName: name);
+      // 沒有副檔名（例如分享連結）：內容是 XML 就當地圖來源。
+      final head = await tmp.openRead(0, 64).expand((b) => b).toList();
+      if (String.fromCharCodes(head).trimLeft().startsWith('<')) {
+        return await importText(await tmp.readAsString());
+      }
+      throw const MapImportException('MAP_UNKNOWN_FILE_TYPE');
+    } finally {
+      if (await tmp.exists()) await tmp.delete();
+    }
+  }
+
+  /// 網址匯入的大小上限（避免誤下載超大檔）。
+  static const maxUrlImportBytes = 2 * 1024 * 1024 * 1024;
+
   Basemap _fromSource(String xml) {
     final s = mapData.parseAtakMapSource(xml);
     return Basemap(
@@ -158,6 +249,7 @@ class BasemapStore extends ChangeNotifier {
       maxZoom: s.maxZoom,
       backgroundColor: s.backgroundColor,
       bounds: _bounds(s.bounds),
+      sourceXml: xml.trim(),
     );
   }
 

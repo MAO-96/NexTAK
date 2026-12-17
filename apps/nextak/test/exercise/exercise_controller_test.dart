@@ -22,11 +22,18 @@ class FakeCrypto implements ExerciseCrypto {
         token: e.token,
         atS: e.atS,
         signature: privateKey,
+        name: e.name,
+        points: e.points,
+        deadlineS: e.deadlineS,
       );
 
   @override
   bool verify(String publicKey, ExerciseEventDto e) =>
       publicKey == 'PK' && e.signature == 'SK';
+
+  @override
+  String claimProof(String token, String actorUid, int atS) =>
+      '$token-$actorUid-$atS';
 }
 
 class FakeExerciseLink extends ChangeNotifier implements ExerciseLink {
@@ -285,5 +292,172 @@ void main() {
     final again = make('ME');
     await again.init();
     expect(again.joined, isFalse);
+  });
+
+  test('任務模式：裁判建立目標、開始任務、隊員申請由裁判確認、得分同步、防冒用', () async {
+    final referee = make('REF');
+    await referee.init();
+    final cfg = await referee.create(
+      name: 'M',
+      revive: const Duration(seconds: 30),
+      bleedOut: Duration.zero,
+    );
+    final docs = (await referee.addObjective('機密資料 A', 20))!;
+    final vip = (await referee.addObjective('抓到目標人物', 50))!;
+    expect(referee.objectives, hasLength(2));
+    final a = make('A');
+    await a.init();
+    await a.join(cfg.toUri());
+    final b = make('B');
+    await b.init();
+    await b.join(cfg.toUri());
+    expect(
+      MissionObjective.decodeName(MissionObjective.encodeName('機密資料 A')),
+      '機密資料 A',
+    );
+    // Mesh 上截短的名稱仍可顯示前段。
+    expect(
+      MissionObjective.decodeName(
+        MissionObjective.encodeName('機密資料').substring(0, 8),
+      ),
+      '機密',
+    );
+
+    await referee.startMission(const Duration(minutes: 30));
+    final mission = link.sent.lastWhere(
+      (e) => e.action == ExerciseActionDto.mission,
+    );
+    await a.handle(mission);
+    await b.handle(mission);
+    expect(a.missionRunning, isTrue);
+    now = now.add(const Duration(minutes: 1));
+
+    // A 掃描 → 申請（只帶證明，不帶目標代碼）。
+    expect(a.claimObjective(docs.toQr(cfg.id)), ClaimScanResult.sent);
+    final claim = link.sent.last;
+    expect(claim.action, ExerciseActionDto.claim);
+    expect(claim.token, isNot(contains(docs.signature)));
+    expect(a.pendingClaims, {docs.id});
+
+    // B 冒用 A 的申請改成自己：證明不符，裁判不確認。
+    await referee.handle(
+      ExerciseEventDto(
+        exerciseId: claim.exerciseId,
+        action: claim.action,
+        targetUid: claim.targetUid,
+        actorUid: 'B',
+        token: claim.token,
+        atS: claim.atS - 10,
+      ),
+    );
+    expect(referee.claims, isEmpty);
+
+    // 裁判確認 A，送出歸屬；A、B 收到後得分一致。
+    await referee.handle(claim);
+    final award = link.sent.last;
+    final named = link.sent[link.sent.length - 2];
+    expect(award.action, ExerciseActionDto.award);
+    expect(award.token, 'A');
+    expect(award.name, isNull, reason: '名稱另外簽章公布');
+    expect(named.action, ExerciseActionDto.objective);
+    await a.handle(award);
+    await b.handle(named);
+    await b.handle(award);
+    // 晚加入者先收到確認、後收到任務時間：得分不被清掉。
+    final late = make('C');
+    await late.init();
+    await late.join(cfg.toUri());
+    await late.handle(named);
+    await late.handle(award);
+    await late.handle(mission);
+    expect(late.scores, {'A': 20});
+    // 偽造名稱（簽章不符）不採用。
+    await late.handle(
+      ExerciseEventDto(
+        exerciseId: cfg.id,
+        action: ExerciseActionDto.objective,
+        targetUid: docs.id,
+        actorUid: 'B',
+        atS: named.atS,
+        name: MissionObjective.encodeName('假的'),
+        points: 20,
+        signature: 'XX',
+      ),
+    );
+    expect(late.claims.single.name, '機密資料 A');
+    expect(a.pendingClaims, isEmpty);
+    expect(referee.scores, {'A': 20});
+    expect(b.scores, {'A': 20});
+    expect(b.claims.single.name, '機密資料 A');
+    expect(b.claimObjective(docs.toQr(cfg.id)), ClaimScanResult.alreadyTaken);
+
+    // 偽造（簽章不符）、其他演練、格式錯誤。
+    expect(
+      b.claimObjective(docs.toQr(cfg.id).replaceFirst(RegExp(r':SK$'), ':XX')),
+      ClaimScanResult.forged,
+    );
+    expect(
+      b.claimObjective('nextak-obj:zzzz:o1:YQ:1:t:SK'),
+      ClaimScanResult.otherExercise,
+    );
+    expect(b.claimObjective('hello'), ClaimScanResult.invalid);
+
+    // 倒地時掃描被拒；裁判也不確認已知倒地者的申請。
+    await b.markSelfDowned();
+    expect(b.claimObjective(vip.toQr(cfg.id)), ClaimScanResult.notAlive);
+    await referee.handle(statusOf(b));
+    final at = now.millisecondsSinceEpoch ~/ 1000;
+    await referee.handle(
+      ExerciseEventDto(
+        exerciseId: cfg.id,
+        action: ExerciseActionDto.claim,
+        targetUid: vip.id,
+        actorUid: 'B',
+        token: '${vip.token}-B-$at',
+        atS: at,
+      ),
+    );
+    expect(referee.claims, hasLength(1));
+
+    // 重開 App 保留目標與得分。
+    final again = make('REF');
+    await again.init();
+    expect(again.objectives.map((o) => o.name), ['機密資料 A', '抓到目標人物']);
+    expect(again.scores, {'A': 20});
+
+    // 時間到後不能再取得；裁判按「結束」也不會延後原本的結束時間。
+    now = now.add(const Duration(minutes: 30));
+    expect(a.missionRunning, isFalse);
+    expect(a.claimObjective(vip.toQr(cfg.id)), ClaimScanResult.ended);
+    final end = referee.missionEnd;
+    await referee.endMission();
+    expect(referee.missionEnd, end);
+
+    // 新任務重新計分；上一場的確認重送與申請都不套用。
+    now = now.add(const Duration(minutes: 1));
+    await referee.startMission(const Duration(minutes: 10));
+    expect(referee.scores, isEmpty);
+    await referee.handle(claim);
+    expect(referee.scores, isEmpty, reason: '上一場的申請不受理');
+    // 從清單移除的目標，印出的 QR code 仍可取得。
+    await referee.removeObjective(vip.id);
+    expect(referee.objectives.map((o) => o.id), [docs.id]);
+    final at2 = now.millisecondsSinceEpoch ~/ 1000;
+    await referee.handle(
+      ExerciseEventDto(
+        exerciseId: cfg.id,
+        action: ExerciseActionDto.claim,
+        targetUid: vip.id,
+        actorUid: 'A',
+        token: '${vip.token}-A-$at2',
+        atS: at2,
+      ),
+    );
+    expect(referee.scores, {'A': 50});
+    await b.handle(
+      link.sent.lastWhere((e) => e.action == ExerciseActionDto.mission),
+    );
+    await b.handle(award);
+    expect(b.scores, isEmpty);
   });
 }

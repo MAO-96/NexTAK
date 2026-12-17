@@ -3,7 +3,7 @@
 //! CoT 類型 [`EXERCISE_COT_TYPE`]，座標固定 0,0（不是地圖物件），detail 為
 //! `<__nextak><ex …/></__nextak>`。裁判事件以 Ed25519 簽章，公鑰放在加入演練的 QR code。
 
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use ring::rand::SystemRandom;
 use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
@@ -23,10 +23,8 @@ pub fn exercise_to_cot(uid: &str, e: &ExerciseEvent) -> Result<CotEvent, CotErro
             value: e.to_detail(),
         });
     }
-    let time = DateTime::<Utc>::from_timestamp(e.at_s, 0).ok_or(CotError::InvalidValue {
-        name: "time",
-        value: e.at_s.to_string(),
-    })?;
+    // CoT 時間用送出當下（事件時間在 detail 的 `w`）：裁判重送舊的簽章事件時不會一到就過期。
+    let time = Utc::now();
     Ok(CotEvent {
         version: "2.0".into(),
         uid: uid.into(),
@@ -86,6 +84,16 @@ pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
         }
     }
     Some(out)
+}
+
+/// 任務模式（ADR-028）取得目標的證明：SHA-256(目標代碼|掃描者|時間) 前 8 位元組的十六進位。
+/// 裁判用自己保存的目標代碼重算比對；其他人看到證明也無法改成自己的名字。
+pub fn claim_proof(token: &str, actor_uid: &str, at_s: i64) -> String {
+    let d = ring::digest::digest(
+        &ring::digest::SHA256,
+        format!("nx-cl|{token}|{actor_uid}|{at_s}").as_bytes(),
+    );
+    d.as_ref()[..8].iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// 裁判金鑰：產生新的 Ed25519 金鑰，回傳 (私鑰 PKCS#8, 公鑰)，皆為 base64url。
@@ -148,6 +156,9 @@ mod tests {
             token: None,
             at_s: 1_765_900_000,
             signature: None,
+            name: None,
+            points: None,
+            deadline_s: None,
         }
     }
 
@@ -195,5 +206,14 @@ mod tests {
         unsigned.signature = None;
         assert!(!referee_verify(&pk, &unsigned));
         assert!(referee_sign("bad", &mut ev(ExerciseAction::Kia)).is_err());
+    }
+
+    #[test]
+    fn claim_proof_binds_actor_and_time() {
+        let p = claim_proof("abc123", "NEXTAK-1", 100);
+        assert_eq!(p.len(), 16);
+        assert_eq!(p, claim_proof("abc123", "NEXTAK-1", 100));
+        assert_ne!(p, claim_proof("abc123", "NEXTAK-2", 100));
+        assert_ne!(p, claim_proof("abc123", "NEXTAK-1", 99));
     }
 }

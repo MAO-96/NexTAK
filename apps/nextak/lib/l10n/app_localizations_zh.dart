@@ -713,7 +713,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navOfflineOnlyHint => '即使沒有涵蓋路線的離線道路資料，也不使用線上路線服務。';
 
   @override
-  String get navLongPressHint => '在地圖上長按即可選擇目的地。';
+  String get navLongPressHint => '提示：在地圖任一處長按，可直接導航過去或放標記。';
 
   @override
   String get navRerouted => '已重新規劃路線';
@@ -1356,6 +1356,1420 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exerciseMe => '我';
+
+  @override
+  String get navLinks => '連線';
+
+  @override
+  String get navMore => '更多';
+
+  @override
+  String get markAtCrosshair => '標記';
+
+  @override
+  String get locateMe => '我的位置';
+
+  @override
+  String get view3d => '3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
+
+  @override
+  String get view2d => '平面檢視';
+
+  @override
+  String get locationUnavailable => '尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。';
+
+  @override
+  String get devTools => '開發者工具';
+
+  @override
+  String get devToolsNote => '排查問題用的自我測試，平常不需要使用。';
+
+  @override
+  String get settingsLinks => '連線';
+
+  @override
+  String get settingsMap => '地圖';
+
+  @override
+  String get updateAvailableShort => '有新版本';
+
+  @override
+  String get meshNeedsRegionShort => '已連線，尚未設定地區';
+
+  @override
+  String get linksNote => 'TAK Server 與 Mesh 可以同時連線，兩邊的隊友都顯示在同一張地圖上。';
+
+  @override
+  String get navCenterDrive => '開車到準星位置';
+
+  @override
+  String get navCenterWalk => '步行到準星位置';
+
+  @override
+  String get navToMarker => '前往我的標記';
+
+  @override
+  String get navSettingsAndData => '導航設定與離線道路';
+
+  @override
+  String get emergency => '緊急求救';
+
+  @override
+  String get emergencyAlert911 => '求救（911）';
+
+  @override
+  String get emergencyInContact => '接敵';
+
+  @override
+  String get emergencyRingTheBell => '全體警報';
+
+  @override
+  String get emergencyGeofence => '越過警戒區';
+
+  @override
+  String get emergencyCustom => '緊急狀況';
+
+  @override
+  String get emergencyHint => '長按送出。取消前每 30 秒帶目前位置重送，ATAK 隊友也看得到。';
+
+  @override
+  String emergencyActive(String kind) {
+    return '發送中：$kind';
+  }
+
+  @override
+  String get emergencyCancel => '取消警報';
+
+  @override
+  String get emergencyIncoming => '隊友警報';
+
+  @override
+  String emergencyFrom(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String get emergencyNoLink => '目前沒有連線，連上 TAK Server 或 Mesh 後立刻送出。';
+
+  @override
+  String get emergencyDismiss => '清除';
+
+  @override
+  String get emergencyNone => '目前沒有警報。';
+
+  @override
+  String get emergencyNotDelivered => '警報沒有送到任何網路。Mesh 需要 TAK（V2）網路，請檢查連線。';
+
+  @override
+  String get emergencyNoPosition => '位置不明';
+
+  @override
+  String get missionTitle => '任務';
+
+  @override
+  String get missionNotStarted => '尚未開始';
+
+  @override
+  String missionRunning(String remaining) {
+    return '進行中，剩 $remaining';
+  }
+
+  @override
+  String get missionEnded => '已結束';
+
+  @override
+  String get missionFree => '未設定時限（裁判尚未開始任務）';
+
+  @override
+  String get missionScan => '掃描任務目標';
+
+  @override
+  String get missionScores => '得分';
+
+  @override
+  String missionClaimLine(String name, String who, int points) {
+    return '$name：$who（+$points）';
+  }
+
+  @override
+  String get missionStart => '開始任務';
+
+  @override
+  String get missionEnd => '結束任務';
+
+  @override
+  String get missionLimit => '時限';
+
+  @override
+  String get missionObjectives => '目標（印出 QR code 放到現場）';
+
+  @override
+  String get missionAddObjective => '新增目標';
+
+  @override
+  String get missionObjectiveName => '名稱（例如：機密資料、抓到目標人物）';
+
+  @override
+  String get missionPoints => '分數';
+
+  @override
+  String get missionObjectiveQrHint =>
+      '把這個 QR code 印出或顯示在目標處（抓人任務就交給被抓的人帶著），隊員掃描後取得目標。';
+
+  @override
+  String get missionRemove => '從清單移除';
+
+  @override
+  String missionClaimed(String name, int points) {
+    return '取得「$name」（+$points）';
+  }
+
+  @override
+  String get missionForged => '不是本場演練的有效目標';
+
+  @override
+  String get missionNotStartedYet => '任務尚未開始';
+
+  @override
+  String get missionAlreadyEnded => '任務已結束';
+
+  @override
+  String get missionAlreadyTaken => '這個目標已經被取得';
+
+  @override
+  String missionLogClaim(String name) {
+    return '取得「$name」';
+  }
+
+  @override
+  String get missionLogUpdate => '任務時間更新';
+
+  @override
+  String get missionNoClaims => '還沒有人取得目標';
+
+  @override
+  String get missionClaimSent => '已送出，等待裁判確認。';
+
+  @override
+  String missionPending(int count) {
+    return '$count 個目標等待裁判確認';
+  }
+
+  @override
+  String missionLogApply(String name) {
+    return '申請「$name」';
+  }
+
+  @override
+  String get importMapText => '從網址或文字匯入';
+
+  @override
+  String get importMapTextSubtitle => '貼上地圖來源或圖資包的網址，或 XML 內容';
+
+  @override
+  String get importMapTextHint => 'https://… 或 <customMapSource>…';
+
+  @override
+  String get importMapQr => '掃描地圖來源 QR code';
+
+  @override
+  String get importMapQrSubtitle => '隊友 NexTAK 分享的，或內含網址的 QR code';
+
+  @override
+  String get shareMapSource => '分享地圖來源';
+
+  @override
+  String get shareMapSourceHint => '隊友在「底圖」→「掃描地圖來源 QR code」掃這個即可加入。';
+
+  @override
+  String get shareMapSourceTooLong => '這個來源太長，放不進 QR code，請複製 XML 傳給隊友。';
+
+  @override
+  String get copyXml => '複製 XML';
+
+  @override
+  String get close => '關閉';
+
+  @override
+  String get errMapUrlFailed => '無法從這個網址下載';
+
+  @override
+  String get errMapUrlTooLarge => '這個網址的檔案太大';
+
+  @override
+  String get wipeTitle => '清除本機資料';
+
+  @override
+  String get wipeSubtitle => '手機遺失或交出前，刪除憑證與資料';
+
+  @override
+  String get wipeIntro => '刪除 NexTAK 存在這支手機上的資料，完成後關閉 App：';
+
+  @override
+  String get wipeItemTak => 'TAK Server 設定、憑證與密碼';
+
+  @override
+  String get wipeItemMesh => 'Mesh 電台設定與配對的電台';
+
+  @override
+  String get wipeItemData => '標記、演練、緊急求救與導航資料，語言與更新設定';
+
+  @override
+  String get wipeItemIdentity => '本機裝置 ID 與呼號（下次使用時隊友會看到新的裝置）';
+
+  @override
+  String get wipeIncludeMaps => '同時刪除地圖與道路資料';
+
+  @override
+  String get wipeIncludeMapsHint => '匯入的圖資、離線地圖區域與離線道路資料。不勾選則保留給下一位使用者。';
+
+  @override
+  String get wipeNote =>
+      '聊天紀錄不存在手機上。已送到 TAK Server 或隊友的資料無法收回。與電台的藍牙配對請到系統設定移除。';
+
+  @override
+  String get wipeStart => '清除並關閉 App';
+
+  @override
+  String get wipeRunning => '清除中…';
+
+  @override
+  String get wipeConfirmTitle => '確定清除本機資料？';
+
+  @override
+  String get wipeConfirmKeepMaps => '將刪除憑證、密碼與所有 NexTAK 資料，保留地圖。無法復原。';
+
+  @override
+  String get wipeConfirmAll => '將刪除憑證、密碼、地圖與所有 NexTAK 資料。無法復原。';
+
+  @override
+  String get wipeContinue => '繼續';
+
+  @override
+  String get wipeFinalTitle => '最後確認';
+
+  @override
+  String get wipeFinalBody => '長按下方按鈕開始清除，完成後 App 會關閉。';
+
+  @override
+  String get wipeHold => '長按清除';
+
+  @override
+  String get keepStaleTitle => '過期單位保留時間';
+
+  @override
+  String get keepStaleHint => '久未更新的單位逐漸淡化，過期後再保留這段時間才移除';
+
+  @override
+  String durationHours(int n) {
+    return '$n 小時';
+  }
+
+  @override
+  String unitUpdatedAgo(int minutes) {
+    return '$minutes 分鐘前更新';
+  }
+
+  @override
+  String unitStale(int minutes) {
+    return '已過期（$minutes 分鐘前更新）';
+  }
+
+  @override
+  String get coordDegrees => '十進位度';
+
+  @override
+  String get coordDegreesMinutes => '度、分';
+
+  @override
+  String get coordDegreesMinutesSeconds => '度、分、秒';
+
+  @override
+  String get coordTwd97 => 'TWD97（二度分帶）';
+
+  @override
+  String get coordFormat => '座標格式';
+
+  @override
+  String get coordNotAvailable => '此位置不適用';
+
+  @override
+  String get crosshairCoordinates => '準星座標（點一列改為顯示格式）';
+
+  @override
+  String get gotoCoordinate => '前往座標';
+
+  @override
+  String get gotoCoordinateHint => '經緯度、MGRS、UTM 或 TWD97';
+
+  @override
+  String get gotoCoordinateInvalid => '無法辨識的座標';
+
+  @override
+  String get gotoAction => '前往';
+
+  @override
+  String get markHere => '在這裡放標記';
+
+  @override
+  String get copy => '複製';
+
+  @override
+  String get copied => '已複製';
+
+  @override
+  String get tracks => '移動軌跡';
+
+  @override
+  String get tracksShowOnMap => '在地圖顯示軌跡';
+
+  @override
+  String get tracksRetention => '軌跡保留時間';
+
+  @override
+  String get tracksRetentionHint => '自己的軌跡重開 App 仍保留；隊友的軌跡只在 App 執行期間';
+
+  @override
+  String get tracksEmpty => '還沒有軌跡。開啟定位時記錄自己的軌跡，連線時記錄隊友的軌跡。';
+
+  @override
+  String get trackMine => '我的軌跡';
+
+  @override
+  String trackSummary(String km, int points) {
+    return '$km 公里・$points 點';
+  }
+
+  @override
+  String get trackExport => '匯出 GPX';
+
+  @override
+  String get trackClear => '清除軌跡';
+
+  @override
+  String get trackExported => '已匯出軌跡';
+
+  @override
+  String get trackExportFailed => '無法匯出軌跡';
+
+  @override
+  String get measureFromHere => '從這裡量測距離方位';
+
+  @override
+  String measureInfo(String distance, String bearing, String eta) {
+    return '$distance・$bearing・步行 $eta';
+  }
+
+  @override
+  String get measurePin => '固定';
+
+  @override
+  String get measureRemove => '移除';
+
+  @override
+  String get houndStart => '追蹤';
+
+  @override
+  String get houndStop => '停止';
+
+  @override
+  String houndLost(String name) {
+    return '$name：位置已消失';
+  }
+
+  @override
+  String houndNoFix(String name) {
+    return '$name：沒有自己的位置';
+  }
+
+  @override
+  String houndArrived(String name) {
+    return '已接近 $name';
+  }
+
+  @override
+  String get geofence => '電子圍籬';
+
+  @override
+  String get geofences => '電子圍籬';
+
+  @override
+  String get geofenceHowTo =>
+      '在地圖上長按即可在該處建立圓形圍籬，或用準星一點一點畫多邊形。自己（或隊友）進入、離開時會提醒。';
+
+  @override
+  String geofenceDefaultName(int n) {
+    return '圍籬 $n';
+  }
+
+  @override
+  String get fenceName => '名稱';
+
+  @override
+  String get fenceRadius => '半徑';
+
+  @override
+  String get fenceTrigger => '提醒時機';
+
+  @override
+  String get fenceTriggerEnter => '進入時';
+
+  @override
+  String get fenceTriggerExit => '離開時';
+
+  @override
+  String get fenceTriggerBoth => '進入或離開';
+
+  @override
+  String get fenceMonitor => '監看';
+
+  @override
+  String get fenceMonitorSelf => '只有自己';
+
+  @override
+  String get fenceMonitorEveryone => '自己與隊友';
+
+  @override
+  String get fenceNotifyTeam => '通知隊友';
+
+  @override
+  String get fenceNotifyTeamHint => '自己觸發時，隊友（NexTAK 與 ATAK）會收到圍籬警報';
+
+  @override
+  String fenceCircle(String radius) {
+    return '圓形 $radius';
+  }
+
+  @override
+  String fencePolygon(int n) {
+    return '多邊形 $n 點';
+  }
+
+  @override
+  String get fenceCircleHere => '在這裡建立圓形圍籬';
+
+  @override
+  String get fencePolygonHere => '從這裡畫多邊形圍籬';
+
+  @override
+  String fenceDraft(int n) {
+    return '圍籬：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String get fenceAddPoint => '加入頂點';
+
+  @override
+  String get fenceFinish => '完成';
+
+  @override
+  String get fenceYou => '你';
+
+  @override
+  String fenceEntered(String who, String fence) {
+    return '$who 進入 $fence';
+  }
+
+  @override
+  String fenceExited(String who, String fence) {
+    return '$who 離開 $fence';
+  }
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get edit => '編輯';
+
+  @override
+  String get dataPackage => '資料包';
+
+  @override
+  String get dataPackageHint =>
+      '把標記與繪圖打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
+
+  @override
+  String get dataPackageImport => '匯入資料包';
+
+  @override
+  String get dataPackageName => '資料包名稱';
+
+  @override
+  String get dataPackageNoMarkers => '還沒有標記或繪圖。長按地圖可新增。';
+
+  @override
+  String get dataPackageExport => '匯出所選';
+
+  @override
+  String dataPackageExported(int count) {
+    return '已匯出 $count 個項目';
+  }
+
+  @override
+  String get dataPackageExportFailed => '無法建立資料包';
+
+  @override
+  String dataPackageNothing(int skipped) {
+    return '資料包裡沒有可用的標記或繪圖（$skipped 項不支援）';
+  }
+
+  @override
+  String dataPackageImportConfirm(int markers, int skipped) {
+    return '要匯入 $markers 個項目嗎？$skipped 項不支援，會略過。';
+  }
+
+  @override
+  String get importAction => '匯入';
+
+  @override
+  String dataPackageImported(int count) {
+    return '已匯入 $count 個項目';
+  }
+
+  @override
+  String get dataPackageImportFailed => '不是可讀取的資料包';
+
+  @override
+  String get photoMarker => '拍照標記';
+
+  @override
+  String get photoTake => '拍照';
+
+  @override
+  String get photoChoose => '從相簿選擇';
+
+  @override
+  String get photoFailed => '無法取得照片，請檢查相機與相片權限。';
+
+  @override
+  String get photoAtExif => '已放在照片的拍攝位置';
+
+  @override
+  String get photoAtMe => '照片沒有拍攝位置，已放在你目前的位置';
+
+  @override
+  String get photoAtCrosshair => '照片沒有拍攝位置，已放在地圖準星';
+
+  @override
+  String get markerPhotoAdd => '加入照片';
+
+  @override
+  String get markerPhotoReplace => '更換照片';
+
+  @override
+  String get markerPhotoRemove => '移除照片';
+
+  @override
+  String get markerPhotoRemoveConfirm => '要移除這個標記的照片嗎？標記會保留。';
+
+  @override
+  String get casualty => '傷患回報';
+
+  @override
+  String get casualtyMine => '我的傷患';
+
+  @override
+  String get casualtyReceived => '收到的';
+
+  @override
+  String get casualtyNew => '新增傷患';
+
+  @override
+  String get casualtyAddHere => '在此新增傷患';
+
+  @override
+  String get casualtyEmpty => '沒有傷患。按 + 新增，只有後送等級與搬運方式必填。';
+
+  @override
+  String get casualtyReceivedEmpty =>
+      '還沒收到傷患回報。TAK 聊天或 Mesh 收到的 MIST、9-Line 會顯示在這裡。';
+
+  @override
+  String casualtyNumber(int n) {
+    return '傷患 $n';
+  }
+
+  @override
+  String get casualtyNotSent => '未送出';
+
+  @override
+  String casualtySentAt(String time) {
+    return '已送出 $time';
+  }
+
+  @override
+  String get casualtySend => '送出';
+
+  @override
+  String get casualtySent => '已經 TAK 聊天與 Mesh（已連線的）送出';
+
+  @override
+  String get casualtyNoLink => '沒有連上 TAK Server 或 Mesh 電台，已存在手機上。';
+
+  @override
+  String get casualtyIncomplete => '請先選後送等級與搬運方式。';
+
+  @override
+  String get casualtyTooLong => '內容太長，Mesh 放不下。請減少傷勢或處置項目。';
+
+  @override
+  String get casualtyDeleteConfirm => '要刪除這位傷患嗎？不會通知其他人。';
+
+  @override
+  String get casualtyPrecedenceTitle => '後送等級';
+
+  @override
+  String get casualtyTransportTitle => '搬運方式';
+
+  @override
+  String get casualtyMechanismTitle => 'M 受傷機轉';
+
+  @override
+  String get casualtyInjuriesTitle => 'I 傷勢';
+
+  @override
+  String get casualtySignsTitle => 'S 生命徵象';
+
+  @override
+  String get casualtyTreatmentTitle => 'T 處置';
+
+  @override
+  String get casualtyRemarks => '備註';
+
+  @override
+  String get casualtyAddInjury => '新增傷勢';
+
+  @override
+  String get casualtyEditInjury => '傷勢';
+
+  @override
+  String get casualtySide => '左右';
+
+  @override
+  String get casualtyLeft => '左';
+
+  @override
+  String get casualtyRight => '右';
+
+  @override
+  String get casualtyRegionTitle => '部位';
+
+  @override
+  String get casualtyInjuryKindTitle => '傷情';
+
+  @override
+  String get casualtyOther => '其他';
+
+  @override
+  String get casualtyOtherHint => '英文短文字';
+
+  @override
+  String get casualtyAvpuTitle => '意識（AVPU）';
+
+  @override
+  String get casualtyBreathingTitle => '呼吸';
+
+  @override
+  String get casualtyRadialTitle => '橈動脈';
+
+  @override
+  String get casualtyRadialYes => '摸得到';
+
+  @override
+  String get casualtyRadialNo => '摸不到';
+
+  @override
+  String get casualtyRr => '呼吸次數／分';
+
+  @override
+  String get casualtyHr => '脈搏／分';
+
+  @override
+  String get casualtyTqSite => '止血帶位置';
+
+  @override
+  String casualtyTqTime(String time) {
+    return '上止血帶 $time';
+  }
+
+  @override
+  String get casualtyNone => '無';
+
+  @override
+  String casualtyFrom(String callsign) {
+    return '來自 $callsign';
+  }
+
+  @override
+  String get casualtyRaw => '原文';
+
+  @override
+  String casualtyMist(int seq, int total) {
+    return 'MIST $seq/$total';
+  }
+
+  @override
+  String get nineLine => '9-Line 後送請求';
+
+  @override
+  String get nineLineSendFirst => '先送 1–5 行';
+
+  @override
+  String get nineLineCancel => '撤回請求';
+
+  @override
+  String get nineLineCancelConfirm => '要送出撤回這份 9-Line 嗎？';
+
+  @override
+  String get nineLineCancelled => '已送出撤回';
+
+  @override
+  String nineLineCreated(String time) {
+    return '請求時間 $time';
+  }
+
+  @override
+  String nineLineLine(int n) {
+    return '第 $n 行';
+  }
+
+  @override
+  String get nineLine1 => '接運點位置（MGRS）';
+
+  @override
+  String get nineLine1Here => '用我的位置';
+
+  @override
+  String get nineLine2Freq => '頻率';
+
+  @override
+  String get nineLine2Call => '呼號';
+
+  @override
+  String get nineLine3 => '各等級人數';
+
+  @override
+  String get nineLine4 => '特殊裝備';
+
+  @override
+  String get nineLine5 => '擔架／行走';
+
+  @override
+  String get nineLine6War => '接運點安全';
+
+  @override
+  String get nineLine6Peace => '傷型';
+
+  @override
+  String get nineLine7 => '接運點標示';
+
+  @override
+  String get nineLine8 => '傷患身分類別';
+
+  @override
+  String get nineLine9War => '核生化汙染';
+
+  @override
+  String get nineLine9Peace => '地形與障礙';
+
+  @override
+  String get nineLineCounted => '依傷患清單計算';
+
+  @override
+  String get casualtySettings => '傷患回報設定';
+
+  @override
+  String get casualtyZulu => '傳出時間用 Zulu（UTC）';
+
+  @override
+  String get casualtyZuluHint => '關閉時用本機時區字母（例如 UTC+8 為 H）；非整點時區一律用 Z。';
+
+  @override
+  String get casualtyPeacetime => '平時版 9-Line';
+
+  @override
+  String get casualtyPeacetimeHint => '第 6、9 行改為傷型與地形文字，不是接運點安全與核生化。';
+
+  @override
+  String get casualtyDefaultFreq => '預設頻率（第 2 行）';
+
+  @override
+  String get casualtyDefaultCall => '預設呼號（第 2 行）';
+
+  @override
+  String casualtyPrecedence(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'urgent': '緊急',
+      'urgentSurgical': '緊急手術',
+      'priority': '優先',
+      'routine': '例行',
+      'convenience': '方便',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTransport(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'litter': '擔架',
+      'ambulatory': '可行走',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyMechanism(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GSW': '槍傷',
+      'BLAST': '爆炸',
+      'FRAG': '破片',
+      'MVC': '車禍',
+      'FALL': '墜落',
+      'BURN': '燒燙',
+      'BLUNT': '鈍挫',
+      'STAB': '刺傷',
+      'CRUSH': '擠壓',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyRegion(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'HEAD': '頭',
+      'FACE': '臉',
+      'NECK': '頸',
+      'CHEST': '胸',
+      'ABD': '腹',
+      'PELV': '骨盆',
+      'UARM': '上臂',
+      'FARM': '前臂',
+      'HAND': '手',
+      'THIGH': '大腿',
+      'LEG': '小腿',
+      'FOOT': '足',
+      'UBACK': '上背',
+      'LBACK': '下背',
+      'BUTT': '臀',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyInjury(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'BLEED': '出血',
+      'GSW': '槍傷',
+      'AMP': '截肢',
+      'FX': '骨折',
+      'BURN': '燒燙',
+      'LAC': '撕裂',
+      'PEN': '穿刺',
+      'CONT': '挫傷',
+      'PAIN': '疼痛',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTreatment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'TQ': '止血帶',
+      'PD': '加壓包紮',
+      'HEMO': '止血敷料',
+      'NPA': '鼻咽呼吸道',
+      'CS': '胸封',
+      'NDC': '針刺減壓',
+      'IVIO': '靜脈／骨內',
+      'TXA': 'TXA',
+      'PAINMED': '止痛',
+      'ABX': '抗生素',
+      'HYPO': '保暖',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyAvpu(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'alert': '清醒',
+      'voice': '對聲音有反應',
+      'pain': '對痛有反應',
+      'unresponsive': '無反應',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyBreathing(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'normal': '正常',
+      'labored': '困難',
+      'absent': '無',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineEquipment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '無',
+      'B': '吊掛',
+      'C': '破拆',
+      'D': '呼吸器',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineSecurity(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '無敵情',
+      'P': '可能有敵',
+      'E': '有敵，需謹慎',
+      'X': '需武裝護送',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineMarking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '布板',
+      'B': '煙火信號',
+      'C': '煙',
+      'D': '無',
+      'E': '其他',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineNationality(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '我方軍人',
+      'B': '我方平民',
+      'C': '他方軍人',
+      'D': '他方平民',
+      'E': '戰俘或被拘留者',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineCbrn(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '核',
+      'B': '生',
+      'C': '化',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shapes => '繪圖';
+
+  @override
+  String get shapeDrawHere => '從這裡畫圖';
+
+  @override
+  String get shapeLine => '線';
+
+  @override
+  String get shapePolygon => '多邊形';
+
+  @override
+  String get shapeRectangle => '矩形';
+
+  @override
+  String get shapeCircle => '圓形';
+
+  @override
+  String get shapeName => '名稱';
+
+  @override
+  String get shapeColor => '顏色';
+
+  @override
+  String get shapeFill => '半透明填色';
+
+  @override
+  String shapeRadius(int m) {
+    return '半徑 $m 公尺';
+  }
+
+  @override
+  String shapePoints(int n) {
+    return '$n 點';
+  }
+
+  @override
+  String get shapeMine => '我畫的';
+
+  @override
+  String get shapeTeammate => '隊友';
+
+  @override
+  String get shapeFromTeam => '隊友畫的';
+
+  @override
+  String get shapeShowReceived => '顯示隊友的圖形';
+
+  @override
+  String get shapesEmpty => '還沒有圖形。長按地圖，選「從這裡畫圖」。';
+
+  @override
+  String get shapeHideLocal => '從我的地圖移除';
+
+  @override
+  String shapeDraftPoints(String kind, int n) {
+    return '$kind：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String shapeDraftSize(String kind) {
+    return '$kind：把準星移到對角或邊緣後按完成。';
+  }
+
+  @override
+  String get shapeAddPoint => '加入頂點';
+
+  @override
+  String get shapeFinish => '完成';
+
+  @override
+  String get shapeNew => '新增圖形';
+
+  @override
+  String shapeDefaultName(String kind, int n) {
+    return '$kind $n';
+  }
+
+  @override
+  String get shapeInvalid => '點數不足，無法建立這種圖形';
+
+  @override
+  String get rangeRings => '範圍環';
+
+  @override
+  String get rangeRingsHere => '從這裡畫範圍環';
+
+  @override
+  String rangeRingCount(int n) {
+    return '$n 圈';
+  }
+
+  @override
+  String get rangeRingSpacing => '每圈間隔';
+
+  @override
+  String get rangeRingBearingLines => '每 45° 方位線（靶心）';
+
+  @override
+  String get rangeRingFollowSelf => '以我為中心（跟著我移動）';
+
+  @override
+  String rangeRingInfo(String spacing, int n, String outer) {
+    return '範圍環：每圈 $spacing × $n 圈（最外圈 $outer）';
+  }
+
+  @override
+  String get rangeRingRemove => '移除';
+
+  @override
+  String get rangeRingsClear => '移除所有範圍環';
+
+  @override
+  String get alertChannelEmergency => '緊急警報';
+
+  @override
+  String get alertChannelGeofence => '電子圍籬警報';
+
+  @override
+  String get alertChannelChat => '聊天訊息';
+
+  @override
+  String alertEmergencyBody(String callsign) {
+    return '$callsign 需要協助，打開 NexTAK 查看位置。';
+  }
+
+  @override
+  String alertChatRoomTitle(String callsign) {
+    return '$callsign（所有聊天室）';
+  }
+
+  @override
+  String alertChatMore(String title, int count) {
+    return '$title（$count 則）';
+  }
+
+  @override
+  String alertGeofenceBody(String callsign) {
+    return '$callsign 進出電子圍籬，打開 NexTAK 查看位置。';
+  }
+
+  @override
+  String get routePlans => '路線';
+
+  @override
+  String get routePlansEmpty => '還沒有路線。長按地圖選「從這裡規劃路線」，或匯入含路線的資料包。';
+
+  @override
+  String get routePlanHere => '從這裡規劃路線';
+
+  @override
+  String get routePlanName => '路線名稱';
+
+  @override
+  String get routePlanNew => '新路線';
+
+  @override
+  String routePlanDefaultName(int count) {
+    return '路線 $count';
+  }
+
+  @override
+  String get routePlanShare => '分享給隊友';
+
+  @override
+  String get routePlanShareOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get routePlanNavigate => '導航到終點';
+
+  @override
+  String get routePlanShowOnMap => '在地圖上顯示';
+
+  @override
+  String routePlanPoints(int count) {
+    return '$count 個點';
+  }
+
+  @override
+  String get routePlanShared => '已分享';
+
+  @override
+  String routePlanDraft(int count) {
+    return '路線：$count 個點';
+  }
+
+  @override
+  String routePlanSharedToast(int count) {
+    return '已經由 $count 個連線分享路線';
+  }
+
+  @override
+  String get routePlanSaved => '已儲存路線';
+
+  @override
+  String get nightMode => '夜間紅光模式';
+
+  @override
+  String get nightModeHint => '整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置';
+
+  @override
+  String get rollCall => '點名';
+
+  @override
+  String get rollCallHint => '在「所有聊天室」請大家回報狀態。隊友一鍵回覆；ATAK 使用者也看得到訊息，可以直接回「OK」。';
+
+  @override
+  String get rollCallStart => '發起點名';
+
+  @override
+  String get rollCallOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get rollCallNone => '目前沒有點名。';
+
+  @override
+  String rollCallBy(String who, String time) {
+    return '$who 於 $time 發起點名';
+  }
+
+  @override
+  String rollCallAnswered(int answered, int total) {
+    return '已回覆 $answered／$total 人';
+  }
+
+  @override
+  String get rollCallOk => 'OK';
+
+  @override
+  String get rollCallNeedSupport => '需要支援';
+
+  @override
+  String get rollCallHurt => '受傷';
+
+  @override
+  String get rollCallNoReply => '未回覆';
+
+  @override
+  String rollCallIncoming(String who) {
+    return '$who 發起點名';
+  }
+
+  @override
+  String get rollCallReplyOk => '回覆 OK';
+
+  @override
+  String get aar => '行動後檢討';
+
+  @override
+  String get aarHint => '任務期間記錄位置、所有聊天室訊息與緊急警報，之後在地圖上依時間重播。記錄只存在這支手機。';
+
+  @override
+  String get aarStart => '開始記錄';
+
+  @override
+  String aarStop(String elapsed) {
+    return '停止記錄（$elapsed）';
+  }
+
+  @override
+  String get aarName => '記錄名稱';
+
+  @override
+  String aarDefaultName(String date) {
+    return '任務 $date';
+  }
+
+  @override
+  String get aarEmpty => '還沒有記錄。';
+
+  @override
+  String get aarLoadFailed => '無法開啟這份記錄';
+
+  @override
+  String get aarNoEvents => '這個時間點之前還沒有聊天或警報。';
+
+  @override
+  String aarAlert(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String aarAlertCancelled(String callsign) {
+    return '$callsign 取消警報';
+  }
+
+  @override
+  String get routePlanFollow => '跟隨並回報檢查點';
+
+  @override
+  String get routePlanFollowHint => '每個點都是檢查點，到達時自動在所有聊天室回報';
+
+  @override
+  String get routePlanFollowStop => '停止跟隨';
+
+  @override
+  String routePlanCheckpointReached(int index, String name, String reported) {
+    return '已到達「$name」第 $index 檢查點$reported';
+  }
+
+  @override
+  String routePlanEndReached(String name, String reported) {
+    return '已到達「$name」終點$reported';
+  }
+
+  @override
+  String get routePlanReported => '，已回報隊友';
+
+  @override
+  String get chatReceiptDelivered => '已送達';
+
+  @override
+  String get chatReceiptRead => '已讀';
+
+  @override
+  String get losHere => '通視分析：從我到這裡';
+
+  @override
+  String get losTitle => '通視分析';
+
+  @override
+  String get losObserverHeight => '我的離地高度（公尺）';
+
+  @override
+  String get losTargetHeight => '目標離地高度（公尺）';
+
+  @override
+  String get losRecalculate => '重新計算';
+
+  @override
+  String get losCalculating => '計算中…';
+
+  @override
+  String losDownloading(int done, int total) {
+    return '下載高程資料 $done / $total';
+  }
+
+  @override
+  String get losVisible => '看得到：視線沒有被地形遮蔽。';
+
+  @override
+  String losBlocked(String distance) {
+    return '被地形遮蔽，遮蔽點離你 $distance。';
+  }
+
+  @override
+  String losSummary(String distance, int observer, int target, int clearance) {
+    return '距離 $distance。地面高程：你 $observer 公尺、目標 $target 公尺。視線最低餘裕 $clearance 公尺。';
+  }
+
+  @override
+  String get losNote => '高程約 30 公尺解析度，部分含樹木與建物，結果僅供參考。下載過的區域可離線分析。';
+
+  @override
+  String get losAttribution =>
+      '高程資料：Terrain Tiles on AWS（USGS SRTM／3DEP、GMTED2010、ETOPO1、Copernicus EU-DEM 等）。';
+
+  @override
+  String get losErrorDownload => '無法下載高程資料。請先在有網路時分析一次這個區域。';
+
+  @override
+  String get losErrorTooFar => '距離太遠，通視分析最遠 50 公里。';
+
+  @override
+  String get losErrorMissing => '這個區域沒有高程資料。';
+
+  @override
+  String losErrorUnknown(String code) {
+    return '通視分析失敗（$code）。';
+  }
+
+  @override
+  String get losNeedFix => '正在等待你的定位。';
+
+  @override
+  String get losDownloadTitle => '下載高程資料？';
+
+  @override
+  String losDownloadBody(int count) {
+    return '需要從 Terrain Tiles on AWS（Amazon S3）下載 $count 張高程圖磚，伺服器會因此知道你與目標附近的區域。下載後這個區域可離線分析。';
+  }
+
+  @override
+  String get losDownloadOk => '下載';
+
+  @override
+  String get losErrorTooManyTiles => '一次需要的高程資料太多，請選近一點的點。';
+
+  @override
+  String get losCancelled => '未下載。要分析時再按重新計算。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2066,7 +3480,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get navOfflineOnlyHint => '即使沒有涵蓋路線的離線道路資料，也不使用線上路線服務。';
 
   @override
-  String get navLongPressHint => '在地圖上長按即可選擇目的地。';
+  String get navLongPressHint => '提示：在地圖任一處長按，可直接導航過去或放標記。';
 
   @override
   String get navRerouted => '已重新規劃路線';
@@ -2709,4 +4123,1418 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exerciseMe => '我';
+
+  @override
+  String get navLinks => '連線';
+
+  @override
+  String get navMore => '更多';
+
+  @override
+  String get markAtCrosshair => '標記';
+
+  @override
+  String get locateMe => '我的位置';
+
+  @override
+  String get view3d => '3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
+
+  @override
+  String get view2d => '平面檢視';
+
+  @override
+  String get locationUnavailable => '尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。';
+
+  @override
+  String get devTools => '開發者工具';
+
+  @override
+  String get devToolsNote => '排查問題用的自我測試，平常不需要使用。';
+
+  @override
+  String get settingsLinks => '連線';
+
+  @override
+  String get settingsMap => '地圖';
+
+  @override
+  String get updateAvailableShort => '有新版本';
+
+  @override
+  String get meshNeedsRegionShort => '已連線，尚未設定地區';
+
+  @override
+  String get linksNote => 'TAK Server 與 Mesh 可以同時連線，兩邊的隊友都顯示在同一張地圖上。';
+
+  @override
+  String get navCenterDrive => '開車到準星位置';
+
+  @override
+  String get navCenterWalk => '步行到準星位置';
+
+  @override
+  String get navToMarker => '前往我的標記';
+
+  @override
+  String get navSettingsAndData => '導航設定與離線道路';
+
+  @override
+  String get emergency => '緊急求救';
+
+  @override
+  String get emergencyAlert911 => '求救（911）';
+
+  @override
+  String get emergencyInContact => '接敵';
+
+  @override
+  String get emergencyRingTheBell => '全體警報';
+
+  @override
+  String get emergencyGeofence => '越過警戒區';
+
+  @override
+  String get emergencyCustom => '緊急狀況';
+
+  @override
+  String get emergencyHint => '長按送出。取消前每 30 秒帶目前位置重送，ATAK 隊友也看得到。';
+
+  @override
+  String emergencyActive(String kind) {
+    return '發送中：$kind';
+  }
+
+  @override
+  String get emergencyCancel => '取消警報';
+
+  @override
+  String get emergencyIncoming => '隊友警報';
+
+  @override
+  String emergencyFrom(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String get emergencyNoLink => '目前沒有連線，連上 TAK Server 或 Mesh 後立刻送出。';
+
+  @override
+  String get emergencyDismiss => '清除';
+
+  @override
+  String get emergencyNone => '目前沒有警報。';
+
+  @override
+  String get emergencyNotDelivered => '警報沒有送到任何網路。Mesh 需要 TAK（V2）網路，請檢查連線。';
+
+  @override
+  String get emergencyNoPosition => '位置不明';
+
+  @override
+  String get missionTitle => '任務';
+
+  @override
+  String get missionNotStarted => '尚未開始';
+
+  @override
+  String missionRunning(String remaining) {
+    return '進行中，剩 $remaining';
+  }
+
+  @override
+  String get missionEnded => '已結束';
+
+  @override
+  String get missionFree => '未設定時限（裁判尚未開始任務）';
+
+  @override
+  String get missionScan => '掃描任務目標';
+
+  @override
+  String get missionScores => '得分';
+
+  @override
+  String missionClaimLine(String name, String who, int points) {
+    return '$name：$who（+$points）';
+  }
+
+  @override
+  String get missionStart => '開始任務';
+
+  @override
+  String get missionEnd => '結束任務';
+
+  @override
+  String get missionLimit => '時限';
+
+  @override
+  String get missionObjectives => '目標（印出 QR code 放到現場）';
+
+  @override
+  String get missionAddObjective => '新增目標';
+
+  @override
+  String get missionObjectiveName => '名稱（例如：機密資料、抓到目標人物）';
+
+  @override
+  String get missionPoints => '分數';
+
+  @override
+  String get missionObjectiveQrHint =>
+      '把這個 QR code 印出或顯示在目標處（抓人任務就交給被抓的人帶著），隊員掃描後取得目標。';
+
+  @override
+  String get missionRemove => '從清單移除';
+
+  @override
+  String missionClaimed(String name, int points) {
+    return '取得「$name」（+$points）';
+  }
+
+  @override
+  String get missionForged => '不是本場演練的有效目標';
+
+  @override
+  String get missionNotStartedYet => '任務尚未開始';
+
+  @override
+  String get missionAlreadyEnded => '任務已結束';
+
+  @override
+  String get missionAlreadyTaken => '這個目標已經被取得';
+
+  @override
+  String missionLogClaim(String name) {
+    return '取得「$name」';
+  }
+
+  @override
+  String get missionLogUpdate => '任務時間更新';
+
+  @override
+  String get missionNoClaims => '還沒有人取得目標';
+
+  @override
+  String get missionClaimSent => '已送出，等待裁判確認。';
+
+  @override
+  String missionPending(int count) {
+    return '$count 個目標等待裁判確認';
+  }
+
+  @override
+  String missionLogApply(String name) {
+    return '申請「$name」';
+  }
+
+  @override
+  String get importMapText => '從網址或文字匯入';
+
+  @override
+  String get importMapTextSubtitle => '貼上地圖來源或圖資包的網址，或 XML 內容';
+
+  @override
+  String get importMapTextHint => 'https://… 或 <customMapSource>…';
+
+  @override
+  String get importMapQr => '掃描地圖來源 QR code';
+
+  @override
+  String get importMapQrSubtitle => '隊友 NexTAK 分享的，或內含網址的 QR code';
+
+  @override
+  String get shareMapSource => '分享地圖來源';
+
+  @override
+  String get shareMapSourceHint => '隊友在「底圖」→「掃描地圖來源 QR code」掃這個即可加入。';
+
+  @override
+  String get shareMapSourceTooLong => '這個來源太長，放不進 QR code，請複製 XML 傳給隊友。';
+
+  @override
+  String get copyXml => '複製 XML';
+
+  @override
+  String get close => '關閉';
+
+  @override
+  String get errMapUrlFailed => '無法從這個網址下載';
+
+  @override
+  String get errMapUrlTooLarge => '這個網址的檔案太大';
+
+  @override
+  String get wipeTitle => '清除本機資料';
+
+  @override
+  String get wipeSubtitle => '手機遺失或交出前，刪除憑證與資料';
+
+  @override
+  String get wipeIntro => '刪除 NexTAK 存在這支手機上的資料，完成後關閉 App：';
+
+  @override
+  String get wipeItemTak => 'TAK Server 設定、憑證與密碼';
+
+  @override
+  String get wipeItemMesh => 'Mesh 電台設定與配對的電台';
+
+  @override
+  String get wipeItemData => '標記、演練、緊急求救與導航資料，語言與更新設定';
+
+  @override
+  String get wipeItemIdentity => '本機裝置 ID 與呼號（下次使用時隊友會看到新的裝置）';
+
+  @override
+  String get wipeIncludeMaps => '同時刪除地圖與道路資料';
+
+  @override
+  String get wipeIncludeMapsHint => '匯入的圖資、離線地圖區域與離線道路資料。不勾選則保留給下一位使用者。';
+
+  @override
+  String get wipeNote =>
+      '聊天紀錄不存在手機上。已送到 TAK Server 或隊友的資料無法收回。與電台的藍牙配對請到系統設定移除。';
+
+  @override
+  String get wipeStart => '清除並關閉 App';
+
+  @override
+  String get wipeRunning => '清除中…';
+
+  @override
+  String get wipeConfirmTitle => '確定清除本機資料？';
+
+  @override
+  String get wipeConfirmKeepMaps => '將刪除憑證、密碼與所有 NexTAK 資料，保留地圖。無法復原。';
+
+  @override
+  String get wipeConfirmAll => '將刪除憑證、密碼、地圖與所有 NexTAK 資料。無法復原。';
+
+  @override
+  String get wipeContinue => '繼續';
+
+  @override
+  String get wipeFinalTitle => '最後確認';
+
+  @override
+  String get wipeFinalBody => '長按下方按鈕開始清除，完成後 App 會關閉。';
+
+  @override
+  String get wipeHold => '長按清除';
+
+  @override
+  String get keepStaleTitle => '過期單位保留時間';
+
+  @override
+  String get keepStaleHint => '久未更新的單位逐漸淡化，過期後再保留這段時間才移除';
+
+  @override
+  String durationHours(int n) {
+    return '$n 小時';
+  }
+
+  @override
+  String unitUpdatedAgo(int minutes) {
+    return '$minutes 分鐘前更新';
+  }
+
+  @override
+  String unitStale(int minutes) {
+    return '已過期（$minutes 分鐘前更新）';
+  }
+
+  @override
+  String get coordDegrees => '十進位度';
+
+  @override
+  String get coordDegreesMinutes => '度、分';
+
+  @override
+  String get coordDegreesMinutesSeconds => '度、分、秒';
+
+  @override
+  String get coordTwd97 => 'TWD97（二度分帶）';
+
+  @override
+  String get coordFormat => '座標格式';
+
+  @override
+  String get coordNotAvailable => '此位置不適用';
+
+  @override
+  String get crosshairCoordinates => '準星座標（點一列改為顯示格式）';
+
+  @override
+  String get gotoCoordinate => '前往座標';
+
+  @override
+  String get gotoCoordinateHint => '經緯度、MGRS、UTM 或 TWD97';
+
+  @override
+  String get gotoCoordinateInvalid => '無法辨識的座標';
+
+  @override
+  String get gotoAction => '前往';
+
+  @override
+  String get markHere => '在這裡放標記';
+
+  @override
+  String get copy => '複製';
+
+  @override
+  String get copied => '已複製';
+
+  @override
+  String get tracks => '移動軌跡';
+
+  @override
+  String get tracksShowOnMap => '在地圖顯示軌跡';
+
+  @override
+  String get tracksRetention => '軌跡保留時間';
+
+  @override
+  String get tracksRetentionHint => '自己的軌跡重開 App 仍保留；隊友的軌跡只在 App 執行期間';
+
+  @override
+  String get tracksEmpty => '還沒有軌跡。開啟定位時記錄自己的軌跡，連線時記錄隊友的軌跡。';
+
+  @override
+  String get trackMine => '我的軌跡';
+
+  @override
+  String trackSummary(String km, int points) {
+    return '$km 公里・$points 點';
+  }
+
+  @override
+  String get trackExport => '匯出 GPX';
+
+  @override
+  String get trackClear => '清除軌跡';
+
+  @override
+  String get trackExported => '已匯出軌跡';
+
+  @override
+  String get trackExportFailed => '無法匯出軌跡';
+
+  @override
+  String get measureFromHere => '從這裡量測距離方位';
+
+  @override
+  String measureInfo(String distance, String bearing, String eta) {
+    return '$distance・$bearing・步行 $eta';
+  }
+
+  @override
+  String get measurePin => '固定';
+
+  @override
+  String get measureRemove => '移除';
+
+  @override
+  String get houndStart => '追蹤';
+
+  @override
+  String get houndStop => '停止';
+
+  @override
+  String houndLost(String name) {
+    return '$name：位置已消失';
+  }
+
+  @override
+  String houndNoFix(String name) {
+    return '$name：沒有自己的位置';
+  }
+
+  @override
+  String houndArrived(String name) {
+    return '已接近 $name';
+  }
+
+  @override
+  String get geofence => '電子圍籬';
+
+  @override
+  String get geofences => '電子圍籬';
+
+  @override
+  String get geofenceHowTo =>
+      '在地圖上長按即可在該處建立圓形圍籬，或用準星一點一點畫多邊形。自己（或隊友）進入、離開時會提醒。';
+
+  @override
+  String geofenceDefaultName(int n) {
+    return '圍籬 $n';
+  }
+
+  @override
+  String get fenceName => '名稱';
+
+  @override
+  String get fenceRadius => '半徑';
+
+  @override
+  String get fenceTrigger => '提醒時機';
+
+  @override
+  String get fenceTriggerEnter => '進入時';
+
+  @override
+  String get fenceTriggerExit => '離開時';
+
+  @override
+  String get fenceTriggerBoth => '進入或離開';
+
+  @override
+  String get fenceMonitor => '監看';
+
+  @override
+  String get fenceMonitorSelf => '只有自己';
+
+  @override
+  String get fenceMonitorEveryone => '自己與隊友';
+
+  @override
+  String get fenceNotifyTeam => '通知隊友';
+
+  @override
+  String get fenceNotifyTeamHint => '自己觸發時，隊友（NexTAK 與 ATAK）會收到圍籬警報';
+
+  @override
+  String fenceCircle(String radius) {
+    return '圓形 $radius';
+  }
+
+  @override
+  String fencePolygon(int n) {
+    return '多邊形 $n 點';
+  }
+
+  @override
+  String get fenceCircleHere => '在這裡建立圓形圍籬';
+
+  @override
+  String get fencePolygonHere => '從這裡畫多邊形圍籬';
+
+  @override
+  String fenceDraft(int n) {
+    return '圍籬：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String get fenceAddPoint => '加入頂點';
+
+  @override
+  String get fenceFinish => '完成';
+
+  @override
+  String get fenceYou => '你';
+
+  @override
+  String fenceEntered(String who, String fence) {
+    return '$who 進入 $fence';
+  }
+
+  @override
+  String fenceExited(String who, String fence) {
+    return '$who 離開 $fence';
+  }
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get edit => '編輯';
+
+  @override
+  String get dataPackage => '資料包';
+
+  @override
+  String get dataPackageHint =>
+      '把標記與繪圖打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
+
+  @override
+  String get dataPackageImport => '匯入資料包';
+
+  @override
+  String get dataPackageName => '資料包名稱';
+
+  @override
+  String get dataPackageNoMarkers => '還沒有標記或繪圖。長按地圖可新增。';
+
+  @override
+  String get dataPackageExport => '匯出所選';
+
+  @override
+  String dataPackageExported(int count) {
+    return '已匯出 $count 個項目';
+  }
+
+  @override
+  String get dataPackageExportFailed => '無法建立資料包';
+
+  @override
+  String dataPackageNothing(int skipped) {
+    return '資料包裡沒有可用的標記或繪圖（$skipped 項不支援）';
+  }
+
+  @override
+  String dataPackageImportConfirm(int markers, int skipped) {
+    return '要匯入 $markers 個項目嗎？$skipped 項不支援，會略過。';
+  }
+
+  @override
+  String get importAction => '匯入';
+
+  @override
+  String dataPackageImported(int count) {
+    return '已匯入 $count 個項目';
+  }
+
+  @override
+  String get dataPackageImportFailed => '不是可讀取的資料包';
+
+  @override
+  String get photoMarker => '拍照標記';
+
+  @override
+  String get photoTake => '拍照';
+
+  @override
+  String get photoChoose => '從相簿選擇';
+
+  @override
+  String get photoFailed => '無法取得照片，請檢查相機與相片權限。';
+
+  @override
+  String get photoAtExif => '已放在照片的拍攝位置';
+
+  @override
+  String get photoAtMe => '照片沒有拍攝位置，已放在你目前的位置';
+
+  @override
+  String get photoAtCrosshair => '照片沒有拍攝位置，已放在地圖準星';
+
+  @override
+  String get markerPhotoAdd => '加入照片';
+
+  @override
+  String get markerPhotoReplace => '更換照片';
+
+  @override
+  String get markerPhotoRemove => '移除照片';
+
+  @override
+  String get markerPhotoRemoveConfirm => '要移除這個標記的照片嗎？標記會保留。';
+
+  @override
+  String get casualty => '傷患回報';
+
+  @override
+  String get casualtyMine => '我的傷患';
+
+  @override
+  String get casualtyReceived => '收到的';
+
+  @override
+  String get casualtyNew => '新增傷患';
+
+  @override
+  String get casualtyAddHere => '在此新增傷患';
+
+  @override
+  String get casualtyEmpty => '沒有傷患。按 + 新增，只有後送等級與搬運方式必填。';
+
+  @override
+  String get casualtyReceivedEmpty =>
+      '還沒收到傷患回報。TAK 聊天或 Mesh 收到的 MIST、9-Line 會顯示在這裡。';
+
+  @override
+  String casualtyNumber(int n) {
+    return '傷患 $n';
+  }
+
+  @override
+  String get casualtyNotSent => '未送出';
+
+  @override
+  String casualtySentAt(String time) {
+    return '已送出 $time';
+  }
+
+  @override
+  String get casualtySend => '送出';
+
+  @override
+  String get casualtySent => '已經 TAK 聊天與 Mesh（已連線的）送出';
+
+  @override
+  String get casualtyNoLink => '沒有連上 TAK Server 或 Mesh 電台，已存在手機上。';
+
+  @override
+  String get casualtyIncomplete => '請先選後送等級與搬運方式。';
+
+  @override
+  String get casualtyTooLong => '內容太長，Mesh 放不下。請減少傷勢或處置項目。';
+
+  @override
+  String get casualtyDeleteConfirm => '要刪除這位傷患嗎？不會通知其他人。';
+
+  @override
+  String get casualtyPrecedenceTitle => '後送等級';
+
+  @override
+  String get casualtyTransportTitle => '搬運方式';
+
+  @override
+  String get casualtyMechanismTitle => 'M 受傷機轉';
+
+  @override
+  String get casualtyInjuriesTitle => 'I 傷勢';
+
+  @override
+  String get casualtySignsTitle => 'S 生命徵象';
+
+  @override
+  String get casualtyTreatmentTitle => 'T 處置';
+
+  @override
+  String get casualtyRemarks => '備註';
+
+  @override
+  String get casualtyAddInjury => '新增傷勢';
+
+  @override
+  String get casualtyEditInjury => '傷勢';
+
+  @override
+  String get casualtySide => '左右';
+
+  @override
+  String get casualtyLeft => '左';
+
+  @override
+  String get casualtyRight => '右';
+
+  @override
+  String get casualtyRegionTitle => '部位';
+
+  @override
+  String get casualtyInjuryKindTitle => '傷情';
+
+  @override
+  String get casualtyOther => '其他';
+
+  @override
+  String get casualtyOtherHint => '英文短文字';
+
+  @override
+  String get casualtyAvpuTitle => '意識（AVPU）';
+
+  @override
+  String get casualtyBreathingTitle => '呼吸';
+
+  @override
+  String get casualtyRadialTitle => '橈動脈';
+
+  @override
+  String get casualtyRadialYes => '摸得到';
+
+  @override
+  String get casualtyRadialNo => '摸不到';
+
+  @override
+  String get casualtyRr => '呼吸次數／分';
+
+  @override
+  String get casualtyHr => '脈搏／分';
+
+  @override
+  String get casualtyTqSite => '止血帶位置';
+
+  @override
+  String casualtyTqTime(String time) {
+    return '上止血帶 $time';
+  }
+
+  @override
+  String get casualtyNone => '無';
+
+  @override
+  String casualtyFrom(String callsign) {
+    return '來自 $callsign';
+  }
+
+  @override
+  String get casualtyRaw => '原文';
+
+  @override
+  String casualtyMist(int seq, int total) {
+    return 'MIST $seq/$total';
+  }
+
+  @override
+  String get nineLine => '9-Line 後送請求';
+
+  @override
+  String get nineLineSendFirst => '先送 1–5 行';
+
+  @override
+  String get nineLineCancel => '撤回請求';
+
+  @override
+  String get nineLineCancelConfirm => '要送出撤回這份 9-Line 嗎？';
+
+  @override
+  String get nineLineCancelled => '已送出撤回';
+
+  @override
+  String nineLineCreated(String time) {
+    return '請求時間 $time';
+  }
+
+  @override
+  String nineLineLine(int n) {
+    return '第 $n 行';
+  }
+
+  @override
+  String get nineLine1 => '接運點位置（MGRS）';
+
+  @override
+  String get nineLine1Here => '用我的位置';
+
+  @override
+  String get nineLine2Freq => '頻率';
+
+  @override
+  String get nineLine2Call => '呼號';
+
+  @override
+  String get nineLine3 => '各等級人數';
+
+  @override
+  String get nineLine4 => '特殊裝備';
+
+  @override
+  String get nineLine5 => '擔架／行走';
+
+  @override
+  String get nineLine6War => '接運點安全';
+
+  @override
+  String get nineLine6Peace => '傷型';
+
+  @override
+  String get nineLine7 => '接運點標示';
+
+  @override
+  String get nineLine8 => '傷患身分類別';
+
+  @override
+  String get nineLine9War => '核生化汙染';
+
+  @override
+  String get nineLine9Peace => '地形與障礙';
+
+  @override
+  String get nineLineCounted => '依傷患清單計算';
+
+  @override
+  String get casualtySettings => '傷患回報設定';
+
+  @override
+  String get casualtyZulu => '傳出時間用 Zulu（UTC）';
+
+  @override
+  String get casualtyZuluHint => '關閉時用本機時區字母（例如 UTC+8 為 H）；非整點時區一律用 Z。';
+
+  @override
+  String get casualtyPeacetime => '平時版 9-Line';
+
+  @override
+  String get casualtyPeacetimeHint => '第 6、9 行改為傷型與地形文字，不是接運點安全與核生化。';
+
+  @override
+  String get casualtyDefaultFreq => '預設頻率（第 2 行）';
+
+  @override
+  String get casualtyDefaultCall => '預設呼號（第 2 行）';
+
+  @override
+  String casualtyPrecedence(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'urgent': '緊急',
+      'urgentSurgical': '緊急手術',
+      'priority': '優先',
+      'routine': '例行',
+      'convenience': '方便',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTransport(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'litter': '擔架',
+      'ambulatory': '可行走',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyMechanism(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GSW': '槍傷',
+      'BLAST': '爆炸',
+      'FRAG': '破片',
+      'MVC': '車禍',
+      'FALL': '墜落',
+      'BURN': '燒燙',
+      'BLUNT': '鈍挫',
+      'STAB': '刺傷',
+      'CRUSH': '擠壓',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyRegion(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'HEAD': '頭',
+      'FACE': '臉',
+      'NECK': '頸',
+      'CHEST': '胸',
+      'ABD': '腹',
+      'PELV': '骨盆',
+      'UARM': '上臂',
+      'FARM': '前臂',
+      'HAND': '手',
+      'THIGH': '大腿',
+      'LEG': '小腿',
+      'FOOT': '足',
+      'UBACK': '上背',
+      'LBACK': '下背',
+      'BUTT': '臀',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyInjury(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'BLEED': '出血',
+      'GSW': '槍傷',
+      'AMP': '截肢',
+      'FX': '骨折',
+      'BURN': '燒燙',
+      'LAC': '撕裂',
+      'PEN': '穿刺',
+      'CONT': '挫傷',
+      'PAIN': '疼痛',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTreatment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'TQ': '止血帶',
+      'PD': '加壓包紮',
+      'HEMO': '止血敷料',
+      'NPA': '鼻咽呼吸道',
+      'CS': '胸封',
+      'NDC': '針刺減壓',
+      'IVIO': '靜脈／骨內',
+      'TXA': 'TXA',
+      'PAINMED': '止痛',
+      'ABX': '抗生素',
+      'HYPO': '保暖',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyAvpu(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'alert': '清醒',
+      'voice': '對聲音有反應',
+      'pain': '對痛有反應',
+      'unresponsive': '無反應',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyBreathing(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'normal': '正常',
+      'labored': '困難',
+      'absent': '無',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineEquipment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '無',
+      'B': '吊掛',
+      'C': '破拆',
+      'D': '呼吸器',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineSecurity(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '無敵情',
+      'P': '可能有敵',
+      'E': '有敵，需謹慎',
+      'X': '需武裝護送',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineMarking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '布板',
+      'B': '煙火信號',
+      'C': '煙',
+      'D': '無',
+      'E': '其他',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineNationality(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '我方軍人',
+      'B': '我方平民',
+      'C': '他方軍人',
+      'D': '他方平民',
+      'E': '戰俘或被拘留者',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineCbrn(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '核',
+      'B': '生',
+      'C': '化',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shapes => '繪圖';
+
+  @override
+  String get shapeDrawHere => '從這裡畫圖';
+
+  @override
+  String get shapeLine => '線';
+
+  @override
+  String get shapePolygon => '多邊形';
+
+  @override
+  String get shapeRectangle => '矩形';
+
+  @override
+  String get shapeCircle => '圓形';
+
+  @override
+  String get shapeName => '名稱';
+
+  @override
+  String get shapeColor => '顏色';
+
+  @override
+  String get shapeFill => '半透明填色';
+
+  @override
+  String shapeRadius(int m) {
+    return '半徑 $m 公尺';
+  }
+
+  @override
+  String shapePoints(int n) {
+    return '$n 點';
+  }
+
+  @override
+  String get shapeMine => '我畫的';
+
+  @override
+  String get shapeTeammate => '隊友';
+
+  @override
+  String get shapeFromTeam => '隊友畫的';
+
+  @override
+  String get shapeShowReceived => '顯示隊友的圖形';
+
+  @override
+  String get shapesEmpty => '還沒有圖形。長按地圖，選「從這裡畫圖」。';
+
+  @override
+  String get shapeHideLocal => '從我的地圖移除';
+
+  @override
+  String shapeDraftPoints(String kind, int n) {
+    return '$kind：$n 點。移動準星後加入頂點。';
+  }
+
+  @override
+  String shapeDraftSize(String kind) {
+    return '$kind：把準星移到對角或邊緣後按完成。';
+  }
+
+  @override
+  String get shapeAddPoint => '加入頂點';
+
+  @override
+  String get shapeFinish => '完成';
+
+  @override
+  String get shapeNew => '新增圖形';
+
+  @override
+  String shapeDefaultName(String kind, int n) {
+    return '$kind $n';
+  }
+
+  @override
+  String get shapeInvalid => '點數不足，無法建立這種圖形';
+
+  @override
+  String get rangeRings => '範圍環';
+
+  @override
+  String get rangeRingsHere => '從這裡畫範圍環';
+
+  @override
+  String rangeRingCount(int n) {
+    return '$n 圈';
+  }
+
+  @override
+  String get rangeRingSpacing => '每圈間隔';
+
+  @override
+  String get rangeRingBearingLines => '每 45° 方位線（靶心）';
+
+  @override
+  String get rangeRingFollowSelf => '以我為中心（跟著我移動）';
+
+  @override
+  String rangeRingInfo(String spacing, int n, String outer) {
+    return '範圍環：每圈 $spacing × $n 圈（最外圈 $outer）';
+  }
+
+  @override
+  String get rangeRingRemove => '移除';
+
+  @override
+  String get rangeRingsClear => '移除所有範圍環';
+
+  @override
+  String get alertChannelEmergency => '緊急警報';
+
+  @override
+  String get alertChannelGeofence => '電子圍籬警報';
+
+  @override
+  String get alertChannelChat => '聊天訊息';
+
+  @override
+  String alertEmergencyBody(String callsign) {
+    return '$callsign 需要協助，打開 NexTAK 查看位置。';
+  }
+
+  @override
+  String alertChatRoomTitle(String callsign) {
+    return '$callsign（所有聊天室）';
+  }
+
+  @override
+  String alertChatMore(String title, int count) {
+    return '$title（$count 則）';
+  }
+
+  @override
+  String alertGeofenceBody(String callsign) {
+    return '$callsign 進出電子圍籬，打開 NexTAK 查看位置。';
+  }
+
+  @override
+  String get routePlans => '路線';
+
+  @override
+  String get routePlansEmpty => '還沒有路線。長按地圖選「從這裡規劃路線」，或匯入含路線的資料包。';
+
+  @override
+  String get routePlanHere => '從這裡規劃路線';
+
+  @override
+  String get routePlanName => '路線名稱';
+
+  @override
+  String get routePlanNew => '新路線';
+
+  @override
+  String routePlanDefaultName(int count) {
+    return '路線 $count';
+  }
+
+  @override
+  String get routePlanShare => '分享給隊友';
+
+  @override
+  String get routePlanShareOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get routePlanNavigate => '導航到終點';
+
+  @override
+  String get routePlanShowOnMap => '在地圖上顯示';
+
+  @override
+  String routePlanPoints(int count) {
+    return '$count 個點';
+  }
+
+  @override
+  String get routePlanShared => '已分享';
+
+  @override
+  String routePlanDraft(int count) {
+    return '路線：$count 個點';
+  }
+
+  @override
+  String routePlanSharedToast(int count) {
+    return '已經由 $count 個連線分享路線';
+  }
+
+  @override
+  String get routePlanSaved => '已儲存路線';
+
+  @override
+  String get nightMode => '夜間紅光模式';
+
+  @override
+  String get nightModeHint => '整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置';
+
+  @override
+  String get rollCall => '點名';
+
+  @override
+  String get rollCallHint => '在「所有聊天室」請大家回報狀態。隊友一鍵回覆；ATAK 使用者也看得到訊息，可以直接回「OK」。';
+
+  @override
+  String get rollCallStart => '發起點名';
+
+  @override
+  String get rollCallOffline => '請先連上 TAK Server 或電台';
+
+  @override
+  String get rollCallNone => '目前沒有點名。';
+
+  @override
+  String rollCallBy(String who, String time) {
+    return '$who 於 $time 發起點名';
+  }
+
+  @override
+  String rollCallAnswered(int answered, int total) {
+    return '已回覆 $answered／$total 人';
+  }
+
+  @override
+  String get rollCallOk => 'OK';
+
+  @override
+  String get rollCallNeedSupport => '需要支援';
+
+  @override
+  String get rollCallHurt => '受傷';
+
+  @override
+  String get rollCallNoReply => '未回覆';
+
+  @override
+  String rollCallIncoming(String who) {
+    return '$who 發起點名';
+  }
+
+  @override
+  String get rollCallReplyOk => '回覆 OK';
+
+  @override
+  String get aar => '行動後檢討';
+
+  @override
+  String get aarHint => '任務期間記錄位置、所有聊天室訊息與緊急警報，之後在地圖上依時間重播。記錄只存在這支手機。';
+
+  @override
+  String get aarStart => '開始記錄';
+
+  @override
+  String aarStop(String elapsed) {
+    return '停止記錄（$elapsed）';
+  }
+
+  @override
+  String get aarName => '記錄名稱';
+
+  @override
+  String aarDefaultName(String date) {
+    return '任務 $date';
+  }
+
+  @override
+  String get aarEmpty => '還沒有記錄。';
+
+  @override
+  String get aarLoadFailed => '無法開啟這份記錄';
+
+  @override
+  String get aarNoEvents => '這個時間點之前還沒有聊天或警報。';
+
+  @override
+  String aarAlert(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String aarAlertCancelled(String callsign) {
+    return '$callsign 取消警報';
+  }
+
+  @override
+  String get routePlanFollow => '跟隨並回報檢查點';
+
+  @override
+  String get routePlanFollowHint => '每個點都是檢查點，到達時自動在所有聊天室回報';
+
+  @override
+  String get routePlanFollowStop => '停止跟隨';
+
+  @override
+  String routePlanCheckpointReached(int index, String name, String reported) {
+    return '已到達「$name」第 $index 檢查點$reported';
+  }
+
+  @override
+  String routePlanEndReached(String name, String reported) {
+    return '已到達「$name」終點$reported';
+  }
+
+  @override
+  String get routePlanReported => '，已回報隊友';
+
+  @override
+  String get chatReceiptDelivered => '已送達';
+
+  @override
+  String get chatReceiptRead => '已讀';
+
+  @override
+  String get losHere => '通視分析：從我到這裡';
+
+  @override
+  String get losTitle => '通視分析';
+
+  @override
+  String get losObserverHeight => '我的離地高度（公尺）';
+
+  @override
+  String get losTargetHeight => '目標離地高度（公尺）';
+
+  @override
+  String get losRecalculate => '重新計算';
+
+  @override
+  String get losCalculating => '計算中…';
+
+  @override
+  String losDownloading(int done, int total) {
+    return '下載高程資料 $done / $total';
+  }
+
+  @override
+  String get losVisible => '看得到：視線沒有被地形遮蔽。';
+
+  @override
+  String losBlocked(String distance) {
+    return '被地形遮蔽，遮蔽點離你 $distance。';
+  }
+
+  @override
+  String losSummary(String distance, int observer, int target, int clearance) {
+    return '距離 $distance。地面高程：你 $observer 公尺、目標 $target 公尺。視線最低餘裕 $clearance 公尺。';
+  }
+
+  @override
+  String get losNote => '高程約 30 公尺解析度，部分含樹木與建物，結果僅供參考。下載過的區域可離線分析。';
+
+  @override
+  String get losAttribution =>
+      '高程資料：Terrain Tiles on AWS（USGS SRTM／3DEP、GMTED2010、ETOPO1、Copernicus EU-DEM 等）。';
+
+  @override
+  String get losErrorDownload => '無法下載高程資料。請先在有網路時分析一次這個區域。';
+
+  @override
+  String get losErrorTooFar => '距離太遠，通視分析最遠 50 公里。';
+
+  @override
+  String get losErrorMissing => '這個區域沒有高程資料。';
+
+  @override
+  String losErrorUnknown(String code) {
+    return '通視分析失敗（$code）。';
+  }
+
+  @override
+  String get losNeedFix => '正在等待你的定位。';
+
+  @override
+  String get losDownloadTitle => '下載高程資料？';
+
+  @override
+  String losDownloadBody(int count) {
+    return '需要從 Terrain Tiles on AWS（Amazon S3）下載 $count 張高程圖磚，伺服器會因此知道你與目標附近的區域。下載後這個區域可離線分析。';
+  }
+
+  @override
+  String get losDownloadOk => '下載';
+
+  @override
+  String get losErrorTooManyTiles => '一次需要的高程資料太多，請選近一點的點。';
+
+  @override
+  String get losCancelled => '未下載。要分析時再按重新計算。';
 }
