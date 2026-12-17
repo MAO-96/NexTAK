@@ -2945,6 +2945,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file at this link is too large'**
   String get errMapUrlTooLarge;
+
+  /// No description provided for @wipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe local data'**
+  String get wipeTitle;
+
+  /// No description provided for @wipeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or handing over this phone: erase credentials and data'**
+  String get wipeSubtitle;
+
+  /// No description provided for @wipeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Erases everything NexTAK keeps on this phone, then closes the app:'**
+  String get wipeIntro;
+
+  /// No description provided for @wipeItemTak.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK Server settings, certificates and passwords'**
+  String get wipeItemTak;
+
+  /// No description provided for @wipeItemMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesh radio settings and paired radio'**
+  String get wipeItemMesh;
+
+  /// No description provided for @wipeItemData.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers, exercise, emergency and navigation data, language and update settings'**
+  String get wipeItemData;
+
+  /// No description provided for @wipeItemIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device ID and callsign (teammates will see a new device next time)'**
+  String get wipeItemIdentity;
+
+  /// No description provided for @wipeIncludeMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete maps and road data'**
+  String get wipeIncludeMaps;
+
+  /// No description provided for @wipeIncludeMapsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported maps, offline map areas and offline road data. Leave off to keep them for the next user.'**
+  String get wipeIncludeMapsHint;
+
+  /// No description provided for @wipeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history is not stored on the phone. Data already sent to the TAK Server or teammates cannot be recalled. Remove the phone\'s Bluetooth pairing with the radio in system settings.'**
+  String get wipeNote;
+
+  /// No description provided for @wipeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe and close app'**
+  String get wipeStart;
+
+  /// No description provided for @wipeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wiping…'**
+  String get wipeRunning;
+
+  /// No description provided for @wipeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe local data?'**
+  String get wipeConfirmTitle;
+
+  /// No description provided for @wipeConfirmKeepMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials, passwords and all NexTAK data will be erased. Maps are kept. This cannot be undone.'**
+  String get wipeConfirmKeepMaps;
+
+  /// No description provided for @wipeConfirmAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials, passwords, maps and all NexTAK data will be erased. This cannot be undone.'**
+  String get wipeConfirmAll;
+
+  /// No description provided for @wipeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get wipeContinue;
+
+  /// No description provided for @wipeFinalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Final confirmation'**
+  String get wipeFinalTitle;
+
+  /// No description provided for @wipeFinalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold the button to wipe. The app closes when done.'**
+  String get wipeFinalBody;
+
+  /// No description provided for @wipeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to wipe'**
+  String get wipeHold;
 }
 
 class _AppLocalizationsDelegate

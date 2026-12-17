@@ -379,6 +379,22 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 
 **實機驗收步驟**（AC-33）：NexTAK A、NexTAK B、ATAK C 連同一個 TAK Server：A 長按「911 求救」→ B 地圖紅點、橫幅、震動；C 顯示 911 警報 → A 移動 50 公尺，30 秒內 B、C 位置更新 → A 取消 → B、C 警報消失 → C 發出 ATAK 911 → A、B 顯示；C 取消 → 消失。再只用 Mesh（A、B）重做 A 的部分。結果記入 TEST-PLAN。
 
+### 5.8 清除本機資料（ROADMAP 1.6）
+
+不需額外設定。手機遺失、借出或交給下一位使用者前使用。
+
+1. 主畫面「更多」→「設定」→「清除本機資料」。
+2. 選擇是否「同時刪除地圖與道路資料」（預設保留匯入的圖資、離線地圖區域與離線道路資料）。
+3. 按「清除並關閉 App」→ 第一次確認 →「長按清除」（點一下不會清除）。
+4. App 先中斷 TAK Server 與 Mesh 連線，再刪除：系統安全儲存內的所有密碼、`<ApplicationSupport>/` 下除了 `maps/`、`routing/` 與地圖引擎離線資料庫（`mbgl-*`）以外的全部資料（含 `tak/` 憑證與裝置 ID、`mesh/`、`markers/`、`exercise/`、`emergency/`、`nav/`、`ui/`、`update/`），以及 App 快取與暫存資料夾（iOS 的 `tmp/`，檔案選擇器的複本），刪檔後立即結束 App（刪檔到結束之間不讓其他功能寫回檔案）。勾選含地圖時，Android 改用系統「清除儲存空間」（`ActivityManager.clearApplicationUserData`，MethodChannel `app.nextak/wipe`），連同地圖一併刪除，系統結束 App。
+5. 清除後重開 App：沒有 TAK Server 設定、裝置 ID 是新的。
+
+資料夾名稱集中在 `lib/settings/wipe.dart` 的 `AppDataDirs`；新增功能資料夾時加在那裡，未列入的資料夾在清除時也會被刪除（只保留地圖類）。
+
+目前限制：聊天紀錄本來就不存檔；已送出的資料無法收回；與電台的系統藍牙配對需手動移除；還沒有「不解鎖快速清除」手勢與遠端清除。
+
+**實機驗收步驟**（AC-36）：連上 TAK Server、配對 Mesh 電台、放 2 個標記、下載一塊離線地圖 → 清除（保留地圖）→ App 關閉 → 重開：TAK Server 未設定、標記沒有、Mesh 未配對、離線地圖仍在、ATAK 端看到新的裝置 ID → 再清除（含地圖）→ 重開：離線地圖與匯入圖資都沒有。結果記入 TEST-PLAN。
+
 ## 6. 地圖與圖源
 
 | 圖源 | 用途 | 可否離線下載 | 授權 | 狀態 |
@@ -551,3 +567,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-15 | 導航與分享行程（ADR-023）：新 crate `nextak-route`（osmpbf、serde_json）、Dart 相依 flutter_tts；Android `<queries>` TTS；§6.1 路線資料來源、條款與存放位置；導航中使用前景服務 | 本 PR |
 | 2026-12-16 | App 內更新與正式版發佈（ADR-024）：Release workflow（版本號改變時發佈發佈金鑰簽署的 APK 到 GitHub Releases）、release 簽署設定讀 `NEXTAK_KEYSTORE_*`、Android `REQUEST_INSTALL_PACKAGES` 與 FileProvider；§1、§4.2、§4.5、§4.6、§7.2 | 本 PR |
 | 2026-12-17 | 介面語言切換（ADR-017，ROADMAP 0.12）：設定頁語言選擇與存檔位置；Android `locales_config.xml`＋`android:localeConfig`、iOS `CFBundleLocalizations`；ARB 鍵一致檢查併入 `flutter test`；無新增相依 | 本 PR |
+| 2026-12-17 | 清除本機資料（ROADMAP 1.6）：新增 §5.8；Android MethodChannel `app.nextak/wipe`（`clearApplicationUserData`）；功能資料夾名稱集中於 `AppDataDirs` | 本 PR |

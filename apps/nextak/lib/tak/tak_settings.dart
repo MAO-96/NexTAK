@@ -12,6 +12,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 abstract class SecretStore {
   Future<String?> read(String key);
   Future<void> write(String key, String? value);
+
+  /// 刪除所有密碼（清除本機資料用）。
+  Future<void> clear();
 }
 
 class SecureSecretStore implements SecretStore {
@@ -26,6 +29,9 @@ class SecureSecretStore implements SecretStore {
   Future<void> write(String key, String? value) => value == null
       ? _storage.delete(key: key)
       : _storage.write(key: key, value: value);
+
+  @override
+  Future<void> clear() => _storage.deleteAll();
 }
 
 class MemorySecretStore implements SecretStore {
@@ -42,6 +48,9 @@ class MemorySecretStore implements SecretStore {
       values[key] = value;
     }
   }
+
+  @override
+  Future<void> clear() async => values.clear();
 }
 
 /// 一組 TAK Server 連線設定（不含密碼與憑證內容）。

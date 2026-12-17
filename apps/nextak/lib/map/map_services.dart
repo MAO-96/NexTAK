@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../settings/wipe.dart';
+
 import 'basemap_store.dart';
 import 'map_data_bridge.dart';
 import 'nextak_map.dart' show mapSupported;
@@ -21,7 +23,7 @@ class MapServices {
   }) async {
     final support = await getApplicationSupportDirectory();
     final store = BasemapStore(
-      rootDir: Directory('${support.path}/maps'),
+      rootDir: Directory('${support.path}/${AppDataDirs.maps}'),
       mapData: mapData,
     );
     await store.load();

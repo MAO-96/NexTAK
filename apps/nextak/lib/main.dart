@@ -27,6 +27,7 @@ import 'nav/routing_data.dart';
 import 'nav/routing_service.dart';
 import 'nav/voice.dart';
 import 'src/rust/frb_generated.dart';
+import 'settings/wipe.dart';
 import 'tak/location_source.dart';
 import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
@@ -42,12 +43,14 @@ Future<void> main() async {
   final maps = await MapServices.create();
   final support = await getApplicationSupportDirectory();
   // 介面語言（ADR-017）：跟隨系統或使用者在設定頁固定的語言。
-  final locale = LocaleController(rootDir: Directory('${support.path}/ui'));
+  final locale = LocaleController(
+    rootDir: Directory('${support.path}/${AppDataDirs.ui}'),
+  );
   await locale.init();
   final tak = TakController(
     bridge: const RustTakBridge(),
     settingsStore: TakSettingsStore(
-      rootDir: Directory('${support.path}/tak'),
+      rootDir: Directory('${support.path}/${AppDataDirs.tak}'),
       secrets: const SecureSecretStore(),
     ),
     location: const DeviceLocationSource(),
@@ -59,7 +62,7 @@ Future<void> main() async {
     link: BleMeshLink(),
     location: const DeviceLocationSource(),
     settingsStore: MeshSettingsStore(
-      rootDir: Directory('${support.path}/mesh'),
+      rootDir: Directory('${support.path}/${AppDataDirs.mesh}'),
     ),
     identity: () async {
       final uid = await tak.settingsStore.uid();
@@ -76,7 +79,7 @@ Future<void> main() async {
   await mesh.init();
   // 自己放的地圖標記：存在本機，分享給 TAK Server 與 Mesh 上的隊友，重新連上時補送。
   final markers = MarkerController(
-    rootDir: Directory('${support.path}/markers'),
+    rootDir: Directory('${support.path}/${AppDataDirs.markers}'),
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final callsign = tak.settings?.callsign ?? '';
@@ -87,7 +90,7 @@ Future<void> main() async {
   await markers.init();
   // 演練「倒地與救援」（ADR-025）：狀態存在本機，事件經 TAK Server 與 Mesh 傳送。
   final exercise = ExerciseController(
-    rootDir: Directory('${support.path}/exercise'),
+    rootDir: Directory('${support.path}/${AppDataDirs.exercise}'),
     identity: tak.settingsStore.uid,
     crypto: const RustExerciseCrypto(),
     links: [tak.exerciseLink, mesh.exerciseLink],
@@ -95,7 +98,7 @@ Future<void> main() async {
   await exercise.init();
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
-    rootDir: Directory('${support.path}/emergency'),
+    rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final callsign = tak.settings?.callsign ?? '';
@@ -113,7 +116,7 @@ Future<void> main() async {
   // 導航：離線道路資料、線上／離線算路、分享路線給 TAK Server 與 Mesh 上的隊友（ADR-023）。
   const routeBridge = RustRouteBridge();
   final routingData = RoutingDataController(
-    rootDir: Directory('${support.path}/routing'),
+    rootDir: Directory('${support.path}/${AppDataDirs.routing}'),
     bridge: routeBridge,
   );
   await routingData.init();
@@ -121,7 +124,9 @@ Future<void> main() async {
     routing: RoutingService(bridge: routeBridge, data: routingData),
     bridge: routeBridge,
     location: const DeviceLocationSource(),
-    settingsStore: NavSettingsStore(rootDir: Directory('${support.path}/nav')),
+    settingsStore: NavSettingsStore(
+      rootDir: Directory('${support.path}/${AppDataDirs.nav}'),
+    ),
     identity: () async {
       final uid = await tak.settingsStore.uid();
       final callsign = tak.settings?.callsign ?? '';
@@ -135,7 +140,7 @@ Future<void> main() async {
   // App 內更新：查詢 GitHub Releases 的正式版（ADR-024，只有 Android）。
   final updates = UpdateController(
     platform: platformUpdater(),
-    settingsDir: Directory('${support.path}/update'),
+    settingsDir: Directory('${support.path}/${AppDataDirs.update}'),
     cacheDir: await getApplicationCacheDirectory(),
   );
   await updates.init();
@@ -165,6 +170,19 @@ Future<void> main() async {
       updates: updates,
       location: const DeviceLocationSource(),
       shareInbox: platformShareInbox(),
+      wiper: LocalDataWiper(
+        supportDir: support,
+        cacheDir: await getApplicationCacheDirectory(),
+        tempDir: await getTemporaryDirectory(),
+        secrets: const SecureSecretStore(),
+        platform: platformWipe(),
+        beforeWipe: () async {
+          await Future.wait([
+            tak.disconnect(),
+            mesh.disconnect(remember: false),
+          ]);
+        },
+      ),
     ),
   );
 }
@@ -185,6 +203,7 @@ class NexTakApp extends StatefulWidget {
     this.updates,
     this.location,
     this.shareInbox,
+    this.wiper,
   });
 
   final CoreBridge core;
@@ -204,6 +223,9 @@ class NexTakApp extends StatefulWidget {
   /// 主畫面的本機定位；null 時不取得定位（測試用）。
   final LocationSource? location;
   final ShareInbox? shareInbox;
+
+  /// 清除本機資料（設定頁）；null 時不顯示。
+  final DataWiper? wiper;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -244,6 +266,7 @@ class _NexTakAppState extends State<NexTakApp> {
           updates: widget.updates,
           location: widget.location,
           shareInbox: widget.shareInbox,
+          wiper: widget.wiper,
         ),
       ),
     );

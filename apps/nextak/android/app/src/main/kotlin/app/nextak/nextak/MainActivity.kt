@@ -1,6 +1,7 @@
 package app.nextak.nextak
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -65,6 +66,18 @@ class MainActivity : FlutterActivity() {
                     "stop" -> {
                         LinkService.stop(applicationContext)
                         result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        // 清除本機資料（lib/settings/wipe.dart，ROADMAP 1.6）：等同系統「清除儲存空間」，完成後系統結束 App。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/wipe")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "clearAll" -> {
+                        LinkService.stop(applicationContext)
+                        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+                        result.success(am.clearApplicationUserData())
                     }
                     else -> result.notImplemented()
                 }

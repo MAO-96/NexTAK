@@ -5,7 +5,10 @@ import '../l10n/app_localizations.dart';
 import '../l10n/locale.dart';
 import '../update/update_controller.dart';
 import '../update/update_page.dart';
+import '../ui/theme.dart';
 import 'dev_tools_page.dart';
+import 'wipe.dart';
+import 'wipe_page.dart';
 
 /// 設定頁上的一個入口（連線、地圖等各功能的設定頁）。
 class SettingsLink {
@@ -34,6 +37,7 @@ class SettingsPage extends StatelessWidget {
     this.mapCenter,
     this.links = const [],
     this.maps = const [],
+    this.wiper,
   });
 
   final LocaleController locale;
@@ -51,6 +55,9 @@ class SettingsPage extends StatelessWidget {
   /// App 內更新；null 時不顯示「關於與更新」。
   final UpdateController? updates;
   final String? coreVersion;
+
+  /// 清除本機資料；null 時不顯示。
+  final DataWiper? wiper;
 
   String _name(AppLocalizations t, Locale l) =>
       l.languageCode == 'zh' ? t.languageTraditionalChinese : t.languageEnglish;
@@ -139,6 +146,22 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
+              ),
+            ],
+            if (wiper case final w?) ...[
+              const Divider(),
+              ListTile(
+                key: const Key('open-wipe'),
+                leading: const Icon(
+                  Icons.delete_forever,
+                  color: NexTakColors.danger,
+                ),
+                title: Text(t.wipeTitle),
+                subtitle: Text(t.wipeSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => WipePage(wiper: w)),
                 ),
               ),
             ],

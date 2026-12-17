@@ -1595,6 +1595,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errMapUrlTooLarge => '這個網址的檔案太大';
+
+  @override
+  String get wipeTitle => '清除本機資料';
+
+  @override
+  String get wipeSubtitle => '手機遺失或交出前，刪除憑證與資料';
+
+  @override
+  String get wipeIntro => '刪除 NexTAK 存在這支手機上的資料，完成後關閉 App：';
+
+  @override
+  String get wipeItemTak => 'TAK Server 設定、憑證與密碼';
+
+  @override
+  String get wipeItemMesh => 'Mesh 電台設定與配對的電台';
+
+  @override
+  String get wipeItemData => '標記、演練、緊急求救與導航資料，語言與更新設定';
+
+  @override
+  String get wipeItemIdentity => '本機裝置 ID 與呼號（下次使用時隊友會看到新的裝置）';
+
+  @override
+  String get wipeIncludeMaps => '同時刪除地圖與道路資料';
+
+  @override
+  String get wipeIncludeMapsHint => '匯入的圖資、離線地圖區域與離線道路資料。不勾選則保留給下一位使用者。';
+
+  @override
+  String get wipeNote =>
+      '聊天紀錄不存在手機上。已送到 TAK Server 或隊友的資料無法收回。與電台的藍牙配對請到系統設定移除。';
+
+  @override
+  String get wipeStart => '清除並關閉 App';
+
+  @override
+  String get wipeRunning => '清除中…';
+
+  @override
+  String get wipeConfirmTitle => '確定清除本機資料？';
+
+  @override
+  String get wipeConfirmKeepMaps => '將刪除憑證、密碼與所有 NexTAK 資料，保留地圖。無法復原。';
+
+  @override
+  String get wipeConfirmAll => '將刪除憑證、密碼、地圖與所有 NexTAK 資料。無法復原。';
+
+  @override
+  String get wipeContinue => '繼續';
+
+  @override
+  String get wipeFinalTitle => '最後確認';
+
+  @override
+  String get wipeFinalBody => '長按下方按鈕開始清除，完成後 App 會關閉。';
+
+  @override
+  String get wipeHold => '長按清除';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3187,4 +3245,62 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errMapUrlTooLarge => '這個網址的檔案太大';
+
+  @override
+  String get wipeTitle => '清除本機資料';
+
+  @override
+  String get wipeSubtitle => '手機遺失或交出前，刪除憑證與資料';
+
+  @override
+  String get wipeIntro => '刪除 NexTAK 存在這支手機上的資料，完成後關閉 App：';
+
+  @override
+  String get wipeItemTak => 'TAK Server 設定、憑證與密碼';
+
+  @override
+  String get wipeItemMesh => 'Mesh 電台設定與配對的電台';
+
+  @override
+  String get wipeItemData => '標記、演練、緊急求救與導航資料，語言與更新設定';
+
+  @override
+  String get wipeItemIdentity => '本機裝置 ID 與呼號（下次使用時隊友會看到新的裝置）';
+
+  @override
+  String get wipeIncludeMaps => '同時刪除地圖與道路資料';
+
+  @override
+  String get wipeIncludeMapsHint => '匯入的圖資、離線地圖區域與離線道路資料。不勾選則保留給下一位使用者。';
+
+  @override
+  String get wipeNote =>
+      '聊天紀錄不存在手機上。已送到 TAK Server 或隊友的資料無法收回。與電台的藍牙配對請到系統設定移除。';
+
+  @override
+  String get wipeStart => '清除並關閉 App';
+
+  @override
+  String get wipeRunning => '清除中…';
+
+  @override
+  String get wipeConfirmTitle => '確定清除本機資料？';
+
+  @override
+  String get wipeConfirmKeepMaps => '將刪除憑證、密碼與所有 NexTAK 資料，保留地圖。無法復原。';
+
+  @override
+  String get wipeConfirmAll => '將刪除憑證、密碼、地圖與所有 NexTAK 資料。無法復原。';
+
+  @override
+  String get wipeContinue => '繼續';
+
+  @override
+  String get wipeFinalTitle => '最後確認';
+
+  @override
+  String get wipeFinalBody => '長按下方按鈕開始清除，完成後 App 會關閉。';
+
+  @override
+  String get wipeHold => '長按清除';
 }

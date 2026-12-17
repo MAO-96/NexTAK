@@ -29,6 +29,7 @@ import 'nav/nav_text.dart';
 import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
 import 'settings/settings_page.dart';
+import 'settings/wipe.dart';
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
@@ -57,6 +58,7 @@ class HomePage extends StatefulWidget {
     this.emergency,
     this.location,
     this.shareInbox,
+    this.wiper,
   });
 
   final CoreBridge core;
@@ -90,6 +92,9 @@ class HomePage extends StatefulWidget {
 
   /// 從其他 App 分享進來的地圖來源；null 時不接收（測試用）。
   final ShareInbox? shareInbox;
+
+  /// 清除本機資料（設定頁）；null 時不顯示。
+  final DataWiper? wiper;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -819,6 +824,7 @@ class _HomePageState extends State<HomePage> {
       coreVersion: widget.core.coreVersion(),
       core: widget.core,
       mapCenter: () async => _map?.center(),
+      wiper: widget.wiper,
       links: [
         if (widget.tak != null)
           SettingsLink(

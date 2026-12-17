@@ -1677,4 +1677,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errMapUrlTooLarge => 'The file at this link is too large';
+
+  @override
+  String get wipeTitle => 'Wipe local data';
+
+  @override
+  String get wipeSubtitle =>
+      'Lost or handing over this phone: erase credentials and data';
+
+  @override
+  String get wipeIntro =>
+      'Erases everything NexTAK keeps on this phone, then closes the app:';
+
+  @override
+  String get wipeItemTak => 'TAK Server settings, certificates and passwords';
+
+  @override
+  String get wipeItemMesh => 'Mesh radio settings and paired radio';
+
+  @override
+  String get wipeItemData =>
+      'Markers, exercise, emergency and navigation data, language and update settings';
+
+  @override
+  String get wipeItemIdentity =>
+      'Your device ID and callsign (teammates will see a new device next time)';
+
+  @override
+  String get wipeIncludeMaps => 'Also delete maps and road data';
+
+  @override
+  String get wipeIncludeMapsHint =>
+      'Imported maps, offline map areas and offline road data. Leave off to keep them for the next user.';
+
+  @override
+  String get wipeNote =>
+      'Chat history is not stored on the phone. Data already sent to the TAK Server or teammates cannot be recalled. Remove the phone\'s Bluetooth pairing with the radio in system settings.';
+
+  @override
+  String get wipeStart => 'Wipe and close app';
+
+  @override
+  String get wipeRunning => 'Wiping…';
+
+  @override
+  String get wipeConfirmTitle => 'Wipe local data?';
+
+  @override
+  String get wipeConfirmKeepMaps =>
+      'Credentials, passwords and all NexTAK data will be erased. Maps are kept. This cannot be undone.';
+
+  @override
+  String get wipeConfirmAll =>
+      'Credentials, passwords, maps and all NexTAK data will be erased. This cannot be undone.';
+
+  @override
+  String get wipeContinue => 'Continue';
+
+  @override
+  String get wipeFinalTitle => 'Final confirmation';
+
+  @override
+  String get wipeFinalBody =>
+      'Press and hold the button to wipe. The app closes when done.';
+
+  @override
+  String get wipeHold => 'Hold to wipe';
 }
