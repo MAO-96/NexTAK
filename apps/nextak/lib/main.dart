@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'background/alerts.dart';
 import 'background/link_service.dart';
 import 'core/core_bridge.dart';
 import 'emergency/emergency_controller.dart';
@@ -145,6 +146,7 @@ Future<void> main() async {
     rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
   );
   await rangeRings.init();
+  AlertCenter? alerts;
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
@@ -159,8 +161,20 @@ Future<void> main() async {
       return f == null ? null : (lat: f.lat, lon: f.lon);
     },
     links: [tak.emergencyLink, mesh.emergencyLink],
-    onIncoming: (_) => unawaited(HapticFeedback.vibrate()),
+    onIncoming: (a) {
+      unawaited(HapticFeedback.vibrate());
+      alerts?.onEmergency(a);
+    },
   );
+  // App 不在前景時發系統通知：緊急求救、電子圍籬、聊天（ROADMAP 1.17）。
+  alerts = AlertCenter(
+    notifier: platformAlertNotifier(locale.strings),
+    strings: locale.strings,
+    emergency: emergency,
+  )..attachLifecycle();
+  tak.onIncomingMessage = alerts.onChat;
+  mesh.onIncomingMessage = alerts.onChat;
+  geofences.onEvent = alerts.onFence;
   await emergency.init();
   // 導航：離線道路資料、線上／離線算路、分享路線給 TAK Server 與 Mesh 上的隊友（ADR-023）。
   const routeBridge = RustRouteBridge();

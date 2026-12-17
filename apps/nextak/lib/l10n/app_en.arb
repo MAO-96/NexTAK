@@ -1340,5 +1340,16 @@
   "rangeRingInfo": "Range rings: {spacing} \u00d7 {n} (outer {outer})",
   "@rangeRingInfo": {"placeholders": {"spacing": {"type": "String"}, "n": {"type": "int"}, "outer": {"type": "String"}}},
   "rangeRingRemove": "Remove",
-  "rangeRingsClear": "Remove all range rings"
+  "rangeRingsClear": "Remove all range rings",
+  "alertChannelEmergency": "Emergency alerts",
+  "alertChannelGeofence": "Geofence alerts",
+  "alertChannelChat": "Chat messages",
+  "alertEmergencyBody": "{callsign} needs help. Open NexTAK to see the location.",
+  "@alertEmergencyBody": {"placeholders": {"callsign": {"type": "String"}}},
+  "alertChatRoomTitle": "{callsign} in All Chat Rooms",
+  "@alertChatRoomTitle": {"placeholders": {"callsign": {"type": "String"}}},
+  "alertChatMore": "{title} ({count} messages)",
+  "@alertChatMore": {"placeholders": {"title": {"type": "String"}, "count": {"type": "int"}}},
+  "alertGeofenceBody": "{callsign} crossed a geofence. Open NexTAK to see the location.",
+  "@alertGeofenceBody": {"placeholders": {"callsign": {"type": "String"}}}
 }

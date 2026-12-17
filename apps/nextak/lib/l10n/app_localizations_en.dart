@@ -2600,4 +2600,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rangeRingsClear => 'Remove all range rings';
+
+  @override
+  String get alertChannelEmergency => 'Emergency alerts';
+
+  @override
+  String get alertChannelGeofence => 'Geofence alerts';
+
+  @override
+  String get alertChannelChat => 'Chat messages';
+
+  @override
+  String alertEmergencyBody(String callsign) {
+    return '$callsign needs help. Open NexTAK to see the location.';
+  }
+
+  @override
+  String alertChatRoomTitle(String callsign) {
+    return '$callsign in All Chat Rooms';
+  }
+
+  @override
+  String alertChatMore(String title, int count) {
+    return '$title ($count messages)';
+  }
+
+  @override
+  String alertGeofenceBody(String callsign) {
+    return '$callsign crossed a geofence. Open NexTAK to see the location.';
+  }
 }

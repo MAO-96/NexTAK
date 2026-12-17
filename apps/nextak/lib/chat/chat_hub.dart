@@ -54,6 +54,9 @@ mixin ChatLog on ChangeNotifier {
 
   String? get uid;
 
+  /// 收到新的（不是自己送出、不是重複的）訊息時呼叫，例如背景系統通知（ROADMAP 1.17）。
+  void Function(ChatDto m)? onIncomingMessage;
+
   /// 地圖上可私訊的單位：uid → 呼號。
   Map<String, String> get contactPeers;
 
@@ -92,6 +95,7 @@ mixin ChatLog on ChangeNotifier {
     if (incoming) {
       final c = conversationOf(m);
       _unread[c] = (_unread[c] ?? 0) + 1;
+      onIncomingMessage?.call(m);
     }
     return true;
   }

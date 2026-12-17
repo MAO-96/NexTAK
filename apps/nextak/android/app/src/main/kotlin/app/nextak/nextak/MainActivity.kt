@@ -70,6 +70,28 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // 背景系統通知（lib/background/alerts.dart，ROADMAP 1.17）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/alerts")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "show" -> {
+                        AlertNotifications.show(
+                            applicationContext,
+                            kind = call.argument<String>("kind") ?: "chat",
+                            id = call.argument<Int>("id") ?: 0,
+                            title = call.argument<String>("title") ?: "NexTAK",
+                            body = call.argument<String>("body") ?: "",
+                            channelName = call.argument<String>("channel") ?: "NexTAK",
+                        )
+                        result.success(null)
+                    }
+                    "cancel" -> {
+                        AlertNotifications.cancel(applicationContext, call.argument<Int>("id") ?: 0)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // 清除本機資料（lib/settings/wipe.dart，ROADMAP 1.6）：等同系統「清除儲存空間」，完成後系統結束 App。
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/wipe")
             .setMethodCallHandler { call, result ->

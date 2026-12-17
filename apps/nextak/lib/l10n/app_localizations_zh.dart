@@ -2491,6 +2491,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rangeRingsClear => '移除所有範圍環';
+
+  @override
+  String get alertChannelEmergency => '緊急警報';
+
+  @override
+  String get alertChannelGeofence => '電子圍籬警報';
+
+  @override
+  String get alertChannelChat => '聊天訊息';
+
+  @override
+  String alertEmergencyBody(String callsign) {
+    return '$callsign 需要協助，打開 NexTAK 查看位置。';
+  }
+
+  @override
+  String alertChatRoomTitle(String callsign) {
+    return '$callsign（所有聊天室）';
+  }
+
+  @override
+  String alertChatMore(String title, int count) {
+    return '$title（$count 則）';
+  }
+
+  @override
+  String alertGeofenceBody(String callsign) {
+    return '$callsign 進出電子圍籬，打開 NexTAK 查看位置。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4979,4 +5008,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get rangeRingsClear => '移除所有範圍環';
+
+  @override
+  String get alertChannelEmergency => '緊急警報';
+
+  @override
+  String get alertChannelGeofence => '電子圍籬警報';
+
+  @override
+  String get alertChannelChat => '聊天訊息';
+
+  @override
+  String alertEmergencyBody(String callsign) {
+    return '$callsign 需要協助，打開 NexTAK 查看位置。';
+  }
+
+  @override
+  String alertChatRoomTitle(String callsign) {
+    return '$callsign（所有聊天室）';
+  }
+
+  @override
+  String alertChatMore(String title, int count) {
+    return '$title（$count 則）';
+  }
+
+  @override
+  String alertGeofenceBody(String callsign) {
+    return '$callsign 進出電子圍籬，打開 NexTAK 查看位置。';
+  }
 }

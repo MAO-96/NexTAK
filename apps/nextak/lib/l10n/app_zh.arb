@@ -702,5 +702,12 @@
   "rangeRingFollowSelf": "以我為中心（跟著我移動）",
   "rangeRingInfo": "範圍環：每圈 {spacing} × {n} 圈（最外圈 {outer}）",
   "rangeRingRemove": "移除",
-  "rangeRingsClear": "移除所有範圍環"
+  "rangeRingsClear": "移除所有範圍環",
+  "alertChannelEmergency": "緊急警報",
+  "alertChannelGeofence": "電子圍籬警報",
+  "alertChannelChat": "聊天訊息",
+  "alertEmergencyBody": "{callsign} 需要協助，打開 NexTAK 查看位置。",
+  "alertChatRoomTitle": "{callsign}（所有聊天室）",
+  "alertChatMore": "{title}（{count} 則）",
+  "alertGeofenceBody": "{callsign} 進出電子圍籬，打開 NexTAK 查看位置。"
 }

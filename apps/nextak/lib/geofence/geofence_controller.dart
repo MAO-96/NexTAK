@@ -196,6 +196,9 @@ class GeofenceController extends ChangeNotifier {
   final Directory? rootDir;
   final DateTime Function() _clock;
 
+  /// 每次觸發時呼叫，例如背景系統通知（ROADMAP 1.17）。
+  void Function(FenceEvent e)? onEvent;
+
   /// 自己的 uid（evaluate 的自己位置）。
   static const selfUid = '__self';
 
@@ -302,6 +305,8 @@ class GeofenceController extends ChangeNotifier {
         }
       }
     }
+    final hook = onEvent;
+    if (hook != null) events.forEach(hook);
     return events;
   }
 

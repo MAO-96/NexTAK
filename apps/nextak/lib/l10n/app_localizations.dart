@@ -4313,6 +4313,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove all range rings'**
   String get rangeRingsClear;
+
+  /// No description provided for @alertChannelEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency alerts'**
+  String get alertChannelEmergency;
+
+  /// No description provided for @alertChannelGeofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence alerts'**
+  String get alertChannelGeofence;
+
+  /// No description provided for @alertChannelChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat messages'**
+  String get alertChannelChat;
+
+  /// No description provided for @alertEmergencyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} needs help. Open NexTAK to see the location.'**
+  String alertEmergencyBody(String callsign);
+
+  /// No description provided for @alertChatRoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} in All Chat Rooms'**
+  String alertChatRoomTitle(String callsign);
+
+  /// No description provided for @alertChatMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} ({count} messages)'**
+  String alertChatMore(String title, int count);
+
+  /// No description provided for @alertGeofenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign} crossed a geofence. Open NexTAK to see the location.'**
+  String alertGeofenceBody(String callsign);
 }
 
 class _AppLocalizationsDelegate
