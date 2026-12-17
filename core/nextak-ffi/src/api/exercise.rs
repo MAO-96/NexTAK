@@ -26,6 +26,10 @@ pub enum ExerciseActionDto {
     Kia,
     /// 裁判讓隊員恢復行動（需簽章）。
     Restore,
+    /// 任務模式：裁判開始或結束任務（需簽章，`deadline_s`）。
+    Mission,
+    /// 任務模式：掃到目標 QR code（`token`、`name`、`points`、目標簽章）。
+    Claim,
 }
 
 /// 演練事件。
@@ -40,6 +44,11 @@ pub struct ExerciseEventDto {
     /// Unix 秒。
     pub at_s: i64,
     pub signature: Option<String>,
+    /// 任務目標名稱（UTF-8 的 base64url，無補位）。
+    pub name: Option<String>,
+    pub points: Option<u32>,
+    /// 任務結束時間，Unix 秒。
+    pub deadline_s: Option<i64>,
 }
 
 /// 裁判金鑰（base64url）。私鑰只留在裁判裝置。
@@ -79,6 +88,8 @@ impl From<ExerciseAction> for ExerciseActionDto {
             ExerciseAction::Down => Self::Down,
             ExerciseAction::Kia => Self::Kia,
             ExerciseAction::Restore => Self::Restore,
+            ExerciseAction::Mission => Self::Mission,
+            ExerciseAction::Claim => Self::Claim,
         }
     }
 }
@@ -91,6 +102,8 @@ impl From<ExerciseActionDto> for ExerciseAction {
             ExerciseActionDto::Down => Self::Down,
             ExerciseActionDto::Kia => Self::Kia,
             ExerciseActionDto::Restore => Self::Restore,
+            ExerciseActionDto::Mission => Self::Mission,
+            ExerciseActionDto::Claim => Self::Claim,
         }
     }
 }
@@ -106,6 +119,9 @@ impl From<ExerciseEvent> for ExerciseEventDto {
             token: e.token,
             at_s: e.at_s,
             signature: e.signature,
+            name: e.name,
+            points: e.points,
+            deadline_s: e.deadline_s,
         }
     }
 }
@@ -121,6 +137,9 @@ impl From<ExerciseEventDto> for ExerciseEvent {
             token: e.token,
             at_s: e.at_s,
             signature: e.signature,
+            name: e.name,
+            points: e.points,
+            deadline_s: e.deadline_s,
         }
     }
 }
@@ -178,6 +197,9 @@ mod tests {
             token: None,
             at_s: 1_765_900_000,
             signature: None,
+            name: None,
+            points: None,
+            deadline_s: None,
         };
         assert!(exercise_event_valid(e.clone()));
         let signed = exercise_sign(k.private_key.clone(), e.clone()).unwrap();

@@ -55,6 +55,12 @@ enum ExerciseActionDto {
 
   /// 裁判讓隊員恢復行動（需簽章）。
   restore,
+
+  /// 任務模式：裁判開始或結束任務（需簽章，`deadline_s`）。
+  mission,
+
+  /// 任務模式：掃到目標 QR code（`token`、`name`、`points`、目標簽章）。
+  claim,
 }
 
 /// 演練事件。
@@ -70,6 +76,13 @@ class ExerciseEventDto {
   final PlatformInt64 atS;
   final String? signature;
 
+  /// 任務目標名稱（UTF-8 的 base64url，無補位）。
+  final String? name;
+  final int? points;
+
+  /// 任務結束時間，Unix 秒。
+  final PlatformInt64? deadlineS;
+
   const ExerciseEventDto({
     required this.exerciseId,
     required this.action,
@@ -79,6 +92,9 @@ class ExerciseEventDto {
     this.token,
     required this.atS,
     this.signature,
+    this.name,
+    this.points,
+    this.deadlineS,
   });
 
   @override
@@ -90,7 +106,10 @@ class ExerciseEventDto {
       state.hashCode ^
       token.hashCode ^
       atS.hashCode ^
-      signature.hashCode;
+      signature.hashCode ^
+      name.hashCode ^
+      points.hashCode ^
+      deadlineS.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -104,7 +123,10 @@ class ExerciseEventDto {
           state == other.state &&
           token == other.token &&
           atS == other.atS &&
-          signature == other.signature;
+          signature == other.signature &&
+          name == other.name &&
+          points == other.points &&
+          deadlineS == other.deadlineS;
 }
 
 /// 裁判金鑰（base64url）。私鑰只留在裁判裝置。

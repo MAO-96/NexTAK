@@ -1456,6 +1456,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emergencyNoPosition => '位置不明';
+
+  @override
+  String get missionTitle => '任務';
+
+  @override
+  String get missionNotStarted => '尚未開始';
+
+  @override
+  String missionRunning(String remaining) {
+    return '進行中，剩 $remaining';
+  }
+
+  @override
+  String get missionEnded => '已結束';
+
+  @override
+  String get missionFree => '未設定時限（裁判尚未開始任務）';
+
+  @override
+  String get missionScan => '掃描任務目標';
+
+  @override
+  String get missionScores => '得分';
+
+  @override
+  String missionClaimLine(String name, String who, int points) {
+    return '$name：$who（+$points）';
+  }
+
+  @override
+  String get missionLate => '逾時不計分';
+
+  @override
+  String get missionStart => '開始任務';
+
+  @override
+  String get missionEnd => '結束任務';
+
+  @override
+  String get missionLimit => '時限';
+
+  @override
+  String get missionObjectives => '目標（印出 QR code 放到現場）';
+
+  @override
+  String get missionAddObjective => '新增目標';
+
+  @override
+  String get missionObjectiveName => '名稱（例如：機密資料、抓到目標人物）';
+
+  @override
+  String get missionPoints => '分數';
+
+  @override
+  String get missionObjectiveQrHint =>
+      '把這個 QR code 印出或顯示在目標處（抓人任務就交給被抓的人帶著），隊員掃描後取得目標。';
+
+  @override
+  String get missionRemove => '從清單移除';
+
+  @override
+  String missionClaimed(String name, int points) {
+    return '取得「$name」（+$points）';
+  }
+
+  @override
+  String get missionForged => '不是本場演練的有效目標';
+
+  @override
+  String get missionNotStartedYet => '任務尚未開始';
+
+  @override
+  String get missionAlreadyEnded => '任務已結束';
+
+  @override
+  String get missionAlreadyTaken => '這個目標已經被取得';
+
+  @override
+  String missionLogClaim(String name) {
+    return '取得「$name」';
+  }
+
+  @override
+  String get missionLogUpdate => '任務時間更新';
+
+  @override
+  String get missionNoClaims => '還沒有人取得目標';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2909,4 +2996,91 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get emergencyNoPosition => '位置不明';
+
+  @override
+  String get missionTitle => '任務';
+
+  @override
+  String get missionNotStarted => '尚未開始';
+
+  @override
+  String missionRunning(String remaining) {
+    return '進行中，剩 $remaining';
+  }
+
+  @override
+  String get missionEnded => '已結束';
+
+  @override
+  String get missionFree => '未設定時限（裁判尚未開始任務）';
+
+  @override
+  String get missionScan => '掃描任務目標';
+
+  @override
+  String get missionScores => '得分';
+
+  @override
+  String missionClaimLine(String name, String who, int points) {
+    return '$name：$who（+$points）';
+  }
+
+  @override
+  String get missionLate => '逾時不計分';
+
+  @override
+  String get missionStart => '開始任務';
+
+  @override
+  String get missionEnd => '結束任務';
+
+  @override
+  String get missionLimit => '時限';
+
+  @override
+  String get missionObjectives => '目標（印出 QR code 放到現場）';
+
+  @override
+  String get missionAddObjective => '新增目標';
+
+  @override
+  String get missionObjectiveName => '名稱（例如：機密資料、抓到目標人物）';
+
+  @override
+  String get missionPoints => '分數';
+
+  @override
+  String get missionObjectiveQrHint =>
+      '把這個 QR code 印出或顯示在目標處（抓人任務就交給被抓的人帶著），隊員掃描後取得目標。';
+
+  @override
+  String get missionRemove => '從清單移除';
+
+  @override
+  String missionClaimed(String name, int points) {
+    return '取得「$name」（+$points）';
+  }
+
+  @override
+  String get missionForged => '不是本場演練的有效目標';
+
+  @override
+  String get missionNotStartedYet => '任務尚未開始';
+
+  @override
+  String get missionAlreadyEnded => '任務已結束';
+
+  @override
+  String get missionAlreadyTaken => '這個目標已經被取得';
+
+  @override
+  String missionLogClaim(String name) {
+    return '取得「$name」';
+  }
+
+  @override
+  String get missionLogUpdate => '任務時間更新';
+
+  @override
+  String get missionNoClaims => '還沒有人取得目標';
 }

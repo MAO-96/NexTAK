@@ -973,5 +973,68 @@
   "emergencyDismiss": "Dismiss",
   "emergencyNone": "No alerts.",
   "emergencyNotDelivered": "The alert reached no network. Mesh needs a TAK (V2) network; check the link.",
-  "emergencyNoPosition": "Position unknown"
+  "emergencyNoPosition": "Position unknown",
+  "missionTitle": "Mission",
+  "missionNotStarted": "Not started yet",
+  "missionRunning": "Running · {remaining} left",
+  "@missionRunning": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "missionEnded": "Ended",
+  "missionFree": "No time limit (the referee has not started a mission)",
+  "missionScan": "Scan objective",
+  "missionScores": "Scores",
+  "missionClaimLine": "{name}: {who} (+{points})",
+  "@missionClaimLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "missionLate": "late, not scored",
+  "missionStart": "Start mission",
+  "missionEnd": "End mission",
+  "missionLimit": "Time limit",
+  "missionObjectives": "Objectives (print the QR codes and place them)",
+  "missionAddObjective": "Add objective",
+  "missionObjectiveName": "Name (e.g. classified documents, capture the VIP)",
+  "missionPoints": "Points",
+  "missionObjectiveQrHint": "Print this QR code or show it at the objective (or give it to the person to be captured). Players scan it to claim the objective.",
+  "missionRemove": "Remove from list",
+  "missionClaimed": "Claimed {name} (+{points})",
+  "@missionClaimed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "missionForged": "Not a valid objective for this exercise",
+  "missionNotStartedYet": "The mission has not started",
+  "missionAlreadyEnded": "The mission has ended",
+  "missionAlreadyTaken": "This objective has already been claimed",
+  "missionLogClaim": "claimed {name}",
+  "@missionLogClaim": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "missionLogUpdate": "mission time updated",
+  "missionNoClaims": "No objective claimed yet"
 }

@@ -148,6 +148,9 @@ mod tests {
             token: None,
             at_s: 1_765_900_000,
             signature: None,
+            name: None,
+            points: None,
+            deadline_s: None,
         }
     }
 

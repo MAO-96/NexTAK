@@ -1530,4 +1530,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyNoPosition => 'Position unknown';
+
+  @override
+  String get missionTitle => 'Mission';
+
+  @override
+  String get missionNotStarted => 'Not started yet';
+
+  @override
+  String missionRunning(String remaining) {
+    return 'Running · $remaining left';
+  }
+
+  @override
+  String get missionEnded => 'Ended';
+
+  @override
+  String get missionFree =>
+      'No time limit (the referee has not started a mission)';
+
+  @override
+  String get missionScan => 'Scan objective';
+
+  @override
+  String get missionScores => 'Scores';
+
+  @override
+  String missionClaimLine(String name, String who, int points) {
+    return '$name: $who (+$points)';
+  }
+
+  @override
+  String get missionLate => 'late, not scored';
+
+  @override
+  String get missionStart => 'Start mission';
+
+  @override
+  String get missionEnd => 'End mission';
+
+  @override
+  String get missionLimit => 'Time limit';
+
+  @override
+  String get missionObjectives =>
+      'Objectives (print the QR codes and place them)';
+
+  @override
+  String get missionAddObjective => 'Add objective';
+
+  @override
+  String get missionObjectiveName =>
+      'Name (e.g. classified documents, capture the VIP)';
+
+  @override
+  String get missionPoints => 'Points';
+
+  @override
+  String get missionObjectiveQrHint =>
+      'Print this QR code or show it at the objective (or give it to the person to be captured). Players scan it to claim the objective.';
+
+  @override
+  String get missionRemove => 'Remove from list';
+
+  @override
+  String missionClaimed(String name, int points) {
+    return 'Claimed $name (+$points)';
+  }
+
+  @override
+  String get missionForged => 'Not a valid objective for this exercise';
+
+  @override
+  String get missionNotStartedYet => 'The mission has not started';
+
+  @override
+  String get missionAlreadyEnded => 'The mission has ended';
+
+  @override
+  String get missionAlreadyTaken => 'This objective has already been claimed';
+
+  @override
+  String missionLogClaim(String name) {
+    return 'claimed $name';
+  }
+
+  @override
+  String get missionLogUpdate => 'mission time updated';
+
+  @override
+  String get missionNoClaims => 'No objective claimed yet';
 }

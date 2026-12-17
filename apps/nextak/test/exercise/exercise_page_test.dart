@@ -75,4 +75,71 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     c.dispose();
   });
+
+  testWidgets('任務模式：裁判新增目標、看 QR、開始任務；隊員掃描取得', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final link = FakeExerciseLink();
+    final c = ExerciseController(
+      identity: () async => 'ME',
+      crypto: FakeCrypto(),
+      links: [link],
+    );
+    await c.init();
+    String? nextScan;
+    await tester.pumpWidget(
+      _app(
+        ExercisePage(
+          controller: c,
+          names: () => {},
+          scanner: (_) async => nextScan,
+          qrView: _qr,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('exercise-create')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('exercise-name')), 'M');
+    await tester.tap(find.byKey(const Key('exercise-create-ok')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('mission-card')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('mission-add')));
+    await tester.tap(find.byKey(const Key('mission-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('mission-objective-name')),
+      'Intel',
+    );
+    await tester.tap(find.byKey(const Key('mission-objective-ok')));
+    await tester.pumpAndSettle();
+    final o = c.objectives.single;
+    expect(o.points, 10);
+
+    await tester.ensureVisible(find.byKey(Key('mission-objective-${o.id}')));
+    await tester.tap(find.byKey(Key('mission-objective-${o.id}')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('QR:nextak-obj:'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('mission-start')));
+    await tester.tap(find.byKey(const Key('mission-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mission-limit-30')));
+    await tester.pumpAndSettle();
+    expect(c.missionRunning, isTrue);
+    expect(find.byKey(const Key('mission-end')), findsOneWidget);
+
+    nextScan = o.toQr(c.config!.id);
+    await tester.ensureVisible(find.byKey(const Key('mission-scan')));
+    await tester.tap(find.byKey(const Key('mission-scan')));
+    await tester.pumpAndSettle();
+    expect(find.text('Claimed Intel (+10)'), findsOneWidget);
+    expect(c.scores, {'ME': 10});
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
+  });
 }

@@ -185,6 +185,7 @@ class ExercisePage extends StatelessWidget {
             ),
           ),
         ),
+        _mission(context, t, name),
         if (players.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
@@ -248,17 +249,24 @@ class ExercisePage extends StatelessWidget {
     return '${two(l.hour)}:${two(l.minute)}:${two(l.second)}';
   }
 
-  static String _what(AppLocalizations t, ExerciseLogEntry e) =>
-      switch (e.action) {
-        ExerciseActionDto.revive => t.exerciseLogRevive,
-        ExerciseActionDto.down => t.exerciseRefDown,
-        ExerciseActionDto.kia => t.exerciseRefKia,
-        ExerciseActionDto.restore => t.exerciseRefRestore,
-        ExerciseActionDto.status => casualtyLabel(
-          t,
-          e.state ?? CasualtyStateDto.alive,
-        ),
-      };
+  String _what(AppLocalizations t, ExerciseLogEntry e) => switch (e.action) {
+    ExerciseActionDto.claim => t.missionLogClaim(
+      controller.claims
+              .where((c) => c.objectiveId == e.targetUid)
+              .firstOrNull
+              ?.name ??
+          e.targetUid,
+    ),
+    ExerciseActionDto.mission => t.missionLogUpdate,
+    ExerciseActionDto.revive => t.exerciseLogRevive,
+    ExerciseActionDto.down => t.exerciseRefDown,
+    ExerciseActionDto.kia => t.exerciseRefKia,
+    ExerciseActionDto.restore => t.exerciseRefRestore,
+    ExerciseActionDto.status => casualtyLabel(
+      t,
+      e.state ?? CasualtyStateDto.alive,
+    ),
+  };
 
   Future<void> _create(BuildContext context) async {
     final t = AppLocalizations.of(context);
@@ -351,6 +359,219 @@ class ExercisePage extends StatelessWidget {
     if (!await controller.join(text) && context.mounted) {
       _snack(context, t.exerciseJoinInvalid);
     }
+  }
+
+  static const missionChoices = [
+    Duration(minutes: 10),
+    Duration(minutes: 15),
+    Duration(minutes: 30),
+    Duration(minutes: 45),
+    Duration(hours: 1),
+    Duration(hours: 2),
+    Duration(hours: 3),
+  ];
+
+  /// 任務模式（ADR-028）：狀態、掃描目標、得分；裁判另有開始／結束與目標清單。
+  Widget _mission(
+    BuildContext context,
+    AppLocalizations t,
+    String Function(String uid) name,
+  ) {
+    final c = controller;
+    final theme = Theme.of(context);
+    final scores = c.scores.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Card(
+      key: const Key('mission-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.missionTitle, style: theme.textTheme.titleMedium),
+            StreamBuilder<void>(
+              stream: Stream.periodic(const Duration(seconds: 1)),
+              builder: (context, _) {
+                final start = c.missionStart, end = c.missionEnd;
+                final now = DateTime.now().toUtc();
+                final text = start == null || end == null
+                    ? t.missionFree
+                    : now.isBefore(start)
+                    ? t.missionNotStarted
+                    : now.isBefore(end)
+                    ? t.missionRunning(countdown(end.difference(now)))
+                    : t.missionEnded;
+                return Text(text, key: const Key('mission-status'));
+              },
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  key: const Key('mission-scan'),
+                  onPressed: c.state == CasualtyStateDto.alive
+                      ? () => _scanObjective(context)
+                      : null,
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(t.missionScan),
+                ),
+                if (c.isReferee && !c.missionRunning)
+                  OutlinedButton.icon(
+                    key: const Key('mission-start'),
+                    onPressed: () => _startMission(context),
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(t.missionStart),
+                  ),
+                if (c.isReferee && c.missionRunning)
+                  OutlinedButton.icon(
+                    key: const Key('mission-end'),
+                    onPressed: () => unawaited(c.endMission()),
+                    icon: const Icon(Icons.stop),
+                    label: Text(t.missionEnd),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(t.missionScores, style: theme.textTheme.titleSmall),
+            if (c.claims.isEmpty) Text(t.missionNoClaims),
+            for (final s in scores)
+              Text(
+                '${name(s.key)}  ${s.value}',
+                key: Key('mission-score-${s.key}'),
+                style: theme.textTheme.bodyLarge,
+              ),
+            for (final cl in c.claims)
+              Text(
+                t.missionClaimLine(cl.name, name(cl.actorUid), cl.points) +
+                    (cl.late ? '  (${t.missionLate})' : ''),
+                style: theme.textTheme.bodySmall,
+              ),
+            if (c.isReferee) ...[
+              const SizedBox(height: 8),
+              Text(t.missionObjectives, style: theme.textTheme.titleSmall),
+              for (final o in c.objectives)
+                ListTile(
+                  key: Key('mission-objective-${o.id}'),
+                  dense: true,
+                  leading: const Icon(Icons.qr_code_2),
+                  title: Text(o.name),
+                  subtitle: Text('${t.missionPoints} ${o.points}'),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ObjectiveQrPage(
+                        objective: o,
+                        exerciseId: c.config!.id,
+                        qrView: qrView,
+                      ),
+                    ),
+                  ),
+                  trailing: IconButton(
+                    tooltip: t.missionRemove,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => unawaited(c.removeObjective(o.id)),
+                  ),
+                ),
+              TextButton.icon(
+                key: const Key('mission-add'),
+                onPressed: () => _addObjective(context),
+                icon: const Icon(Icons.add),
+                label: Text(t.missionAddObjective),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _scanObjective(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final text = await scanner(context);
+    if (text == null || !context.mounted) return;
+    final r = controller.claimObjective(text);
+    final last = controller.claims.lastOrNull;
+    _snack(context, switch (r) {
+      ClaimScanResult.claimed => t.missionClaimed(
+        last?.name ?? '',
+        last?.points ?? 0,
+      ),
+      ClaimScanResult.notJoined => t.exerciseNotJoined,
+      ClaimScanResult.invalid => t.exerciseScanInvalid,
+      ClaimScanResult.otherExercise => t.exerciseScanOther,
+      ClaimScanResult.forged => t.missionForged,
+      ClaimScanResult.notAlive => t.exerciseScanNotAlive,
+      ClaimScanResult.notStarted => t.missionNotStartedYet,
+      ClaimScanResult.ended => t.missionAlreadyEnded,
+      ClaimScanResult.alreadyTaken => t.missionAlreadyTaken,
+    });
+  }
+
+  Future<void> _startMission(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final limit = await showDialog<Duration>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(t.missionLimit),
+        children: [
+          for (final d in missionChoices)
+            SimpleDialogOption(
+              key: Key('mission-limit-${d.inMinutes}'),
+              onPressed: () => Navigator.pop(ctx, d),
+              child: Text(exerciseDuration(t, d)),
+            ),
+        ],
+      ),
+    );
+    if (limit != null) await controller.startMission(limit);
+  }
+
+  Future<void> _addObjective(BuildContext context) async {
+    final t = AppLocalizations.of(context);
+    final name = TextEditingController();
+    var points = 10;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(t.missionAddObjective),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                key: const Key('mission-objective-name'),
+                controller: name,
+                autofocus: true,
+                decoration: InputDecoration(labelText: t.missionObjectiveName),
+              ),
+              DropdownButtonFormField<int>(
+                key: const Key('mission-objective-points'),
+                initialValue: points,
+                decoration: InputDecoration(labelText: t.missionPoints),
+                items: [
+                  for (final p in const [1, 5, 10, 20, 50, 100])
+                    DropdownMenuItem(value: p, child: Text('$p')),
+                ],
+                onChanged: (v) => setState(() => points = v ?? points),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+            ),
+            FilledButton(
+              key: const Key('mission-objective-ok'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) await controller.addObjective(name.text, points);
   }
 
   Future<void> _scanRevive(BuildContext context) async {
@@ -503,6 +724,50 @@ class _DownedOverlayState extends State<DownedOverlay> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 目標 QR code 全螢幕頁（截圖列印或直接拿手機給對方掃）。
+class ObjectiveQrPage extends StatelessWidget {
+  const ObjectiveQrPage({
+    super.key,
+    required this.objective,
+    required this.exerciseId,
+    this.qrView = barcodeQrView,
+  });
+
+  final MissionObjective objective;
+  final String exerciseId;
+  final QrView qrView;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(t.missionTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(
+            objective.name,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium,
+          ),
+          Text(
+            '${t.missionPoints} ${objective.points}',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          Center(
+            key: const Key('mission-objective-qr'),
+            child: qrView(objective.toQr(exerciseId)),
+          ),
+          const SizedBox(height: 16),
+          Text(t.missionObjectiveQrHint, textAlign: TextAlign.center),
+        ],
       ),
     );
   }

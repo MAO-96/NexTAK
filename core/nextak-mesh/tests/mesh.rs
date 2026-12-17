@@ -713,6 +713,9 @@ fn v2_exercise_roundtrip_fits_with_signature() {
         token: Some("0011223344556677".into()),
         at_s: 1_765_900_000,
         signature: Some("A".repeat(86)),
+        name: None,
+        points: None,
+        deadline_s: None,
     };
     let wire = tak::exercise_to_v2("NEXTAK-fedcba9876543210", &e).unwrap();
     assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
@@ -780,4 +783,27 @@ fn v2_emergency_long_callsign_fits() {
         assert_eq!(b.uid, a.uid);
         assert_eq!(b.cancelled, cancelled);
     }
+}
+
+#[test]
+fn v2_exercise_claim_fits() {
+    use nextak_model::exercise::{ExerciseAction, ExerciseEvent, MAX_NAME_B64};
+    // 任務目標（ADR-028）：名稱最長＋目標簽章＋代碼＋分數。
+    let e = ExerciseEvent {
+        exercise_id: "a1b2c3d4".into(),
+        action: ExerciseAction::Claim,
+        target_uid: "ob0123456789".into(),
+        actor_uid: "NEXTAK-fedcba9876543210".into(),
+        state: None,
+        token: Some("0011223344556677".into()),
+        at_s: 1_765_900_000,
+        signature: Some("A".repeat(86)),
+        name: Some("x".repeat(MAX_NAME_B64)),
+        points: Some(999),
+        deadline_s: None,
+    };
+    let wire = tak::exercise_to_v2("NEXTAK-fedcba9876543210", &e).unwrap();
+    assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
+    let p = v2::decode(&wire).unwrap();
+    assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
 }

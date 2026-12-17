@@ -49,6 +49,10 @@ pub enum ExerciseAction {
     Kia,
     /// 裁判讓隊員恢復行動（需裁判簽章）。
     Restore,
+    /// 任務模式（ADR-028）：裁判開始或結束任務（需裁判簽章；`deadline_s` 為結束時間）。
+    Mission,
+    /// 任務模式：隊員掃到目標 QR code（`token`、`signature` 為目標 QR 上裁判的簽章）。
+    Claim,
 }
 
 impl ExerciseAction {
@@ -59,6 +63,8 @@ impl ExerciseAction {
             Self::Down => "dn",
             Self::Kia => "ki",
             Self::Restore => "rs",
+            Self::Mission => "ms",
+            Self::Claim => "cl",
         }
     }
 
@@ -69,13 +75,18 @@ impl ExerciseAction {
             "dn" => Self::Down,
             "ki" => Self::Kia,
             "rs" => Self::Restore,
+            "ms" => Self::Mission,
+            "cl" => Self::Claim,
             _ => return None,
         })
     }
 
     /// 只有裁判能發出的事件。
     pub fn needs_referee(self) -> bool {
-        matches!(self, Self::Down | Self::Kia | Self::Restore)
+        matches!(
+            self,
+            Self::Down | Self::Kia | Self::Restore | Self::Mission | Self::Claim
+        )
     }
 }
 
@@ -97,7 +108,16 @@ pub struct ExerciseEvent {
     pub at_s: i64,
     /// 裁判簽章（Ed25519，base64url）。
     pub signature: Option<String>,
+    /// 任務模式：目標名稱（UTF-8 的 base64url，無補位，最多 [`MAX_NAME_B64`] 字）。
+    pub name: Option<String>,
+    /// 任務模式：目標分數（1–999）。
+    pub points: Option<u32>,
+    /// 任務模式：任務結束時間，Unix 秒（`Mission`）。
+    pub deadline_s: Option<i64>,
 }
+
+/// 目標名稱編碼後的長度上限（約 30 位元組 UTF-8，例如 10 個中文字），確保 Mesh 封包放得下。
+pub const MAX_NAME_B64: usize = 40;
 
 fn safe(v: &str) -> bool {
     !v.is_empty()
@@ -114,15 +134,48 @@ impl ExerciseEvent {
             && safe(&self.actor_uid)
             && self.token.as_deref().is_none_or(safe)
             && self.signature.as_deref().is_none_or(safe)
+            && self
+                .name
+                .as_deref()
+                .is_none_or(|n| safe(n) && n.len() <= MAX_NAME_B64)
+            && self.points.is_none_or(|p| (1..=999).contains(&p))
             && match self.action {
                 ExerciseAction::Status => self.state.is_some(),
                 ExerciseAction::Revive => self.token.is_some(),
+                ExerciseAction::Mission => self.deadline_s.is_some(),
+                ExerciseAction::Claim => {
+                    self.token.is_some() && self.name.is_some() && self.signature.is_some()
+                }
                 _ => true,
             }
     }
 
     /// 裁判簽章的內容。
+    ///
+    /// `Claim` 的簽章是裁判印在目標 QR code 上的那一份，內容不含掃描者與時間，
+    /// 任何拿到實體 QR code 的人都能出示，但無法自行偽造新的目標。
     pub fn signing_payload(&self) -> String {
+        if self.action == ExerciseAction::Claim {
+            return format!(
+                "nx-ob|{}|{}|{}|{}|{}",
+                self.exercise_id,
+                self.target_uid,
+                self.name.as_deref().unwrap_or(""),
+                self.points.unwrap_or(1),
+                self.token.as_deref().unwrap_or("")
+            );
+        }
+        if let Some(d) = self.deadline_s {
+            return format!(
+                "nx-ex|{}|{}|{}|{}|{}|{}",
+                self.exercise_id,
+                self.action.code(),
+                self.target_uid,
+                self.token.as_deref().unwrap_or(""),
+                self.at_s,
+                d
+            );
+        }
         format!(
             "nx-ex|{}|{}|{}|{}|{}",
             self.exercise_id,
@@ -148,6 +201,15 @@ impl ExerciseEvent {
         }
         if let Some(k) = &self.token {
             s.push_str(&format!(" k=\"{k}\""));
+        }
+        if let Some(n) = &self.name {
+            s.push_str(&format!(" n=\"{n}\""));
+        }
+        if let Some(p) = self.points {
+            s.push_str(&format!(" p=\"{p}\""));
+        }
+        if let Some(d) = self.deadline_s {
+            s.push_str(&format!(" d=\"{d}\""));
         }
         if let Some(g) = &self.signature {
             s.push_str(&format!(" g=\"{g}\""));
@@ -181,6 +243,15 @@ impl ExerciseEvent {
             token: get("k"),
             at_s: get("w")?.parse().ok()?,
             signature: get("g"),
+            name: get("n"),
+            points: match get("p") {
+                Some(p) => Some(p.parse().ok()?),
+                None => None,
+            },
+            deadline_s: match get("d") {
+                Some(d) => Some(d.parse().ok()?),
+                None => None,
+            },
         };
         e.is_valid().then_some(e)
     }
@@ -200,7 +271,52 @@ mod tests {
             token: Some("9f8e7d6c".into()),
             at_s: 1_765_900_000,
             signature: None,
+            name: None,
+            points: None,
+            deadline_s: None,
         }
+    }
+
+    #[test]
+    fn mission_and_claim_round_trip() {
+        let m = ExerciseEvent {
+            action: ExerciseAction::Mission,
+            token: None,
+            deadline_s: Some(1_765_901_800),
+            signature: Some("sig".into()),
+            ..ev()
+        };
+        assert_eq!(ExerciseEvent::from_detail(&m.to_detail()), Some(m.clone()));
+        assert!(m.signing_payload().ends_with("|1765900000|1765901800"));
+        let c = ExerciseEvent {
+            action: ExerciseAction::Claim,
+            target_uid: "ob12ab".into(),
+            name: Some("5qmf5a-G6LOH5paZ".into()),
+            points: Some(10),
+            signature: Some("sig".into()),
+            ..ev()
+        };
+        assert_eq!(ExerciseEvent::from_detail(&c.to_detail()), Some(c.clone()));
+        assert_eq!(
+            c.signing_payload(),
+            "nx-ob|a1b2c3d4|ob12ab|5qmf5a-G6LOH5paZ|10|9f8e7d6c"
+        );
+        let other_scanner = ExerciseEvent {
+            actor_uid: "NEXTAK-0000000000000009".into(),
+            at_s: 1,
+            ..c.clone()
+        };
+        assert_eq!(other_scanner.signing_payload(), c.signing_payload());
+        assert!(!ExerciseEvent {
+            name: None,
+            ..c.clone()
+        }
+        .is_valid());
+        assert!(!ExerciseEvent {
+            points: Some(0),
+            ..c
+        }
+        .is_valid());
     }
 
     #[test]

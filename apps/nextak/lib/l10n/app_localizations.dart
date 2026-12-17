@@ -2693,6 +2693,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Position unknown'**
   String get emergencyNoPosition;
+
+  /// No description provided for @missionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission'**
+  String get missionTitle;
+
+  /// No description provided for @missionNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get missionNotStarted;
+
+  /// No description provided for @missionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running · {remaining} left'**
+  String missionRunning(String remaining);
+
+  /// No description provided for @missionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get missionEnded;
+
+  /// No description provided for @missionFree.
+  ///
+  /// In en, this message translates to:
+  /// **'No time limit (the referee has not started a mission)'**
+  String get missionFree;
+
+  /// No description provided for @missionScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan objective'**
+  String get missionScan;
+
+  /// No description provided for @missionScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get missionScores;
+
+  /// No description provided for @missionClaimLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {who} (+{points})'**
+  String missionClaimLine(String name, String who, int points);
+
+  /// No description provided for @missionLate.
+  ///
+  /// In en, this message translates to:
+  /// **'late, not scored'**
+  String get missionLate;
+
+  /// No description provided for @missionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start mission'**
+  String get missionStart;
+
+  /// No description provided for @missionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End mission'**
+  String get missionEnd;
+
+  /// No description provided for @missionLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get missionLimit;
+
+  /// No description provided for @missionObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives (print the QR codes and place them)'**
+  String get missionObjectives;
+
+  /// No description provided for @missionAddObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Add objective'**
+  String get missionAddObjective;
+
+  /// No description provided for @missionObjectiveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (e.g. classified documents, capture the VIP)'**
+  String get missionObjectiveName;
+
+  /// No description provided for @missionPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get missionPoints;
+
+  /// No description provided for @missionObjectiveQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print this QR code or show it at the objective (or give it to the person to be captured). Players scan it to claim the objective.'**
+  String get missionObjectiveQrHint;
+
+  /// No description provided for @missionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get missionRemove;
+
+  /// No description provided for @missionClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed {name} (+{points})'**
+  String missionClaimed(String name, int points);
+
+  /// No description provided for @missionForged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid objective for this exercise'**
+  String get missionForged;
+
+  /// No description provided for @missionNotStartedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The mission has not started'**
+  String get missionNotStartedYet;
+
+  /// No description provided for @missionAlreadyEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The mission has ended'**
+  String get missionAlreadyEnded;
+
+  /// No description provided for @missionAlreadyTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This objective has already been claimed'**
+  String get missionAlreadyTaken;
+
+  /// No description provided for @missionLogClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'claimed {name}'**
+  String missionLogClaim(String name);
+
+  /// No description provided for @missionLogUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'mission time updated'**
+  String get missionLogUpdate;
+
+  /// No description provided for @missionNoClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'No objective claimed yet'**
+  String get missionNoClaims;
 }
 
 class _AppLocalizationsDelegate

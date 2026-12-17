@@ -22,6 +22,9 @@ class FakeCrypto implements ExerciseCrypto {
         token: e.token,
         atS: e.atS,
         signature: privateKey,
+        name: e.name,
+        points: e.points,
+        deadlineS: e.deadlineS,
       );
 
   @override
@@ -285,5 +288,82 @@ void main() {
     final again = make('ME');
     await again.init();
     expect(again.joined, isFalse);
+  });
+
+  test('任務模式：裁判建立目標、開始任務、隊員掃描取得、先取得者得分、逾時與偽造', () async {
+    final referee = make('REF');
+    await referee.init();
+    final cfg = await referee.create(
+      name: 'M',
+      revive: const Duration(seconds: 30),
+      bleedOut: Duration.zero,
+    );
+    final docs = (await referee.addObjective('機密資料 A', 20))!;
+    final vip = (await referee.addObjective('抓到目標人物', 50))!;
+    expect(referee.objectives, hasLength(2));
+    final a = make('A');
+    await a.init();
+    await a.join(cfg.toUri());
+    final b = make('B');
+    await b.init();
+    await b.join(cfg.toUri());
+    final qr = docs.toQr(cfg.id);
+    expect(
+      MissionObjective.decodeName(MissionObjective.encodeName('機密資料 A')),
+      '機密資料 A',
+    );
+
+    await referee.startMission(const Duration(minutes: 30));
+    final mission = link.sent.lastWhere(
+      (e) => e.action == ExerciseActionDto.mission,
+    );
+    await a.handle(mission);
+    await b.handle(mission);
+    expect(a.missionRunning, isTrue);
+    now = now.add(const Duration(minutes: 1));
+
+    expect(a.claimObjective(qr), ClaimScanResult.claimed);
+    final claim = link.sent.last;
+    expect(claim.action, ExerciseActionDto.claim);
+    expect(claim.actorUid, 'A');
+    // 隊友與裁判收到後計分；B 再掃同一目標已被取得。
+    await b.handle(claim);
+    await referee.handle(claim);
+    expect(b.claimObjective(qr), ClaimScanResult.alreadyTaken);
+    expect(referee.scores, {'A': 20});
+    expect(b.claims.single.name, '機密資料 A');
+
+    // 偽造（簽章不符）與其他演練。
+    expect(
+      b.claimObjective(qr.replaceFirst(RegExp(r':SK$'), ':XX')),
+      ClaimScanResult.forged,
+    );
+    expect(
+      b.claimObjective('nextak-obj:zzzz:o1:YQ:1:t:SK'),
+      ClaimScanResult.otherExercise,
+    );
+    expect(b.claimObjective('hello'), ClaimScanResult.invalid);
+
+    // 倒地時不能取得。
+    await b.markSelfDowned();
+    expect(b.claimObjective(vip.toQr(cfg.id)), ClaimScanResult.notAlive);
+
+    // 重開 App 保留目標與得分。
+    final again = make('REF');
+    await again.init();
+    expect(again.objectives.map((o) => o.name), ['機密資料 A', '抓到目標人物']);
+    expect(again.scores, {'A': 20});
+
+    // 時間到後不能再取得；裁判提前結束也一樣。
+    now = now.add(const Duration(minutes: 30));
+    expect(a.missionRunning, isFalse);
+    expect(a.claimObjective(vip.toQr(cfg.id)), ClaimScanResult.ended);
+
+    // 新任務重新計分。
+    await referee.startMission(const Duration(minutes: 10));
+    expect(referee.scores, isEmpty);
+    now = now.add(const Duration(minutes: 1));
+    await referee.endMission();
+    expect(referee.missionRunning, isFalse);
   });
 }

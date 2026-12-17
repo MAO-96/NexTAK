@@ -2427,6 +2427,8 @@ impl SseDecode for crate::api::exercise::ExerciseActionDto {
             2 => crate::api::exercise::ExerciseActionDto::Down,
             3 => crate::api::exercise::ExerciseActionDto::Kia,
             4 => crate::api::exercise::ExerciseActionDto::Restore,
+            5 => crate::api::exercise::ExerciseActionDto::Mission,
+            6 => crate::api::exercise::ExerciseActionDto::Claim,
             _ => unreachable!("Invalid variant for ExerciseActionDto: {}", inner),
         };
     }
@@ -2444,6 +2446,9 @@ impl SseDecode for crate::api::exercise::ExerciseEventDto {
         let mut var_token = <Option<String>>::sse_decode(deserializer);
         let mut var_atS = <i64>::sse_decode(deserializer);
         let mut var_signature = <Option<String>>::sse_decode(deserializer);
+        let mut var_name = <Option<String>>::sse_decode(deserializer);
+        let mut var_points = <Option<u32>>::sse_decode(deserializer);
+        let mut var_deadlineS = <Option<i64>>::sse_decode(deserializer);
         return crate::api::exercise::ExerciseEventDto {
             exercise_id: var_exerciseId,
             action: var_action,
@@ -2453,6 +2458,9 @@ impl SseDecode for crate::api::exercise::ExerciseEventDto {
             token: var_token,
             at_s: var_atS,
             signature: var_signature,
+            name: var_name,
+            points: var_points,
+            deadline_s: var_deadlineS,
         };
     }
 }
@@ -3808,6 +3816,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::exercise::ExerciseActionDto {
             Self::Down => 2.into_dart(),
             Self::Kia => 3.into_dart(),
             Self::Restore => 4.into_dart(),
+            Self::Mission => 5.into_dart(),
+            Self::Claim => 6.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -3835,6 +3845,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::exercise::ExerciseEventDto {
             self.token.into_into_dart().into_dart(),
             self.at_s.into_into_dart().into_dart(),
             self.signature.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.points.into_into_dart().into_dart(),
+            self.deadline_s.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4801,6 +4814,8 @@ impl SseEncode for crate::api::exercise::ExerciseActionDto {
                 crate::api::exercise::ExerciseActionDto::Down => 2,
                 crate::api::exercise::ExerciseActionDto::Kia => 3,
                 crate::api::exercise::ExerciseActionDto::Restore => 4,
+                crate::api::exercise::ExerciseActionDto::Mission => 5,
+                crate::api::exercise::ExerciseActionDto::Claim => 6,
                 _ => {
                     unimplemented!("");
                 }
@@ -4821,6 +4836,9 @@ impl SseEncode for crate::api::exercise::ExerciseEventDto {
         <Option<String>>::sse_encode(self.token, serializer);
         <i64>::sse_encode(self.at_s, serializer);
         <Option<String>>::sse_encode(self.signature, serializer);
+        <Option<String>>::sse_encode(self.name, serializer);
+        <Option<u32>>::sse_encode(self.points, serializer);
+        <Option<i64>>::sse_encode(self.deadline_s, serializer);
     }
 }
 

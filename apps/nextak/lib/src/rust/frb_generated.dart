@@ -2458,8 +2458,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ExerciseEventDto dco_decode_exercise_event_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return ExerciseEventDto(
       exerciseId: dco_decode_String(arr[0]),
       action: dco_decode_exercise_action_dto(arr[1]),
@@ -2469,6 +2469,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       token: dco_decode_opt_String(arr[5]),
       atS: dco_decode_i_64(arr[6]),
       signature: dco_decode_opt_String(arr[7]),
+      name: dco_decode_opt_String(arr[8]),
+      points: dco_decode_opt_box_autoadd_u_32(arr[9]),
+      deadlineS: dco_decode_opt_box_autoadd_i_64(arr[10]),
     );
   }
 
@@ -3495,6 +3498,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_token = sse_decode_opt_String(deserializer);
     var var_atS = sse_decode_i_64(deserializer);
     var var_signature = sse_decode_opt_String(deserializer);
+    var var_name = sse_decode_opt_String(deserializer);
+    var var_points = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_deadlineS = sse_decode_opt_box_autoadd_i_64(deserializer);
     return ExerciseEventDto(
       exerciseId: var_exerciseId,
       action: var_action,
@@ -3504,6 +3510,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       token: var_token,
       atS: var_atS,
       signature: var_signature,
+      name: var_name,
+      points: var_points,
+      deadlineS: var_deadlineS,
     );
   }
 
@@ -4839,6 +4848,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.token, serializer);
     sse_encode_i_64(self.atS, serializer);
     sse_encode_opt_String(self.signature, serializer);
+    sse_encode_opt_String(self.name, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.points, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.deadlineS, serializer);
   }
 
   @protected
