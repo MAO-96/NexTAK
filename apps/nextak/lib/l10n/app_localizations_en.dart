@@ -2683,4 +2683,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routePlanSaved => 'Route saved';
+
+  @override
+  String get nightMode => 'Night mode (red)';
+
+  @override
+  String get nightModeHint =>
+      'Turns the whole screen dark red so it is easier on night vision and less visible';
 }

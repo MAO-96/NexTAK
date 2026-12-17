@@ -42,6 +42,7 @@ import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_settings.dart';
 import 'tak/team.dart';
+import 'ui/night_mode.dart';
 import 'ui/theme.dart';
 import 'ui/display_settings.dart';
 import 'update/update_controller.dart';
@@ -358,8 +359,13 @@ class _NexTakAppState extends State<NexTakApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _locale,
+      listenable: Listenable.merge([_locale, ?widget.displaySettings]),
       builder: (context, _) => MaterialApp(
+        // 夜間紅光模式（ROADMAP 1.19）。
+        builder: (context, child) => NightModeFilter(
+          enabled: widget.displaySettings?.nightMode ?? false,
+          child: child ?? const SizedBox.shrink(),
+        ),
         debugShowCheckedModeBanner: false,
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
         // 深色戰術主題（ADR-026），全 App 共用。

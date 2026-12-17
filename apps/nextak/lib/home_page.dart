@@ -47,6 +47,7 @@ import 'map/range_rings.dart';
 import 'map/unit_symbols.dart';
 import 'routes/route_plan_controller.dart';
 import 'routes/routes_page.dart';
+import 'ui/night_mode.dart';
 import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
@@ -2096,6 +2097,13 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          if (widget.displaySettings case final ds?)
+            ToolTile(
+              key: const Key('toggle-night-mode'),
+              icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
+              label: t.nightMode,
+              onTap: () => go(() => unawaited(ds.setNightMode(!ds.nightMode))),
+            ),
           if (widget.routePlans case final rp?)
             ToolTile(
               key: const Key('open-routes'),
@@ -2260,6 +2268,15 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+          if (widget.displaySettings case final ds?)
+            Positioned.fill(
+              child: ListenableBuilder(
+                listenable: ds,
+                builder: (context, _) => ds.nightMode
+                    ? const NightMapOverlay()
+                    : const SizedBox.shrink(),
+              ),
+            ),
           if (widget.markers != null ||
               _measure.from != null ||
               _fenceDraft != null ||

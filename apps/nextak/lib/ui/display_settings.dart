@@ -34,6 +34,18 @@ class DisplaySettings extends ChangeNotifier {
   /// 單位過期後還留在地圖上（淡化顯示）多久才移除。
   Duration get keepStale => _keepStale;
 
+  bool _nightMode = false;
+
+  /// 夜間紅光模式（ROADMAP 1.19）：整個畫面改為暗紅色，夜間不刺眼、不影響暗適應。
+  bool get nightMode => _nightMode;
+
+  Future<void> setNightMode(bool on) async {
+    if (on == _nightMode) return;
+    _nightMode = on;
+    notifyListeners();
+    await _save();
+  }
+
   File? get _file =>
       rootDir == null ? null : File('${rootDir!.path}/display.json');
 
@@ -48,6 +60,7 @@ class DisplaySettings extends ChangeNotifier {
         final d = Duration(seconds: s);
         if (choices.contains(d)) _keepStale = d;
       }
+      _nightMode = j['nightMode'] == true;
       final cf = j['coordFormat'];
       for (final c in CoordFormatDto.values) {
         if (c.name == cf) _coordFormat = c;
@@ -71,15 +84,26 @@ class DisplaySettings extends ChangeNotifier {
     await _save();
   }
 
-  Future<void> _save() async {
+  Future<void> _saving = Future.value();
+
+  /// 依序存檔（快速連續切換時最後一次為準），寫暫存檔再改名，避免檔案損壞。
+  Future<void> _save() {
     final f = _file;
-    if (f == null) return;
-    await f.parent.create(recursive: true);
-    await f.writeAsString(
-      jsonEncode({
-        'keepStaleSeconds': _keepStale.inSeconds,
-        'coordFormat': _coordFormat.name,
-      }),
-    );
+    if (f == null) return Future.value();
+    final data = jsonEncode({
+      'keepStaleSeconds': _keepStale.inSeconds,
+      'coordFormat': _coordFormat.name,
+      'nightMode': _nightMode,
+    });
+    return _saving = _saving
+        .then((_) async {
+          await f.parent.create(recursive: true);
+          final tmp = File('${f.path}.tmp');
+          await tmp.writeAsString(data);
+          await tmp.rename(f.path);
+        })
+        .catchError((Object _) {
+          // 寫入失敗時保留記憶體中的設定，下次變更再寫。
+        });
   }
 }

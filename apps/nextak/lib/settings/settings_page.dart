@@ -90,6 +90,7 @@ class SettingsPage extends StatelessWidget {
               if (displaySettings case final u?) ...[
                 _keepStaleTile(t, u),
                 _coordFormatTile(t, u),
+                _nightModeTile(t, u),
               ],
               const Divider(),
             ],
@@ -223,6 +224,19 @@ class SettingsPage extends StatelessWidget {
                 DropdownMenuItem(value: d, child: Text(_durationLabel(t, d))),
             ],
           ),
+        ),
+      );
+
+  Widget _nightModeTile(AppLocalizations t, DisplaySettings u) =>
+      ListenableBuilder(
+        listenable: u,
+        builder: (context, _) => SwitchListTile(
+          key: const Key('settings-night-mode'),
+          secondary: const Icon(Icons.nightlight_outlined),
+          title: Text(t.nightMode),
+          subtitle: Text(t.nightModeHint),
+          value: u.nightMode,
+          onChanged: (v) => unawaited(u.setNightMode(v)),
         ),
       );
 

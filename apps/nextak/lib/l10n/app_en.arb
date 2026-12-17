@@ -1370,5 +1370,7 @@
   "@routePlanDraft": {"placeholders": {"count": {"type": "int"}}},
   "routePlanSharedToast": "Route shared over {count} link(s)",
   "@routePlanSharedToast": {"placeholders": {"count": {"type": "int"}}},
-  "routePlanSaved": "Route saved"
+  "routePlanSaved": "Route saved",
+  "nightMode": "Night mode (red)",
+  "nightModeHint": "Turns the whole screen dark red so it is easier on night vision and less visible"
 }

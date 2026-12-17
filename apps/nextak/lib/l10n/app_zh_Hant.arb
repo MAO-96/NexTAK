@@ -724,5 +724,7 @@
   "routePlanShared": "已分享",
   "routePlanDraft": "路線：{count} 個點",
   "routePlanSharedToast": "已經由 {count} 個連線分享路線",
-  "routePlanSaved": "已儲存路線"
+  "routePlanSaved": "已儲存路線",
+  "nightMode": "夜間紅光模式",
+  "nightModeHint": "整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置"
 }

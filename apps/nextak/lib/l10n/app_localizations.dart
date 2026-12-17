@@ -4445,6 +4445,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Route saved'**
   String get routePlanSaved;
+
+  /// No description provided for @nightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Night mode (red)'**
+  String get nightMode;
+
+  /// No description provided for @nightModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns the whole screen dark red so it is easier on night vision and less visible'**
+  String get nightModeHint;
 }
 
 class _AppLocalizationsDelegate

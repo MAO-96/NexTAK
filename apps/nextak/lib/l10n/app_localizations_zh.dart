@@ -2573,6 +2573,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routePlanSaved => '已儲存路線';
+
+  @override
+  String get nightMode => '夜間紅光模式';
+
+  @override
+  String get nightModeHint => '整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5143,4 +5149,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get routePlanSaved => '已儲存路線';
+
+  @override
+  String get nightMode => '夜間紅光模式';
+
+  @override
+  String get nightModeHint => '整個畫面改成暗紅色，夜間不刺眼、比較不容易暴露位置';
 }
