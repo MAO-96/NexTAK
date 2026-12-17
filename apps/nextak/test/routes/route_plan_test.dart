@@ -178,4 +178,52 @@ void main() {
   test('路線長度', () {
     expect(plannedRouteLengthM(_pts), closeTo(333.6, 1));
   });
+
+  test('跟隨路線：兩次定位確認、可跳一個、到終點自動停止', () async {
+    final c = make(const []);
+    // 每點相隔約 111 公尺。
+    final pts = [
+      for (var k = 0; k < 5; k++) GeoPointDto(lat: 25 + k * 0.001, lon: 121),
+    ];
+    final r = await c.add(name: 'A', mode: TravelModeDto.walk, points: pts);
+    c.follow(r.uid);
+    expect(c.onPosition(25, 121), isNull);
+    // 第一次進入範圍只記下，第二個不同位置才算。
+    expect(c.onPosition(25.001, 121), isNull);
+    expect(c.onPosition(25.001, 121), isNull);
+    final cp1 = c.onPosition(25.0011, 121)!;
+    expect((cp1.index, cp1.end), (1, false));
+    // 跳過第 2 個，直接到第 3 個。
+    c.onPosition(25.003, 121);
+    final cp3 = c.onPosition(25.0031, 121)!;
+    expect(cp3.index, 3);
+    c.onPosition(25.004, 121);
+    final end = c.onPosition(25.0041, 121)!;
+    expect((end.index, end.end), (4, true));
+    expect(c.followingUid, isNull);
+  });
+
+  test('繞圈路線：在起點開始跟隨不會直接回報終點', () async {
+    final c = make(const []);
+    const loop = [
+      GeoPointDto(lat: 25, lon: 121),
+      GeoPointDto(lat: 25.002, lon: 121),
+      GeoPointDto(lat: 25.0001, lon: 121),
+    ];
+    final r = await c.add(name: 'L', mode: TravelModeDto.walk, points: loop);
+    c.follow(r.uid);
+    c.onPosition(25, 121);
+    expect(c.onPosition(25.00005, 121), isNull);
+    expect(c.followingUid, r.uid);
+  });
+
+  test('太密的路線點合併成檢查點', () {
+    final dense = [
+      for (var k = 0; k <= 100; k++)
+        GeoPointDto(lat: 25 + k * 0.0001, lon: 121),
+    ];
+    final cps = RoutePlanController.checkpointsOf(dense);
+    expect(cps.length, lessThan(15));
+    expect(cps.last, 100);
+  });
 }

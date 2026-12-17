@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -273,6 +274,7 @@ class RoutePlanController extends ChangeNotifier {
       if (left.isNotEmpty) _pendingRemovals[uid] = left;
     }
     _routes.remove(r);
+    if (_followUid == uid) _followUid = null;
     notifyListeners();
     await _save();
   }
@@ -384,6 +386,8 @@ class RoutePlanController extends ChangeNotifier {
           imported: old.imported,
           shared: old.shared,
         );
+        // 跟隨中的路線被新版本取代：檢查點重新計算，從頭開始。
+        if (_followUid == s.uid) follow(s.uid);
       } else {
         continue;
       }
@@ -400,6 +404,120 @@ class RoutePlanController extends ChangeNotifier {
   List<GeoPointDto> _limit(List<GeoPointDto> pts, int max) {
     if (pts.length <= max) return List.unmodifiable(pts);
     return List.unmodifiable(simplify?.call(pts, max) ?? _sample(pts, max));
+  }
+
+  /// 正在跟隨的路線（ROADMAP 1.22）：走到檢查點時自動回報。
+  String? _followUid;
+
+  /// 跟隨中路線的檢查點（路線點的索引，不含起點，最後一個為終點）。
+  List<int> _checkpoints = const [];
+  int _next = 0;
+
+  /// 第一次進入下一個檢查點範圍的位置；要再有一個不同的位置也在範圍內才算到達，
+  /// 避免單一次 GPS 跳動誤報。
+  (double, double)? _pendingFix;
+  int? _pendingK;
+
+  /// 到檢查點的距離在這以內算到達。
+  static const checkpointRadiusM = 30.0;
+
+  /// 檢查點之間至少相隔這麼遠（太密的路線點合併，避免洗版）。
+  static const checkpointSpacingM = 100.0;
+
+  /// 一條路線最多幾個檢查點。
+  static const maxCheckpoints = 50;
+
+  String? get followingUid => _followUid;
+
+  /// 下一個檢查點的編號（1 起算）。
+  int get nextCheckpoint => _next + 1;
+
+  /// 路線點 → 檢查點索引：相隔至少 [spacing]，終點一定是檢查點，最多 [maxCheckpoints] 個。
+  static List<int> checkpointsOf(List<GeoPointDto> pts, {double? spacing}) {
+    if (pts.length < 2) return const [];
+    var gap = spacing ?? checkpointSpacingM;
+    while (true) {
+      final out = <int>[];
+      var last = pts.first;
+      for (var k = 1; k < pts.length - 1; k++) {
+        if (_distanceM(last.lat, last.lon, pts[k].lat, pts[k].lon) >= gap) {
+          out.add(k);
+          last = pts[k];
+        }
+      }
+      out.add(pts.length - 1);
+      if (out.length <= maxCheckpoints) return out;
+      gap *= 2;
+    }
+  }
+
+  /// 開始或停止跟隨（[uid] 為 null 停止）。
+  void follow(String? uid) {
+    final r = uid == null ? null : byUid(uid);
+    _followUid = r?.uid;
+    _checkpoints = r == null ? const [] : checkpointsOf(r.points);
+    _next = 0;
+    _pendingFix = null;
+    _pendingK = null;
+    notifyListeners();
+  }
+
+  /// 目前位置；到達下一個（或再下一個）檢查點時回傳 (路線, 檢查點編號, 是否終點)，
+  /// 到達終點後自動停止跟隨。終點不能從起點直接跳到（繞圈路線的終點就在起點旁）。
+  ({PlannedRoute route, int index, bool end})? onPosition(
+    double lat,
+    double lon,
+  ) {
+    final r = _followUid == null ? null : byUid(_followUid!);
+    if (r == null || _next >= _checkpoints.length) return null;
+    int? hit;
+    final last = _checkpoints.length - 1;
+    for (var c = _next; c <= math.min(_next + 1, last); c++) {
+      if (c == last && c != _next && _next == 0) continue;
+      final k = _checkpoints[c];
+      if (k >= r.points.length) break;
+      final p = r.points[k];
+      if (_distanceM(lat, lon, p.lat, p.lon) <= checkpointRadiusM) {
+        hit = c;
+        break;
+      }
+    }
+    if (hit == null) {
+      _pendingFix = null;
+      _pendingK = null;
+      return null;
+    }
+    // 需要兩個不同位置都在範圍內。
+    if (_pendingK != hit || _pendingFix == null) {
+      _pendingK = hit;
+      _pendingFix = (lat, lon);
+      return null;
+    }
+    if (_pendingFix == (lat, lon)) return null;
+    _pendingFix = null;
+    _pendingK = null;
+    final end = hit == last;
+    if (end) {
+      _followUid = null;
+      _checkpoints = const [];
+      _next = 0;
+    } else {
+      _next = hit + 1;
+    }
+    notifyListeners();
+    return (route: r, index: hit + 1, end: end);
+  }
+
+  static double _distanceM(double la1, double lo1, double la2, double lo2) {
+    const rad = 6371008.8;
+    final p1 = la1 * math.pi / 180;
+    final p2 = la2 * math.pi / 180;
+    final dp = p2 - p1;
+    final dl = (lo2 - lo1) * math.pi / 180;
+    final h =
+        math.sin(dp / 2) * math.sin(dp / 2) +
+        math.cos(p1) * math.cos(p2) * math.sin(dl / 2) * math.sin(dl / 2);
+    return 2 * rad * math.asin(math.min(1, math.sqrt(h)));
   }
 
   @override

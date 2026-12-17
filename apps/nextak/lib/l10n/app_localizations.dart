@@ -4601,6 +4601,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{callsign} cancelled the alert'**
   String aarAlertCancelled(String callsign);
+
+  /// No description provided for @routePlanFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow and report checkpoints'**
+  String get routePlanFollow;
+
+  /// No description provided for @routePlanFollowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each point is a checkpoint; reaching one sends a message to All Chat Rooms'**
+  String get routePlanFollowHint;
+
+  /// No description provided for @routePlanFollowStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop following'**
+  String get routePlanFollowStop;
+
+  /// No description provided for @routePlanCheckpointReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkpoint {index} of {name} reached.{reported}'**
+  String routePlanCheckpointReached(int index, String name, String reported);
+
+  /// No description provided for @routePlanEndReached.
+  ///
+  /// In en, this message translates to:
+  /// **'End of {name} reached.{reported}'**
+  String routePlanEndReached(String name, String reported);
+
+  /// No description provided for @routePlanReported.
+  ///
+  /// In en, this message translates to:
+  /// **' Reported to team.'**
+  String get routePlanReported;
 }
 
 class _AppLocalizationsDelegate

@@ -2665,6 +2665,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String aarAlertCancelled(String callsign) {
     return '$callsign 取消警報';
   }
+
+  @override
+  String get routePlanFollow => '跟隨並回報檢查點';
+
+  @override
+  String get routePlanFollowHint => '每個點都是檢查點，到達時自動在所有聊天室回報';
+
+  @override
+  String get routePlanFollowStop => '停止跟隨';
+
+  @override
+  String routePlanCheckpointReached(int index, String name, String reported) {
+    return '已到達「$name」第 $index 檢查點$reported';
+  }
+
+  @override
+  String routePlanEndReached(String name, String reported) {
+    return '已到達「$name」終點$reported';
+  }
+
+  @override
+  String get routePlanReported => '，已回報隊友';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5327,4 +5349,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String aarAlertCancelled(String callsign) {
     return '$callsign 取消警報';
   }
+
+  @override
+  String get routePlanFollow => '跟隨並回報檢查點';
+
+  @override
+  String get routePlanFollowHint => '每個點都是檢查點，到達時自動在所有聊天室回報';
+
+  @override
+  String get routePlanFollowStop => '停止跟隨';
+
+  @override
+  String routePlanCheckpointReached(int index, String name, String reported) {
+    return '已到達「$name」第 $index 檢查點$reported';
+  }
+
+  @override
+  String routePlanEndReached(String name, String reported) {
+    return '已到達「$name」終點$reported';
+  }
+
+  @override
+  String get routePlanReported => '，已回報隊友';
 }

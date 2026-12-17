@@ -2778,4 +2778,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String aarAlertCancelled(String callsign) {
     return '$callsign cancelled the alert';
   }
+
+  @override
+  String get routePlanFollow => 'Follow and report checkpoints';
+
+  @override
+  String get routePlanFollowHint =>
+      'Each point is a checkpoint; reaching one sends a message to All Chat Rooms';
+
+  @override
+  String get routePlanFollowStop => 'Stop following';
+
+  @override
+  String routePlanCheckpointReached(int index, String name, String reported) {
+    return 'Checkpoint $index of $name reached.$reported';
+  }
+
+  @override
+  String routePlanEndReached(String name, String reported) {
+    return 'End of $name reached.$reported';
+  }
+
+  @override
+  String get routePlanReported => ' Reported to team.';
 }

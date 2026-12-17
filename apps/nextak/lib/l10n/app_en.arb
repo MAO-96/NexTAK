@@ -1403,5 +1403,13 @@
   "aarAlert": "{callsign}: {kind}",
   "@aarAlert": {"placeholders": {"callsign": {"type": "String"}, "kind": {"type": "String"}}},
   "aarAlertCancelled": "{callsign} cancelled the alert",
-  "@aarAlertCancelled": {"placeholders": {"callsign": {"type": "String"}}}
+  "@aarAlertCancelled": {"placeholders": {"callsign": {"type": "String"}}},
+  "routePlanFollow": "Follow and report checkpoints",
+  "routePlanFollowHint": "Each point is a checkpoint; reaching one sends a message to All Chat Rooms",
+  "routePlanFollowStop": "Stop following",
+  "routePlanCheckpointReached": "Checkpoint {index} of {name} reached.{reported}",
+  "@routePlanCheckpointReached": {"placeholders": {"index": {"type": "int"}, "name": {"type": "String"}, "reported": {"type": "String"}}},
+  "routePlanEndReached": "End of {name} reached.{reported}",
+  "@routePlanEndReached": {"placeholders": {"name": {"type": "String"}, "reported": {"type": "String"}}},
+  "routePlanReported": " Reported to team."
 }

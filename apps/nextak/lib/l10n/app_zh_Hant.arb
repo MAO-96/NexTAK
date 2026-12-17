@@ -750,5 +750,11 @@
   "aarLoadFailed": "無法開啟這份記錄",
   "aarNoEvents": "這個時間點之前還沒有聊天或警報。",
   "aarAlert": "{callsign}：{kind}",
-  "aarAlertCancelled": "{callsign} 取消警報"
+  "aarAlertCancelled": "{callsign} 取消警報",
+  "routePlanFollow": "跟隨並回報檢查點",
+  "routePlanFollowHint": "每個點都是檢查點，到達時自動在所有聊天室回報",
+  "routePlanFollowStop": "停止跟隨",
+  "routePlanCheckpointReached": "已到達「{name}」第 {index} 檢查點{reported}",
+  "routePlanEndReached": "已到達「{name}」終點{reported}",
+  "routePlanReported": "，已回報隊友"
 }

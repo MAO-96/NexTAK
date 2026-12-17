@@ -175,6 +175,46 @@ class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
 
+  /// 沒送出的檢查點回報（ROADMAP 1.22），連線恢復時補送。
+  final List<String> _pendingCpReports = [];
+  void _flushCpReports() {
+    final chat = _chat;
+    if (_pendingCpReports.isEmpty || chat == null || !chat.active) return;
+    final list = [..._pendingCpReports];
+    _pendingCpReports.clear();
+    for (final text in list) {
+      if (!chat.sendChat(text)) _pendingCpReports.add(text);
+    }
+  }
+
+  /// 到達跟隨中路線的檢查點：送到所有聊天室並提示（ROADMAP 1.22）。
+  void _checkCheckpoint(double lat, double lon) {
+    final hit = widget.routePlans?.onPosition(lat, lon);
+    if (hit == null || !mounted) return;
+    final name = hit.route.name;
+    final text = hit.end
+        ? '$name: END reached'
+        : '$name: CP${hit.index} reached';
+    final sent = _chat?.sendChat(text) ?? false;
+    // 沒有連線時排隊，連上後補送。
+    if (!sent) _pendingCpReports.add(text);
+    final t = AppLocalizations.of(context);
+    unawaited(HapticFeedback.vibrate());
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          hit.end
+              ? t.routePlanEndReached(name, sent ? t.routePlanReported : '')
+              : t.routePlanCheckpointReached(
+                  hit.index,
+                  name,
+                  sent ? t.routePlanReported : '',
+                ),
+        ),
+      ),
+    );
+  }
+
   /// 記錄中時把聊天寫進行動後檢討記錄（ROADMAP 1.21）。
   void _recordChat() {
     final aar = widget.aar;
@@ -317,6 +357,7 @@ class _HomePageState extends State<HomePage> {
     };
     _chat?.addListener(_checkRollCall);
     _chat?.addListener(_recordChat);
+    _chat?.addListener(_flushCpReports);
     widget.emergency?.addListener(_recordEmergency);
     widget.aar?.addListener(_recordEmergency);
     // 開啟 App 前的點名不再提示。
@@ -827,6 +868,7 @@ class _HomePageState extends State<HomePage> {
       r,
       canShare: _canShareRoutes,
       canNavigate: widget.nav != null,
+      following: widget.routePlans?.followingUid == r.uid,
     );
     if (a != null) await _routePlanAction(r, a);
   }
@@ -852,6 +894,10 @@ class _HomePageState extends State<HomePage> {
         }
       case RoutePlanAction.navigate:
         await widget.nav?.planTo(r.points.last, mode: r.mode);
+      case RoutePlanAction.follow:
+        rp.follow(rp.followingUid == r.uid ? null : r.uid);
+        // 開始跟隨時先用目前位置檢查一次。
+        if (_fix case final f?) _checkCheckpoint(f.lat, f.lon);
       case RoutePlanAction.edit:
         final e = await RoutePlanDialog.show(
           context,
@@ -1022,6 +1068,7 @@ class _HomePageState extends State<HomePage> {
     unawaited(_shareSub?.cancel());
     _chat?.removeListener(_checkRollCall);
     _chat?.removeListener(_recordChat);
+    _chat?.removeListener(_flushCpReports);
     widget.emergency?.removeListener(_recordEmergency);
     widget.aar?.removeListener(_recordEmergency);
     if (_chat case final CombinedChat c) c.dispose();
@@ -1050,6 +1097,8 @@ class _HomePageState extends State<HomePage> {
             ),
       ]);
     }
+    // 跟隨規劃路線：到檢查點自動回報（ROADMAP 1.22）。
+    if (fix != null) _checkCheckpoint(fix.lat, fix.lon);
     // 行動後檢討記錄（ROADMAP 1.21）。
     if (widget.aar case final aar? when aar.recording) {
       if (fix != null) {

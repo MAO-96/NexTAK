@@ -126,7 +126,7 @@ class _RoutePlanDialogState extends State<RoutePlanDialog> {
 }
 
 /// 一條路線可做的事（地圖上點路線、或在清單裡點選）。
-enum RoutePlanAction { show, share, navigate, edit, delete }
+enum RoutePlanAction { show, share, navigate, follow, edit, delete }
 
 /// 路線動作選單；回傳選到的動作。
 Future<RoutePlanAction?> showRoutePlanActions(
@@ -135,6 +135,7 @@ Future<RoutePlanAction?> showRoutePlanActions(
   required bool canShare,
   required bool canNavigate,
   bool showOnMap = false,
+  bool following = false,
 }) {
   final t = AppLocalizations.of(context);
   return showModalBottomSheet<RoutePlanAction>(
@@ -169,6 +170,13 @@ Future<RoutePlanAction?> showRoutePlanActions(
               title: Text(t.routePlanNavigate),
               onTap: () => Navigator.pop(c, RoutePlanAction.navigate),
             ),
+          ListTile(
+            key: const Key('route-plan-follow'),
+            leading: Icon(following ? Icons.flag : Icons.outlined_flag),
+            title: Text(following ? t.routePlanFollowStop : t.routePlanFollow),
+            subtitle: following ? null : Text(t.routePlanFollowHint),
+            onTap: () => Navigator.pop(c, RoutePlanAction.follow),
+          ),
           ListTile(
             key: const Key('route-plan-edit'),
             leading: const Icon(Icons.edit_outlined),
@@ -248,6 +256,7 @@ class RoutesPage extends StatelessWidget {
                       canShare: canShare,
                       canNavigate: true,
                       showOnMap: true,
+                      following: controller.followingUid == r.uid,
                     );
                     if (a == null || !context.mounted) return;
                     if (a == RoutePlanAction.show ||
