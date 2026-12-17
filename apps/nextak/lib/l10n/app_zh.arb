@@ -790,5 +790,11 @@
   "viewshedResult": "可視範圍 {radius}：{percent}% 看得到（綠色看得到、紅色看不到）。",
   "viewshedClear": "清除",
   "viewshedErrorTooLarge": "半徑太大，可視範圍最大 10 公里。",
-  "viewshedErrorArea": "太靠近地圖邊緣或 180° 經線，無法計算可視範圍。"
+  "viewshedErrorArea": "太靠近地圖邊緣或 180° 經線，無法計算可視範圍。",
+  "exposureHere": "從這裡檢查路線暴露",
+  "exposurePickRoute": "要從這個觀察點檢查哪一條路線？",
+  "exposureCalculating": "檢查路線暴露中…",
+  "exposureResult": "{route}：有 {length}（{percent}%）會被這個點看到（紅色）。",
+  "exposureNone": "{route}：整條路線都不會被這個點看到。",
+  "exposureOutOfRange": "超過 50 公里的路段未檢查。"
 }

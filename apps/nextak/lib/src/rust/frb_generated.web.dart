@@ -194,6 +194,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExerciseEventDto dco_decode_exercise_event_dto(dynamic raw);
 
   @protected
+  ExposureSampleDto dco_decode_exposure_sample_dto(dynamic raw);
+
+  @protected
   ExtractedMapFileDto dco_decode_extracted_map_file_dto(dynamic raw);
 
   @protected
@@ -222,6 +225,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AttachmentFileDto> dco_decode_list_attachment_file_dto(dynamic raw);
+
+  @protected
+  List<ExposureSampleDto> dco_decode_list_exposure_sample_dto(dynamic raw);
 
   @protected
   List<ExtractedMapFileDto> dco_decode_list_extracted_map_file_dto(dynamic raw);
@@ -742,6 +748,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExerciseEventDto sse_decode_exercise_event_dto(SseDeserializer deserializer);
 
   @protected
+  ExposureSampleDto sse_decode_exposure_sample_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ExtractedMapFileDto sse_decode_extracted_map_file_dto(
     SseDeserializer deserializer,
   );
@@ -772,6 +783,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AttachmentFileDto> sse_decode_list_attachment_file_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ExposureSampleDto> sse_decode_list_exposure_sample_dto(
     SseDeserializer deserializer,
   );
 
@@ -1409,6 +1425,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_exposure_sample_dto(
+    ExposureSampleDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_extracted_map_file_dto(
     ExtractedMapFileDto self,
     SseSerializer serializer,
@@ -1444,6 +1466,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_attachment_file_dto(
     List<AttachmentFileDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_exposure_sample_dto(
+    List<ExposureSampleDto> self,
     SseSerializer serializer,
   );
 

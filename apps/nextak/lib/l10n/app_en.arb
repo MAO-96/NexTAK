@@ -1451,5 +1451,13 @@
   "@viewshedResult": {"placeholders": {"radius": {"type": "String"}, "percent": {"type": "int"}}},
   "viewshedClear": "Clear",
   "viewshedErrorTooLarge": "Radius too large. Viewshed works up to 10 km.",
-  "viewshedErrorArea": "Viewshed isn't available this close to the map edge or the 180° meridian."
+  "viewshedErrorArea": "Viewshed isn't available this close to the map edge or the 180° meridian.",
+  "exposureHere": "Check route exposure from here",
+  "exposurePickRoute": "Which route should be checked from this observation point?",
+  "exposureCalculating": "Checking route exposure…",
+  "exposureResult": "{route}: {length} ({percent}%) can be seen from that point (red).",
+  "@exposureResult": {"placeholders": {"route": {"type": "String"}, "length": {"type": "String"}, "percent": {"type": "int"}}},
+  "exposureNone": "{route}: no part can be seen from that point.",
+  "@exposureNone": {"placeholders": {"route": {"type": "String"}}},
+  "exposureOutOfRange": "Parts more than 50 km away were not checked."
 }

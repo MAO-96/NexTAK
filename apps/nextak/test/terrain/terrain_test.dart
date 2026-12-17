@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/map/map_data_bridge.dart';
+import 'package:nextak/src/rust/api/route.dart' show GeoPointDto;
 import 'package:nextak/terrain/line_of_sight_page.dart';
 import 'package:nextak/terrain/terrain_dialogs.dart';
 import 'package:nextak/terrain/terrain_service.dart';
@@ -40,6 +41,30 @@ class FakeBackend implements TerrainBackend {
   bool tileValid(Uint8List data) => data.isNotEmpty && data[0] == 0x89;
 
   final areaCalls = <(double, double, double)>[];
+
+  @override
+  Future<List<TileIdDto>> tilesForExposure(
+    (double, double) o,
+    List<GeoPointDto> route,
+  ) async => tiles;
+
+  @override
+  Future<List<ExposureSampleDto>> routeExposure(
+    String path,
+    (double, double) o,
+    List<GeoPointDto> route, {
+    required double observerHeightM,
+    required double targetHeightM,
+  }) async => [
+    for (var i = 0; i < 6; i++)
+      ExposureSampleDto(
+        lat: 25,
+        lon: 121.5 + i * 0.001,
+        distanceM: i * 100.0,
+        visible: i >= 2 && i <= 3,
+        outOfRange: false,
+      ),
+  ];
 
   @override
   List<TileIdDto> tilesForArea((double, double) c, double radiusM) => tiles;
@@ -201,6 +226,45 @@ void main() {
       },
     );
     expect(asked, [2], reason: '已快取不再詢問');
+  });
+
+  test('路線暴露：切出被看到的路段並計算長度', () async {
+    final s = TerrainService(
+      rootDir: dir,
+      backend: backend,
+      maps: maps,
+      fetch: (u) async => png,
+    );
+    final r = await s.routeExposure(
+      (25, 121.4),
+      const [
+        GeoPointDto(lat: 25, lon: 121.5),
+        GeoPointDto(lat: 25, lon: 121.505),
+      ],
+    );
+    final lines = exposedStretches(r);
+    expect(lines, hasLength(1));
+    // 從前後看不到的點中間開始與結束。
+    expect(lines.single.first.$2, closeTo(121.5015, 1e-9));
+    expect(lines.single.last.$2, closeTo(121.5035, 1e-9));
+    expect(lines.single, hasLength(4));
+    final (seen, total) = exposedLength(r);
+    expect(seen, 200);
+    expect(total, 500);
+    // 只有單一點看得到也畫得出線段；全都看不到時沒有線段。
+    ExposureSampleDto p(int i, bool v) => ExposureSampleDto(
+      lat: 0,
+      lon: i.toDouble(),
+      distanceM: i * 10.0,
+      visible: v,
+      outOfRange: false,
+    );
+    expect(
+      exposedStretches([p(0, false), p(1, true), p(2, false)]),
+      hasLength(1),
+    );
+    expect(exposedStretches([p(0, false), p(1, false)]), isEmpty);
+    expect(exposedStretches([p(0, true), p(1, true)]).single, hasLength(2));
   });
 
   testWidgets('可視範圍設定：選半徑與高度', (tester) async {

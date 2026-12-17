@@ -5,11 +5,12 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../map/map_data_bridge.dart';
+import '../src/rust/api/route.dart' show GeoPointDto;
 import '../map/offline/raster_downloader.dart' show nextakUserAgent;
 import '../src/rust/api/terrain.dart' as rust;
 
 export '../src/rust/api/terrain.dart'
-    show LineOfSightDto, TerrainProfilePointDto, ViewshedDto;
+    show ExposureSampleDto, LineOfSightDto, TerrainProfilePointDto, ViewshedDto;
 
 /// 高程圖磚來源：Terrain Tiles on AWS（Terrarium 編碼，公開資料集）。
 /// 來源標示見 NOTICE.md；App 在通視頁顯示簡短標示。
@@ -41,6 +42,17 @@ abstract class TerrainBackend {
   List<TileIdDto> tilesForLine((double, double) a, (double, double) b);
   bool tileValid(Uint8List data);
   List<TileIdDto> tilesForArea((double, double) center, double radiusM);
+  Future<List<TileIdDto>> tilesForExposure(
+    (double, double) observer,
+    List<GeoPointDto> route,
+  );
+  Future<List<rust.ExposureSampleDto>> routeExposure(
+    String path,
+    (double, double) observer,
+    List<GeoPointDto> route, {
+    required double observerHeightM,
+    required double targetHeightM,
+  });
   Future<rust.ViewshedDto> viewshed(
     String path,
     (double, double) center,
@@ -70,6 +82,28 @@ class RustTerrainBackend implements TerrainBackend {
   @override
   List<TileIdDto> tilesForArea((double, double) c, double radiusM) =>
       rust.terrainTilesForArea(lat: c.$1, lon: c.$2, radiusM: radiusM);
+
+  @override
+  Future<List<TileIdDto>> tilesForExposure(
+    (double, double) o,
+    List<GeoPointDto> route,
+  ) => rust.terrainTilesForExposure(lat: o.$1, lon: o.$2, route: route);
+
+  @override
+  Future<List<rust.ExposureSampleDto>> routeExposure(
+    String path,
+    (double, double) o,
+    List<GeoPointDto> route, {
+    required double observerHeightM,
+    required double targetHeightM,
+  }) => rust.terrainRouteExposure(
+    path: path,
+    lat: o.$1,
+    lon: o.$2,
+    route: route,
+    observerHeightM: observerHeightM,
+    targetHeightM: targetHeightM,
+  );
 
   @override
   Future<rust.ViewshedDto> viewshed(
@@ -220,6 +254,29 @@ class TerrainService {
       path,
       a,
       b,
+      observerHeightM: observerHeightM,
+      targetHeightM: targetHeightM,
+    );
+  }
+
+  /// 路線暴露檢查（ROADMAP 1.26）：路線上哪些點會被 `observer` 看到。
+  Future<List<rust.ExposureSampleDto>> routeExposure(
+    (double, double) observer,
+    List<GeoPointDto> route, {
+    double observerHeightM = 2,
+    double targetHeightM = 2,
+    void Function(int done, int total)? onDownload,
+    Future<bool> Function(int count)? confirmDownload,
+  }) async {
+    await _ensureTiles(
+      await backend.tilesForExposure(observer, route),
+      onDownload: onDownload,
+      confirmDownload: confirmDownload,
+    );
+    return backend.routeExposure(
+      path,
+      observer,
+      route,
       observerHeightM: observerHeightM,
       targetHeightM: targetHeightM,
     );

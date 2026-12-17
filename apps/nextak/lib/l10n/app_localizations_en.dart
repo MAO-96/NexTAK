@@ -2922,4 +2922,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get viewshedErrorArea =>
       'Viewshed isn\'t available this close to the map edge or the 180° meridian.';
+
+  @override
+  String get exposureHere => 'Check route exposure from here';
+
+  @override
+  String get exposurePickRoute =>
+      'Which route should be checked from this observation point?';
+
+  @override
+  String get exposureCalculating => 'Checking route exposure…';
+
+  @override
+  String exposureResult(String route, String length, int percent) {
+    return '$route: $length ($percent%) can be seen from that point (red).';
+  }
+
+  @override
+  String exposureNone(String route) {
+    return '$route: no part can be seen from that point.';
+  }
+
+  @override
+  String get exposureOutOfRange =>
+      'Parts more than 50 km away were not checked.';
 }

@@ -813,6 +813,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onRouteTap(String id) {
+    // 暴露紅線蓋在規劃路線上：點紅線等於點那條路線。
+    if (id.startsWith('__exposure:')) {
+      if (widget.routePlans?.byUid(_exposureRouteUid ?? '') case final plan?) {
+        unawaited(_showRoutePlan(plan));
+      }
+      return;
+    }
     if (id.startsWith('shape:')) {
       _showShape(id.substring(6));
       return;
@@ -1549,6 +1556,13 @@ class _HomePageState extends State<HomePage> {
         for (final r in rr.rings)
           for (final l in r.lines(_fix == null ? null : (_fix!.lat, _fix!.lon)))
             MapRoute(id: l.id, points: l.points, kind: MapRouteKind.ring),
+      if (_exposure case final s?)
+        for (final (i, line) in exposedStretches(s).indexed)
+          MapRoute(
+            id: '__exposure:$i',
+            points: line,
+            kind: MapRouteKind.exposure,
+          ),
       if (_fenceDraft case final d?)
         MapRoute(
           id: 'fence:draft',
@@ -1631,6 +1645,13 @@ class _HomePageState extends State<HomePage> {
                 title: Text(t.viewshedHere),
                 onTap: () => Navigator.pop(c, 'viewshed'),
               ),
+              if (widget.routePlans?.routes.isNotEmpty ?? false)
+                ListTile(
+                  key: const Key('exposure-here'),
+                  leading: const Icon(Icons.remove_red_eye_outlined),
+                  title: Text(t.exposureHere),
+                  onTap: () => Navigator.pop(c, 'exposure'),
+                ),
             ],
             if (widget.geofences != null) ...[
               ListTile(
@@ -1711,6 +1732,8 @@ class _HomePageState extends State<HomePage> {
         await _openLineOfSight(lat, lon);
       case 'viewshed':
         await _runViewshed(lat, lon);
+      case 'exposure':
+        await _runExposure(lat, lon);
       case 'marker':
         await _addMarker(lat, lon);
       case 'casualty':
@@ -1852,6 +1875,128 @@ class _HomePageState extends State<HomePage> {
               TextButton(
                 key: const Key('viewshed-clear'),
                 onPressed: _clearViewshed,
+                child: Text(t.viewshedClear),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 路線暴露檢查（ROADMAP 1.26）：結果與路線名稱。
+  List<ExposureSampleDto>? _exposure;
+  String _exposureRoute = '';
+  String? _exposureRouteUid;
+  bool _exposureBusy = false;
+  (int, int)? _exposureProgress;
+  String? _exposureError;
+
+  Future<void> _runExposure(double lat, double lon) async {
+    final service = widget.terrain;
+    final plans = widget.routePlans;
+    if (service == null || plans == null || !mounted || _exposureBusy) return;
+    final t = AppLocalizations.of(context);
+    final route = await showModalBottomSheet<PlannedRoute>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(title: Text(t.exposurePickRoute)),
+            for (final r in plans.routes)
+              ListTile(
+                key: Key('exposure-route-${r.uid}'),
+                leading: const Icon(Icons.route_outlined),
+                title: Text(r.name),
+                onTap: () => Navigator.pop(c, r),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (route == null || !mounted) return;
+    setState(() {
+      _exposureBusy = true;
+      _exposureProgress = null;
+      _exposureError = null;
+      _exposureRoute = route.name;
+      _exposureRouteUid = route.uid;
+      // 先清掉上一次的結果，避免失敗時留下別條路線的紅線。
+      _exposure = null;
+    });
+    _syncRoutes();
+    try {
+      final s = await service.routeExposure(
+        (lat, lon),
+        route.points,
+        onDownload: (d, n) {
+          if (mounted) setState(() => _exposureProgress = (d, n));
+        },
+        confirmDownload: (n) async =>
+            mounted && await confirmTerrainDownload(context, n),
+      );
+      if (mounted) setState(() => _exposure = s);
+    } catch (e) {
+      if (mounted) setState(() => _exposureError = terrainErrorCode(e));
+    } finally {
+      if (mounted) setState(() => _exposureBusy = false);
+    }
+    _syncRoutes();
+  }
+
+  void _clearExposure() {
+    setState(() {
+      _exposure = null;
+      _exposureError = null;
+    });
+    _syncRoutes();
+  }
+
+  Widget? _exposurePanel(AppLocalizations t) {
+    final String text;
+    if (_exposureBusy) {
+      text = _exposureProgress == null
+          ? t.exposureCalculating
+          : t.losDownloading(_exposureProgress!.$1, _exposureProgress!.$2);
+    } else if (_exposureError case final code?) {
+      text = switch (code) {
+        'TERRAIN_DOWNLOAD' || 'TERRAIN_INVALID' => t.losErrorDownload,
+        'TERRAIN_TOO_MANY_TILES' => t.losErrorTooManyTiles,
+        'TERRAIN_CANCELLED' => t.losCancelled,
+        'TERRAIN_TOO_FAR' => t.losErrorTooFar,
+        _ => t.losErrorUnknown(code),
+      };
+    } else if (_exposure case final s?) {
+      final (seen, total) = exposedLength(s);
+      final base = seen <= 0
+          ? t.exposureNone(_exposureRoute)
+          : t.exposureResult(
+              _exposureRoute,
+              formatDistance(seen),
+              total <= 0 ? 0 : (seen / total * 100).round(),
+            );
+      text = s.any((x) => x.outOfRange)
+          ? '$base ${t.exposureOutOfRange}'
+          : base;
+    } else {
+      return null;
+    }
+    return Material(
+      key: const Key('exposure-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(text)),
+            if (!_exposureBusy)
+              TextButton(
+                key: const Key('exposure-clear'),
+                onPressed: _clearExposure,
                 child: Text(t.viewshedClear),
               ),
           ],
@@ -2669,7 +2814,8 @@ class _HomePageState extends State<HomePage> {
           else if (_measurePanel(t) case final panel?)
             Positioned(left: 12, right: 84, bottom: 104, child: panel),
           // 可視範圍面板疊在其他面板上方，量測或畫圖時仍看得到進度與「清除」。
-          if (_viewshedPanel(t) case final panel?)
+          if ([_viewshedPanel(t), _exposurePanel(t)].nonNulls.toList()
+              case final panels when panels.isNotEmpty)
             Positioned(
               left: 12,
               right: 84,
@@ -2679,7 +2825,15 @@ class _HomePageState extends State<HomePage> {
                       _measurePanel(t) != null
                   ? 160
                   : 104,
-              child: panel,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, p) in panels.indexed) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    p,
+                  ],
+                ],
+              ),
             ),
           if (widget.coords != null && _center != null)
             // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。

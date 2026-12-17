@@ -7,6 +7,7 @@ use nextak_mapdata::terrain::{self, TerrainReader};
 use nextak_mapdata::MapDataError;
 
 use crate::api::map::TileIdDto;
+use crate::api::route::GeoPointDto;
 
 fn err(e: MapDataError) -> anyhow::Error {
     anyhow::anyhow!("{}: {}", e.code(), e)
@@ -164,6 +165,64 @@ pub fn terrain_viewshed(
         west: v.west,
         visible_fraction: v.visible_fraction,
     })
+}
+
+/// 路線暴露檢查的一個取樣點。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ExposureSampleDto {
+    pub lat: f64,
+    pub lon: f64,
+    /// 離路線起點的距離（公尺）。
+    pub distance_m: f64,
+    pub visible: bool,
+    /// 離觀察點超過 50 公里，沒有檢查。
+    pub out_of_range: bool,
+}
+
+fn pts(route: &[GeoPointDto]) -> Vec<(f64, f64)> {
+    route.iter().map(|p| (p.lat, p.lon)).collect()
+}
+
+/// 從觀察點檢查路線需要的高程圖磚（計算量較大，不在 UI 執行緒跑）。
+pub fn terrain_tiles_for_exposure(
+    lat: f64,
+    lon: f64,
+    route: Vec<GeoPointDto>,
+) -> anyhow::Result<Vec<TileIdDto>> {
+    Ok(terrain::tiles_for_exposure((lat, lon), &pts(&route))
+        .map_err(err)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// 路線暴露檢查（ROADMAP 1.26）：路線上哪些點會被觀察點看到。
+pub fn terrain_route_exposure(
+    path: String,
+    lat: f64,
+    lon: f64,
+    route: Vec<GeoPointDto>,
+    observer_height_m: f64,
+    target_height_m: f64,
+) -> anyhow::Result<Vec<ExposureSampleDto>> {
+    let mut reader = TerrainReader::open(Path::new(&path)).map_err(err)?;
+    Ok(terrain::route_exposure(
+        &mut reader,
+        (lat, lon),
+        &pts(&route),
+        observer_height_m,
+        target_height_m,
+    )
+    .map_err(err)?
+    .into_iter()
+    .map(|s| ExposureSampleDto {
+        lat: s.lat,
+        lon: s.lon,
+        distance_m: s.distance_m,
+        visible: s.visible,
+        out_of_range: s.out_of_range,
+    })
+    .collect())
 }
 
 #[cfg(test)]

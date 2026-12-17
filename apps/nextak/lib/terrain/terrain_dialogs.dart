@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/measure.dart' show formatDistance;
+import 'terrain_service.dart' show ExposureSampleDto;
 
 /// 下載高程圖磚前詢問（下載會讓圖源伺服器知道該區域）。
 Future<bool> confirmTerrainDownload(BuildContext context, int count) async {
@@ -25,6 +26,47 @@ Future<bool> confirmTerrainDownload(BuildContext context, int count) async {
     ),
   );
   return ok ?? false;
+}
+
+/// 把取樣點中「看得到」的連續段落切成線段（每段至少兩點）。
+List<List<(double, double)>> exposedStretches(List<ExposureSampleDto> s) {
+  final out = <List<(double, double)>>[];
+  List<(double, double)>? cur;
+  for (var i = 0; i < s.length; i++) {
+    if (s[i].visible) {
+      cur ??= [
+        // 從前一個看不到的點中間開始，讓短暴露段也畫得出來。
+        if (i > 0) _mid(s[i - 1], s[i]),
+      ];
+      cur.add((s[i].lat, s[i].lon));
+    } else if (cur != null) {
+      cur.add(_mid(s[i - 1], s[i]));
+      out.add(cur);
+      cur = null;
+    }
+  }
+  if (cur != null) out.add(cur);
+  return [
+    for (final l in out)
+      if (l.length >= 2) l,
+  ];
+}
+
+(double, double) _mid(ExposureSampleDto a, ExposureSampleDto b) =>
+    ((a.lat + b.lat) / 2, (a.lon + b.lon) / 2);
+
+/// 路線上會被看到的長度（公尺）與總長。
+(double, double) exposedLength(List<ExposureSampleDto> s) {
+  var exposed = 0.0;
+  for (var i = 1; i < s.length; i++) {
+    final seg = s[i].distanceM - s[i - 1].distanceM;
+    if (s[i].visible && s[i - 1].visible) {
+      exposed += seg;
+    } else if (s[i].visible || s[i - 1].visible) {
+      exposed += seg / 2;
+    }
+  }
+  return (exposed, s.isEmpty ? 0 : s.last.distanceM);
 }
 
 /// 可視範圍的設定。

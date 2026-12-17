@@ -4841,6 +4841,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Viewshed isn\'t available this close to the map edge or the 180° meridian.'**
   String get viewshedErrorArea;
+
+  /// No description provided for @exposureHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Check route exposure from here'**
+  String get exposureHere;
+
+  /// No description provided for @exposurePickRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Which route should be checked from this observation point?'**
+  String get exposurePickRoute;
+
+  /// No description provided for @exposureCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking route exposure…'**
+  String get exposureCalculating;
+
+  /// No description provided for @exposureResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{route}: {length} ({percent}%) can be seen from that point (red).'**
+  String exposureResult(String route, String length, int percent);
+
+  /// No description provided for @exposureNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{route}: no part can be seen from that point.'**
+  String exposureNone(String route);
+
+  /// No description provided for @exposureOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts more than 50 km away were not checked.'**
+  String get exposureOutOfRange;
 }
 
 class _AppLocalizationsDelegate

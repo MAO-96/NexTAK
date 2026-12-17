@@ -8,8 +8,10 @@ import 'map.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `err`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`
+import 'route.dart';
+
+// These functions are ignored because they are not marked as `pub`: `err`, `pts`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// 高程圖磚的縮放層級。
 int terrainZoom() => RustLib.instance.api.crateApiTerrainTerrainZoom();
@@ -85,6 +87,74 @@ Future<ViewshedDto> terrainViewshed({
   observerHeightM: observerHeightM,
   targetHeightM: targetHeightM,
 );
+
+/// 從觀察點檢查路線需要的高程圖磚（計算量較大，不在 UI 執行緒跑）。
+Future<List<TileIdDto>> terrainTilesForExposure({
+  required double lat,
+  required double lon,
+  required List<GeoPointDto> route,
+}) => RustLib.instance.api.crateApiTerrainTerrainTilesForExposure(
+  lat: lat,
+  lon: lon,
+  route: route,
+);
+
+/// 路線暴露檢查（ROADMAP 1.26）：路線上哪些點會被觀察點看到。
+Future<List<ExposureSampleDto>> terrainRouteExposure({
+  required String path,
+  required double lat,
+  required double lon,
+  required List<GeoPointDto> route,
+  required double observerHeightM,
+  required double targetHeightM,
+}) => RustLib.instance.api.crateApiTerrainTerrainRouteExposure(
+  path: path,
+  lat: lat,
+  lon: lon,
+  route: route,
+  observerHeightM: observerHeightM,
+  targetHeightM: targetHeightM,
+);
+
+/// 路線暴露檢查的一個取樣點。
+class ExposureSampleDto {
+  final double lat;
+  final double lon;
+
+  /// 離路線起點的距離（公尺）。
+  final double distanceM;
+  final bool visible;
+
+  /// 離觀察點超過 50 公里，沒有檢查。
+  final bool outOfRange;
+
+  const ExposureSampleDto({
+    required this.lat,
+    required this.lon,
+    required this.distanceM,
+    required this.visible,
+    required this.outOfRange,
+  });
+
+  @override
+  int get hashCode =>
+      lat.hashCode ^
+      lon.hashCode ^
+      distanceM.hashCode ^
+      visible.hashCode ^
+      outOfRange.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExposureSampleDto &&
+          runtimeType == other.runtimeType &&
+          lat == other.lat &&
+          lon == other.lon &&
+          distanceM == other.distanceM &&
+          visible == other.visible &&
+          outOfRange == other.outOfRange;
+}
 
 /// 通視結果。
 class LineOfSightDto {

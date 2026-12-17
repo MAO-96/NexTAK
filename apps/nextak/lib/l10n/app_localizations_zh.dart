@@ -2802,6 +2802,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewshedErrorArea => '太靠近地圖邊緣或 180° 經線，無法計算可視範圍。';
+
+  @override
+  String get exposureHere => '從這裡檢查路線暴露';
+
+  @override
+  String get exposurePickRoute => '要從這個觀察點檢查哪一條路線？';
+
+  @override
+  String get exposureCalculating => '檢查路線暴露中…';
+
+  @override
+  String exposureResult(String route, String length, int percent) {
+    return '$route：有 $length（$percent%）會被這個點看到（紅色）。';
+  }
+
+  @override
+  String exposureNone(String route) {
+    return '$route：整條路線都不會被這個點看到。';
+  }
+
+  @override
+  String get exposureOutOfRange => '超過 50 公里的路段未檢查。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5601,4 +5623,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewshedErrorArea => '太靠近地圖邊緣或 180° 經線，無法計算可視範圍。';
+
+  @override
+  String get exposureHere => '從這裡檢查路線暴露';
+
+  @override
+  String get exposurePickRoute => '要從這個觀察點檢查哪一條路線？';
+
+  @override
+  String get exposureCalculating => '檢查路線暴露中…';
+
+  @override
+  String exposureResult(String route, String length, int percent) {
+    return '$route：有 $length（$percent%）會被這個點看到（紅色）。';
+  }
+
+  @override
+  String exposureNone(String route) {
+    return '$route：整條路線都不會被這個點看到。';
+  }
+
+  @override
+  String get exposureOutOfRange => '超過 50 公里的路段未檢查。';
 }

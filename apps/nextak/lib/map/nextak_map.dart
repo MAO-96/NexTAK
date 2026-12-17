@@ -134,6 +134,9 @@ enum MapRouteKind {
 
   /// 規劃路線（ROADMAP 1.18）。
   plan,
+
+  /// 路線上會被觀察點看到的路段（ROADMAP 1.26）。
+  exposure,
 }
 
 /// 要畫在地圖上的路線（與地圖引擎無關）。
@@ -516,6 +519,7 @@ class _MapLibreController implements NexTakMapController {
               MapRouteKind.shape => '#FFEB3B',
               MapRouteKind.ring => '#00E5FF',
               MapRouteKind.plan => '#FF9800',
+              MapRouteKind.exposure => '#FF1744',
             },
         lineWidth: switch (r.kind) {
           MapRouteKind.own => 6,
@@ -526,6 +530,7 @@ class _MapLibreController implements NexTakMapController {
           MapRouteKind.shape => 3,
           MapRouteKind.ring => 2,
           MapRouteKind.plan => 4,
+          MapRouteKind.exposure => 7,
         },
         lineOpacity: r.kind == MapRouteKind.track ? 0.6 : 0.85,
       );

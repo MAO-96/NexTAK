@@ -8,7 +8,7 @@
 //! 的直線，並扣除地球曲率與大氣折射（等效地球半徑 `R / (1 − k)`，k = 0.13）。任何一點地面高於
 //! 視線即為被遮蔽。高程資料多為地表模型，含部分建物與樹冠，結果只供參考。
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::f64::consts::PI;
 use std::path::Path;
 
@@ -372,6 +372,110 @@ fn downsample(points: &[ProfilePoint], keep: Option<usize>) -> Vec<ProfilePoint>
     idx.sort_unstable();
     idx.dedup();
     idx.into_iter().map(|i| points[i]).collect()
+}
+
+/// 路線暴露檢查最多取樣點數。
+pub const MAX_EXPOSURE_SAMPLES: usize = 1500;
+
+/// 路線上的取樣點與是否被觀察點看到。
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ExposureSample {
+    pub lat: f64,
+    pub lon: f64,
+    /// 離路線起點的距離（公尺）。
+    pub distance_m: f64,
+    pub visible: bool,
+    /// 離觀察點超過 [`MAX_LOS_DISTANCE_M`]，沒有檢查（`visible` 為 false）。
+    pub out_of_range: bool,
+}
+
+/// 沿路線約每個高程像素取一點（太長時拉大間距，最多 [`MAX_EXPOSURE_SAMPLES`] 點）。
+/// 取樣點：(緯度, 經度) 與離起點距離。
+type RouteSample = ((f64, f64), f64);
+
+fn route_samples(route: &[(f64, f64)]) -> Result<Vec<RouteSample>, MapDataError> {
+    if route.len() < 2 {
+        return Err(MapDataError::InvalidTerrain("route needs 2 points".into()));
+    }
+    for (lat, lon) in route {
+        if !(-85.0..=85.0).contains(lat) || !(-180.0..=180.0).contains(lon) {
+            return Err(MapDataError::InvalidTerrain(
+                "coordinate out of range".into(),
+            ));
+        }
+    }
+    // 依累積距離等距取樣（不是每段各取），路線頂點再多也不超過上限。
+    let segs: Vec<f64> = route.windows(2).map(|w| distance_m(w[0], w[1])).collect();
+    let total: f64 = segs.iter().sum();
+    let n = ((total / pixel_size_m(route[0].0)).ceil() as usize + 1).clamp(2, MAX_EXPOSURE_SAMPLES);
+    let mut out = Vec::with_capacity(n);
+    let (mut seg, mut seg_start) = (0usize, 0.0);
+    for k in 0..n {
+        let d = total * k as f64 / (n - 1) as f64;
+        while seg + 1 < segs.len() && seg_start + segs[seg] < d {
+            seg_start += segs[seg];
+            seg += 1;
+        }
+        let t = if segs[seg] > 0.0 {
+            ((d - seg_start) / segs[seg]).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        out.push((lerp(route[seg], route[seg + 1], t), d));
+    }
+    Ok(out)
+}
+
+/// 從 `observer` 檢查 `route` 需要的高程圖磚。
+pub fn tiles_for_exposure(
+    observer: (f64, f64),
+    route: &[(f64, f64)],
+) -> Result<Vec<TileId>, MapDataError> {
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for (p, _) in route_samples(route)? {
+        if distance_m(observer, p) > MAX_LOS_DISTANCE_M {
+            continue;
+        }
+        for t in tiles_for_line(observer, p)? {
+            if seen.insert(t) {
+                out.push(t);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// 路線暴露檢查（ROADMAP 1.26）：路線上每個取樣點是否被觀察點（離地 `observer_height_m`）
+/// 看到；路線上的人離地 `target_height_m`。
+pub fn route_exposure(
+    reader: &mut TerrainReader,
+    observer: (f64, f64),
+    route: &[(f64, f64)],
+    observer_height_m: f64,
+    target_height_m: f64,
+) -> Result<Vec<ExposureSample>, MapDataError> {
+    let samples = route_samples(route)?;
+    let mut out = Vec::with_capacity(samples.len());
+    for (p, along) in samples {
+        let d = distance_m(observer, p);
+        let out_of_range = d > MAX_LOS_DISTANCE_M;
+        let visible = if out_of_range {
+            false
+        } else if d < 1.0 {
+            true
+        } else {
+            line_of_sight(reader, observer, p, observer_height_m, target_height_m)?.visible
+        };
+        out.push(ExposureSample {
+            lat: p.0,
+            lon: p.1,
+            distance_m: along,
+            visible,
+            out_of_range,
+        });
+    }
+    Ok(out)
 }
 
 /// 可視範圍的最大半徑（公尺）。
@@ -775,6 +879,47 @@ mod tests {
             tiles_for_area((0.0, 179.99), 2000.0),
             Err(MapDataError::TerrainUnsupportedArea)
         ));
+    }
+
+    #[test]
+    fn route_exposure_marks_stretch_behind_ridge() {
+        let dir = tempfile::tempdir().unwrap();
+        // 觀察點在西邊；路線由南往北走在東邊 3 公里處，北段前面有山脊擋住。
+        let obs = (25.0, 121.50);
+        let route = [(24.99, 121.53), (25.01, 121.53)];
+        let tiles = tiles_for_exposure(obs, &route).unwrap();
+        let p = terrain_file(dir.path(), &tiles, |lat, lon| {
+            if lat > 25.0 && (lon - 121.515).abs() < 0.002 {
+                200.0
+            } else {
+                100.0
+            }
+        });
+        let mut r = TerrainReader::open(&p).unwrap();
+        let s = route_exposure(&mut r, obs, &route, 2.0, 2.0).unwrap();
+        assert!(s.len() > 20);
+        assert!(s.first().unwrap().visible, "南段看得到");
+        assert!(!s.last().unwrap().visible, "北段被擋");
+        assert!((s.last().unwrap().distance_m - 2224.0).abs() < 30.0);
+        assert!(route_samples(&route[..1]).is_err());
+        // 頂點很多的路線也不超過取樣上限。
+        let dense: Vec<_> = (0..5000).map(|i| (25.0, 121.5 + i as f64 * 1e-5)).collect();
+        assert!(route_samples(&dense).unwrap().len() <= MAX_EXPOSURE_SAMPLES);
+        let s = route_samples(&dense).unwrap();
+        assert!((s.last().unwrap().0 .1 - dense[4999].1).abs() < 1e-9);
+        // 超過 50 公里的取樣點不檢查，其餘照算。
+        drop(r);
+        let far = [(25.0, 121.53), (25.0, 122.1)];
+        let far_dir = tempfile::tempdir().unwrap();
+        let fp = terrain_file(
+            far_dir.path(),
+            &tiles_for_exposure(obs, &far).unwrap(),
+            |_, _| 0.0,
+        );
+        let mut r = TerrainReader::open(&fp).unwrap();
+        let s = route_exposure(&mut r, obs, &far, 2.0, 2.0).unwrap();
+        assert!(!s.first().unwrap().out_of_range && s.first().unwrap().visible);
+        assert!(s.last().unwrap().out_of_range && !s.last().unwrap().visible);
     }
 
     #[test]

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1665654197;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1647089543;
 
 // Section: executor
 
@@ -3163,6 +3163,53 @@ fn wire__crate__api__terrain__terrain_max_viewshed_radius_m_impl(
         },
     )
 }
+fn wire__crate__api__terrain__terrain_route_exposure_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "terrain_route_exposure",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            let api_lat = <f64>::sse_decode(&mut deserializer);
+            let api_lon = <f64>::sse_decode(&mut deserializer);
+            let api_route = <Vec<crate::api::route::GeoPointDto>>::sse_decode(&mut deserializer);
+            let api_observer_height_m = <f64>::sse_decode(&mut deserializer);
+            let api_target_height_m = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::terrain::terrain_route_exposure(
+                            api_path,
+                            api_lat,
+                            api_lon,
+                            api_route,
+                            api_observer_height_m,
+                            api_target_height_m,
+                        )?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__terrain__terrain_tile_valid_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3228,6 +3275,45 @@ fn wire__crate__api__terrain__terrain_tiles_for_area_impl(
                     std::result::Result::Ok(output_ok)
                 })(),
             )
+        },
+    )
+}
+fn wire__crate__api__terrain__terrain_tiles_for_exposure_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "terrain_tiles_for_exposure",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_lat = <f64>::sse_decode(&mut deserializer);
+            let api_lon = <f64>::sse_decode(&mut deserializer);
+            let api_route = <Vec<crate::api::route::GeoPointDto>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::terrain::terrain_tiles_for_exposure(
+                            api_lat, api_lon, api_route,
+                        )?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
         },
     )
 }
@@ -3661,6 +3747,24 @@ impl SseDecode for crate::api::exercise::ExerciseEventDto {
     }
 }
 
+impl SseDecode for crate::api::terrain::ExposureSampleDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_lat = <f64>::sse_decode(deserializer);
+        let mut var_lon = <f64>::sse_decode(deserializer);
+        let mut var_distanceM = <f64>::sse_decode(deserializer);
+        let mut var_visible = <bool>::sse_decode(deserializer);
+        let mut var_outOfRange = <bool>::sse_decode(deserializer);
+        return crate::api::terrain::ExposureSampleDto {
+            lat: var_lat,
+            lon: var_lon,
+            distance_m: var_distanceM,
+            visible: var_visible,
+            out_of_range: var_outOfRange,
+        };
+    }
+}
+
 impl SseDecode for crate::api::map::ExtractedMapFileDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3771,6 +3875,20 @@ impl SseDecode for Vec<crate::api::datapackage::AttachmentFileDto> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::datapackage::AttachmentFileDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::terrain::ExposureSampleDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::terrain::ExposureSampleDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -5401,8 +5519,20 @@ fn pde_ffi_dispatcher_primary_impl(
         90 => {
             wire__crate__api__terrain__terrain_line_of_sight_impl(port, ptr, rust_vec_len, data_len)
         }
-        96 => wire__crate__api__terrain__terrain_viewshed_impl(port, ptr, rust_vec_len, data_len),
-        98 => {
+        93 => wire__crate__api__terrain__terrain_route_exposure_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        96 => wire__crate__api__terrain__terrain_tiles_for_exposure_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        98 => wire__crate__api__terrain__terrain_viewshed_impl(port, ptr, rust_vec_len, data_len),
+        100 => {
             wire__crate__api__casualty__vitals_dto_default_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -5478,10 +5608,10 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__terrain__terrain_tile_valid_impl(ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__terrain__terrain_tiles_for_area_impl(ptr, rust_vec_len, data_len),
-        95 => wire__crate__api__terrain__terrain_tiles_for_line_impl(ptr, rust_vec_len, data_len),
-        97 => wire__crate__api__terrain__terrain_zoom_impl(ptr, rust_vec_len, data_len),
+        94 => wire__crate__api__terrain__terrain_tile_valid_impl(ptr, rust_vec_len, data_len),
+        95 => wire__crate__api__terrain__terrain_tiles_for_area_impl(ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__terrain__terrain_tiles_for_line_impl(ptr, rust_vec_len, data_len),
+        99 => wire__crate__api__terrain__terrain_zoom_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5793,6 +5923,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::exercise::ExerciseEventDto>
     for crate::api::exercise::ExerciseEventDto
 {
     fn into_into_dart(self) -> crate::api::exercise::ExerciseEventDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::terrain::ExposureSampleDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.lat.into_into_dart().into_dart(),
+            self.lon.into_into_dart().into_dart(),
+            self.distance_m.into_into_dart().into_dart(),
+            self.visible.into_into_dart().into_dart(),
+            self.out_of_range.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::terrain::ExposureSampleDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::terrain::ExposureSampleDto>
+    for crate::api::terrain::ExposureSampleDto
+{
+    fn into_into_dart(self) -> crate::api::terrain::ExposureSampleDto {
         self
     }
 }
@@ -7228,6 +7382,17 @@ impl SseEncode for crate::api::exercise::ExerciseEventDto {
     }
 }
 
+impl SseEncode for crate::api::terrain::ExposureSampleDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f64>::sse_encode(self.lat, serializer);
+        <f64>::sse_encode(self.lon, serializer);
+        <f64>::sse_encode(self.distance_m, serializer);
+        <bool>::sse_encode(self.visible, serializer);
+        <bool>::sse_encode(self.out_of_range, serializer);
+    }
+}
+
 impl SseEncode for crate::api::map::ExtractedMapFileDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -7311,6 +7476,16 @@ impl SseEncode for Vec<crate::api::datapackage::AttachmentFileDto> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::datapackage::AttachmentFileDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::terrain::ExposureSampleDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::terrain::ExposureSampleDto>::sse_encode(item, serializer);
         }
     }
 }
