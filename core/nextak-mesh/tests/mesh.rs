@@ -719,3 +719,40 @@ fn v2_exercise_roundtrip_fits_with_signature() {
     let p = v2::decode(&wire).unwrap();
     assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
 }
+
+#[test]
+fn v2_emergency_roundtrip() {
+    use nextak_model::emergency::{EmergencyAlert, EmergencyKind};
+    let a = EmergencyAlert {
+        uid: "NEXTAK-0123456789abcdef-9-1-1".into(),
+        author_uid: "NEXTAK-0123456789abcdef".into(),
+        callsign: "ALPHA".into(),
+        kind: EmergencyKind::Alert911,
+        cancelled: false,
+        lat: 25.0331,
+        lon: 121.5651,
+        timestamp_ms: NOW,
+        stale_ms: NOW + 120_000,
+    };
+    let wire = tak::emergency_to_v2(&a).unwrap();
+    let p = v2::decode(&wire).unwrap();
+    let Some(TakItem::Emergency(b)) = tak::from_v2(&p, NOW) else {
+        panic!("expected emergency")
+    };
+    assert_eq!(b.kind, EmergencyKind::Alert911);
+    assert_eq!(b.uid, a.uid);
+    assert_eq!(b.author_uid, a.author_uid);
+    assert!(!b.cancelled);
+    assert!((b.lat - a.lat).abs() < 1e-6);
+
+    let c = EmergencyAlert {
+        cancelled: true,
+        ..a.clone()
+    };
+    let p = v2::decode(&tak::emergency_to_v2(&c).unwrap()).unwrap();
+    let Some(TakItem::Emergency(d)) = tak::from_v2(&p, NOW) else {
+        panic!("expected cancel")
+    };
+    assert!(d.cancelled);
+    assert_eq!(d.uid, a.uid);
+}

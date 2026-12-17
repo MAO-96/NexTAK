@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1339096532;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 462145916;
 
 // Section: executor
 
@@ -645,6 +645,42 @@ fn wire__crate__api__mesh__mesh_delete_route_packets_impl(
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
                     (move || {
                         let output_ok = crate::api::mesh::mesh_delete_route_packets(api_uid)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__mesh__mesh_emergency_packets_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "mesh_emergency_packets",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_alert =
+                <crate::api::emergency::EmergencyAlertDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::mesh::mesh_emergency_packets(api_alert)?;
                         std::result::Result::Ok(output_ok)
                     })(),
                 )
@@ -2082,6 +2118,37 @@ fn wire__crate__api__tak__tak_send_chat_impl(
         },
     )
 }
+fn wire__crate__api__tak__tak_send_emergency_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "tak_send_emergency",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_alert =
+                <crate::api::emergency::EmergencyAlertDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::tak::tak_send_emergency(api_alert))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__tak__tak_send_exercise_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2305,6 +2372,47 @@ impl SseDecode for crate::api::tak::ChatDto {
             to_callsign: var_toCallsign,
             text: var_text,
             timestamp_ms: var_timestampMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::emergency::EmergencyAlertDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_uid = <String>::sse_decode(deserializer);
+        let mut var_authorUid = <String>::sse_decode(deserializer);
+        let mut var_callsign = <String>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::emergency::EmergencyKindDto>::sse_decode(deserializer);
+        let mut var_cancelled = <bool>::sse_decode(deserializer);
+        let mut var_lat = <f64>::sse_decode(deserializer);
+        let mut var_lon = <f64>::sse_decode(deserializer);
+        let mut var_timestampMs = <i64>::sse_decode(deserializer);
+        let mut var_staleMs = <i64>::sse_decode(deserializer);
+        return crate::api::emergency::EmergencyAlertDto {
+            uid: var_uid,
+            author_uid: var_authorUid,
+            callsign: var_callsign,
+            kind: var_kind,
+            cancelled: var_cancelled,
+            lat: var_lat,
+            lon: var_lon,
+            timestamp_ms: var_timestampMs,
+            stale_ms: var_staleMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::emergency::EmergencyKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::emergency::EmergencyKindDto::Alert911,
+            1 => crate::api::emergency::EmergencyKindDto::RingTheBell,
+            2 => crate::api::emergency::EmergencyKindDto::InContact,
+            3 => crate::api::emergency::EmergencyKindDto::GeoFenceBreached,
+            4 => crate::api::emergency::EmergencyKindDto::Custom,
+            _ => unreachable!("Invalid variant for EmergencyKindDto: {}", inner),
         };
     }
 }
@@ -2713,6 +2821,8 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
         let mut var_uid = <Option<String>>::sse_decode(deserializer);
         let mut var_exercise =
             <Option<crate::api::exercise::ExerciseEventDto>>::sse_decode(deserializer);
+        let mut var_emergency =
+            <Option<crate::api::emergency::EmergencyAlertDto>>::sse_decode(deserializer);
         return crate::api::mesh::MeshEventDto {
             kind: var_kind,
             node: var_node,
@@ -2727,6 +2837,7 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
             route: var_route,
             uid: var_uid,
             exercise: var_exercise,
+            emergency: var_emergency,
         };
     }
 }
@@ -2746,6 +2857,7 @@ impl SseDecode for crate::api::mesh::MeshEventKind {
             7 => crate::api::mesh::MeshEventKind::Route,
             8 => crate::api::mesh::MeshEventKind::Removed,
             9 => crate::api::mesh::MeshEventKind::Exercise,
+            10 => crate::api::mesh::MeshEventKind::Emergency,
             _ => unreachable!("Invalid variant for MeshEventKind: {}", inner),
         };
     }
@@ -2916,6 +3028,19 @@ impl SseDecode for Option<crate::api::tak::ChatDto> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::tak::ChatDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::emergency::EmergencyAlertDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::emergency::EmergencyAlertDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -3250,6 +3375,8 @@ impl SseDecode for crate::api::tak::TakEventDto {
         let mut var_route = <Option<crate::api::route::SharedRouteDto>>::sse_decode(deserializer);
         let mut var_exercise =
             <Option<crate::api::exercise::ExerciseEventDto>>::sse_decode(deserializer);
+        let mut var_emergency =
+            <Option<crate::api::emergency::EmergencyAlertDto>>::sse_decode(deserializer);
         return crate::api::tak::TakEventDto {
             kind: var_kind,
             code: var_code,
@@ -3266,6 +3393,7 @@ impl SseDecode for crate::api::tak::TakEventDto {
             message: var_message,
             route: var_route,
             exercise: var_exercise,
+            emergency: var_emergency,
         };
     }
 }
@@ -3284,6 +3412,7 @@ impl SseDecode for crate::api::tak::TakEventKind {
             6 => crate::api::tak::TakEventKind::Chat,
             7 => crate::api::tak::TakEventKind::Route,
             8 => crate::api::tak::TakEventKind::Exercise,
+            9 => crate::api::tak::TakEventKind::Emergency,
             _ => unreachable!("Invalid variant for TakEventKind: {}", inner),
         };
     }
@@ -3475,31 +3604,34 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__mesh__mesh_exercise_packets_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__mesh__mesh_handle_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__mesh__mesh_join_packets_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__mesh__mesh_marker_packets_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        44 => {
+        19 => {
+            wire__crate__api__mesh__mesh_emergency_packets_impl(port, ptr, rust_vec_len, data_len)
+        }
+        20 => wire__crate__api__mesh__mesh_exercise_packets_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__mesh__mesh_handle_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__mesh__mesh_join_packets_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__mesh__mesh_marker_packets_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        45 => {
             wire__crate__api__route__route_compute_offline_impl(port, ptr, rust_vec_len, data_len)
         }
-        45 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
-        51 => {
+        46 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
+        52 => {
             wire__crate__api__route__route_regions_covering_impl(port, ptr, rust_vec_len, data_len)
         }
-        53 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3521,31 +3653,32 @@ fn pde_ffi_dispatcher_sync_impl(
         7 => wire__crate__api__exercise__exercise_verify_impl(ptr, rust_vec_len, data_len),
         14 => wire__crate__api__mesh__mesh_channel_url_impl(ptr, rust_vec_len, data_len),
         16 => wire__crate__api__mesh__mesh_close_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__mesh__mesh_heartbeat_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__mesh__mesh_nodes_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__mesh__mesh_heartbeat_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__mesh__mesh_nodes_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3611,6 +3744,58 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::ChatDto {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::tak::ChatDto {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::tak::ChatDto> for crate::api::tak::ChatDto {
     fn into_into_dart(self) -> crate::api::tak::ChatDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::emergency::EmergencyAlertDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.uid.into_into_dart().into_dart(),
+            self.author_uid.into_into_dart().into_dart(),
+            self.callsign.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.cancelled.into_into_dart().into_dart(),
+            self.lat.into_into_dart().into_dart(),
+            self.lon.into_into_dart().into_dart(),
+            self.timestamp_ms.into_into_dart().into_dart(),
+            self.stale_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::emergency::EmergencyAlertDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::emergency::EmergencyAlertDto>
+    for crate::api::emergency::EmergencyAlertDto
+{
+    fn into_into_dart(self) -> crate::api::emergency::EmergencyAlertDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::emergency::EmergencyKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Alert911 => 0.into_dart(),
+            Self::RingTheBell => 1.into_dart(),
+            Self::InContact => 2.into_dart(),
+            Self::GeoFenceBreached => 3.into_dart(),
+            Self::Custom => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::emergency::EmergencyKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::emergency::EmergencyKindDto>
+    for crate::api::emergency::EmergencyKindDto
+{
+    fn into_into_dart(self) -> crate::api::emergency::EmergencyKindDto {
         self
     }
 }
@@ -3895,6 +4080,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventDto {
             self.route.into_into_dart().into_dart(),
             self.uid.into_into_dart().into_dart(),
             self.exercise.into_into_dart().into_dart(),
+            self.emergency.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3924,6 +4110,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventKind {
             Self::Route => 7.into_dart(),
             Self::Removed => 8.into_dart(),
             Self::Exercise => 9.into_dart(),
+            Self::Emergency => 10.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4286,6 +4473,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventDto {
             self.message.into_into_dart().into_dart(),
             self.route.into_into_dart().into_dart(),
             self.exercise.into_into_dart().into_dart(),
+            self.emergency.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4311,6 +4499,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventKind {
             Self::Chat => 6.into_dart(),
             Self::Route => 7.into_dart(),
             Self::Exercise => 8.into_dart(),
+            Self::Emergency => 9.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4565,6 +4754,40 @@ impl SseEncode for crate::api::tak::ChatDto {
         <Option<String>>::sse_encode(self.to_callsign, serializer);
         <String>::sse_encode(self.text, serializer);
         <i64>::sse_encode(self.timestamp_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::emergency::EmergencyAlertDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.uid, serializer);
+        <String>::sse_encode(self.author_uid, serializer);
+        <String>::sse_encode(self.callsign, serializer);
+        <crate::api::emergency::EmergencyKindDto>::sse_encode(self.kind, serializer);
+        <bool>::sse_encode(self.cancelled, serializer);
+        <f64>::sse_encode(self.lat, serializer);
+        <f64>::sse_encode(self.lon, serializer);
+        <i64>::sse_encode(self.timestamp_ms, serializer);
+        <i64>::sse_encode(self.stale_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::emergency::EmergencyKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::emergency::EmergencyKindDto::Alert911 => 0,
+                crate::api::emergency::EmergencyKindDto::RingTheBell => 1,
+                crate::api::emergency::EmergencyKindDto::InContact => 2,
+                crate::api::emergency::EmergencyKindDto::GeoFenceBreached => 3,
+                crate::api::emergency::EmergencyKindDto::Custom => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -4905,6 +5128,7 @@ impl SseEncode for crate::api::mesh::MeshEventDto {
         <Option<crate::api::route::SharedRouteDto>>::sse_encode(self.route, serializer);
         <Option<String>>::sse_encode(self.uid, serializer);
         <Option<crate::api::exercise::ExerciseEventDto>>::sse_encode(self.exercise, serializer);
+        <Option<crate::api::emergency::EmergencyAlertDto>>::sse_encode(self.emergency, serializer);
     }
 }
 
@@ -4923,6 +5147,7 @@ impl SseEncode for crate::api::mesh::MeshEventKind {
                 crate::api::mesh::MeshEventKind::Route => 7,
                 crate::api::mesh::MeshEventKind::Removed => 8,
                 crate::api::mesh::MeshEventKind::Exercise => 9,
+                crate::api::mesh::MeshEventKind::Emergency => 10,
                 _ => {
                     unimplemented!("");
                 }
@@ -5052,6 +5277,16 @@ impl SseEncode for Option<crate::api::tak::ChatDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::tak::ChatDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::emergency::EmergencyAlertDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::emergency::EmergencyAlertDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -5299,6 +5534,7 @@ impl SseEncode for crate::api::tak::TakEventDto {
         <Option<crate::api::tak::ChatDto>>::sse_encode(self.message, serializer);
         <Option<crate::api::route::SharedRouteDto>>::sse_encode(self.route, serializer);
         <Option<crate::api::exercise::ExerciseEventDto>>::sse_encode(self.exercise, serializer);
+        <Option<crate::api::emergency::EmergencyAlertDto>>::sse_encode(self.emergency, serializer);
     }
 }
 
@@ -5316,6 +5552,7 @@ impl SseEncode for crate::api::tak::TakEventKind {
                 crate::api::tak::TakEventKind::Chat => 6,
                 crate::api::tak::TakEventKind::Route => 7,
                 crate::api::tak::TakEventKind::Exercise => 8,
+                crate::api::tak::TakEventKind::Emergency => 9,
                 _ => {
                     unimplemented!("");
                 }

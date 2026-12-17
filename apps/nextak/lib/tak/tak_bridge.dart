@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/route.dart' show SharedRouteDto;
+import '../src/rust/api/emergency.dart' show EmergencyAlertDto;
 import '../src/rust/api/exercise.dart' show ExerciseEventDto;
 import '../src/rust/api/tak.dart' as rust;
 
@@ -41,6 +42,9 @@ abstract class TakBridge {
 
   /// 送出演練事件（ADR-025）。
   bool sendExercise(ExerciseEventDto event);
+
+  /// 發出或取消緊急警報（ADR-027）。
+  bool sendEmergency(EmergencyAlertDto alert);
 }
 
 /// 透過 flutter_rust_bridge 呼叫 core/nextak-ffi。
@@ -82,6 +86,10 @@ class RustTakBridge implements TakBridge {
 
   @override
   bool sendMarker(MapMarkerDto marker) => rust.takSendMarker(marker: marker);
+
+  @override
+  bool sendEmergency(EmergencyAlertDto alert) =>
+      rust.takSendEmergency(alert: alert);
 
   @override
   bool sendExercise(ExerciseEventDto event) =>

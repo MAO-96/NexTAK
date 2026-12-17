@@ -486,3 +486,18 @@ NexTAK 商標（衍生版本不得使用 NexTAK 名稱與標誌，`NOTICE.md`）
 - 限制：Windows 尚無地圖引擎（WIN-04），主畫面同樣版面但地圖區為說明文字；尚未提供橫向（平板、車載）專用版面。
 - 影響：SETUP §5（各功能入口位置）；TEST-PLAN AC-32；ROADMAP 0.13。
 
+## ADR-027：緊急求救（與 ATAK 相容的警報）
+
+- 狀態：Accepted（實作，2026-12-17，依 Mao「對照補齊缺少的功能」排入）。Android 實機通過 AC-33 後標示完成。
+- 背景：受傷、遭遇敵情或走散時，隊員需要一個動作就讓全隊（含只用 ATAK 的隊友）看到自己的位置與狀況。TAK 生態已有一組公開的警報 CoT 類型，ATAK 收到會顯示警報並在地圖標示。
+- 決策：
+  1. **種類**：911（受傷或需要協助，`b-a-o-tbl`）、接觸敵情（`b-a-o-opn`）、全員集合（Ring The Bell，`b-a-o-pan`）；接收端另認得電子圍籬（`b-a-g`）與自訂（`b-a-o-c`）。取消為 `b-a-o-can`。
+  2. **格式**：警報 uid 為「發出者 uid＋`-9-1-1`」，取消沿用；detail 帶 `link`（發出者 uid、`relation="p-p"`）、`contact callsign="<呼號>-Alert"`、`emergency type="911 Alert"`（取消時 `cancel="true"`）。依公開協定與實機錄製的 ATAK 行為。
+  3. **發出**：「更多」→「緊急求救」，長按按鈕才送出（防誤觸）。啟動後每 30 秒以目前位置重送，連線恢復時立刻補送，重開 App 仍持續，直到自己取消；取消再補送兩次。狀態列顯示紅色「緊急」膠囊。
+  4. **接收**：TAK Server 與 Mesh（TAK V2 `EmergencyAlert`）都收；地圖畫紅色大圓點，畫面上方顯示紅色橫幅（點一下移到位置），並震動提醒（同一警報重送不重複震動）；超過 2 分鐘沒更新或收到取消時移除。自己發出的忽略。
+  5. **傳送路徑**：已連線的 TAK Server 與 Meshtastic 電台同時送；都沒連線時在頁面提示「沒有連線」。
+- 替代方案：
+  - 自訂 NexTAK 類型：ATAK 隊友看不到，不採用。
+  - 點一下就送出：口袋誤觸風險高；改用長按。
+- 限制：App 在背景時（Android 前景服務維持連線）收到警報不會跳系統通知或震動，要回到 App 才看得到；尚無警報音；Meshtastic V1 網路不送；尚未實測 ATAK 對 NexTAK 警報的顯示。
+- 影響：PRD §3.17；ROADMAP 1.5；SETUP §5.7；TAK-COMPATIBILITY #39、#40；TEST-PLAN AC-33；PLATFORM-GAPS WIN-16（iOS 依 IOS-05、IOS-08）。

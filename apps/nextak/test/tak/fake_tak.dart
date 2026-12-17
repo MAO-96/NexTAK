@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:nextak/tak/location_source.dart';
 import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
+import 'package:nextak/src/rust/api/emergency.dart' show EmergencyAlertDto;
 import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
 import 'package:nextak/tak/tak_bridge.dart';
 
@@ -89,6 +90,14 @@ class FakeTakBridge implements TakBridge {
   @override
   bool deleteMarker(String uid, String cotType) {
     deletedMarkers.add((uid, cotType));
+    return events != null;
+  }
+
+  final emergencies = <EmergencyAlertDto>[];
+
+  @override
+  bool sendEmergency(EmergencyAlertDto alert) {
+    emergencies.add(alert);
     return events != null;
   }
 

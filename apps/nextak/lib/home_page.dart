@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
+import 'emergency/emergency_controller.dart';
+import 'emergency/emergency_page.dart';
 import 'exercise/exercise_controller.dart';
 import 'exercise/exercise_page.dart';
 import 'l10n/app_localizations.dart';
@@ -50,6 +52,7 @@ class HomePage extends StatefulWidget {
     this.routingData,
     this.updates,
     this.exercise,
+    this.emergency,
     this.location,
   });
 
@@ -75,6 +78,9 @@ class HomePage extends StatefulWidget {
 
   /// 演練「倒地與救援」；null 時不顯示（測試用）。
   final ExerciseController? exercise;
+
+  /// 緊急求救；null 時不顯示（測試用）。
+  final EmergencyController? emergency;
 
   /// 自己的位置（沒有任何連線時也顯示在地圖上、供「定位」使用）；null 時不取得定位（測試用）。
   final LocationSource? location;
@@ -102,6 +108,7 @@ class _HomePageState extends State<HomePage> {
     widget.nav?.addListener(_onNav);
     widget.markers?.addListener(_syncUnits);
     widget.exercise?.addListener(_syncUnits);
+    widget.emergency?.addListener(_syncUnits);
     final hubs = <ChatHub>[?widget.tak, ?widget.mesh];
     _chat = switch (hubs.length) {
       0 => null,
@@ -167,6 +174,7 @@ class _HomePageState extends State<HomePage> {
     widget.nav?.removeListener(_onNav);
     widget.markers?.removeListener(_syncUnits);
     widget.exercise?.removeListener(_syncUnits);
+    widget.emergency?.removeListener(_syncUnits);
     unawaited(_fixSub?.cancel());
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
@@ -211,6 +219,14 @@ class _HomePageState extends State<HomePage> {
           kind: MapUnitKind.marker,
           color: markerColorHex(markerCotType(m.affiliation)),
         ),
+      for (final a in [...?widget.emergency?.incoming])
+        MapUnit(
+          id: '$_emergencyPrefix${a.uid}',
+          lat: a.lat,
+          lon: a.lon,
+          label: 'SOS ${a.callsign}',
+          kind: MapUnitKind.emergency,
+        ),
       if (dest != null)
         MapUnit(
           id: '__destination',
@@ -224,12 +240,30 @@ class _HomePageState extends State<HomePage> {
   }
 
   static const _ownMarkerPrefix = 'own-marker:';
+  static const _emergencyPrefix = 'emergency:';
 
   /// 演練中倒地、救援中、陣亡的隊友在名稱後加註。
   String _withCasualty(String uid, String label) {
     final s = widget.exercise?.others[uid];
     if (s == null || s == CasualtyStateDto.alive || !mounted) return label;
     return '$label (${casualtyLabel(AppLocalizations.of(context), s)})';
+  }
+
+  /// 緊急求救頁：發出、取消、查看隊友的警報（點選警報移到地圖位置）。
+  void _openEmergency() {
+    final em = widget.emergency;
+    if (em == null) return;
+    _open(
+      EmergencyPage(
+        controller: em,
+        connected: () =>
+            widget.tak?.active == true || widget.mesh?.active == true,
+        onShowOnMap: (a) {
+          Navigator.of(context).pop();
+          unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16));
+        },
+      ),
+    );
   }
 
   Map<String, String> _contactNames() => {
@@ -239,6 +273,10 @@ class _HomePageState extends State<HomePage> {
 
   /// 點選地圖上的圓點：自己的標記可編輯、刪除；其他人顯示名稱與隊伍或備註。
   void _onUnitTap(String id) {
+    if (id.startsWith(_emergencyPrefix) && widget.emergency != null) {
+      _openEmergency();
+      return;
+    }
     if (id.startsWith(_ownMarkerPrefix)) {
       final m = widget.markers?.byUid(id.substring(_ownMarkerPrefix.length));
       if (m != null) unawaited(_showOwnMarker(m));
@@ -783,6 +821,16 @@ class _HomePageState extends State<HomePage> {
         }
 
         final tiles = <Widget>[
+          if (widget.emergency case final em?)
+            ToolTile(
+              key: const Key('open-emergency'),
+              icon: Icons.sos,
+              label: t.emergency,
+              color: em.active != null || em.incoming.isNotEmpty
+                  ? NexTakColors.danger
+                  : null,
+              onTap: () => go(_openEmergency),
+            ),
           if (widget.exercise case final ex?)
             ToolTile(
               key: const Key('open-exercise'),
@@ -839,6 +887,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<Widget> _statusChips(AppLocalizations t) => [
+    if (widget.emergency?.active case final kind?)
+      StatusChip(
+        key: const Key('status-emergency'),
+        icon: Icons.sos,
+        label: emergencyLabel(t, kind),
+        color: NexTakColors.danger,
+      ),
     if (widget.tak case final tak?)
       StatusChip(
         key: const Key('status-tak'),
@@ -871,7 +926,12 @@ class _HomePageState extends State<HomePage> {
     final mesh = widget.mesh;
     final chat = _chat;
     final updates = widget.updates;
-    final status = Listenable.merge([?tak, ?mesh, ?widget.exercise]);
+    final status = Listenable.merge([
+      ?tak,
+      ?mesh,
+      ?widget.exercise,
+      ?widget.emergency,
+    ]);
     final scaffold = Scaffold(
       body: Stack(
         children: [
@@ -916,6 +976,18 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
+                if (widget.emergency case final em?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: EmergencyBanner(
+                        controller: em,
+                        onTap: (a) =>
+                            unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16)),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

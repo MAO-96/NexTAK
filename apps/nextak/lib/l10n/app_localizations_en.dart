@@ -1475,4 +1475,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSettingsAndData => 'Navigation settings and offline roads';
+
+  @override
+  String get emergency => 'Emergency';
+
+  @override
+  String get emergencyAlert911 => '911 alert';
+
+  @override
+  String get emergencyInContact => 'In contact';
+
+  @override
+  String get emergencyRingTheBell => 'Ring the bell';
+
+  @override
+  String get emergencyGeofence => 'Geofence breached';
+
+  @override
+  String get emergencyCustom => 'Emergency';
+
+  @override
+  String get emergencyHint =>
+      'Press and hold to send. The alert repeats every 30 s with your position until you cancel it. ATAK teammates see it too.';
+
+  @override
+  String emergencyActive(String kind) {
+    return 'Sending: $kind';
+  }
+
+  @override
+  String get emergencyCancel => 'Cancel alert';
+
+  @override
+  String get emergencyIncoming => 'Teammate alerts';
+
+  @override
+  String emergencyFrom(String callsign, String kind) {
+    return '$callsign: $kind';
+  }
+
+  @override
+  String get emergencyNoLink =>
+      'Not connected. The alert is sent as soon as TAK Server or Mesh connects.';
+
+  @override
+  String get emergencyDismiss => 'Dismiss';
+
+  @override
+  String get emergencyNone => 'No alerts.';
 }

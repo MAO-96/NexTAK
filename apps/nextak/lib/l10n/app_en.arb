@@ -940,5 +940,36 @@
   "navCenterDrive": "Drive to crosshair",
   "navCenterWalk": "Walk to crosshair",
   "navToMarker": "Go to my marker",
-  "navSettingsAndData": "Navigation settings and offline roads"
+  "navSettingsAndData": "Navigation settings and offline roads",
+  "emergency": "Emergency",
+  "emergencyAlert911": "911 alert",
+  "emergencyInContact": "In contact",
+  "emergencyRingTheBell": "Ring the bell",
+  "emergencyGeofence": "Geofence breached",
+  "emergencyCustom": "Emergency",
+  "emergencyHint": "Press and hold to send. The alert repeats every 30 s with your position until you cancel it. ATAK teammates see it too.",
+  "emergencyActive": "Sending: {kind}",
+  "@emergencyActive": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCancel": "Cancel alert",
+  "emergencyIncoming": "Teammate alerts",
+  "emergencyFrom": "{callsign}: {kind}",
+  "@emergencyFrom": {
+    "placeholders": {
+      "callsign": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyNoLink": "Not connected. The alert is sent as soon as TAK Server or Mesh connects.",
+  "emergencyDismiss": "Dismiss",
+  "emergencyNone": "No alerts."
 }

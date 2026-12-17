@@ -10,6 +10,7 @@ import 'package:nextak/mesh/mesh_link.dart';
 import 'package:nextak/mesh/mesh_settings.dart';
 import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
+import 'package:nextak/src/rust/api/emergency.dart' show EmergencyAlertDto;
 import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
 import 'package:nextak/tak/location_source.dart';
 
@@ -184,6 +185,16 @@ class FakeMeshBridge implements MeshBridge {
     deletedRoutes.add(uid);
     return [
       Uint8List.fromList([0xA1]),
+    ];
+  }
+
+  final emergencies = <EmergencyAlertDto>[];
+
+  @override
+  Future<List<Uint8List>> emergencyPackets(EmergencyAlertDto alert) async {
+    emergencies.add(alert);
+    return [
+      Uint8List.fromList([0xE1]),
     ];
   }
 

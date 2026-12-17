@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'core.dart';
+import 'emergency.dart';
 import 'exercise.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -48,6 +49,10 @@ bool takSendPosition({
   team: team,
   role: role,
 );
+
+/// 發出或取消緊急警報（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+bool takSendEmergency({required EmergencyAlertDto alert}) =>
+    RustLib.instance.api.crateApiTakTakSendEmergency(alert: alert);
 
 /// 送出演練事件（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
 bool takSendExercise({required ExerciseEventDto event}) =>
@@ -198,6 +203,7 @@ class TakEventDto {
   final ChatDto? message;
   final SharedRouteDto? route;
   final ExerciseEventDto? exercise;
+  final EmergencyAlertDto? emergency;
 
   const TakEventDto({
     required this.kind,
@@ -215,6 +221,7 @@ class TakEventDto {
     this.message,
     this.route,
     this.exercise,
+    this.emergency,
   });
 
   @override
@@ -233,7 +240,8 @@ class TakEventDto {
       uid.hashCode ^
       message.hashCode ^
       route.hashCode ^
-      exercise.hashCode;
+      exercise.hashCode ^
+      emergency.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -254,7 +262,8 @@ class TakEventDto {
           uid == other.uid &&
           message == other.message &&
           route == other.route &&
-          exercise == other.exercise;
+          exercise == other.exercise &&
+          emergency == other.emergency;
 }
 
 /// 連線事件種類。
@@ -282,6 +291,9 @@ enum TakEventKind {
 
   /// `exercise`：演練事件（簽章由 App 檢查）。
   exercise,
+
+  /// `emergency`：緊急警報或取消。
+  emergency,
 }
 
 /// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。

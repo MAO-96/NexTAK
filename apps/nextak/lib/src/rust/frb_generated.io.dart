@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/core.dart';
+import 'api/emergency.dart';
 import 'api/exercise.dart';
 import 'api/map.dart';
 import 'api/mesh.dart';
@@ -55,6 +56,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto dco_decode_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
+  EmergencyAlertDto dco_decode_box_autoadd_emergency_alert_dto(dynamic raw);
 
   @protected
   ExerciseEventDto dco_decode_box_autoadd_exercise_event_dto(dynamic raw);
@@ -115,6 +119,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto dco_decode_chat_dto(dynamic raw);
+
+  @protected
+  EmergencyAlertDto dco_decode_emergency_alert_dto(dynamic raw);
+
+  @protected
+  EmergencyKindDto dco_decode_emergency_kind_dto(dynamic raw);
 
   @protected
   ExerciseActionDto dco_decode_exercise_action_dto(dynamic raw);
@@ -238,6 +248,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto? dco_decode_opt_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
+  EmergencyAlertDto? dco_decode_opt_box_autoadd_emergency_alert_dto(
+    dynamic raw,
+  );
 
   @protected
   ExerciseEventDto? dco_decode_opt_box_autoadd_exercise_event_dto(dynamic raw);
@@ -381,6 +396,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChatDto sse_decode_box_autoadd_chat_dto(SseDeserializer deserializer);
 
   @protected
+  EmergencyAlertDto sse_decode_box_autoadd_emergency_alert_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ExerciseEventDto sse_decode_box_autoadd_exercise_event_dto(
     SseDeserializer deserializer,
   );
@@ -461,6 +481,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto sse_decode_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  EmergencyAlertDto sse_decode_emergency_alert_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EmergencyKindDto sse_decode_emergency_kind_dto(SseDeserializer deserializer);
 
   @protected
   ExerciseActionDto sse_decode_exercise_action_dto(
@@ -606,6 +634,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ChatDto? sse_decode_opt_box_autoadd_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  EmergencyAlertDto? sse_decode_opt_box_autoadd_emergency_alert_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ExerciseEventDto? sse_decode_opt_box_autoadd_exercise_event_dto(
@@ -775,6 +808,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_chat_dto(ChatDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_emergency_alert_dto(
+    EmergencyAlertDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_exercise_event_dto(
     ExerciseEventDto self,
     SseSerializer serializer,
@@ -878,6 +917,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_chat_dto(ChatDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_emergency_alert_dto(
+    EmergencyAlertDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_emergency_kind_dto(
+    EmergencyKindDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_exercise_action_dto(
@@ -1074,6 +1125,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_chat_dto(
     ChatDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_emergency_alert_dto(
+    EmergencyAlertDto? self,
     SseSerializer serializer,
   );
 

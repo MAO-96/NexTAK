@@ -3,6 +3,7 @@
 //! V1 只有位置（PLI）與 GeoChat；V2 另有標記、圖形等，本版把有座標的 V2 物件顯示為地圖單位，
 //! 聊天回條與分段封包略過。
 
+use nextak_model::emergency::{EmergencyAlert, EmergencyKind, EMERGENCY_CANCEL_TYPE};
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::{
     parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, MapMarker,
@@ -11,8 +12,9 @@ use nextak_model::{
 
 use crate::error::MeshError;
 use crate::proto::{
-    geo_chat::ReceiptType, route, tak_packet, tak_packet_v2, Contact, CotGeoPoint, CotHow, CotType,
-    GeoChat, GeoPointSource, Group, Marker, Pli, Route, Status, TakPacket, TakPacketV2,
+    emergency_alert, geo_chat::ReceiptType, route, tak_packet, tak_packet_v2, Contact, CotGeoPoint,
+    CotHow, CotType, GeoChat, GeoPointSource, Group, Marker, Pli, Route, Status, TakPacket,
+    TakPacketV2,
 };
 use crate::v2;
 
@@ -47,6 +49,8 @@ pub enum TakItem {
     Removed(String),
     /// 演練事件（倒地與救援，ADR-025）；簽章由上層檢查。
     Exercise(ExerciseEvent),
+    /// 緊急警報或取消（ADR-027）。
+    Emergency(EmergencyAlert),
 }
 
 /// V2 路線最多的點數（起點在封包本身，其餘最多 16 個 link）。
@@ -322,6 +326,105 @@ pub fn delete_to_v2(
     v2::encode(&packet, "t-x-d-d")
 }
 
+fn emergency_type(kind: EmergencyKind, cancelled: bool) -> emergency_alert::Type {
+    use emergency_alert::Type as T;
+    if cancelled {
+        return T::Cancel;
+    }
+    match kind {
+        EmergencyKind::Alert911 => T::Alert911,
+        EmergencyKind::RingTheBell => T::RingTheBell,
+        EmergencyKind::InContact => T::InContact,
+        EmergencyKind::GeoFenceBreached => T::GeoFenceBreached,
+        EmergencyKind::Custom => T::Custom,
+    }
+}
+
+/// 緊急警報或取消 → V2 封包（`EmergencyAlert`）。
+pub fn emergency_to_v2(a: &EmergencyAlert) -> Result<Vec<u8>, MeshError> {
+    if !a.is_valid() {
+        return Err(MeshError::Malformed("emergency"));
+    }
+    let cot_type = if a.cancelled {
+        EMERGENCY_CANCEL_TYPE
+    } else {
+        a.kind.cot_type()
+    };
+    let id = cot_type_id(cot_type);
+    let packet = TakPacketV2 {
+        cot_type_id: id as i32,
+        cot_type_str: if id == CotType::Other {
+            cot_type.into()
+        } else {
+            String::new()
+        },
+        how: CotHow::MG as i32,
+        callsign: a.callsign.clone(),
+        latitude_i: to_e7(a.lat),
+        longitude_i: to_e7(a.lon),
+        uid: a.uid.clone(),
+        stale_seconds: ((a.stale_ms - a.timestamp_ms).max(0) / 1000) as u32,
+        payload_variant: Some(tak_packet_v2::PayloadVariant::Emergency(
+            crate::proto::EmergencyAlert {
+                r#type: emergency_type(a.kind, a.cancelled) as i32,
+                authoring_uid: a.author_uid.clone(),
+                cancel_reference_uid: if a.cancelled {
+                    a.uid.clone()
+                } else {
+                    String::new()
+                },
+            },
+        )),
+        ..Default::default()
+    };
+    v2::encode(&packet, cot_type)
+}
+
+fn emergency_from_v2(p: &TakPacketV2, cot_type: &str, now_ms: i64) -> Option<EmergencyAlert> {
+    use emergency_alert::Type as T;
+    let typed = match &p.payload_variant {
+        Some(tak_packet_v2::PayloadVariant::Emergency(e)) => Some(e),
+        _ => None,
+    };
+    let t = typed.and_then(|e| T::try_from(e.r#type).ok());
+    let cancelled = cot_type == EMERGENCY_CANCEL_TYPE || t == Some(T::Cancel);
+    let kind = match t {
+        Some(T::Alert911) => Some(EmergencyKind::Alert911),
+        Some(T::RingTheBell) => Some(EmergencyKind::RingTheBell),
+        Some(T::InContact) => Some(EmergencyKind::InContact),
+        Some(T::GeoFenceBreached) => Some(EmergencyKind::GeoFenceBreached),
+        Some(T::Custom) => Some(EmergencyKind::Custom),
+        _ => EmergencyKind::from_cot_type(cot_type),
+    }
+    .or(cancelled.then_some(EmergencyKind::Alert911))?;
+    let author_uid = typed
+        .map(|e| e.authoring_uid.clone())
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| p.uid.trim_end_matches("-9-1-1").to_string());
+    let uid = typed
+        .map(|e| e.cancel_reference_uid.clone())
+        .filter(|u| cancelled && !u.is_empty())
+        .unwrap_or_else(|| p.uid.clone());
+    if uid.is_empty() {
+        return None;
+    }
+    Some(EmergencyAlert {
+        uid,
+        callsign: if p.callsign.is_empty() {
+            author_uid.clone()
+        } else {
+            p.callsign.clone()
+        },
+        author_uid,
+        kind,
+        cancelled,
+        lat: from_e7(p.latitude_i),
+        lon: from_e7(p.longitude_i),
+        timestamp_ms: now_ms,
+        stale_ms: stale_ms(now_ms, p.stale_seconds),
+    })
+}
+
 /// 演練事件 → V2 封包（原始 detail，未壓縮時也在 Meshtastic 封包上限內）。
 pub fn exercise_to_v2(own_uid: &str, e: &ExerciseEvent) -> Result<Vec<u8>, MeshError> {
     if !e.is_valid() {
@@ -402,6 +505,14 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
             _ => None,
         };
         return target.filter(|u| !u.is_empty()).map(TakItem::Removed);
+    }
+    if cot_type.starts_with("b-a-")
+        || matches!(
+            p.payload_variant,
+            Some(tak_packet_v2::PayloadVariant::Emergency(_))
+        )
+    {
+        return emergency_from_v2(p, &cot_type, now_ms).map(TakItem::Emergency);
     }
     if cot_type == EXERCISE_COT_TYPE {
         return match &p.payload_variant {

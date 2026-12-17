@@ -78,7 +78,7 @@ class _NexTakMapState extends State<NexTakMap> {
 }
 
 /// 地圖上的單位種類。
-enum MapUnitKind { self, contact, marker, destination }
+enum MapUnitKind { self, contact, marker, destination, emergency }
 
 /// 地圖上的路線種類。
 enum MapRouteKind {
@@ -167,6 +167,7 @@ class _MapLibreController implements NexTakMapController {
     MapUnitKind.contact => '#00BCD4',
     MapUnitKind.marker => '#FFC107',
     MapUnitKind.destination => '#E53935',
+    MapUnitKind.emergency => '#FF1744',
   };
 
   @override
@@ -187,9 +188,13 @@ class _MapLibreController implements NexTakMapController {
     for (final u in units) {
       final opts = CircleOptions(
         geometry: LatLng(u.lat, u.lon),
-        circleRadius: u.kind == MapUnitKind.self ? 9 : 7,
+        circleRadius: switch (u.kind) {
+          MapUnitKind.emergency => 11,
+          MapUnitKind.self => 9,
+          _ => 7,
+        },
         circleColor: u.color ?? _color(u.kind),
-        circleStrokeWidth: 2,
+        circleStrokeWidth: u.kind == MapUnitKind.emergency ? 4 : 2,
         circleStrokeColor: '#FFFFFF',
       );
       final existing = _units[u.id];

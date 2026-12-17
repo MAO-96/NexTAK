@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../emergency/emergency_controller.dart'
+    show EmergencyAlertDto, EmergencyLink;
 import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
@@ -138,6 +140,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   late final RouteSharer routeSharer = _MeshRouteSharer(this);
   late final MarkerSharer markerSharer = _MeshMarkerSharer(this);
   late final ExerciseLink exerciseLink = _MeshExerciseLink(this);
+  late final EmergencyLink emergencyLink = _MeshEmergencyLink(this);
+  final _emergencies = StreamController<EmergencyAlertDto>.broadcast();
   final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
   @override
@@ -394,6 +398,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
         _routes.remove(e.uid);
       case MeshEventKind.exercise:
         _exerciseEvents.add(e.exercise!);
+      case MeshEventKind.emergency:
+        _emergencies.add(e.emergency!);
     }
   }
 
@@ -498,6 +504,11 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(bridge.markerPackets(m).then(_write, onError: _fail));
   }
 
+  void _sendEmergency(EmergencyAlertDto a) {
+    if (!active) return;
+    unawaited(bridge.emergencyPackets(a).then(_write, onError: _fail));
+  }
+
   void _sendExercise(ExerciseEventDto e) {
     if (!active) return;
     unawaited(bridge.exercisePackets(e).then(_write, onError: _fail));
@@ -589,6 +600,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   void dispose() {
     unawaited(disconnect(remember: false));
     unawaited(_exerciseEvents.close());
+    unawaited(_emergencies.close());
     super.dispose();
   }
 }
@@ -648,4 +660,22 @@ class _MeshExerciseLink implements ExerciseLink {
 
   @override
   void send(ExerciseEventDto event) => _c._sendExercise(event);
+}
+
+class _MeshEmergencyLink implements EmergencyLink {
+  _MeshEmergencyLink(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<EmergencyAlertDto> get alerts => _c._emergencies.stream;
+
+  @override
+  void send(EmergencyAlertDto alert) => _c._sendEmergency(alert);
 }

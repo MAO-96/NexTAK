@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'background/link_service.dart';
 import 'core/core_bridge.dart';
+import 'emergency/emergency_controller.dart';
 import 'exercise/exercise_controller.dart';
 import 'home_page.dart';
 import 'l10n/app_localizations.dart';
@@ -88,6 +92,23 @@ Future<void> main() async {
     links: [tak.exerciseLink, mesh.exerciseLink],
   );
   await exercise.init();
+  // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
+  final emergency = EmergencyController(
+    rootDir: Directory('${support.path}/emergency'),
+    identity: () async {
+      final uid = await tak.settingsStore.uid();
+      final callsign = tak.settings?.callsign ?? '';
+      return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
+    },
+    position: () {
+      final f =
+          (tak.active ? tak.fix : null) ?? (mesh.active ? mesh.fix : null);
+      return f == null ? null : (lat: f.lat, lon: f.lon);
+    },
+    links: [tak.emergencyLink, mesh.emergencyLink],
+    onIncoming: (_) => unawaited(HapticFeedback.vibrate()),
+  );
+  await emergency.init();
   // 導航：離線道路資料、線上／離線算路、分享路線給 TAK Server 與 Mesh 上的隊友（ADR-023）。
   const routeBridge = RustRouteBridge();
   final routingData = RoutingDataController(
@@ -135,6 +156,7 @@ Future<void> main() async {
       locale: locale,
       markers: markers,
       exercise: exercise,
+      emergency: emergency,
       tak: tak,
       mesh: mesh,
       nav: nav,
@@ -153,6 +175,7 @@ class NexTakApp extends StatefulWidget {
     this.locale,
     this.markers,
     this.exercise,
+    this.emergency,
     this.tak,
     this.mesh,
     this.nav,
@@ -168,6 +191,7 @@ class NexTakApp extends StatefulWidget {
   final LocaleController? locale;
   final MarkerController? markers;
   final ExerciseController? exercise;
+  final EmergencyController? emergency;
   final TakController? tak;
   final MeshController? mesh;
   final NavController? nav;
@@ -208,6 +232,7 @@ class _NexTakAppState extends State<NexTakApp> {
           locale: _locale,
           markers: widget.markers,
           exercise: widget.exercise,
+          emergency: widget.emergency,
           tak: widget.tak,
           mesh: widget.mesh,
           nav: widget.nav,

@@ -2597,6 +2597,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Navigation settings and offline roads'**
   String get navSettingsAndData;
+
+  /// No description provided for @emergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergency;
+
+  /// No description provided for @emergencyAlert911.
+  ///
+  /// In en, this message translates to:
+  /// **'911 alert'**
+  String get emergencyAlert911;
+
+  /// No description provided for @emergencyInContact.
+  ///
+  /// In en, this message translates to:
+  /// **'In contact'**
+  String get emergencyInContact;
+
+  /// No description provided for @emergencyRingTheBell.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring the bell'**
+  String get emergencyRingTheBell;
+
+  /// No description provided for @emergencyGeofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence breached'**
+  String get emergencyGeofence;
+
+  /// No description provided for @emergencyCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergencyCustom;
+
+  /// No description provided for @emergencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold to send. The alert repeats every 30 s with your position until you cancel it. ATAK teammates see it too.'**
+  String get emergencyHint;
+
+  /// No description provided for @emergencyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending: {kind}'**
+  String emergencyActive(String kind);
+
+  /// No description provided for @emergencyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel alert'**
+  String get emergencyCancel;
+
+  /// No description provided for @emergencyIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammate alerts'**
+  String get emergencyIncoming;
+
+  /// No description provided for @emergencyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{callsign}: {kind}'**
+  String emergencyFrom(String callsign, String kind);
+
+  /// No description provided for @emergencyNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected. The alert is sent as soon as TAK Server or Mesh connects.'**
+  String get emergencyNoLink;
+
+  /// No description provided for @emergencyDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get emergencyDismiss;
+
+  /// No description provided for @emergencyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts.'**
+  String get emergencyNone;
 }
 
 class _AppLocalizationsDelegate

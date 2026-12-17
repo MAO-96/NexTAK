@@ -1404,6 +1404,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navSettingsAndData => '導航設定與離線道路';
+
+  @override
+  String get emergency => '緊急求救';
+
+  @override
+  String get emergencyAlert911 => '求救（911）';
+
+  @override
+  String get emergencyInContact => '接敵';
+
+  @override
+  String get emergencyRingTheBell => '全體警報';
+
+  @override
+  String get emergencyGeofence => '越過警戒區';
+
+  @override
+  String get emergencyCustom => '緊急狀況';
+
+  @override
+  String get emergencyHint => '長按送出。取消前每 30 秒帶目前位置重送，ATAK 隊友也看得到。';
+
+  @override
+  String emergencyActive(String kind) {
+    return '發送中：$kind';
+  }
+
+  @override
+  String get emergencyCancel => '取消警報';
+
+  @override
+  String get emergencyIncoming => '隊友警報';
+
+  @override
+  String emergencyFrom(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String get emergencyNoLink => '目前沒有連線，連上 TAK Server 或 Mesh 後立刻送出。';
+
+  @override
+  String get emergencyDismiss => '清除';
+
+  @override
+  String get emergencyNone => '目前沒有警報。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2805,4 +2851,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get navSettingsAndData => '導航設定與離線道路';
+
+  @override
+  String get emergency => '緊急求救';
+
+  @override
+  String get emergencyAlert911 => '求救（911）';
+
+  @override
+  String get emergencyInContact => '接敵';
+
+  @override
+  String get emergencyRingTheBell => '全體警報';
+
+  @override
+  String get emergencyGeofence => '越過警戒區';
+
+  @override
+  String get emergencyCustom => '緊急狀況';
+
+  @override
+  String get emergencyHint => '長按送出。取消前每 30 秒帶目前位置重送，ATAK 隊友也看得到。';
+
+  @override
+  String emergencyActive(String kind) {
+    return '發送中：$kind';
+  }
+
+  @override
+  String get emergencyCancel => '取消警報';
+
+  @override
+  String get emergencyIncoming => '隊友警報';
+
+  @override
+  String emergencyFrom(String callsign, String kind) {
+    return '$callsign：$kind';
+  }
+
+  @override
+  String get emergencyNoLink => '目前沒有連線，連上 TAK Server 或 Mesh 後立刻送出。';
+
+  @override
+  String get emergencyDismiss => '清除';
+
+  @override
+  String get emergencyNone => '目前沒有警報。';
 }

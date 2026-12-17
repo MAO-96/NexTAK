@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'core.dart';
+import 'emergency.dart';
 import 'exercise.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -64,6 +65,11 @@ Future<List<Uint8List>> meshChatPackets({
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 Future<List<Uint8List>> meshRoutePackets({required SharedRouteDto route}) =>
     RustLib.instance.api.crateApiMeshMeshRoutePackets(route: route);
+
+/// 緊急警報或取消 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+Future<List<Uint8List>> meshEmergencyPackets({
+  required EmergencyAlertDto alert,
+}) => RustLib.instance.api.crateApiMeshMeshEmergencyPackets(alert: alert);
 
 /// 演練事件 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 Future<List<Uint8List>> meshExercisePackets({
@@ -194,6 +200,7 @@ class MeshEventDto {
   final SharedRouteDto? route;
   final String? uid;
   final ExerciseEventDto? exercise;
+  final EmergencyAlertDto? emergency;
 
   const MeshEventDto({
     required this.kind,
@@ -209,6 +216,7 @@ class MeshEventDto {
     this.route,
     this.uid,
     this.exercise,
+    this.emergency,
   });
 
   @override
@@ -225,7 +233,8 @@ class MeshEventDto {
       nativeText.hashCode ^
       route.hashCode ^
       uid.hashCode ^
-      exercise.hashCode;
+      exercise.hashCode ^
+      emergency.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -244,7 +253,8 @@ class MeshEventDto {
           nativeText == other.nativeText &&
           route == other.route &&
           uid == other.uid &&
-          exercise == other.exercise;
+          exercise == other.exercise &&
+          emergency == other.emergency;
 }
 
 /// 事件種類。
@@ -278,6 +288,9 @@ enum MeshEventKind {
 
   /// `exercise`：演練事件（簽章由 App 檢查）。
   exercise,
+
+  /// `emergency`：緊急警報或取消。
+  emergency,
 }
 
 /// Mesh 節點。

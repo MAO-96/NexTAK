@@ -11,6 +11,7 @@ use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
 
 use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
+use crate::api::emergency::EmergencyAlertDto;
 use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
 use crate::frb_generated::StreamSink;
@@ -117,6 +118,8 @@ pub enum TakEventKind {
     Route,
     /// `exercise`：演練事件（簽章由 App 檢查）。
     Exercise,
+    /// `emergency`：緊急警報或取消。
+    Emergency,
 }
 
 /// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
@@ -139,6 +142,7 @@ pub struct TakEventDto {
     pub message: Option<ChatDto>,
     pub route: Option<SharedRouteDto>,
     pub exercise: Option<ExerciseEventDto>,
+    pub emergency: Option<EmergencyAlertDto>,
 }
 
 impl TakEventDto {
@@ -159,6 +163,7 @@ impl TakEventDto {
             message: None,
             route: None,
             exercise: None,
+            emergency: None,
         }
     }
 }
@@ -210,6 +215,10 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Exercise(e) => Self {
                 exercise: Some(e.into()),
                 ..Self::of(K::Exercise)
+            },
+            ClientEvent::Emergency(a) => Self {
+                emergency: Some(a.into()),
+                ..Self::of(K::Emergency)
             },
         }
     }
@@ -310,6 +319,18 @@ pub fn tak_send_position(position: PositionDto, team: String, role: String) -> b
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(c) => {
             c.send_position(position.into(), group_of(&team, &role));
+            true
+        }
+        None => false,
+    }
+}
+
+/// 發出或取消緊急警報（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_emergency(alert: EmergencyAlertDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_emergency(alert.into());
             true
         }
         None => false,

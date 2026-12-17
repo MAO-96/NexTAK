@@ -6,6 +6,7 @@
 //! iOS 建置不含 Meshtastic 協定（PLATFORM-GAPS IOS-08），所有函式回傳 `MESH_UNSUPPORTED_PLATFORM`。
 
 use crate::api::core::{MapMarkerDto, PositionDto};
+use crate::api::emergency::EmergencyAlertDto;
 use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
 use crate::api::tak::ChatDto;
@@ -99,6 +100,8 @@ pub enum MeshEventKind {
     Removed,
     /// `exercise`：演練事件（簽章由 App 檢查）。
     Exercise,
+    /// `emergency`：緊急警報或取消。
+    Emergency,
 }
 
 /// 事件。依 `kind` 只填對應欄位。
@@ -120,6 +123,7 @@ pub struct MeshEventDto {
     pub route: Option<SharedRouteDto>,
     pub uid: Option<String>,
     pub exercise: Option<ExerciseEventDto>,
+    pub emergency: Option<EmergencyAlertDto>,
 }
 
 /// 這個平台的建置是否包含 Meshtastic 功能。
@@ -192,6 +196,11 @@ pub fn mesh_chat_packets(
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 pub fn mesh_route_packets(route: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::route_packets(route)
+}
+
+/// 緊急警報或取消 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_emergency_packets(alert: EmergencyAlertDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::emergency_packets(alert)
 }
 
 /// 演練事件 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。

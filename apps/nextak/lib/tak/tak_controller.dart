@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../emergency/emergency_controller.dart'
+    show EmergencyAlertDto, EmergencyLink;
 import '../exercise/exercise_controller.dart'
     show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
@@ -106,6 +108,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   late final RouteSharer routeSharer = _TakRouteSharer(this);
   late final MarkerSharer markerSharer = _TakMarkerSharer(this);
   late final ExerciseLink exerciseLink = _TakExerciseLink(this);
+  late final EmergencyLink emergencyLink = _TakEmergencyLink(this);
+  final _emergencies = StreamController<EmergencyAlertDto>.broadcast();
   final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
   String? _clientSubject;
@@ -328,6 +332,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         _routes[r.uid] = r;
       case TakEventKind.exercise:
         _exerciseEvents.add(e.exercise!);
+      case TakEventKind.emergency:
+        _emergencies.add(e.emergency!);
     }
     notifyListeners();
   }
@@ -370,6 +376,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   void dispose() {
     unawaited(disconnect());
     unawaited(_exerciseEvents.close());
+    unawaited(_emergencies.close());
     super.dispose();
   }
 }
@@ -430,4 +437,22 @@ class _TakExerciseLink implements ExerciseLink {
 
   @override
   void send(ExerciseEventDto event) => _c.bridge.sendExercise(event);
+}
+
+class _TakEmergencyLink implements EmergencyLink {
+  _TakEmergencyLink(this._c);
+
+  final TakController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<EmergencyAlertDto> get alerts => _c._emergencies.stream;
+
+  @override
+  void send(EmergencyAlertDto alert) => _c.bridge.sendEmergency(alert);
 }

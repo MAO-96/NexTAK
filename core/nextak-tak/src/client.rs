@@ -9,12 +9,14 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
+use nextak_model::emergency::EmergencyAlert;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute, TeamGroup, UnitKind};
 use nextak_net::{ByteStream, Endpoint};
 
 use crate::chat::{chat_to_cot, cot_to_chat};
 use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
+use crate::emergency::{cot_emergency, emergency_to_cot};
 use crate::exercise::{cot_exercise, exercise_to_cot};
 use crate::framer::EventFramer;
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
@@ -73,6 +75,8 @@ pub enum ClientEvent {
     Route(SharedRoute),
     /// 演練事件（倒地與救援，ADR-025）；簽章由上層檢查。
     Exercise(ExerciseEvent),
+    /// 緊急警報或取消（ADR-027）。
+    Emergency(EmergencyAlert),
 }
 
 enum Command {
@@ -83,6 +87,7 @@ enum Command {
     /// 刪除（target uid, target CoT type）。
     Delete(String, String),
     Exercise(ExerciseEvent),
+    Emergency(EmergencyAlert),
     Stop,
 }
 
@@ -139,6 +144,11 @@ impl TakClient {
         let _ = self.tx.send(Command::Exercise(e));
     }
 
+    /// 發出或取消緊急警報。斷線期間只保留每個警報 uid 的最新一則。
+    pub fn send_emergency(&self, a: EmergencyAlert) {
+        let _ = self.tx.send(Command::Emergency(a));
+    }
+
     /// 要求所有用戶端移除路線（例如抵達後撤除）。
     pub fn delete_route(&self, uid: String) {
         let _ = self.tx.send(Command::Delete(uid, ROUTE_TYPE.into()));
@@ -176,6 +186,7 @@ struct Session<F> {
     pending_markers: Vec<MapMarker>,
     pending_deletes: Vec<(String, String)>,
     pending_exercise: Vec<ExerciseEvent>,
+    pending_emergency: Vec<EmergencyAlert>,
     stopped: bool,
 }
 
@@ -197,6 +208,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             pending_markers: Vec::new(),
             pending_deletes: Vec::new(),
             pending_exercise: Vec::new(),
+            pending_emergency: Vec::new(),
             stopped: false,
         }
     }
@@ -299,6 +311,10 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 }
                 self.pending_exercise.push(e);
             }
+            Command::Emergency(a) => {
+                self.pending_emergency.retain(|x| x.uid != a.uid);
+                self.pending_emergency.push(a);
+            }
             Command::Stop => {
                 self.stopped = true;
                 return false;
@@ -359,6 +375,11 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             let now_ms = Utc::now().timestamp_millis();
             for (uid, ty) in self.pending_deletes.drain(..) {
                 out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms).to_xml());
+            }
+            for a in self.pending_emergency.drain(..) {
+                if let Ok(c) = emergency_to_cot(&a) {
+                    out.push(c.to_xml());
+                }
             }
             for e in self.pending_exercise.drain(..) {
                 let uid = format!(
@@ -432,6 +453,12 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
             .map(|u| vec![ClientEvent::UnitRemoved(u)])
             .unwrap_or_default();
     }
+    if t.starts_with("b-a-") {
+        return cot_emergency(e)
+            .filter(|a| a.author_uid != own_uid)
+            .map(|a| vec![ClientEvent::Emergency(a)])
+            .unwrap_or_default();
+    }
     if t == EXERCISE_COT_TYPE {
         return cot_exercise(e)
             .filter(|x| x.actor_uid != own_uid)
@@ -500,6 +527,25 @@ mod tests {
 
     fn parse(xml: &str) -> CotEvent {
         CotEvent::from_xml(xml).unwrap()
+    }
+
+    #[test]
+    fn interprets_emergency() {
+        use nextak_model::emergency::EmergencyKind;
+        let a = EmergencyAlert {
+            uid: "OTHER-9-1-1".into(),
+            author_uid: "OTHER".into(),
+            callsign: "BRAVO".into(),
+            kind: EmergencyKind::Alert911,
+            cancelled: false,
+            lat: 25.0,
+            lon: 121.0,
+            timestamp_ms: 1_765_900_000_000,
+            stale_ms: 1_765_900_060_000,
+        };
+        let cot = emergency_to_cot(&a).unwrap();
+        assert_eq!(interpret(&cot, "ME"), vec![ClientEvent::Emergency(a)]);
+        assert!(interpret(&cot, "OTHER").is_empty());
     }
 
     #[test]

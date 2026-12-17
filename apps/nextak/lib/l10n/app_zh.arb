@@ -416,5 +416,19 @@
   "navCenterDrive": "開車到準星位置",
   "navCenterWalk": "步行到準星位置",
   "navToMarker": "前往我的標記",
-  "navSettingsAndData": "導航設定與離線道路"
+  "navSettingsAndData": "導航設定與離線道路",
+  "emergency": "緊急求救",
+  "emergencyAlert911": "求救（911）",
+  "emergencyInContact": "接敵",
+  "emergencyRingTheBell": "全體警報",
+  "emergencyGeofence": "越過警戒區",
+  "emergencyCustom": "緊急狀況",
+  "emergencyHint": "長按送出。取消前每 30 秒帶目前位置重送，ATAK 隊友也看得到。",
+  "emergencyActive": "發送中：{kind}",
+  "emergencyCancel": "取消警報",
+  "emergencyIncoming": "隊友警報",
+  "emergencyFrom": "{callsign}：{kind}",
+  "emergencyNoLink": "目前沒有連線，連上 TAK Server 或 Mesh 後立刻送出。",
+  "emergencyDismiss": "清除",
+  "emergencyNone": "目前沒有警報。"
 }

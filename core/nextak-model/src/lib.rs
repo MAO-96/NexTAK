@@ -3,6 +3,7 @@
 //! 規則（AGENTS.md §7）：本 crate 不得依賴 CoT、TAK 或 MapLibre 型別。
 //! Phase 0 只有位置回報與聊天訊息；完整的事件溯源模型（ADR-007）在 Phase 1 建立。
 
+pub mod emergency;
 pub mod exercise;
 
 /// 一筆位置回報（某個單位在某個時間的位置）。

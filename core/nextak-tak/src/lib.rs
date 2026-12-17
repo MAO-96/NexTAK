@@ -9,6 +9,7 @@
 pub mod chat;
 pub mod client;
 pub mod cot;
+pub mod emergency;
 pub mod error;
 pub mod exercise;
 pub mod framer;
