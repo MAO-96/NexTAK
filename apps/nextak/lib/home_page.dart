@@ -48,6 +48,8 @@ import 'map/range_rings.dart';
 import 'map/unit_symbols.dart';
 import 'routes/route_plan_controller.dart';
 import 'routes/routes_page.dart';
+import 'terrain/line_of_sight_page.dart';
+import 'terrain/terrain_service.dart';
 import 'aar/aar_page.dart';
 import 'aar/aar_recorder.dart';
 import 'rollcall/roll_call.dart';
@@ -97,6 +99,7 @@ class HomePage extends StatefulWidget {
     this.rangeRings,
     this.routePlans,
     this.aar,
+    this.terrain,
   });
 
   final CoreBridge core;
@@ -166,6 +169,9 @@ class HomePage extends StatefulWidget {
 
   /// 行動後檢討記錄（ROADMAP 1.21）；null 時不記錄（測試用）。
   final AarRecorder? aar;
+
+  /// 通視分析（ROADMAP 1.24）；null 時不顯示（測試用）。
+  final TerrainService? terrain;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -1611,6 +1617,13 @@ class _HomePageState extends State<HomePage> {
               title: Text(t.measureFromHere),
               onTap: () => Navigator.pop(c, 'measure'),
             ),
+            if (widget.terrain != null)
+              ListTile(
+                key: const Key('los-here'),
+                leading: const Icon(Icons.visibility_outlined),
+                title: Text(t.losHere),
+                onTap: () => Navigator.pop(c, 'los'),
+              ),
             if (widget.geofences != null) ...[
               ListTile(
                 key: const Key('fence-circle-here'),
@@ -1686,6 +1699,8 @@ class _HomePageState extends State<HomePage> {
       ),
     );
     switch (choice) {
+      case 'los':
+        await _openLineOfSight(lat, lon);
       case 'marker':
         await _addMarker(lat, lon);
       case 'casualty':
@@ -1727,6 +1742,28 @@ class _HomePageState extends State<HomePage> {
           mode: mode,
         );
     }
+  }
+
+  /// 從自己的位置到 (lat, lon) 的通視分析。
+  Future<void> _openLineOfSight(double lat, double lon) async {
+    final service = widget.terrain;
+    if (service == null || !mounted) return;
+    final fix = _fix;
+    if (fix == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).losNeedFix)),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LineOfSightPage(
+          service: service,
+          from: (fix.lat, fix.lon),
+          to: (lat, lon),
+        ),
+      ),
+    );
   }
 
   /// 選圖形種類，以長按點為第一點開始畫。

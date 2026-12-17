@@ -14,6 +14,7 @@ import 'api/mesh.dart';
 import 'api/route.dart';
 import 'api/shape.dart';
 import 'api/tak.dart';
+import 'api/terrain.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -79,7 +80,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1955822973;
+  int get rustContentHash => -815812288;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -412,6 +413,29 @@ abstract class RustLibApi extends BaseApi {
   bool crateApiTakTakSendRoute({required SharedRouteDto route});
 
   bool crateApiTakTakSendShape({required MapShapeDto shape});
+
+  Future<LineOfSightDto> crateApiTerrainTerrainLineOfSight({
+    required String path,
+    required double lat1,
+    required double lon1,
+    required double lat2,
+    required double lon2,
+    required double observerHeightM,
+    required double targetHeightM,
+  });
+
+  double crateApiTerrainTerrainMaxDistanceM();
+
+  bool crateApiTerrainTerrainTileValid({required List<int> data});
+
+  List<TileIdDto> crateApiTerrainTerrainTilesForLine({
+    required double lat1,
+    required double lon1,
+    required double lat2,
+    required double lon2,
+  });
+
+  int crateApiTerrainTerrainZoom();
 
   Future<VitalsDto> crateApiCasualtyVitalsDtoDefault();
 }
@@ -3005,6 +3029,168 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "tak_send_shape", argNames: ["shape"]);
 
   @override
+  Future<LineOfSightDto> crateApiTerrainTerrainLineOfSight({
+    required String path,
+    required double lat1,
+    required double lon1,
+    required double lat2,
+    required double lon2,
+    required double observerHeightM,
+    required double targetHeightM,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_f_64(lat1, serializer);
+          sse_encode_f_64(lon1, serializer);
+          sse_encode_f_64(lat2, serializer);
+          sse_encode_f_64(lon2, serializer);
+          sse_encode_f_64(observerHeightM, serializer);
+          sse_encode_f_64(targetHeightM, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 90,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_line_of_sight_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTerrainTerrainLineOfSightConstMeta,
+        argValues: [
+          path,
+          lat1,
+          lon1,
+          lat2,
+          lon2,
+          observerHeightM,
+          targetHeightM,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainLineOfSightConstMeta =>
+      const TaskConstMeta(
+        debugName: "terrain_line_of_sight",
+        argNames: [
+          "path",
+          "lat1",
+          "lon1",
+          "lat2",
+          "lon2",
+          "observerHeightM",
+          "targetHeightM",
+        ],
+      );
+
+  @override
+  double crateApiTerrainTerrainMaxDistanceM() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_f_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTerrainTerrainMaxDistanceMConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainMaxDistanceMConstMeta =>
+      const TaskConstMeta(debugName: "terrain_max_distance_m", argNames: []);
+
+  @override
+  bool crateApiTerrainTerrainTileValid({required List<int> data}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(data, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTerrainTerrainTileValidConstMeta,
+        argValues: [data],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainTileValidConstMeta =>
+      const TaskConstMeta(debugName: "terrain_tile_valid", argNames: ["data"]);
+
+  @override
+  List<TileIdDto> crateApiTerrainTerrainTilesForLine({
+    required double lat1,
+    required double lon1,
+    required double lat2,
+    required double lon2,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_f_64(lat1, serializer);
+          sse_encode_f_64(lon1, serializer);
+          sse_encode_f_64(lat2, serializer);
+          sse_encode_f_64(lon2, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_tile_id_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTerrainTerrainTilesForLineConstMeta,
+        argValues: [lat1, lon1, lat2, lon2],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainTilesForLineConstMeta =>
+      const TaskConstMeta(
+        debugName: "terrain_tiles_for_line",
+        argNames: ["lat1", "lon1", "lat2", "lon2"],
+      );
+
+  @override
+  int crateApiTerrainTerrainZoom() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_8,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTerrainTerrainZoomConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerrainTerrainZoomConstMeta =>
+      const TaskConstMeta(debugName: "terrain_zoom", argNames: []);
+
+  @override
   Future<VitalsDto> crateApiCasualtyVitalsDtoDefault() {
     return handler.executeNormal(
       NormalTask(
@@ -3013,7 +3199,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 90,
+            funcId: 95,
             port: port_,
           );
         },
@@ -3478,6 +3664,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LineOfSightDto dco_decode_line_of_sight_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return LineOfSightDto(
+      visible: dco_decode_bool(arr[0]),
+      distanceM: dco_decode_f_64(arr[1]),
+      observerGroundM: dco_decode_f_64(arr[2]),
+      targetGroundM: dco_decode_f_64(arr[3]),
+      blockedLat: dco_decode_opt_box_autoadd_f_64(arr[4]),
+      blockedLon: dco_decode_opt_box_autoadd_f_64(arr[5]),
+      blockedDistanceM: dco_decode_opt_box_autoadd_f_64(arr[6]),
+      minClearanceM: dco_decode_f_64(arr[7]),
+      profile: dco_decode_list_terrain_profile_point_dto(arr[8]),
+    );
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
@@ -3593,6 +3798,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<SharedRouteDto> dco_decode_list_shared_route_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_shared_route_dto).toList();
+  }
+
+  @protected
+  List<TerrainProfilePointDto> dco_decode_list_terrain_profile_point_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_terrain_profile_point_dto)
+        .toList();
   }
 
   @protected
@@ -4292,6 +4507,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TerrainProfilePointDto dco_decode_terrain_profile_point_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return TerrainProfilePointDto(
+      distanceM: dco_decode_f_64(arr[0]),
+      groundM: dco_decode_f_64(arr[1]),
+      sightM: dco_decode_f_64(arr[2]),
+    );
+  }
+
+  @protected
   TileDataDto dco_decode_tile_data_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -4941,6 +5169,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LineOfSightDto sse_decode_line_of_sight_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_visible = sse_decode_bool(deserializer);
+    var var_distanceM = sse_decode_f_64(deserializer);
+    var var_observerGroundM = sse_decode_f_64(deserializer);
+    var var_targetGroundM = sse_decode_f_64(deserializer);
+    var var_blockedLat = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_blockedLon = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_blockedDistanceM = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_minClearanceM = sse_decode_f_64(deserializer);
+    var var_profile = sse_decode_list_terrain_profile_point_dto(deserializer);
+    return LineOfSightDto(
+      visible: var_visible,
+      distanceM: var_distanceM,
+      observerGroundM: var_observerGroundM,
+      targetGroundM: var_targetGroundM,
+      blockedLat: var_blockedLat,
+      blockedLon: var_blockedLon,
+      blockedDistanceM: var_blockedDistanceM,
+      minClearanceM: var_minClearanceM,
+      profile: var_profile,
+    );
+  }
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -5161,6 +5414,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <SharedRouteDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_shared_route_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<TerrainProfilePointDto> sse_decode_list_terrain_profile_point_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TerrainProfilePointDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_terrain_profile_point_dto(deserializer));
     }
     return ans_;
   }
@@ -6198,6 +6465,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TerrainProfilePointDto sse_decode_terrain_profile_point_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_distanceM = sse_decode_f_64(deserializer);
+    var var_groundM = sse_decode_f_64(deserializer);
+    var var_sightM = sse_decode_f_64(deserializer);
+    return TerrainProfilePointDto(
+      distanceM: var_distanceM,
+      groundM: var_groundM,
+      sightM: var_sightM,
+    );
+  }
+
+  @protected
   TileDataDto sse_decode_tile_data_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_tile_id_dto(deserializer);
@@ -6857,6 +7139,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_line_of_sight_dto(
+    LineOfSightDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.visible, serializer);
+    sse_encode_f_64(self.distanceM, serializer);
+    sse_encode_f_64(self.observerGroundM, serializer);
+    sse_encode_f_64(self.targetGroundM, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.blockedLat, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.blockedLon, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.blockedDistanceM, serializer);
+    sse_encode_f_64(self.minClearanceM, serializer);
+    sse_encode_list_terrain_profile_point_dto(self.profile, serializer);
+  }
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -7070,6 +7369,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_shared_route_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_terrain_profile_point_dto(
+    List<TerrainProfilePointDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_terrain_profile_point_dto(item, serializer);
     }
   }
 
@@ -7898,6 +8209,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_list_prim_u_8_strict(self.clientCert, serializer);
     sse_encode_opt_String(self.clientPassword, serializer);
     sse_encode_bool(self.needsEnrollment, serializer);
+  }
+
+  @protected
+  void sse_encode_terrain_profile_point_dto(
+    TerrainProfilePointDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.distanceM, serializer);
+    sse_encode_f_64(self.groundM, serializer);
+    sse_encode_f_64(self.sightM, serializer);
   }
 
   @protected

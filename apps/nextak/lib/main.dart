@@ -20,6 +20,7 @@ import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
 import 'map/range_rings.dart';
 import 'routes/route_plan_controller.dart';
+import 'terrain/terrain_service.dart';
 import 'aar/aar_recorder.dart';
 import 'shapes/shape_controller.dart';
 import 'markers/photo_source.dart';
@@ -167,6 +168,10 @@ Future<void> main() async {
     rootDir: Directory('${support.path}/${AppDataDirs.aar}'),
   );
   await aar.init();
+  // 通視分析（ROADMAP 1.24）：高程圖磚快取。
+  final terrain = TerrainService(
+    rootDir: Directory('${support.path}/${AppDataDirs.terrain}'),
+  );
   AlertCenter? alerts;
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
@@ -262,6 +267,7 @@ Future<void> main() async {
       rangeRings: rangeRings,
       routePlans: routePlans,
       aar: aar,
+      terrain: terrain,
       workDir: await getTemporaryDirectory(),
       photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
@@ -311,6 +317,7 @@ class NexTakApp extends StatefulWidget {
     this.rangeRings,
     this.routePlans,
     this.aar,
+    this.terrain,
   });
 
   final CoreBridge core;
@@ -358,6 +365,7 @@ class NexTakApp extends StatefulWidget {
   final RangeRingController? rangeRings;
   final RoutePlanController? routePlans;
   final AarRecorder? aar;
+  final TerrainService? terrain;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -415,6 +423,7 @@ class _NexTakAppState extends State<NexTakApp> {
           rangeRings: widget.rangeRings,
           routePlans: widget.routePlans,
           aar: widget.aar,
+          terrain: widget.terrain,
         ),
       ),
     );

@@ -2693,6 +2693,83 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatReceiptRead => '已讀';
+
+  @override
+  String get losHere => '通視分析：從我到這裡';
+
+  @override
+  String get losTitle => '通視分析';
+
+  @override
+  String get losObserverHeight => '我的離地高度（公尺）';
+
+  @override
+  String get losTargetHeight => '目標離地高度（公尺）';
+
+  @override
+  String get losRecalculate => '重新計算';
+
+  @override
+  String get losCalculating => '計算中…';
+
+  @override
+  String losDownloading(int done, int total) {
+    return '下載高程資料 $done / $total';
+  }
+
+  @override
+  String get losVisible => '看得到：視線沒有被地形遮蔽。';
+
+  @override
+  String losBlocked(String distance) {
+    return '被地形遮蔽，遮蔽點離你 $distance。';
+  }
+
+  @override
+  String losSummary(String distance, int observer, int target, int clearance) {
+    return '距離 $distance。地面高程：你 $observer 公尺、目標 $target 公尺。視線最低餘裕 $clearance 公尺。';
+  }
+
+  @override
+  String get losNote => '高程約 30 公尺解析度，部分含樹木與建物，結果僅供參考。下載過的區域可離線分析。';
+
+  @override
+  String get losAttribution =>
+      '高程資料：Terrain Tiles on AWS（USGS SRTM／3DEP、GMTED2010、ETOPO1、Copernicus EU-DEM 等）。';
+
+  @override
+  String get losErrorDownload => '無法下載高程資料。請先在有網路時分析一次這個區域。';
+
+  @override
+  String get losErrorTooFar => '距離太遠，通視分析最遠 50 公里。';
+
+  @override
+  String get losErrorMissing => '這個區域沒有高程資料。';
+
+  @override
+  String losErrorUnknown(String code) {
+    return '通視分析失敗（$code）。';
+  }
+
+  @override
+  String get losNeedFix => '正在等待你的定位。';
+
+  @override
+  String get losDownloadTitle => '下載高程資料？';
+
+  @override
+  String losDownloadBody(int count) {
+    return '需要從 Terrain Tiles on AWS（Amazon S3）下載 $count 張高程圖磚，伺服器會因此知道你與目標附近的區域。下載後這個區域可離線分析。';
+  }
+
+  @override
+  String get losDownloadOk => '下載';
+
+  @override
+  String get losErrorTooManyTiles => '一次需要的高程資料太多，請選近一點的點。';
+
+  @override
+  String get losCancelled => '未下載。要分析時再按重新計算。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5383,4 +5460,81 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get chatReceiptRead => '已讀';
+
+  @override
+  String get losHere => '通視分析：從我到這裡';
+
+  @override
+  String get losTitle => '通視分析';
+
+  @override
+  String get losObserverHeight => '我的離地高度（公尺）';
+
+  @override
+  String get losTargetHeight => '目標離地高度（公尺）';
+
+  @override
+  String get losRecalculate => '重新計算';
+
+  @override
+  String get losCalculating => '計算中…';
+
+  @override
+  String losDownloading(int done, int total) {
+    return '下載高程資料 $done / $total';
+  }
+
+  @override
+  String get losVisible => '看得到：視線沒有被地形遮蔽。';
+
+  @override
+  String losBlocked(String distance) {
+    return '被地形遮蔽，遮蔽點離你 $distance。';
+  }
+
+  @override
+  String losSummary(String distance, int observer, int target, int clearance) {
+    return '距離 $distance。地面高程：你 $observer 公尺、目標 $target 公尺。視線最低餘裕 $clearance 公尺。';
+  }
+
+  @override
+  String get losNote => '高程約 30 公尺解析度，部分含樹木與建物，結果僅供參考。下載過的區域可離線分析。';
+
+  @override
+  String get losAttribution =>
+      '高程資料：Terrain Tiles on AWS（USGS SRTM／3DEP、GMTED2010、ETOPO1、Copernicus EU-DEM 等）。';
+
+  @override
+  String get losErrorDownload => '無法下載高程資料。請先在有網路時分析一次這個區域。';
+
+  @override
+  String get losErrorTooFar => '距離太遠，通視分析最遠 50 公里。';
+
+  @override
+  String get losErrorMissing => '這個區域沒有高程資料。';
+
+  @override
+  String losErrorUnknown(String code) {
+    return '通視分析失敗（$code）。';
+  }
+
+  @override
+  String get losNeedFix => '正在等待你的定位。';
+
+  @override
+  String get losDownloadTitle => '下載高程資料？';
+
+  @override
+  String losDownloadBody(int count) {
+    return '需要從 Terrain Tiles on AWS（Amazon S3）下載 $count 張高程圖磚，伺服器會因此知道你與目標附近的區域。下載後這個區域可離線分析。';
+  }
+
+  @override
+  String get losDownloadOk => '下載';
+
+  @override
+  String get losErrorTooManyTiles => '一次需要的高程資料太多，請選近一點的點。';
+
+  @override
+  String get losCancelled => '未下載。要分析時再按重新計算。';
 }

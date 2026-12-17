@@ -23,6 +23,12 @@ pub enum MapDataError {
     InvalidPackage(String),
     #[error("package contains no map files")]
     EmptyPackage,
+    #[error("invalid terrain tile: {0}")]
+    InvalidTerrain(String),
+    #[error("terrain tiles missing")]
+    TerrainMissing,
+    #[error("line of sight too long: {0} m")]
+    TerrainTooFar(f64),
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
     #[error("database error: {0}")]
@@ -43,6 +49,9 @@ impl MapDataError {
             Self::InvalidPmtiles => "MAPDATA_INVALID_PMTILES",
             Self::InvalidPackage(_) => "MAPDATA_INVALID_PACKAGE",
             Self::EmptyPackage => "MAPDATA_EMPTY_PACKAGE",
+            Self::InvalidTerrain(_) => "TERRAIN_INVALID",
+            Self::TerrainMissing => "TERRAIN_MISSING",
+            Self::TerrainTooFar(_) => "TERRAIN_TOO_FAR",
             Self::Io(_) => "MAPDATA_IO",
             Self::Db(_) => "MAPDATA_DB",
         }

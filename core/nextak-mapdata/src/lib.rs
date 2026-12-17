@@ -5,6 +5,7 @@
 //! - [`mbtiles`]：MBTiles 1.3 讀取中繼資料、建立與寫入圖磚（離線下載用）。
 //! - [`pmtiles`]：PMTiles v3 檔頭。
 //! - [`package`]：ZIP 地圖包（含 ATAK Data Package）取出地圖檔。
+//! - [`terrain`]：Terrarium 高程圖磚與通視分析（ROADMAP 1.24）。
 //!
 //! 只回傳錯誤碼（[`MapDataError::code`]），使用者看得到的文字由 App 的 ARB 提供（ADR-017）。
 
@@ -13,6 +14,7 @@ pub mod error;
 pub mod mbtiles;
 pub mod package;
 pub mod pmtiles;
+pub mod terrain;
 
 pub use error::MapDataError;
 

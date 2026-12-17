@@ -17,6 +17,7 @@ import 'api/mesh.dart';
 import 'api/route.dart';
 import 'api/shape.dart';
 import 'api/tak.dart';
+import 'api/terrain.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -214,6 +215,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InjuryDto dco_decode_injury_dto(dynamic raw);
 
   @protected
+  LineOfSightDto dco_decode_line_of_sight_dto(dynamic raw);
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
@@ -269,6 +273,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SharedRouteDto> dco_decode_list_shared_route_dto(dynamic raw);
+
+  @protected
+  List<TerrainProfilePointDto> dco_decode_list_terrain_profile_point_dto(
+    dynamic raw,
+  );
 
   @protected
   List<TileDataDto> dco_decode_list_tile_data_dto(dynamic raw);
@@ -476,6 +485,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TakPackageDto dco_decode_tak_package_dto(dynamic raw);
+
+  @protected
+  TerrainProfilePointDto dco_decode_terrain_profile_point_dto(dynamic raw);
 
   @protected
   TileDataDto dco_decode_tile_data_dto(dynamic raw);
@@ -750,6 +762,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InjuryDto sse_decode_injury_dto(SseDeserializer deserializer);
 
   @protected
+  LineOfSightDto sse_decode_line_of_sight_dto(SseDeserializer deserializer);
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
@@ -819,6 +834,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SharedRouteDto> sse_decode_list_shared_route_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TerrainProfilePointDto> sse_decode_list_terrain_profile_point_dto(
     SseDeserializer deserializer,
   );
 
@@ -1068,6 +1088,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TakPackageDto sse_decode_tak_package_dto(SseDeserializer deserializer);
+
+  @protected
+  TerrainProfilePointDto sse_decode_terrain_profile_point_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TileDataDto sse_decode_tile_data_dto(SseDeserializer deserializer);
@@ -1402,6 +1427,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_injury_dto(InjuryDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_line_of_sight_dto(
+    LineOfSightDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
@@ -1506,6 +1537,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_shared_route_dto(
     List<SharedRouteDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_terrain_profile_point_dto(
+    List<TerrainProfilePointDto> self,
     SseSerializer serializer,
   );
 
@@ -1823,6 +1860,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_tak_package_dto(TakPackageDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_terrain_profile_point_dto(
+    TerrainProfilePointDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_tile_data_dto(TileDataDto self, SseSerializer serializer);

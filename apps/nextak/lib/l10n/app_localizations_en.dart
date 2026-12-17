@@ -2807,4 +2807,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatReceiptRead => 'Read';
+
+  @override
+  String get losHere => 'Line of sight from me to here';
+
+  @override
+  String get losTitle => 'Line of sight';
+
+  @override
+  String get losObserverHeight => 'My height above ground (m)';
+
+  @override
+  String get losTargetHeight => 'Target height above ground (m)';
+
+  @override
+  String get losRecalculate => 'Recalculate';
+
+  @override
+  String get losCalculating => 'Calculating…';
+
+  @override
+  String losDownloading(int done, int total) {
+    return 'Downloading elevation data $done / $total';
+  }
+
+  @override
+  String get losVisible => 'Visible: nothing blocks the line of sight.';
+
+  @override
+  String losBlocked(String distance) {
+    return 'Blocked by terrain at $distance from you.';
+  }
+
+  @override
+  String losSummary(String distance, int observer, int target, int clearance) {
+    return 'Distance $distance. Ground: you $observer m, target $target m. Lowest clearance $clearance m.';
+  }
+
+  @override
+  String get losNote =>
+      'Elevation is about 30 m resolution and partly includes trees and buildings. Use the result as a guide only. Downloaded areas work offline.';
+
+  @override
+  String get losAttribution =>
+      'Elevation: Terrain Tiles on AWS (USGS SRTM / 3DEP, GMTED2010, ETOPO1, Copernicus EU-DEM and others).';
+
+  @override
+  String get losErrorDownload =>
+      'Couldn\'t download elevation data. Connect to the internet once for this area, then try again.';
+
+  @override
+  String get losErrorTooFar => 'Too far. Line of sight works up to 50 km.';
+
+  @override
+  String get losErrorMissing => 'Elevation data for this area is missing.';
+
+  @override
+  String losErrorUnknown(String code) {
+    return 'Line of sight failed ($code).';
+  }
+
+  @override
+  String get losNeedFix => 'Waiting for your location.';
+
+  @override
+  String get losDownloadTitle => 'Download elevation data?';
+
+  @override
+  String losDownloadBody(int count) {
+    return 'This needs $count elevation tiles from Terrain Tiles on AWS (Amazon S3). The download reveals the areas around you and the target to that server. After that, this area works offline.';
+  }
+
+  @override
+  String get losDownloadOk => 'Download';
+
+  @override
+  String get losErrorTooManyTiles =>
+      'This needs too much elevation data at once. Pick a closer point.';
+
+  @override
+  String get losCancelled =>
+      'Not downloaded. Analyse again when you want to download this area.';
 }

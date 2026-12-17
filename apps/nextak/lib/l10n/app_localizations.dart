@@ -4649,6 +4649,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read'**
   String get chatReceiptRead;
+
+  /// No description provided for @losHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight from me to here'**
+  String get losHere;
+
+  /// No description provided for @losTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight'**
+  String get losTitle;
+
+  /// No description provided for @losObserverHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'My height above ground (m)'**
+  String get losObserverHeight;
+
+  /// No description provided for @losTargetHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Target height above ground (m)'**
+  String get losTargetHeight;
+
+  /// No description provided for @losRecalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate'**
+  String get losRecalculate;
+
+  /// No description provided for @losCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get losCalculating;
+
+  /// No description provided for @losDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading elevation data {done} / {total}'**
+  String losDownloading(int done, int total);
+
+  /// No description provided for @losVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible: nothing blocks the line of sight.'**
+  String get losVisible;
+
+  /// No description provided for @losBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by terrain at {distance} from you.'**
+  String losBlocked(String distance);
+
+  /// No description provided for @losSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance {distance}. Ground: you {observer} m, target {target} m. Lowest clearance {clearance} m.'**
+  String losSummary(String distance, int observer, int target, int clearance);
+
+  /// No description provided for @losNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation is about 30 m resolution and partly includes trees and buildings. Use the result as a guide only. Downloaded areas work offline.'**
+  String get losNote;
+
+  /// No description provided for @losAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation: Terrain Tiles on AWS (USGS SRTM / 3DEP, GMTED2010, ETOPO1, Copernicus EU-DEM and others).'**
+  String get losAttribution;
+
+  /// No description provided for @losErrorDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download elevation data. Connect to the internet once for this area, then try again.'**
+  String get losErrorDownload;
+
+  /// No description provided for @losErrorTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far. Line of sight works up to 50 km.'**
+  String get losErrorTooFar;
+
+  /// No description provided for @losErrorMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation data for this area is missing.'**
+  String get losErrorMissing;
+
+  /// No description provided for @losErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight failed ({code}).'**
+  String losErrorUnknown(String code);
+
+  /// No description provided for @losNeedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your location.'**
+  String get losNeedFix;
+
+  /// No description provided for @losDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download elevation data?'**
+  String get losDownloadTitle;
+
+  /// No description provided for @losDownloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs {count} elevation tiles from Terrain Tiles on AWS (Amazon S3). The download reveals the areas around you and the target to that server. After that, this area works offline.'**
+  String losDownloadBody(int count);
+
+  /// No description provided for @losDownloadOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get losDownloadOk;
+
+  /// No description provided for @losErrorTooManyTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs too much elevation data at once. Pick a closer point.'**
+  String get losErrorTooManyTiles;
+
+  /// No description provided for @losCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded. Analyse again when you want to download this area.'**
+  String get losCancelled;
 }
 
 class _AppLocalizationsDelegate

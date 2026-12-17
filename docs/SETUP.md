@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-17（演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-17（地形通視分析 ROADMAP 1.24：§6 高程圖源與快取位置、§7 新相依 png；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -416,6 +416,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 使用者以 ATAK XML 匯入的圖源 | 自訂 | 可，App 寫成 MBTiles；單次上限 100,000 張圖磚、4 條連線；下載畫面提示使用者確認圖源條款 | 使用者負責 | 已實作（2026-12-15，主機測試）。匯入方式：「底圖」→ 匯入檔案、從網址或貼上 XML、掃描 QR code；Android 也可從其他 App「分享到 NexTAK」或「以 NexTAK 開啟」（2026-12-17）；匯入的來源可按 QR 圖示分享給隊友或複製 XML |
 | 使用者匯入的 MBTiles、PMTiles（點陣） | 自訂離線圖資 | 本身即離線 | 使用者負責 | 已實作（2026-12-15，主機測試）；向量圖資包尚未支援 |
 | 3D 建物（OpenFreeMap 向量圖磚的 OSM 建物輪廓與高度） | 地圖右下「3D」按鈕切換傾斜視角（傾斜 60°、至少 zoom 16），也可兩指上下拖曳；在 zoom 14 以上顯示立體建物 | 可：OpenFreeMap 離線區域須含 zoom 14（建物資料在 z14 圖磚，再放大沿用） | 同 OpenFreeMap（OSM ODbL） | 已實作（2026-12-17，主機測試）。點陣底圖（匯入的 XML、MBTiles、PMTiles）沒有建物資料，只會傾斜；擬真 3D（照片模型）與地形起伏不在範圍 |
+| Terrain Tiles on AWS（`s3.amazonaws.com/elevation-tiles-prod/terrarium/`，AWS 公開資料集，Terrarium PNG） | 通視分析的地形高程（ROADMAP 1.24），只抓 z12、每次最多 60 張、4 條連線，下載前詢問使用者（會讓伺服器知道該區域），存成本機 MBTiles 快取 | 可：公開資料集，下載後離線使用 | 依各來源資料授權標示（USGS SRTM／3DEP、GMTED2010、ETOPO1 為公有領域；Copernicus EU-DEM 等須標示），標示文字列於 NOTICE.md，通視頁顯示簡短標示 | 已實作（2026-12-17，主機測試） |
 | tile.openstreetmap.org | — | **禁止** | OSMF Tile Usage Policy 禁止離線與預抓 | 不使用 |
 | Google 圖磚 | — | **禁止** | Google Maps Platform 條款 3.2.3 | 不內建、不提供預設設定檔。使用者自行匯入 Google 圖源 XML 時可顯示但不能離線下載（`_forbiddenHost`）；直接存取 Google 圖磚網址不在官方支援範圍，高倍率時常回傳「無圖磚」或被限制，屬預期的第三方限制（2026-12-17 Mao 回報） |
 | 衛星影像候選（2026-12-17 查證） | 衛星底圖 | 依來源 | Esri World Imagery：需 ArcGIS 金鑰，每月 200 萬張圖磚免費、之後付費；EOX Sentinel-2 cloudless：10 公尺解析度，非商業 CC BY-NC-SA，商業需另購授權；國土測繪中心正射影像：開放授權範圍待確認 | 尚未選定（待 Mao 決定） |
@@ -428,6 +429,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 |---|---|
 | 底圖清單與目前選擇 | `<ApplicationSupport>/maps/basemaps.json` |
 | 匯入的 MBTiles、PMTiles 與點陣離線下載 | `<ApplicationSupport>/maps/files/` |
+| 通視分析高程快取（ROADMAP 1.24） | `<ApplicationSupport>/terrain/terrain.mbtiles`（Terrarium PNG，z12；圖磚範圍透露自己與目標的位置，清除本機資料時一定刪除） |
 | OpenFreeMap 離線區域 | MapLibre 原生離線資料庫（Android `files/mbgl-offline.db`；iOS `Library/Application Support`，系統空間不足時可能被清除，見 IOS-13） |
 
 地圖右下角的 (i) 按鈕顯示樣式內建的出處標示，不可關閉。
@@ -473,6 +475,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | Cargokit（模板內含原始碼） | 建置工具 | 隨 frb 2.13.0 | MIT（Matej Knopp） | 在原生建置中編譯 Rust | 寬鬆授權，免核准 |
 | maplibre_gl | Dart | 0.28.1 | BSD-3-Clause | 地圖、離線區域（Android、iOS；Android 原生 SDK 13.7.1，支援 `mbtiles://`、`pmtiles://`） | 寬鬆授權，免核准 |
 | rusqlite（`bundled`，內含 SQLite） | Rust | 0.40 | MIT（SQLite：Public Domain） | MBTiles 讀寫 | 寬鬆授權，免核准 |
+| png | Rust | 0.18 | MIT OR Apache-2.0 | 解碼 Terrarium 高程圖磚（通視分析） | 寬鬆授權，免核准 |
 | zip（只開 `deflate`） | Rust | 7.x | MIT | ZIP 地圖包、Data Package 解壓 | 寬鬆授權，免核准 |
 | tempfile | Rust（僅測試） | 3 | MIT OR Apache-2.0 | 測試用暫存資料夾 | 寬鬆授權，免核准 |
 | path_provider | Dart | 2.1.6 | BSD-3-Clause | App 私有資料夾 | 寬鬆授權，免核准 |
@@ -590,4 +593,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 敵我框形標記（ROADMAP 1.16）：地圖框形圖示由 App 以 Flutter 繪製後加入 MapLibre（`addImage`），無新相依、無新檔案；換底圖後重畫所有註記 | PR #31 |
 | 2026-12-17 | 背景系統通知（ROADMAP 1.17）：§4 新增 `AlertNotifications.kt` 與 MethodChannel `app.nextak/alerts`、三個通知頻道；沿用 `POST_NOTIFICATIONS`，無新權限、無新相依 | PR #31 |
 | 2026-12-17 | 路線規劃（ROADMAP 1.18）：§5.5 新增 `routes/plans.json`（清除本機資料含 `routes/`）；FFI `datapackage_build` 多 `routes` 參數、`DataPackageDto.routes`（已重新產生綁定）；無新相依 | PR #32 |
-| 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | 本 PR |
+| 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | PR #35 |
+| 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | 本 PR |

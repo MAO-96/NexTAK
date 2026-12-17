@@ -13,6 +13,7 @@ thiserror.workspace = true
 # bundled：自帶 SQLite 原始碼編譯，三平台不依賴系統函式庫。
 rusqlite = { version = "0.40", features = ["bundled"] }
 zip = { version = "7.3", default-features = false, features = ["deflate"] }
+png = "0.18"
 
 [dev-dependencies]
 tempfile = "3"

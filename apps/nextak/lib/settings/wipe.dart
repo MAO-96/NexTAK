@@ -34,6 +34,10 @@ abstract final class AppDataDirs {
   /// 離線道路資料（導航）。
   static const routing = 'routing';
 
+  /// 通視分析的高程圖磚快取（ROADMAP 1.24）。圖磚範圍透露自己與目標的位置，
+  /// 所以清除本機資料時一定刪除（不算可保留的地圖）。
+  static const terrain = 'terrain';
+
   /// 身分、憑證、設定與作戰資料：清除本機資料時一定刪除。
   static const personal = [
     tracks,
@@ -42,6 +46,7 @@ abstract final class AppDataDirs {
     shapes,
     routes,
     aar,
+    terrain,
     ui,
     tak,
     mesh,
