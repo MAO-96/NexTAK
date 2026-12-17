@@ -1,7 +1,7 @@
 name: nextak
 description: "NexTAK：TAK 相容的跨平台情境感知 App（Phase 0 原型）"
 publish_to: 'none'
-version: 0.2.1+2001
+version: 0.2.2+2002
 
 environment:
   sdk: ^3.14.3
