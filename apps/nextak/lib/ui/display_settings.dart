@@ -46,6 +46,40 @@ class DisplaySettings extends ChangeNotifier {
     await _save();
   }
 
+  /// 常駐工具列的工具（依順序）；其他工具在「更多」裡。null 表示用預設。
+  static const defaultToolbar = ['links', 'chat', 'mark', 'nav'];
+
+  /// 常駐工具最多幾個（直式底部列寬度限制）。
+  static const maxToolbar = 5;
+
+  List<String> _toolbar = defaultToolbar;
+  List<String> get toolbar => _toolbar;
+
+  Future<void> setToolbar(List<String> ids) async {
+    final clean = <String>[];
+    for (final id in ids) {
+      if (!clean.contains(id) && clean.length < maxToolbar) clean.add(id);
+    }
+    if (listEquals(clean, _toolbar)) return;
+    _toolbar = clean;
+    notifyListeners();
+    await _save();
+  }
+
+  /// 側邊面板（聊天、工具清單）的不透明度（0.4–1.0），可看到後面的地圖。
+  static const defaultPanelOpacity = 0.9;
+  static const minPanelOpacity = 0.4;
+  double _panelOpacity = defaultPanelOpacity;
+  double get panelOpacity => _panelOpacity;
+
+  Future<void> setPanelOpacity(double v) async {
+    final c = v.clamp(minPanelOpacity, 1.0).toDouble();
+    if (c == _panelOpacity) return;
+    _panelOpacity = c;
+    notifyListeners();
+    await _save();
+  }
+
   File? get _file =>
       rootDir == null ? null : File('${rootDir!.path}/display.json');
 
@@ -61,6 +95,17 @@ class DisplaySettings extends ChangeNotifier {
         if (choices.contains(d)) _keepStale = d;
       }
       _nightMode = j['nightMode'] == true;
+      final tb = j['toolbar'];
+      if (tb is List) {
+        _toolbar = [for (final id in tb.whereType<String>()) id]
+            .take(maxToolbar)
+            .toSet()
+            .toList();
+      }
+      final po = j['panelOpacity'];
+      if (po is num && po.isFinite) {
+        _panelOpacity = po.toDouble().clamp(minPanelOpacity, 1.0).toDouble();
+      }
       final cf = j['coordFormat'];
       for (final c in CoordFormatDto.values) {
         if (c.name == cf) _coordFormat = c;
@@ -94,6 +139,8 @@ class DisplaySettings extends ChangeNotifier {
       'keepStaleSeconds': _keepStale.inSeconds,
       'coordFormat': _coordFormat.name,
       'nightMode': _nightMode,
+      'toolbar': _toolbar,
+      'panelOpacity': _panelOpacity,
     });
     return _saving = _saving
         .then((_) async {

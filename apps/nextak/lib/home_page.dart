@@ -69,6 +69,8 @@ import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
 import 'tak/team.dart';
 import 'ui/hud.dart';
+import 'ui/side_panel.dart';
+import 'ui/toolbar.dart';
 import 'ui/theme.dart';
 import 'update/update_controller.dart' show UpdateController;
 import 'update/update_page.dart';
@@ -1676,6 +1678,8 @@ class _HomePageState extends State<HomePage> {
 
   /// 長按地圖：放標記，或導航到這裡。
   Future<void> _onLongPress(double lat, double lon) async {
+    // 長按地圖開始量測、畫圖等就地操作時，先收起面板，免得蓋住操作面板與地圖按鈕。
+    _closePanel();
     final nav = widget.nav;
     final markers = widget.markers;
     final t = AppLocalizations.of(context);
@@ -2258,6 +2262,33 @@ class _HomePageState extends State<HomePage> {
   void _open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
+  /// 目前開著的半屏面板（ROADMAP 0.14）：id 與面板內第一頁。
+  ({String id, WidgetBuilder root})? _panel;
+  var _panelNav = GlobalKey<NavigatorState>();
+
+  void _openPanel(String id, WidgetBuilder root) {
+    // 同一個面板再按一次就關掉（像 ATAK 的工具列）。
+    if (_panel?.id == id) {
+      _closePanel();
+      return;
+    }
+    setState(() {
+      _panelNav = GlobalKey<NavigatorState>();
+      _panel = (id: id, root: root);
+    });
+  }
+
+  void _closePanel() {
+    if (_panel != null) setState(() => _panel = null);
+  }
+
+  /// 聊天開在半屏面板（可看到地圖、可調透明度），面板右上可改成全螢幕。
+  void _openChat() {
+    final chat = _chat;
+    if (chat == null) return;
+    _openPanel('chat', (_) => ChatListPage(controller: chat));
+  }
+
   void _openOffline() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -2626,217 +2657,352 @@ class _HomePageState extends State<HomePage> {
     ),
   );
 
-  /// 「更多」面板：不常用但要找得到的功能，一律大圖示。
-  Future<void> _showMore() async {
+  /// 所有工具（ROADMAP 0.14）：依使用者設定常駐在工具列，其他收在「更多」。
+  /// 新功能加在這裡，預設不常駐（使用者可自己加到工具列）。
+  List<ToolDef> _tools(AppLocalizations t) {
     final updates = widget.updates;
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    final chat = _chat;
+    return [
+      if (tak != null || mesh != null)
+        ToolDef(
+          id: 'links',
+          key: const Key('open-links'),
+          icon: Icons.hub_outlined,
+          label: t.navLinks,
+          color: (tak?.status == TakStatus.connected || (mesh?.active ?? false))
+              ? NexTakColors.ok
+              : null,
+          onTap: _showLinks,
+        ),
+      if (chat != null)
+        ToolDef(
+          id: 'chat',
+          key: const Key('open-chat'),
+          icon: Icons.chat_bubble_outline,
+          label: t.chat,
+          badge: chat.unreadTotal,
+          onTap: _openChat,
+        ),
+      if (widget.markers != null)
+        ToolDef(
+          id: 'mark',
+          key: const Key('mark-center'),
+          icon: Icons.add_location_alt,
+          label: t.markAtCrosshair,
+          primary: true,
+          onTap: _addMarkerAtCenter,
+        ),
+      if (widget.nav != null && widget.routingData != null)
+        ToolDef(
+          id: 'nav',
+          key: const Key('open-nav'),
+          icon: Icons.directions,
+          label: t.navigation,
+          onTap: _showNavSheet,
+        ),
+      if (widget.emergency case final em?)
+        ToolDef(
+          id: 'emergency',
+          key: const Key('open-emergency'),
+          icon: Icons.sos,
+          label: t.emergency,
+          color: em.active != null || em.incoming.isNotEmpty
+              ? NexTakColors.danger
+              : null,
+          onTap: _openEmergency,
+        ),
+      if (widget.exercise case final ex?)
+        ToolDef(
+          id: 'exercise',
+          key: const Key('open-exercise'),
+          icon: Icons.sports,
+          label: t.exercise,
+          color: ex.joined ? NexTakColors.warn : null,
+          onTap: () =>
+              _open(ExercisePage(controller: ex, names: _contactNames)),
+        ),
+      if (widget.coords != null)
+        ToolDef(
+          id: 'goto',
+          key: const Key('open-goto'),
+          icon: Icons.travel_explore,
+          label: t.gotoCoordinate,
+          onTap: () => unawaited(_openCoords(focusInput: true)),
+        ),
+      if (widget.tracks case final tr?)
+        ToolDef(
+          id: 'tracks',
+          key: const Key('open-tracks'),
+          icon: Icons.timeline,
+          label: t.tracks,
+          onTap: () => _open(
+            TracksPage(
+              controller: tr,
+              selfName: widget.tak?.settings?.callsign ?? '',
+            ),
+          ),
+        ),
+      if (widget.geofences case final gf?)
+        ToolDef(
+          id: 'geofences',
+          key: const Key('open-geofences'),
+          icon: Icons.fence,
+          label: t.geofences,
+          onTap: () => _open(
+            GeofencePage(
+              controller: gf,
+              onShow: (f) => unawaited(
+                _map?.moveTo(f.points.first.$1, f.points.first.$2, zoom: 15),
+              ),
+            ),
+          ),
+        ),
+      if (widget.shapes case final sc?)
+        ToolDef(
+          id: 'shapes',
+          key: const Key('open-shapes'),
+          icon: Icons.draw_outlined,
+          label: t.shapes,
+          onTap: () => _open(
+            ShapesPage(
+              controller: sc,
+              onShow: (s) => unawaited(
+                _map?.moveTo(s.points.first.lat, s.points.first.lon, zoom: 15),
+              ),
+            ),
+          ),
+        ),
+      if (widget.displaySettings case final ds?)
+        ToolDef(
+          id: 'night-mode',
+          key: const Key('toggle-night-mode'),
+          icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
+          label: t.nightMode,
+          onTap: () => unawaited(ds.setNightMode(!ds.nightMode)),
+        ),
+      if (widget.aar case final aar?)
+        ToolDef(
+          id: 'aar',
+          key: const Key('open-aar'),
+          icon: Icons.history,
+          label: t.aar,
+          dot: aar.recording,
+          onTap: () => _open(
+            AarPage(
+              recorder: aar,
+              mapStyle: widget.maps.store.selected.styleString(),
+            ),
+          ),
+        ),
+      if (_chat case final chat?)
+        ToolDef(
+          id: 'roll-call',
+          key: const Key('open-roll-call'),
+          icon: Icons.how_to_reg_outlined,
+          label: t.rollCall,
+          onTap: () => _open(RollCallPage(chat: chat)),
+        ),
+      if (widget.routePlans case final rp?)
+        ToolDef(
+          id: 'routes',
+          key: const Key('open-routes'),
+          icon: Icons.route_outlined,
+          label: t.routePlans,
+          onTap: () => _open(
+            RoutesPage(
+              controller: rp,
+              canShare: _canShareRoutes,
+              onAction: _routePlanAction,
+            ),
+          ),
+        ),
+      if (widget.casualties case final cc?)
+        ToolDef(
+          id: 'casualty',
+          key: const Key('open-casualty'),
+          icon: Icons.personal_injury_outlined,
+          label: t.casualty,
+          dot: cc.received.isNotEmpty,
+          onTap: () => unawaited(_openCasualties(cc)),
+        ),
+      if (widget.markers != null && widget.photos != null)
+        ToolDef(
+          id: 'photo-marker',
+          key: const Key('open-photo-marker'),
+          icon: Icons.add_a_photo_outlined,
+          label: t.photoMarker,
+          onTap: () => unawaited(_addPhotoMarker()),
+        ),
+      if ((widget.markers, widget.workDir) case (final mk?, final dir?))
+        ToolDef(
+          id: 'datapackage',
+          key: const Key('open-datapackage'),
+          icon: Icons.archive_outlined,
+          label: t.dataPackage,
+          onTap: () => _open(
+            DataPackagePage(
+              markers: mk,
+              shapes: widget.shapes,
+              routes: widget.routePlans,
+              workDir: dir,
+            ),
+          ),
+        ),
+      ToolDef(
+        id: 'offline',
+        key: const Key('open-offline'),
+        icon: Icons.download_for_offline_outlined,
+        label: t.offlineMaps,
+        onTap: _openOffline,
+      ),
+      if (updates != null)
+        ToolDef(
+          id: 'about',
+          key: const Key('more-about'),
+          icon: Icons.system_update_outlined,
+          label: t.aboutAndUpdates,
+          dot: updates.hasUpdate,
+          onTap: () => _open(
+            AboutUpdatePage(
+              controller: updates,
+              coreVersion: widget.core.coreVersion(),
+            ),
+          ),
+        ),
+      ToolDef(
+        id: 'settings',
+        key: const Key('open-settings'),
+        icon: Icons.settings_outlined,
+        label: t.settings,
+        onTap: _openSettings,
+      ),
+    ];
+  }
+
+  DockItem _dockItem(ToolDef x) => DockItem(
+    key: x.key,
+    icon: x.icon,
+    label: x.label,
+    onTap: x.onTap,
+    badge: x.badge,
+    dot: x.dot,
+    color: x.color,
+    primary: x.primary,
+  );
+
+  /// 「更多」：收在裡面的工具有未讀、提醒或警報時，按鈕也標示出來。
+  DockItem _moreItem(AppLocalizations t) {
+    final rest = splitTools(_tools(t), _toolbarIds).rest;
+    return DockItem(
+      key: const Key('open-more'),
+      icon: _landscape ? Icons.menu : Icons.apps,
+      label: t.navMore,
+      dot:
+          (widget.updates?.hasUpdate ?? false) ||
+          rest.any((x) => x.badge > 0 || x.dot),
+      color: rest.any((x) => x.color == NexTakColors.danger)
+          ? NexTakColors.danger
+          : null,
+      onTap: () => unawaited(_showMore()),
+    );
+  }
+
+  /// 工具的徽章、顏色會變的來源（工具列與「更多」面板跟著更新）。
+  Listenable get _toolListen => Listenable.merge([
+    ?widget.tak,
+    ?widget.mesh,
+    ?widget.exercise,
+    ?widget.emergency,
+    ?_chat,
+    ?widget.updates,
+    ?widget.displaySettings,
+    ?widget.aar,
+    ?widget.casualties,
+  ]);
+
+  List<String> get _toolbarIds =>
+      widget.displaySettings?.toolbar ?? DisplaySettings.defaultToolbar;
+
+  /// 手機橫拿（高度屬 Material 的 compact，< 480dp）：工具列移到右上、面板在右側。
+  /// 平板橫放高度夠，維持底部工具列。
+  static bool isCompactLandscape(Size s) =>
+      s.width > s.height && s.height < 480;
+
+  bool get _landscape => isCompactLandscape(MediaQuery.sizeOf(context));
+
+  /// 「更多」：沒有常駐的工具，一律大圖示；鉛筆圖示自訂工具列。
+  /// 橫式開在右側面板（不蓋住整個地圖），直式從下方滑出。
+  Future<void> _showMore() async {
+    final t = AppLocalizations.of(context);
+    Widget grid(BuildContext c, void Function(VoidCallback) go) =>
+        ListenableBuilder(
+          listenable: _toolListen,
+          builder: (context, _) {
+            final rest = splitTools(_tools(t), _toolbarIds).rest;
+            return GridView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              // 固定格高，窄的側邊面板與直式下方面板都不會擠壓文字。
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 140,
+                mainAxisExtent: 120,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+              ),
+              children: [
+                for (final tool in rest)
+                  ToolTile(
+                    key: tool.key,
+                    icon: tool.icon,
+                    label: tool.label,
+                    dot: tool.dot || tool.badge > 0,
+                    color: tool.color,
+                    onTap: () => go(tool.onTap),
+                  ),
+                if (widget.displaySettings case final ds?)
+                  ToolTile(
+                    key: const Key('toolbar-edit'),
+                    icon: Icons.edit_outlined,
+                    label: t.toolbarEdit,
+                    onTap: () => go(
+                      () => _open(
+                        ToolbarEditPage(settings: ds, tools: _tools(t)),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+    if (_landscape) {
+      _openPanel(
+        'more',
+        (c) => Scaffold(
+          appBar: AppBar(
+            title: Text(t.navMore),
+            automaticallyImplyLeading: false,
+          ),
+          body: grid(c, (f) {
+            _closePanel();
+            f();
+          }),
+        ),
+      );
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
-      builder: (c) {
-        final t = AppLocalizations.of(c);
-        void go(VoidCallback f) {
-          Navigator.pop(c);
-          f();
-        }
-
-        final tiles = <Widget>[
-          if (widget.emergency case final em?)
-            ToolTile(
-              key: const Key('open-emergency'),
-              icon: Icons.sos,
-              label: t.emergency,
-              color: em.active != null || em.incoming.isNotEmpty
-                  ? NexTakColors.danger
-                  : null,
-              onTap: () => go(_openEmergency),
-            ),
-          if (widget.exercise case final ex?)
-            ToolTile(
-              key: const Key('open-exercise'),
-              icon: Icons.sports,
-              label: t.exercise,
-              color: ex.joined ? NexTakColors.warn : null,
-              onTap: () => go(
-                () => _open(ExercisePage(controller: ex, names: _contactNames)),
-              ),
-            ),
-          if (widget.coords != null)
-            ToolTile(
-              key: const Key('open-goto'),
-              icon: Icons.travel_explore,
-              label: t.gotoCoordinate,
-              onTap: () => go(() => unawaited(_openCoords(focusInput: true))),
-            ),
-          if (widget.tracks case final tr?)
-            ToolTile(
-              key: const Key('open-tracks'),
-              icon: Icons.timeline,
-              label: t.tracks,
-              onTap: () => go(
-                () => _open(
-                  TracksPage(
-                    controller: tr,
-                    selfName: widget.tak?.settings?.callsign ?? '',
-                  ),
-                ),
-              ),
-            ),
-          if (widget.geofences case final gf?)
-            ToolTile(
-              key: const Key('open-geofences'),
-              icon: Icons.fence,
-              label: t.geofences,
-              onTap: () => go(
-                () => _open(
-                  GeofencePage(
-                    controller: gf,
-                    onShow: (f) => unawaited(
-                      _map?.moveTo(
-                        f.points.first.$1,
-                        f.points.first.$2,
-                        zoom: 15,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (widget.shapes case final sc?)
-            ToolTile(
-              key: const Key('open-shapes'),
-              icon: Icons.draw_outlined,
-              label: t.shapes,
-              onTap: () => go(
-                () => _open(
-                  ShapesPage(
-                    controller: sc,
-                    onShow: (s) => unawaited(
-                      _map?.moveTo(
-                        s.points.first.lat,
-                        s.points.first.lon,
-                        zoom: 15,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (widget.displaySettings case final ds?)
-            ToolTile(
-              key: const Key('toggle-night-mode'),
-              icon: ds.nightMode ? Icons.nightlight : Icons.nightlight_outlined,
-              label: t.nightMode,
-              onTap: () => go(() => unawaited(ds.setNightMode(!ds.nightMode))),
-            ),
-          if (widget.aar case final aar?)
-            ToolTile(
-              key: const Key('open-aar'),
-              icon: Icons.history,
-              label: t.aar,
-              dot: aar.recording,
-              onTap: () => go(
-                () => _open(
-                  AarPage(
-                    recorder: aar,
-                    mapStyle: widget.maps.store.selected.styleString(),
-                  ),
-                ),
-              ),
-            ),
-          if (_chat case final chat?)
-            ToolTile(
-              key: const Key('open-roll-call'),
-              icon: Icons.how_to_reg_outlined,
-              label: t.rollCall,
-              onTap: () => go(() => _open(RollCallPage(chat: chat))),
-            ),
-          if (widget.routePlans case final rp?)
-            ToolTile(
-              key: const Key('open-routes'),
-              icon: Icons.route_outlined,
-              label: t.routePlans,
-              onTap: () => go(
-                () => _open(
-                  RoutesPage(
-                    controller: rp,
-                    canShare: _canShareRoutes,
-                    onAction: _routePlanAction,
-                  ),
-                ),
-              ),
-            ),
-          if (widget.casualties case final cc?)
-            ToolTile(
-              key: const Key('open-casualty'),
-              icon: Icons.personal_injury_outlined,
-              label: t.casualty,
-              dot: cc.received.isNotEmpty,
-              onTap: () => go(() => unawaited(_openCasualties(cc))),
-            ),
-          if (widget.markers != null && widget.photos != null)
-            ToolTile(
-              key: const Key('open-photo-marker'),
-              icon: Icons.add_a_photo_outlined,
-              label: t.photoMarker,
-              onTap: () => go(() => unawaited(_addPhotoMarker())),
-            ),
-          if ((widget.markers, widget.workDir) case (final mk?, final dir?))
-            ToolTile(
-              key: const Key('open-datapackage'),
-              icon: Icons.archive_outlined,
-              label: t.dataPackage,
-              onTap: () => go(
-                () => _open(
-                  DataPackagePage(
-                    markers: mk,
-                    shapes: widget.shapes,
-                    routes: widget.routePlans,
-                    workDir: dir,
-                  ),
-                ),
-              ),
-            ),
-          ToolTile(
-            key: const Key('open-offline'),
-            icon: Icons.download_for_offline_outlined,
-            label: t.offlineMaps,
-            onTap: () => go(_openOffline),
-          ),
-          if (updates != null)
-            ToolTile(
-              key: const Key('more-about'),
-              icon: Icons.system_update_outlined,
-              label: t.aboutAndUpdates,
-              dot: updates.hasUpdate,
-              onTap: () => go(
-                () => _open(
-                  AboutUpdatePage(
-                    controller: updates,
-                    coreVersion: widget.core.coreVersion(),
-                  ),
-                ),
-              ),
-            ),
-          ToolTile(
-            key: const Key('open-settings'),
-            icon: Icons.settings_outlined,
-            label: t.settings,
-            onTap: () => go(_openSettings),
-          ),
-        ];
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.05,
-              children: tiles,
-            ),
-          ),
-        );
-      },
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: SingleChildScrollView(
+          child: grid(c, (f) {
+            Navigator.pop(c);
+            f();
+          }),
+        ),
+      ),
     );
   }
 
@@ -2879,13 +3045,23 @@ class _HomePageState extends State<HomePage> {
     final tak = widget.tak;
     final mesh = widget.mesh;
     final chat = _chat;
-    final updates = widget.updates;
     final status = Listenable.merge([
       ?tak,
       ?mesh,
       ?widget.exercise,
       ?widget.emergency,
     ]);
+    final size = MediaQuery.sizeOf(context);
+    final landscape = isCompactLandscape(size);
+    // 橫式面板在右側約 4 成寬；直式在下方約一半高。
+    final panelWidth = (size.width * 0.42).clamp(320.0, 480.0);
+    // 橫式沒有底部列，貼邊的控制項要避開系統導覽列與瀏海。
+    final pad = MediaQuery.paddingOf(context);
+    final bottomInset = landscape ? pad.bottom : 0.0;
+    // 橫式右上工具列的寬度（常駐數＋「更多」，每格 72），左側狀態列不可蓋到。
+    final toolbarWidth =
+        (splitTools(_tools(t), _toolbarIds).pinned.length + 1) * 72.0 + 8;
+    final toolListen = _toolListen;
     final scaffold = Scaffold(
       body: Stack(
         children: [
@@ -2928,56 +3104,81 @@ class _HomePageState extends State<HomePage> {
               _shapeDraft != null)
             const Crosshair(),
           SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.nav case final nav?) NavPanel(controller: nav),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: ListenableBuilder(
-                    listenable: status,
-                    builder: (context, _) => StatusBar(
-                      key: const Key('status-bar'),
-                      callsign: tak?.settings?.callsign ?? '',
-                      teamColor: tak?.settings == null
-                          ? null
-                          : _hexColor(teamColorHex(tak!.settings!.team)),
-                      chips: _statusChips(t),
-                      onTap: tak == null && mesh == null ? null : _showLinks,
-                    ),
-                  ),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: ConstrainedBox(
+                // 橫式時狀態列與導航卡只佔左半，右上留給工具列。
+                constraints: BoxConstraints(
+                  maxWidth: landscape
+                      ? math.max(
+                          200.0,
+                          math.min(
+                            size.width * 0.5,
+                            size.width - pad.horizontal - toolbarWidth - 36,
+                          ),
+                        )
+                      : double.infinity,
                 ),
-                if (widget.emergency case final em?)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: EmergencyBanner(
-                        controller: em,
-                        onTap: (a) =>
-                            unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (widget.nav case final nav?) NavPanel(controller: nav),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: ListenableBuilder(
+                        listenable: status,
+                        builder: (context, _) => StatusBar(
+                          key: const Key('status-bar'),
+                          callsign: tak?.settings?.callsign ?? '',
+                          teamColor: tak?.settings == null
+                              ? null
+                              : _hexColor(teamColorHex(tak!.settings!.team)),
+                          chips: _statusChips(t),
+                          onTap: tak == null && mesh == null
+                              ? null
+                              : _showLinks,
+                        ),
                       ),
                     ),
-                  ),
-                if (widget.nav case final nav?)
-                  // 步行看方位用的方向箭頭（導航中、使用者開啟時）；放在最下面，開關時不推動狀態列。
-                  ListenableBuilder(
-                    listenable: nav,
-                    builder: (context, _) =>
-                        nav.phase == NavPhase.navigating && nav.settings.pointer
-                        ? Align(
-                            alignment: Alignment.centerRight,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
-                              child: NavPointer(
-                                controller: nav,
-                                heading: widget.heading,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-              ],
+                    if (widget.emergency case final em?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: EmergencyBanner(
+                            controller: em,
+                            onTap: (a) =>
+                                unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16)),
+                          ),
+                        ),
+                      ),
+                    if (widget.nav case final nav?)
+                      // 步行看方位用的方向箭頭（導航中、使用者開啟時）；放在最下面，開關時不推動狀態列。
+                      ListenableBuilder(
+                        listenable: nav,
+                        builder: (context, _) =>
+                            nav.phase == NavPhase.navigating &&
+                                nav.settings.pointer
+                            ? Align(
+                                alignment: Alignment.centerRight,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    8,
+                                    12,
+                                    0,
+                                  ),
+                                  child: NavPointer(
+                                    controller: nav,
+                                    heading: widget.heading,
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
           // 可視範圍與路線暴露面板疊在畫圖／圍籬／量測面板上方，依實際高度往上排，
@@ -2989,9 +3190,11 @@ class _HomePageState extends State<HomePage> {
               ].nonNulls.toList()
               case final panels when panels.isNotEmpty)
             Positioned(
-              left: 12,
-              right: 84,
-              bottom: 104,
+              left: 12 + pad.left,
+              right:
+                  (landscape && _panel != null ? panelWidth + 24 : 84) +
+                  pad.right,
+              bottom: 104 + bottomInset,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -3005,8 +3208,8 @@ class _HomePageState extends State<HomePage> {
           if (widget.coords != null && _center != null)
             // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
             Positioned(
-              left: 12,
-              bottom: 56,
+              left: 12 + pad.left,
+              bottom: 56 + bottomInset,
               child: ListenableBuilder(
                 listenable: widget.displaySettings ?? _noListen,
                 builder: (context, _) => Material(
@@ -3036,8 +3239,10 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           Positioned(
-            right: 12,
-            bottom: 16,
+            right:
+                (landscape && _panel != null ? panelWidth + 24 : 12) +
+                pad.right,
+            bottom: 16 + bottomInset,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -3066,64 +3271,81 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+          if (landscape)
+            Positioned(
+              top: pad.top + 8,
+              right: 12 + pad.right,
+              child: ListenableBuilder(
+                listenable: toolListen,
+                builder: (context, _) {
+                  final pinned = splitTools(_tools(t), _toolbarIds).pinned;
+                  return TopToolbar(
+                    key: const Key('top-toolbar'),
+                    items: [for (final x in pinned) _dockItem(x)],
+                    more: _moreItem(t),
+                    selected: switch (_panel?.id) {
+                      'chat' => const Key('open-chat'),
+                      'more' => const Key('open-more'),
+                      _ => null,
+                    },
+                  );
+                },
+              ),
+            ),
+          if (_panel case final panel?)
+            Positioned(
+              key: ValueKey('panel-${panel.id}'),
+              top: landscape ? pad.top + 88 : null,
+              right: (landscape ? 12 : 8) + pad.right,
+              left: landscape ? null : 8 + pad.left,
+              bottom: 8 + bottomInset,
+              width: landscape ? panelWidth : null,
+              height: landscape ? null : size.height * 0.55,
+              child: SidePanel(
+                navigatorKey: _panelNav,
+                root: panel.root,
+                settings: widget.displaySettings,
+                onClose: _closePanel,
+                onExpand: panel.id == 'chat' && chat != null
+                    ? () {
+                        _closePanel();
+                        _open(ChatListPage(controller: chat));
+                      }
+                    : null,
+              ),
+            ),
         ],
       ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: Listenable.merge([status, ?chat, ?updates]),
-        builder: (context, _) => BottomDock(
-          left: [
-            if (tak != null || mesh != null)
-              DockItem(
-                key: const Key('open-links'),
-                icon: Icons.hub_outlined,
-                label: t.navLinks,
-                color:
-                    (tak?.status == TakStatus.connected ||
-                        (mesh?.active ?? false))
-                    ? NexTakColors.ok
-                    : null,
-                onTap: _showLinks,
-              ),
-            if (chat != null)
-              DockItem(
-                key: const Key('open-chat'),
-                icon: Icons.chat_bubble_outline,
-                label: t.chat,
-                badge: chat.unreadTotal,
-                onTap: () => _open(ChatListPage(controller: chat)),
-              ),
-          ],
-          primary: widget.markers == null
-              ? null
-              : DockItem(
-                  key: const Key('mark-center'),
-                  icon: Icons.add_location_alt,
-                  label: t.markAtCrosshair,
-                  onTap: _addMarkerAtCenter,
-                ),
-          right: [
-            if (widget.nav != null && widget.routingData != null)
-              DockItem(
-                key: const Key('open-nav'),
-                icon: Icons.directions,
-                label: t.navigation,
-                onTap: _showNavSheet,
-              ),
-            DockItem(
-              key: const Key('open-more'),
-              icon: Icons.apps,
-              label: t.navMore,
-              dot: updates?.hasUpdate ?? false,
-              onTap: _showMore,
+      bottomNavigationBar: landscape
+          ? null
+          : ListenableBuilder(
+              listenable: toolListen,
+              builder: (context, _) {
+                final pinned = splitTools(_tools(t), _toolbarIds).pinned;
+                return BottomDock(
+                  items: [for (final x in pinned) _dockItem(x)],
+                  more: _moreItem(t),
+                );
+              },
             ),
-          ],
-        ),
-      ),
     );
     final ex = widget.exercise;
     final body = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: scaffold,
+      // 返回鍵：面板內有上一頁先回上一頁，否則關掉面板。
+      child: PopScope(
+        canPop: _panel == null,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          final nav = _panelNav.currentState;
+          if (nav != null && nav.canPop()) {
+            nav.pop();
+          } else {
+            _closePanel();
+          }
+        },
+        child: scaffold,
+      ),
     );
     if (ex == null) return body;
     // 倒地、救援中、陣亡時蓋住整個畫面，不能關閉。

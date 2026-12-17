@@ -833,5 +833,16 @@
   "navPointer": "方向箭頭",
   "navPointerNext": "下一個轉彎",
   "navPointerNorthUp": "北方朝上（無指南針）",
-  "navPointerLabel": "箭頭指向 {deg} 度"
+  "navPointerLabel": "箭頭指向 {deg} 度",
+  "toolbarEdit": "自訂工具列",
+  "toolbarReset": "還原預設",
+  "toolbarPinned": "常駐在工具列（{n}/{max}）",
+  "toolbarPinnedHint": "一直顯示在畫面上，拖曳調整順序。",
+  "toolbarInMore": "收在「更多」裡",
+  "toolbarFull": "工具列已滿，先移除一個。",
+  "toolbarPin": "加到工具列",
+  "toolbarUnpin": "移到「更多」",
+  "panelOpacity": "面板透明度",
+  "panelClose": "關閉",
+  "panelExpand": "全螢幕開啟"
 }

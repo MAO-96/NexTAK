@@ -5104,6 +5104,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrow pointing {deg} degrees'**
   String navPointerLabel(int deg);
+
+  /// No description provided for @toolbarEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize toolbar'**
+  String get toolbarEdit;
+
+  /// No description provided for @toolbarReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get toolbarReset;
+
+  /// No description provided for @toolbarPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'On the toolbar ({n}/{max})'**
+  String toolbarPinned(int n, int max);
+
+  /// No description provided for @toolbarPinnedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Always visible. Drag to reorder.'**
+  String get toolbarPinnedHint;
+
+  /// No description provided for @toolbarInMore.
+  ///
+  /// In en, this message translates to:
+  /// **'In More'**
+  String get toolbarInMore;
+
+  /// No description provided for @toolbarFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The toolbar is full. Remove one first.'**
+  String get toolbarFull;
+
+  /// No description provided for @toolbarPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to toolbar'**
+  String get toolbarPin;
+
+  /// No description provided for @toolbarUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to More'**
+  String get toolbarUnpin;
+
+  /// No description provided for @panelOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Panel transparency'**
+  String get panelOpacity;
+
+  /// No description provided for @panelClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get panelClose;
+
+  /// No description provided for @panelExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full screen'**
+  String get panelExpand;
 }
 
 class _AppLocalizationsDelegate

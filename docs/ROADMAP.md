@@ -52,6 +52,7 @@
 | 0.10 | 開源授權落地（ADR-014） | `LICENSE` 換成 GPLv3、`NOTICE.md`、AGENTS.md §4 改寫；Mao 確認 App Store 例外條文與 CLA；向 Meshtastic LLC 申請暫不進行（Mao 2026-12-14，字典改採首次使用時下載，見 ADR-013） | — | In Progress（授權檔與文件完成；App Store 例外、CLA 待辦） |
 | 0.11 | iOS 自有元件（ADR-014 §2A） | 含第三方 GPL 元件的 Mesh、TAK 功能，在 Android 實機驗證後逐項做成 NexTAK 自有元件供 iOS 使用，以 Android 輸出與公開測試資料做一致性與互通回歸測試；SETUP §7.1 同步更新 | AC-04、AC-05 | Backlog（隨各功能驗證後進行，可延續到 Phase 1、2） |
 | 0.12 | 介面語言：英文與繁體中文（ADR-017） | 建立 `flutter_localizations`＋ARB 架構與語言設定（跟隨系統／English／繁體中文，即時切換）；原型寫死字串（`home_page.dart`、`nextak_map.dart`）移入 ARB；`CotError` 改為錯誤碼＋英文開發者訊息；CI 檢查 ARB 鍵一致；Android `locales_config`、iOS `CFBundleLocalizations`；SETUP 同步。之後每項功能新增字串都必須同時有中英兩版 | AC-22 | Testing（2026-12-17 程式完成、主機測試通過：設定頁「跟隨系統／English／繁體中文」即時切換並存檔，導航語音與背景通知跟著切換；`CotError` 改為錯誤碼＋英文開發者訊息；ARB 鍵與參數一致檢查併入 `flutter test`；Android `locales_config`、iOS `CFBundleLocalizations`。待 Android 實機 AC-22；傷患回報、法規提示語等尚未實作的功能，字串隨功能加入） |
+| 0.14 | 橫向版面、自訂工具列與半屏面板（ADR-029） | 手機橫拿時工具列移到右上、面板在右側；使用者自選常駐工具（最多 5 個、可排序），其他收在「更多」；聊天開在可調透明度的半屏面板，看得到地圖（Mao 2026-12-17，參考 ATAK 橫向操作） | AC-61 | Testing（2026-12-17 程式完成、主機測試通過；待 Android 實機。未做：平板專用版面、面板拖曳調整大小） |
 | 0.13 | 主畫面版面與操作邏輯（ADR-026） | 整面地圖、上方狀態列（呼號、隊伍色、連線狀態）、底部操作列（連線、聊天、標記、導航、更多）、右下圖層與定位、設定集中分組、CoT 測試移到開發者工具、本機定位、深色戰術主題、觸控區至少 56 dp | AC-32 | Testing（2026-12-17 程式完成、主機測試通過；待 Android 實機。未做：橫向／平板版面） |
 
 移出 Phase 0：外掛相容研究、影音、AAR 影片匯出。

@@ -3082,4 +3082,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String navPointerLabel(int deg) {
     return 'Arrow pointing $deg degrees';
   }
+
+  @override
+  String get toolbarEdit => 'Customize toolbar';
+
+  @override
+  String get toolbarReset => 'Reset';
+
+  @override
+  String toolbarPinned(int n, int max) {
+    return 'On the toolbar ($n/$max)';
+  }
+
+  @override
+  String get toolbarPinnedHint => 'Always visible. Drag to reorder.';
+
+  @override
+  String get toolbarInMore => 'In More';
+
+  @override
+  String get toolbarFull => 'The toolbar is full. Remove one first.';
+
+  @override
+  String get toolbarPin => 'Add to toolbar';
+
+  @override
+  String get toolbarUnpin => 'Move to More';
+
+  @override
+  String get panelOpacity => 'Panel transparency';
+
+  @override
+  String get panelClose => 'Close';
+
+  @override
+  String get panelExpand => 'Open full screen';
 }

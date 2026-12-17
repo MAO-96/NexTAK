@@ -1504,5 +1504,17 @@
   "navPointerNext": "Next turn",
   "navPointerNorthUp": "North up (no compass)",
   "navPointerLabel": "Arrow pointing {deg} degrees",
-  "@navPointerLabel": {"placeholders": {"deg": {"type": "int"}}}
+  "@navPointerLabel": {"placeholders": {"deg": {"type": "int"}}},
+  "toolbarEdit": "Customize toolbar",
+  "toolbarReset": "Reset",
+  "toolbarPinned": "On the toolbar ({n}/{max})",
+  "@toolbarPinned": {"placeholders": {"n": {"type": "int"}, "max": {"type": "int"}}},
+  "toolbarPinnedHint": "Always visible. Drag to reorder.",
+  "toolbarInMore": "In More",
+  "toolbarFull": "The toolbar is full. Remove one first.",
+  "toolbarPin": "Add to toolbar",
+  "toolbarUnpin": "Move to More",
+  "panelOpacity": "Panel transparency",
+  "panelClose": "Close",
+  "panelExpand": "Open full screen"
 }

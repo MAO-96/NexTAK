@@ -2955,6 +2955,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String navPointerLabel(int deg) {
     return '箭頭指向 $deg 度';
   }
+
+  @override
+  String get toolbarEdit => '自訂工具列';
+
+  @override
+  String get toolbarReset => '還原預設';
+
+  @override
+  String toolbarPinned(int n, int max) {
+    return '常駐在工具列（$n/$max）';
+  }
+
+  @override
+  String get toolbarPinnedHint => '一直顯示在畫面上，拖曳調整順序。';
+
+  @override
+  String get toolbarInMore => '收在「更多」裡';
+
+  @override
+  String get toolbarFull => '工具列已滿，先移除一個。';
+
+  @override
+  String get toolbarPin => '加到工具列';
+
+  @override
+  String get toolbarUnpin => '移到「更多」';
+
+  @override
+  String get panelOpacity => '面板透明度';
+
+  @override
+  String get panelClose => '關閉';
+
+  @override
+  String get panelExpand => '全螢幕開啟';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5907,4 +5942,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String navPointerLabel(int deg) {
     return '箭頭指向 $deg 度';
   }
+
+  @override
+  String get toolbarEdit => '自訂工具列';
+
+  @override
+  String get toolbarReset => '還原預設';
+
+  @override
+  String toolbarPinned(int n, int max) {
+    return '常駐在工具列（$n/$max）';
+  }
+
+  @override
+  String get toolbarPinnedHint => '一直顯示在畫面上，拖曳調整順序。';
+
+  @override
+  String get toolbarInMore => '收在「更多」裡';
+
+  @override
+  String get toolbarFull => '工具列已滿，先移除一個。';
+
+  @override
+  String get toolbarPin => '加到工具列';
+
+  @override
+  String get toolbarUnpin => '移到「更多」';
+
+  @override
+  String get panelOpacity => '面板透明度';
+
+  @override
+  String get panelClose => '關閉';
+
+  @override
+  String get panelExpand => '全螢幕開啟';
 }

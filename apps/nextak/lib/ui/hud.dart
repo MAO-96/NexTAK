@@ -150,12 +150,16 @@ class DockItem {
     this.badge = 0,
     this.dot = false,
     this.color,
+    this.primary = false,
   });
 
   final Key key;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+
+  /// 直式底部列畫成中間的大圓鈕。
+  final bool primary;
 
   /// 未讀數；0 不顯示。
   final int badge;
@@ -165,65 +169,96 @@ class DockItem {
   final Color? color;
 }
 
-/// 底部操作列：左右各兩格、中間一顆大的主要動作（標記）。拇指單手可及。
+/// 底部操作列（直式）：使用者自訂的常駐工具（ROADMAP 0.14）加最右邊的「更多」。
+/// `primary` 的工具（在準星放標記）畫成大圓鈕。拇指單手可及。
 class BottomDock extends StatelessWidget {
-  const BottomDock({
-    super.key,
-    required this.left,
-    required this.right,
-    this.primary,
-  });
+  const BottomDock({super.key, required this.items, required this.more});
 
-  final List<DockItem> left;
-  final List<DockItem> right;
-
-  /// 中間的大按鈕；null 時不留空位。
-  final DockItem? primary;
+  final List<DockItem> items;
+  final DockItem more;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget cell(DockItem d) => Expanded(child: _DockCell(item: d));
+    Widget cell(DockItem d) {
+      if (!d.primary) return Expanded(child: _DockCell(item: d));
+      return SizedBox(
+        width: 88,
+        child: Center(
+          child: Tooltip(
+            message: d.label,
+            child: Material(
+              key: d.key,
+              color: scheme.primary,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              elevation: 4,
+              child: InkWell(
+                onTap: d.onTap,
+                child: SizedBox.square(
+                  dimension: 64,
+                  child: Icon(d.icon, size: 32, color: scheme.onPrimary),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Material(
       color: scheme.surfaceContainerLow,
       child: SafeArea(
         top: false,
         child: SizedBox(
           height: 72,
-          // 左右兩組等寬，主要按鈕永遠在正中央。
-          child: Row(
-            children: [
-              Expanded(child: Row(children: left.map(cell).toList())),
-              if (primary case final p?)
-                SizedBox(
-                  width: 88,
-                  child: Center(
-                    child: Tooltip(
-                      message: p.label,
-                      child: Material(
-                        key: p.key,
-                        color: scheme.primary,
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        elevation: 4,
-                        child: InkWell(
-                          onTap: p.onTap,
-                          child: SizedBox.square(
-                            dimension: 64,
-                            child: Icon(
-                              p.icon,
-                              size: 32,
-                              color: scheme.onPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              Expanded(child: Row(children: right.map(cell).toList())),
-            ],
-          ),
+          child: Row(children: [...items.map(cell), cell(more)]),
+        ),
+      ),
+    );
+  }
+}
+
+/// 橫式工具列（右上角，ROADMAP 0.14）：常駐工具一排，每個都有圖示與短名稱，
+/// 最右邊是「更多」。`selected` 的工具（例如面板開著的聊天）加底色。
+class TopToolbar extends StatelessWidget {
+  const TopToolbar({
+    super.key,
+    required this.items,
+    required this.more,
+    this.selected,
+  });
+
+  final List<DockItem> items;
+  final DockItem more;
+  final Key? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget cell(DockItem d) => SizedBox(
+      width: 72,
+      height: 64,
+      child: Material(
+        color: d.key == selected
+            ? scheme.primary.withValues(alpha: 0.25)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: _DockCell(item: d),
+      ),
+    );
+    return Material(
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [...items.map(cell), cell(more)],
         ),
       ),
     );
