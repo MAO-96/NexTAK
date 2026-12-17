@@ -4877,6 +4877,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Parts more than 50 km away were not checked.'**
   String get exposureOutOfRange;
+
+  /// No description provided for @exportMapFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export map file'**
+  String get exportMapFile;
+
+  /// No description provided for @exportMapDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Map file saved'**
+  String get exportMapDone;
+
+  /// No description provided for @exportMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the map file'**
+  String get exportMapFailed;
+
+  /// No description provided for @exportMapMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The map file is missing'**
+  String get exportMapMissing;
+
+  /// No description provided for @exportMapUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving large files is not supported on this device'**
+  String get exportMapUnsupported;
 }
 
 class _AppLocalizationsDelegate

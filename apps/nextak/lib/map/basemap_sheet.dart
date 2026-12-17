@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -11,16 +12,55 @@ import 'basemap.dart';
 import 'basemap_store.dart';
 import 'map_errors.dart';
 
+/// 把離線地圖檔存到使用者選的位置；回傳是否已儲存。測試可換成假的。
+/// 不支援串流寫入的平台，一次讀進記憶體的上限。
+const maxInMemoryExportBytes = 64 * 1024 * 1024;
+
+typedef MapFileSaver = Future<bool> Function(String fileName, File file);
+
+Future<bool> saveMapFileWithPicker(String fileName, File file) async {
+  if (!FilePicker.supportsSaveFileFromStream) {
+    // iOS、Windows 沒有串流寫入：小檔一次讀進記憶體，大檔不支援（PLATFORM-GAPS）。
+    if (await file.length() > maxInMemoryExportBytes) {
+      throw UnsupportedError('saveFileFromStream');
+    }
+    return await FilePicker.saveFile(
+          fileName: fileName,
+          bytes: await file.readAsBytes(),
+          mimeType: 'application/octet-stream',
+        ) !=
+        null;
+  }
+  final uri = await FilePicker.saveFileFromStream(
+    fileName: fileName,
+    data: file.openRead().map(Uint8List.fromList),
+  );
+  return uri != null;
+}
+
+/// 匯出用的檔名：底圖名稱去掉不適合當檔名的字元，副檔名依格式。
+String exportFileName(Basemap b) {
+  final ext = b.kind == BasemapKind.pmtiles ? 'pmtiles' : 'mbtiles';
+  var base = b.name.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_').trim();
+  if (base.isEmpty) base = 'map';
+  if (base.toLowerCase().endsWith('.$ext')) return base;
+  return '$base.$ext';
+}
+
 /// 底圖選擇：列出內建、匯入、離線下載的底圖，可匯入 ATAK 地圖來源與圖資包。
 class BasemapSheet extends StatelessWidget {
   const BasemapSheet({
     super.key,
     required this.store,
+    this.saver = saveMapFileWithPicker,
     this.scanner = _cameraScan,
     this.qrView = _barcodeView,
   });
 
   final BasemapStore store;
+
+  /// 匯出離線地圖檔（ROADMAP 1.27：分給隊友）。
+  final MapFileSaver saver;
 
   /// 掃描 QR code；測試時可換掉。
   final Future<String?> Function(BuildContext context) scanner;
@@ -164,6 +204,34 @@ class BasemapSheet extends StatelessWidget {
     }
   }
 
+  /// 只匯出使用者自己匯入的檔案；從圖源離線下載的區域不匯出，
+  /// 因為轉散布要看圖源條款（AGENTS.md §4），下載中的檔案也可能不完整。
+  static bool canExport(Basemap b) =>
+      !b.builtIn &&
+      b.filePath != null &&
+      b.download == null &&
+      (b.kind == BasemapKind.mbtiles || b.kind == BasemapKind.pmtiles);
+
+  Future<void> _export(BuildContext context, Basemap b) async {
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final file = File(b.filePath!);
+    try {
+      if (!await file.exists()) {
+        messenger.showSnackBar(SnackBar(content: Text(t.exportMapMissing)));
+        return;
+      }
+      final saved = await saver(exportFileName(b), file);
+      if (saved) {
+        messenger.showSnackBar(SnackBar(content: Text(t.exportMapDone)));
+      }
+    } on UnsupportedError {
+      messenger.showSnackBar(SnackBar(content: Text(t.exportMapUnsupported)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(t.exportMapFailed)));
+    }
+  }
+
   Future<void> _delete(BuildContext context, Basemap b) async {
     final t = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
@@ -229,6 +297,13 @@ class BasemapSheet extends StatelessWidget {
                                   tooltip: t.shareMapSource,
                                   icon: const Icon(Icons.qr_code_2),
                                   onPressed: () => _share(context, b),
+                                ),
+                              if (canExport(b))
+                                IconButton(
+                                  key: Key('export-${b.id}'),
+                                  tooltip: t.exportMapFile,
+                                  icon: const Icon(Icons.ios_share),
+                                  onPressed: () => _export(context, b),
                                 ),
                               IconButton(
                                 tooltip: t.delete,

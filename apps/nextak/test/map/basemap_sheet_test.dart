@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nextak/l10n/app_localizations.dart';
+import 'package:nextak/map/basemap.dart';
+import 'package:nextak/map/geo.dart';
 import 'package:nextak/map/basemap_sheet.dart';
 import 'package:nextak/map/basemap_store.dart';
 import 'package:nextak/main.dart';
@@ -48,6 +50,84 @@ void main() {
     await tester.tap(find.byKey(Key('share-${b.id}')));
     await tester.pumpAndSettle();
     expect(find.text('QR:$xml'), findsOneWidget);
+  });
+
+  testWidgets('匯入的離線地圖檔可以匯出給隊友（無人機正射圖）', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late BasemapStore store;
+    late File file;
+    await tester.runAsync(() async {
+      final dir = await Directory.systemTemp.createTemp('nextak-export');
+      file = File('${dir.path}/ortho.mbtiles');
+      await file.writeAsBytes([1, 2, 3]);
+      store = BasemapStore(rootDir: dir, mapData: FakeMapData());
+      await store.load();
+      await store.put(
+        Basemap(
+          id: 'ortho',
+          name: 'Ortho: 2026/12',
+          kind: BasemapKind.mbtiles,
+          filePath: file.path,
+        ),
+      );
+    });
+    final saved = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: BasemapSheet(
+            store: store,
+            saver: (name, f) async {
+              saved.add('$name|${f.path}');
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('export-osm')), findsNothing);
+    await tester.tap(find.byKey(const Key('export-ortho')));
+    // 匯出前會真的檢查檔案存在（真實 IO），等到存檔被呼叫為止。
+    for (var i = 0; i < 100 && saved.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+    }
+    await tester.pump();
+    expect(saved, ['Ortho_ 2026_12.mbtiles|${file.path}']);
+    expect(find.text('Map file saved'), findsOneWidget);
+  });
+
+  test('從圖源下載的離線區域不提供匯出', () {
+    const area = Basemap(
+      id: 'dl',
+      name: 'Area',
+      kind: BasemapKind.mbtiles,
+      filePath: '/x/dl.mbtiles',
+      download: RasterDownload(
+        sourceId: 's',
+        bounds: GeoBounds(south: 0, west: 0, north: 1, east: 1),
+        minZoom: 1,
+        maxZoom: 2,
+        totalTiles: 5,
+        state: DownloadState.complete,
+      ),
+    );
+    expect(BasemapSheet.canExport(area), isFalse);
+  });
+
+  test('匯出檔名去掉不合法字元並補副檔名', () {
+    String name(String n, BasemapKind k) =>
+        exportFileName(Basemap(id: 'x', name: n, kind: k, filePath: '/x'));
+    expect(name('a.pmtiles', BasemapKind.pmtiles), 'a.pmtiles');
+    expect(name('  ', BasemapKind.mbtiles), 'map.mbtiles');
+    expect(name('Area 51', BasemapKind.mbtiles), 'Area 51.mbtiles');
   });
 
   test('分享到 NexTAK 的地圖來源：文字與檔案都匯入，檔案匯入後刪除', () async {

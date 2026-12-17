@@ -2824,6 +2824,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exposureOutOfRange => '超過 50 公里的路段未檢查。';
+
+  @override
+  String get exportMapFile => '匯出地圖檔';
+
+  @override
+  String get exportMapDone => '地圖檔已儲存';
+
+  @override
+  String get exportMapFailed => '無法儲存地圖檔';
+
+  @override
+  String get exportMapMissing => '找不到地圖檔';
+
+  @override
+  String get exportMapUnsupported => '這台裝置不支援儲存大型檔案';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5645,4 +5660,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exposureOutOfRange => '超過 50 公里的路段未檢查。';
+
+  @override
+  String get exportMapFile => '匯出地圖檔';
+
+  @override
+  String get exportMapDone => '地圖檔已儲存';
+
+  @override
+  String get exportMapFailed => '無法儲存地圖檔';
+
+  @override
+  String get exportMapMissing => '找不到地圖檔';
+
+  @override
+  String get exportMapUnsupported => '這台裝置不支援儲存大型檔案';
 }

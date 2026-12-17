@@ -796,5 +796,10 @@
   "exposureCalculating": "檢查路線暴露中…",
   "exposureResult": "{route}：有 {length}（{percent}%）會被這個點看到（紅色）。",
   "exposureNone": "{route}：整條路線都不會被這個點看到。",
-  "exposureOutOfRange": "超過 50 公里的路段未檢查。"
+  "exposureOutOfRange": "超過 50 公里的路段未檢查。",
+  "exportMapFile": "匯出地圖檔",
+  "exportMapDone": "地圖檔已儲存",
+  "exportMapFailed": "無法儲存地圖檔",
+  "exportMapMissing": "找不到地圖檔",
+  "exportMapUnsupported": "這台裝置不支援儲存大型檔案"
 }

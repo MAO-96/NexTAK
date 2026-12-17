@@ -454,6 +454,24 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 
 下載的 PBF 暫時需要與區域等量的空間（台灣約 320 MB）；裁切後的路網通常只有幾 MB 到幾十 MB。單次範圍上限 3°×3°。
 
+#### 6.2 無人機正射圖轉成離線底圖（ROADMAP 1.27）
+
+App 不直接讀 GeoTIFF（GDAL 太大，不適合放進手機 App）；在筆電上轉一次，之後手機與隊友都離線使用。
+
+1. 用無人機拍攝重疊照片，交給 OpenDroneMap／WebODM 或廠商軟體產生正射圖，取得 `odm_orthophoto.tif`（或廠商匯出的 GeoTIFF）。
+2. 安裝 GDAL（Windows 可用 OSGeo4W 或 QGIS 內附；macOS `brew install gdal`；Ubuntu `sudo apt install gdal-bin`）。
+3. 轉成網路麥卡托 MBTiles 並建立縮小層級：
+   ```bash
+   gdalwarp -t_srs EPSG:3857 -r bilinear odm_orthophoto.tif ortho_3857.tif
+   gdal_translate -of MBTILES -co TILE_FORMAT=JPEG -co QUALITY=85 ortho_3857.tif ortho.mbtiles
+   gdaladdo -r average ortho.mbtiles 2 4 8 16 32
+   ```
+   有透明邊界時可改 `-co TILE_FORMAT=PNG`（檔案較大）。
+4. 把 `ortho.mbtiles` 傳到手機（USB、雲端硬碟、快速分享），在檔案 App 選「分享到 NexTAK」，或在 App「底圖」→ 匯入檔案。
+5. 要給隊友時，在「底圖」該圖層按匯出圖示存成檔案（只有自己匯入的檔案有此按鈕；從圖源離線下載的區域不提供匯出，轉散布須符合圖源條款），再用任何方式傳送；Android 用串流寫入，檔案大小不限；iOS、Windows 上限 64 MB（IOS-19、WIN-21）。
+
+正射圖包含拍攝區域的高解析影像，分享前確認可以給對方；App 不會自動上傳。
+
 ## 7. 相依套件與授權
 
 專案授權為 GPL-3.0-or-later（ADR-014）。每新增一個相依套件就在此加一列。授權規則（AGENTS.md §4、ADR-014 §4）：
@@ -594,6 +612,7 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 背景系統通知（ROADMAP 1.17）：§4 新增 `AlertNotifications.kt` 與 MethodChannel `app.nextak/alerts`、三個通知頻道；沿用 `POST_NOTIFICATIONS`，無新權限、無新相依 | PR #31 |
 | 2026-12-17 | 路線規劃（ROADMAP 1.18）：§5.5 新增 `routes/plans.json`（清除本機資料含 `routes/`）；FFI `datapackage_build` 多 `routes` 參數、`DataPackageDto.routes`（已重新產生綁定）；無新相依 | PR #32 |
 | 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | PR #35 |
-| 2026-12-17 | 路線暴露檢查（ROADMAP 1.26）：沿用高程快取，無新相依；FFI `terrain_route_exposure`、`terrain_tiles_for_exposure`（已重新產生綁定） | 本 PR |
+| 2026-12-17 | 路線暴露檢查（ROADMAP 1.26）：沿用高程快取，無新相依；FFI `terrain_route_exposure`、`terrain_tiles_for_exposure`（已重新產生綁定） | PR #40 |
+| 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | 本 PR |
 | 2026-12-17 | 可視範圍（ROADMAP 1.25）：沿用高程快取，無新相依；FFI `terrain_viewshed`、`terrain_tiles_for_area`（已重新產生綁定）；地圖新增疊圖（MapLibre image source） | PR #39 |
 | 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | PR #38 |

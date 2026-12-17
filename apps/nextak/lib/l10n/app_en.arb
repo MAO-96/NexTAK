@@ -1459,5 +1459,10 @@
   "@exposureResult": {"placeholders": {"route": {"type": "String"}, "length": {"type": "String"}, "percent": {"type": "int"}}},
   "exposureNone": "{route}: no part can be seen from that point.",
   "@exposureNone": {"placeholders": {"route": {"type": "String"}}},
-  "exposureOutOfRange": "Parts more than 50 km away were not checked."
+  "exposureOutOfRange": "Parts more than 50 km away were not checked.",
+  "exportMapFile": "Export map file",
+  "exportMapDone": "Map file saved",
+  "exportMapFailed": "Could not save the map file",
+  "exportMapMissing": "The map file is missing",
+  "exportMapUnsupported": "Saving large files is not supported on this device"
 }

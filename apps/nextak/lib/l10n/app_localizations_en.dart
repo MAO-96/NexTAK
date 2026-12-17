@@ -2946,4 +2946,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exposureOutOfRange =>
       'Parts more than 50 km away were not checked.';
+
+  @override
+  String get exportMapFile => 'Export map file';
+
+  @override
+  String get exportMapDone => 'Map file saved';
+
+  @override
+  String get exportMapFailed => 'Could not save the map file';
+
+  @override
+  String get exportMapMissing => 'The map file is missing';
+
+  @override
+  String get exportMapUnsupported =>
+      'Saving large files is not supported on this device';
 }
