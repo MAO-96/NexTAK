@@ -1,20 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/core_bridge.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/locale.dart';
 import '../update/update_controller.dart';
 import '../update/update_page.dart';
+import 'dev_tools_page.dart';
 
-/// 設定頁：介面語言（ADR-017），以及關於與更新。
+/// 設定頁上的一個入口（連線、地圖等各功能的設定頁）。
+class SettingsLink {
+  const SettingsLink({
+    required this.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final Key key;
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+}
+
+/// 設定頁（ADR-026）：所有設定集中在這裡，依「連線、地圖、介面語言、關於」分組；
+/// 各功能的設定頁也能從主畫面直接進入。
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
     super.key,
     required this.locale,
     this.updates,
     this.coreVersion,
+    this.core,
+    this.mapCenter,
+    this.links = const [],
+    this.maps = const [],
   });
 
   final LocaleController locale;
+
+  /// 連線類入口（TAK Server、Mesh 電台）。
+  final List<SettingsLink> links;
+
+  /// 地圖類入口（底圖、離線地圖、離線道路資料）。
+  final List<SettingsLink> maps;
+
+  /// Rust 核心；null 時不顯示開發者工具。
+  final CoreBridge? core;
+  final Future<(double, double)?> Function()? mapCenter;
 
   /// App 內更新；null 時不顯示「關於與更新」。
   final UpdateController? updates;
@@ -32,12 +64,17 @@ class SettingsPage extends StatelessWidget {
         listenable: locale,
         builder: (context, _) => ListView(
           children: [
-            ListTile(
-              title: Text(
-                t.language,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
+            if (links.isNotEmpty) ...[
+              _Header(t.settingsLinks),
+              for (final l in links) _linkTile(l),
+              const Divider(),
+            ],
+            if (maps.isNotEmpty) ...[
+              _Header(t.settingsMap),
+              for (final l in maps) _linkTile(l),
+              const Divider(),
+            ],
+            _Header(t.language),
             RadioGroup<AppLanguage>(
               groupValue: locale.language,
               onChanged: (v) {
@@ -88,6 +125,11 @@ class SettingsPage extends StatelessWidget {
                     child: const Icon(Icons.info_outline),
                   ),
                   title: Text(t.aboutAndUpdates),
+                  subtitle: Text(
+                    u.hasUpdate
+                        ? t.updateAvailableShort
+                        : '${u.currentVersion ?? u.installed?.versionName ?? ''}',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -100,7 +142,50 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
             ],
+            if (core case final c?) ...[
+              const Divider(),
+              ListTile(
+                key: const Key('open-devtools'),
+                leading: const Icon(Icons.build_outlined),
+                title: Text(t.devTools),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DevToolsPage(core: c, center: mapCenter),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _linkTile(SettingsLink l) => ListTile(
+    key: l.key,
+    leading: Icon(l.icon),
+    title: Text(l.title),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: l.onTap,
+  );
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
         ),
       ),
     );

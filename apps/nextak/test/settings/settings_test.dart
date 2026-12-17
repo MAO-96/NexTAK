@@ -58,8 +58,10 @@ void main() {
     await tester.pumpWidget(
       NexTakApp(core: FakeCore(), maps: fakeMaps(), locale: locale),
     );
-    expect(find.text('CoT test'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('open-more')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('language-traditionalChinese')));
@@ -70,6 +72,6 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
     final zh = lookupAppLocalizations(supportedAppLocales[1]);
-    expect(find.text(zh.cotTest), findsOneWidget);
+    expect(find.text(zh.navMore), findsOneWidget);
   });
 }

@@ -713,7 +713,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navOfflineOnlyHint => '即使沒有涵蓋路線的離線道路資料，也不使用線上路線服務。';
 
   @override
-  String get navLongPressHint => '在地圖上長按即可選擇目的地。';
+  String get navLongPressHint => '提示：在地圖任一處長按，可直接導航過去或放標記。';
 
   @override
   String get navRerouted => '已重新規劃路線';
@@ -1356,6 +1356,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exerciseMe => '我';
+
+  @override
+  String get navLinks => '連線';
+
+  @override
+  String get navMore => '更多';
+
+  @override
+  String get markAtCrosshair => '標記';
+
+  @override
+  String get locateMe => '我的位置';
+
+  @override
+  String get locationUnavailable => '尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。';
+
+  @override
+  String get devTools => '開發者工具';
+
+  @override
+  String get devToolsNote => '排查問題用的自我測試，平常不需要使用。';
+
+  @override
+  String get settingsLinks => '連線';
+
+  @override
+  String get settingsMap => '地圖';
+
+  @override
+  String get updateAvailableShort => '有新版本';
+
+  @override
+  String get meshNeedsRegionShort => '已連線，尚未設定地區';
+
+  @override
+  String get linksNote => 'TAK Server 與 Mesh 可以同時連線，兩邊的隊友都顯示在同一張地圖上。';
+
+  @override
+  String get navCenterDrive => '開車到準星位置';
+
+  @override
+  String get navCenterWalk => '步行到準星位置';
+
+  @override
+  String get navToMarker => '前往我的標記';
+
+  @override
+  String get navSettingsAndData => '導航設定與離線道路';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2066,7 +2114,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get navOfflineOnlyHint => '即使沒有涵蓋路線的離線道路資料，也不使用線上路線服務。';
 
   @override
-  String get navLongPressHint => '在地圖上長按即可選擇目的地。';
+  String get navLongPressHint => '提示：在地圖任一處長按，可直接導航過去或放標記。';
 
   @override
   String get navRerouted => '已重新規劃路線';
@@ -2709,4 +2757,52 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exerciseMe => '我';
+
+  @override
+  String get navLinks => '連線';
+
+  @override
+  String get navMore => '更多';
+
+  @override
+  String get markAtCrosshair => '標記';
+
+  @override
+  String get locateMe => '我的位置';
+
+  @override
+  String get locationUnavailable => '尚未取得定位。請確認定位已開啟並允許 NexTAK 使用。';
+
+  @override
+  String get devTools => '開發者工具';
+
+  @override
+  String get devToolsNote => '排查問題用的自我測試，平常不需要使用。';
+
+  @override
+  String get settingsLinks => '連線';
+
+  @override
+  String get settingsMap => '地圖';
+
+  @override
+  String get updateAvailableShort => '有新版本';
+
+  @override
+  String get meshNeedsRegionShort => '已連線，尚未設定地區';
+
+  @override
+  String get linksNote => 'TAK Server 與 Mesh 可以同時連線，兩邊的隊友都顯示在同一張地圖上。';
+
+  @override
+  String get navCenterDrive => '開車到準星位置';
+
+  @override
+  String get navCenterWalk => '步行到準星位置';
+
+  @override
+  String get navToMarker => '前往我的標記';
+
+  @override
+  String get navSettingsAndData => '導航設定與離線道路';
 }

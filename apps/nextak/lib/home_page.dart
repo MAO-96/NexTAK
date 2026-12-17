@@ -1,16 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
-import 'core/cot_errors.dart';
 import 'exercise/exercise_controller.dart';
 import 'exercise/exercise_page.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
 import 'map/basemap_sheet.dart';
-import 'map/map_config.dart';
 import 'map/map_services.dart';
 import 'map/nextak_map.dart';
 import 'map/offline/offline_page.dart';
@@ -25,14 +25,18 @@ import 'nav/nav_text.dart';
 import 'nav/route_bridge.dart';
 import 'nav/routing_data.dart';
 import 'settings/settings_page.dart';
+import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
 import 'tak/team.dart';
-import 'update/update_controller.dart';
+import 'ui/hud.dart';
+import 'ui/theme.dart';
+import 'update/update_controller.dart' show UpdateController;
 import 'update/update_page.dart';
 
-/// 主畫面：地圖（可換底圖、匯入、離線下載）、TAK Server 與 Meshtastic 連線、聊天、CoT 編解碼測試。
+/// 主畫面（ADR-026）：整面地圖，上方狀態列（呼號、隊伍色、連線狀態），右下地圖按鈕
+/// （圖層、定位），底部操作列（連線、聊天、標記、導航、更多）。長按地圖叫出就地動作。
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
@@ -46,6 +50,7 @@ class HomePage extends StatefulWidget {
     this.routingData,
     this.updates,
     this.exercise,
+    this.location,
   });
 
   final CoreBridge core;
@@ -71,6 +76,9 @@ class HomePage extends StatefulWidget {
   /// 演練「倒地與救援」；null 時不顯示（測試用）。
   final ExerciseController? exercise;
 
+  /// 自己的位置（沒有任何連線時也顯示在地圖上、供「定位」使用）；null 時不取得定位（測試用）。
+  final LocationSource? location;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -78,11 +86,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
-  String? _lastXml;
 
-  /// CoT 測試失敗時的核心錯誤碼（顯示時才依目前語言轉成訊息）。
-  String? _errorCode;
-  bool _mismatch = false;
+  /// 本機定位（不依賴任何連線）。
+  LocationFix? _ownFix;
+  StreamSubscription<LocationFix>? _fixSub;
+
+  /// 第一次取得定位時把地圖移到自己的位置。
+  bool _centered = false;
 
   @override
   void initState() {
@@ -101,6 +111,44 @@ class _HomePageState extends State<HomePage> {
     if (widget.updates != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
     }
+    unawaited(_startLocation());
+  }
+
+  Future<void> _startLocation() async {
+    final loc = widget.location;
+    if (loc == null) return;
+    if (await loc.ensureAccess() != LocationAccess.granted || !mounted) return;
+    _fixSub = loc.fixes().listen((f) {
+      _ownFix = f;
+      if (!_centered && _map != null) {
+        _centered = true;
+        unawaited(_map!.moveTo(f.lat, f.lon, zoom: 15));
+      }
+      _syncUnits();
+    });
+  }
+
+  /// 目前最新的自己位置：連線中的來源優先，再來是本機定位。
+  LocationFix? get _fix {
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    return (tak?.active == true ? tak?.fix : null) ??
+        (mesh?.active == true ? mesh?.fix : null) ??
+        widget.nav?.fix ??
+        _ownFix;
+  }
+
+  Future<void> _locateMe() async {
+    final f = _fix;
+    if (f == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).locationUnavailable),
+        ),
+      );
+      return;
+    }
+    await _map?.moveTo(f.lat, f.lon, zoom: 16);
   }
 
   /// 啟動時檢查新版；有新版才跳提示，離線或失敗不打擾。
@@ -119,6 +167,7 @@ class _HomePageState extends State<HomePage> {
     widget.nav?.removeListener(_onNav);
     widget.markers?.removeListener(_syncUnits);
     widget.exercise?.removeListener(_syncUnits);
+    unawaited(_fixSub?.cancel());
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }
@@ -130,10 +179,7 @@ class _HomePageState extends State<HomePage> {
     final map = _map;
     if (map == null) return;
     final nav = widget.nav;
-    final fix =
-        (tak?.active == true ? tak?.fix : null) ??
-        (mesh?.active == true ? mesh?.fix : null) ??
-        nav?.fix;
+    final fix = _fix;
     final dest = nav?.active == true ? nav?.destination : null;
     final units = {
       for (final u in [...?mesh?.units, ...?tak?.units]) u.uid: u,
@@ -486,32 +532,6 @@ class _HomePageState extends State<HomePage> {
   void _open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-  Future<void> _runCotTest() async {
-    final (lat, lon) =
-        await _map?.center() ?? (MapConfig.initialLat, MapConfig.initialLon);
-    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    final position = PositionDto(
-      uid: 'NEXTAK-PHASE0-DEMO',
-      callsign: 'NEXTAK-1',
-      lat: lat,
-      lon: lon,
-      timestampMs: now,
-      staleMs: now + 5 * 60 * 1000,
-    );
-    try {
-      final xml = widget.core.encodePositionCot(position);
-      final decoded = widget.core.decodePositionCot(xml);
-      await _map?.showMarker(decoded.lat, decoded.lon);
-      setState(() {
-        _lastXml = xml;
-        _errorCode = null;
-        _mismatch = decoded != position;
-      });
-    } catch (e) {
-      setState(() => _errorCode = cotErrorCode(e) ?? 'COT_UNKNOWN');
-    }
-  }
-
   void _openOffline() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -523,173 +543,465 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final scaffold = Scaffold(
-      appBar: AppBar(
-        title: Text(t.appTitle),
-        actions: [
-          if (widget.tak case final tak?) ...[
-            ListenableBuilder(
-              listenable: tak,
-              builder: (context, _) => IconButton(
-                key: const Key('open-tak'),
-                tooltip: t.takServer,
-                icon: Icon(switch (tak.status) {
-                  TakStatus.idle => Icons.cloud_off,
-                  TakStatus.connected => Icons.cloud_done,
-                  _ => Icons.cloud_sync,
-                }),
-                color: tak.status == TakStatus.connected ? Colors.green : null,
-                onPressed: () => _open(TakServerPage(controller: tak)),
-              ),
-            ),
-          ],
-          if (widget.mesh case final mesh?)
-            ListenableBuilder(
-              listenable: mesh,
-              builder: (context, _) => IconButton(
-                key: const Key('open-mesh'),
-                tooltip: t.meshRadio,
-                icon: Icon(
-                  mesh.status == MeshStatus.idle
-                      ? Icons.cell_tower_outlined
-                      : Icons.cell_tower,
-                ),
-                color: mesh.active
-                    ? (mesh.needsRegion ? Colors.orange : Colors.green)
-                    : null,
-                onPressed: () => _open(MeshPage(controller: mesh)),
-              ),
-            ),
-          if (_chat case final chat?)
-            ListenableBuilder(
-              listenable: chat,
-              builder: (context, _) => IconButton(
-                key: const Key('open-chat'),
-                tooltip: t.chat,
-                icon: Badge(
-                  isLabelVisible: chat.unreadTotal > 0,
-                  label: Text('${chat.unreadTotal}'),
-                  child: const Icon(Icons.chat),
-                ),
-                onPressed: () => _open(ChatListPage(controller: chat)),
-              ),
-            ),
-          if (widget.nav != null && widget.routingData != null)
-            IconButton(
-              key: const Key('open-nav'),
-              tooltip: t.navigation,
-              icon: const Icon(Icons.directions),
-              onPressed: _openNav,
-            ),
-          if (widget.exercise case final ex?)
-            ListenableBuilder(
-              listenable: ex,
-              builder: (context, _) => IconButton(
-                key: const Key('open-exercise'),
-                tooltip: t.exercise,
-                icon: const Icon(Icons.sports),
-                color: ex.joined ? Colors.orange : null,
-                onPressed: () =>
-                    _open(ExercisePage(controller: ex, names: _contactNames)),
-              ),
-            ),
-          IconButton(
-            key: const Key('open-basemaps'),
-            tooltip: t.basemaps,
-            icon: const Icon(Icons.layers),
-            onPressed: () => BasemapSheet.show(context, widget.maps.store),
-          ),
-          IconButton(
-            key: const Key('open-offline'),
-            tooltip: t.offlineMaps,
-            icon: const Icon(Icons.download_for_offline),
-            onPressed: _openOffline,
-          ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Text(
-                widget.core.coreVersion(),
-                key: const Key('core-version'),
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
-            ),
-          ),
-          IconButton(
-            key: const Key('open-settings'),
-            tooltip: t.settings,
-            icon: widget.updates == null
-                ? const Icon(Icons.settings)
-                : ListenableBuilder(
-                    listenable: widget.updates!,
-                    builder: (context, _) => Badge(
-                      isLabelVisible: widget.updates!.hasUpdate,
-                      smallSize: 8,
-                      child: const Icon(Icons.settings),
-                    ),
-                  ),
-            onPressed: () => _open(
-              SettingsPage(
-                locale: widget.locale,
-                updates: widget.updates,
-                coreVersion: widget.core.coreVersion(),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Stack(
+  Future<void> _addMarkerAtCenter() async {
+    final c = await _map?.center();
+    if (c == null || !mounted) return;
+    await _addMarker(c.$1, c.$2);
+  }
+
+  String _takStatus(AppLocalizations t, TakStatus s) => switch (s) {
+    TakStatus.idle => t.takStatusIdle,
+    TakStatus.connecting => t.takStatusConnecting,
+    TakStatus.connected => t.takStatusConnected,
+    TakStatus.retrying => t.takStatusRetrying,
+  };
+
+  Color _takColor(TakStatus s) => switch (s) {
+    TakStatus.idle => NexTakColors.idle,
+    TakStatus.connected => NexTakColors.ok,
+    _ => NexTakColors.warn,
+  };
+
+  String _meshStatus(AppLocalizations t, MeshController m) => m.needsRegion
+      ? t.meshNeedsRegionShort
+      : switch (m.status) {
+          MeshStatus.idle => t.meshStatusIdle,
+          MeshStatus.connecting => t.meshStatusConnecting,
+          MeshStatus.handshaking => t.meshStatusHandshaking,
+          MeshStatus.ready => t.meshStatusReady,
+          MeshStatus.reconnecting => t.meshStatusReconnecting,
+        };
+
+  Color _meshColor(MeshController m) => m.status == MeshStatus.idle
+      ? NexTakColors.idle
+      : m.active && !m.needsRegion
+      ? NexTakColors.ok
+      : NexTakColors.warn;
+
+  void _openTak() => _open(TakServerPage(controller: widget.tak!));
+  void _openMesh() => _open(MeshPage(controller: widget.mesh!));
+
+  /// 連線面板：TAK Server 與 Mesh 電台的狀態，點進各自的設定。
+  Future<void> _showLinks() async {
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (c) {
+        final t = AppLocalizations.of(c);
+        return SafeArea(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([?tak, ?mesh]),
+            builder: (c, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Positioned.fill(
-                  child: ListenableBuilder(
-                    listenable: widget.maps.store,
-                    builder: (context, _) => NexTakMap(
-                      style: widget.maps.store.selected.styleString(),
-                      onReady: (c) {
-                        _map = c;
-                        _syncUnits();
-                      },
-                      onUnitTap: _onUnitTap,
-                      onLongPress: _onLongPress,
-                      onRouteTap: _showTeamRoute,
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(
+                    t.navLinks,
+                    style: Theme.of(c).textTheme.titleLarge,
                   ),
                 ),
-                if (widget.nav case final nav?)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: NavPanel(controller: nav),
+                if (tak != null)
+                  LinkCard(
+                    key: const Key('open-tak'),
+                    icon: Icons.cloud_outlined,
+                    title: t.takServer,
+                    status: _takStatus(t, tak.status),
+                    color: _takColor(tak.status),
+                    onTap: () {
+                      Navigator.pop(c);
+                      _openTak();
+                    },
                   ),
+                if (mesh != null)
+                  LinkCard(
+                    key: const Key('open-mesh'),
+                    icon: Icons.cell_tower,
+                    title: t.meshRadio,
+                    status: _meshStatus(t, mesh),
+                    color: _meshColor(mesh),
+                    onTap: () {
+                      Navigator.pop(c);
+                      _openMesh();
+                    },
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: Text(
+                    t.linksNote,
+                    style: Theme.of(c).textTheme.bodySmall,
+                  ),
+                ),
               ],
             ),
           ),
-          if (_lastXml != null || _errorCode != null)
-            _CotPanel(
-              text: _errorCode != null
-                  ? t.errorWithMessage(cotErrorMessage(t, _errorCode!))
-                  : _mismatch
-                  ? t.errorWithMessage(t.cotMismatch)
-                  : '${t.cotRoundtripOk}\n$_lastXml',
+        );
+      },
+    );
+  }
+
+  /// 導航面板：導航到準星位置、導航到自己的標記、導航設定。
+  Future<void> _showNavSheet() async {
+    final nav = widget.nav;
+    if (nav == null) return;
+    final t = AppLocalizations.of(context);
+    final markers = [...?widget.markers?.markers];
+    final choice = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(c).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                key: const Key('nav-center-drive'),
+                leading: const Icon(Icons.directions_car),
+                title: Text(t.navCenterDrive),
+                onTap: () => Navigator.pop(c, TravelModeDto.drive),
+              ),
+              ListTile(
+                key: const Key('nav-center-walk'),
+                leading: const Icon(Icons.directions_walk),
+                title: Text(t.navCenterWalk),
+                onTap: () => Navigator.pop(c, TravelModeDto.walk),
+              ),
+              if (markers.isNotEmpty) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                  child: Text(
+                    t.navToMarker,
+                    style: Theme.of(c).textTheme.titleSmall,
+                  ),
+                ),
+                for (final m in markers)
+                  ListTile(
+                    leading: const Icon(Icons.place_outlined),
+                    title: Text(m.name),
+                    onTap: () => Navigator.pop(c, m),
+                  ),
+              ],
+              const Divider(),
+              ListTile(
+                key: const Key('open-nav-settings'),
+                leading: const Icon(Icons.tune),
+                title: Text(t.navSettingsAndData),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pop(c, 'settings'),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                child: Text(
+                  t.navLongPressHint,
+                  style: Theme.of(c).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case final TravelModeDto mode:
+        final center = await _map?.center();
+        if (center == null) return;
+        await nav.planTo(
+          GeoPointDto(lat: center.$1, lon: center.$2),
+          mode: mode,
+        );
+      case final MapMarkerDto m:
+        await _chooseNavMode(m.lat, m.lon);
+      case 'settings':
+        _openNav();
+    }
+  }
+
+  void _openSettings() => _open(
+    SettingsPage(
+      locale: widget.locale,
+      updates: widget.updates,
+      coreVersion: widget.core.coreVersion(),
+      core: widget.core,
+      mapCenter: () async => _map?.center(),
+      links: [
+        if (widget.tak != null)
+          SettingsLink(
+            key: const Key('settings-tak'),
+            icon: Icons.cloud_outlined,
+            title: AppLocalizations.of(context).takServer,
+            onTap: _openTak,
+          ),
+        if (widget.mesh != null)
+          SettingsLink(
+            key: const Key('settings-mesh'),
+            icon: Icons.cell_tower,
+            title: AppLocalizations.of(context).meshRadio,
+            onTap: _openMesh,
+          ),
+      ],
+      maps: [
+        SettingsLink(
+          key: const Key('settings-basemaps'),
+          icon: Icons.layers_outlined,
+          title: AppLocalizations.of(context).basemaps,
+          onTap: () => BasemapSheet.show(context, widget.maps.store),
+        ),
+        SettingsLink(
+          key: const Key('settings-offline'),
+          icon: Icons.download_for_offline_outlined,
+          title: AppLocalizations.of(context).offlineMaps,
+          onTap: _openOffline,
+        ),
+        if (widget.nav != null && widget.routingData != null)
+          SettingsLink(
+            key: const Key('settings-nav'),
+            icon: Icons.alt_route,
+            title: AppLocalizations.of(context).navSettingsAndData,
+            onTap: _openNav,
+          ),
+      ],
+    ),
+  );
+
+  /// 「更多」面板：不常用但要找得到的功能，一律大圖示。
+  Future<void> _showMore() async {
+    final updates = widget.updates;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (c) {
+        final t = AppLocalizations.of(c);
+        void go(VoidCallback f) {
+          Navigator.pop(c);
+          f();
+        }
+
+        final tiles = <Widget>[
+          if (widget.exercise case final ex?)
+            ToolTile(
+              key: const Key('open-exercise'),
+              icon: Icons.sports,
+              label: t.exercise,
+              color: ex.joined ? NexTakColors.warn : null,
+              onTap: () => go(
+                () => _open(ExercisePage(controller: ex, names: _contactNames)),
+              ),
             ),
+          ToolTile(
+            key: const Key('open-offline'),
+            icon: Icons.download_for_offline_outlined,
+            label: t.offlineMaps,
+            onTap: () => go(_openOffline),
+          ),
+          if (updates != null)
+            ToolTile(
+              key: const Key('more-about'),
+              icon: Icons.system_update_outlined,
+              label: t.aboutAndUpdates,
+              dot: updates.hasUpdate,
+              onTap: () => go(
+                () => _open(
+                  AboutUpdatePage(
+                    controller: updates,
+                    coreVersion: widget.core.coreVersion(),
+                  ),
+                ),
+              ),
+            ),
+          ToolTile(
+            key: const Key('open-settings'),
+            icon: Icons.settings_outlined,
+            label: t.settings,
+            onTap: () => go(_openSettings),
+          ),
+        ];
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.05,
+              children: tiles,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _statusChips(AppLocalizations t) => [
+    if (widget.tak case final tak?)
+      StatusChip(
+        key: const Key('status-tak'),
+        icon: tak.status == TakStatus.idle ? Icons.cloud_off : Icons.cloud_done,
+        label: 'TAK',
+        color: _takColor(tak.status),
+      ),
+    if (widget.mesh case final mesh?)
+      StatusChip(
+        key: const Key('status-mesh'),
+        icon: Icons.cell_tower,
+        label: 'Mesh',
+        color: _meshColor(mesh),
+      ),
+    if (widget.exercise case final ex? when ex.joined)
+      StatusChip(
+        key: const Key('status-exercise'),
+        icon: Icons.sports,
+        label: casualtyLabel(t, ex.state),
+        color: ex.state == CasualtyStateDto.alive
+            ? NexTakColors.ok
+            : NexTakColors.danger,
+      ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final tak = widget.tak;
+    final mesh = widget.mesh;
+    final chat = _chat;
+    final updates = widget.updates;
+    final status = Listenable.merge([?tak, ?mesh, ?widget.exercise]);
+    final scaffold = Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: widget.maps.store,
+              builder: (context, _) => NexTakMap(
+                style: widget.maps.store.selected.styleString(),
+                onReady: (c) {
+                  _map = c;
+                  final f = _fix;
+                  if (f != null && !_centered) {
+                    _centered = true;
+                    unawaited(c.moveTo(f.lat, f.lon, zoom: 15));
+                  }
+                  _syncUnits();
+                },
+                onUnitTap: _onUnitTap,
+                onLongPress: _onLongPress,
+                onRouteTap: _showTeamRoute,
+              ),
+            ),
+          ),
+          if (widget.markers != null) const Crosshair(),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.nav case final nav?) NavPanel(controller: nav),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: ListenableBuilder(
+                    listenable: status,
+                    builder: (context, _) => StatusBar(
+                      key: const Key('status-bar'),
+                      callsign: tak?.settings?.callsign ?? '',
+                      teamColor: tak?.settings == null
+                          ? null
+                          : _hexColor(teamColorHex(tak!.settings!.team)),
+                      chips: _statusChips(t),
+                      onTap: tak == null && mesh == null ? null : _showLinks,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 12,
+            bottom: 16,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MapButton(
+                  key: const Key('open-basemaps'),
+                  icon: Icons.layers_outlined,
+                  tooltip: t.basemaps,
+                  onPressed: () =>
+                      BasemapSheet.show(context, widget.maps.store),
+                ),
+                const SizedBox(height: 12),
+                MapButton(
+                  key: const Key('locate-me'),
+                  icon: Icons.my_location,
+                  tooltip: t.locateMe,
+                  onPressed: _locateMe,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('cot-test'),
-        onPressed: _runCotTest,
-        icon: const Icon(Icons.swap_vert),
-        label: Text(t.cotTest),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: Listenable.merge([status, ?chat, ?updates]),
+        builder: (context, _) => BottomDock(
+          left: [
+            if (tak != null || mesh != null)
+              DockItem(
+                key: const Key('open-links'),
+                icon: Icons.hub_outlined,
+                label: t.navLinks,
+                color:
+                    (tak?.status == TakStatus.connected ||
+                        (mesh?.active ?? false))
+                    ? NexTakColors.ok
+                    : null,
+                onTap: _showLinks,
+              ),
+            if (chat != null)
+              DockItem(
+                key: const Key('open-chat'),
+                icon: Icons.chat_bubble_outline,
+                label: t.chat,
+                badge: chat.unreadTotal,
+                onTap: () => _open(ChatListPage(controller: chat)),
+              ),
+          ],
+          primary: widget.markers == null
+              ? null
+              : DockItem(
+                  key: const Key('mark-center'),
+                  icon: Icons.add_location_alt,
+                  label: t.markAtCrosshair,
+                  onTap: _addMarkerAtCenter,
+                ),
+          right: [
+            if (widget.nav != null && widget.routingData != null)
+              DockItem(
+                key: const Key('open-nav'),
+                icon: Icons.directions,
+                label: t.navigation,
+                onTap: _showNavSheet,
+              ),
+            DockItem(
+              key: const Key('open-more'),
+              icon: Icons.apps,
+              label: t.navMore,
+              dot: updates?.hasUpdate ?? false,
+              onTap: _showMore,
+            ),
+          ],
+        ),
       ),
     );
     final ex = widget.exercise;
-    if (ex == null) return scaffold;
+    final body = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: scaffold,
+    );
+    if (ex == null) return body;
     // 倒地、救援中、陣亡時蓋住整個畫面，不能關閉。
     return ListenableBuilder(
       listenable: ex,
@@ -700,30 +1012,10 @@ class _HomePageState extends State<HomePage> {
             Positioned.fill(child: DownedOverlay(controller: ex)),
         ],
       ),
-      child: scaffold,
+      child: body,
     );
   }
 }
 
-class _CotPanel extends StatelessWidget {
-  const _CotPanel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxHeight: 180),
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.all(12),
-      child: SingleChildScrollView(
-        child: SelectableText(
-          text,
-          key: const Key('cot-result'),
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-        ),
-      ),
-    );
-  }
-}
+Color? _hexColor(String? hex) =>
+    hex == null ? null : Color(int.parse('FF${hex.substring(1)}', radix: 16));

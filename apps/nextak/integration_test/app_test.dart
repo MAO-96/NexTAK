@@ -16,6 +16,11 @@ void main() {
     final maps = await MapServices.create();
     await tester.pumpWidget(NexTakApp(core: RustCoreBridge(), maps: maps));
     await tester.pump(const Duration(seconds: 2));
+    // CoT 測試在「更多 → 設定 → 開發者工具」（ADR-026）。
+    for (final key in ['open-more', 'open-settings', 'open-devtools']) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
     expect(find.textContaining('nextak-core '), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('cot-test')));

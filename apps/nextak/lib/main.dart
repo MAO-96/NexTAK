@@ -27,6 +27,7 @@ import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_settings.dart';
 import 'tak/team.dart';
+import 'ui/theme.dart';
 import 'update/update_controller.dart';
 import 'update/update_platform.dart';
 
@@ -139,6 +140,7 @@ Future<void> main() async {
       nav: nav,
       routingData: routingData,
       updates: updates,
+      location: const DeviceLocationSource(),
     ),
   );
 }
@@ -156,6 +158,7 @@ class NexTakApp extends StatefulWidget {
     this.nav,
     this.routingData,
     this.updates,
+    this.location,
   });
 
   final CoreBridge core;
@@ -171,6 +174,9 @@ class NexTakApp extends StatefulWidget {
   final RoutingDataController? routingData;
   final UpdateController? updates;
 
+  /// 主畫面的本機定位；null 時不取得定位（測試用）。
+  final LocationSource? location;
+
   @override
   State<NexTakApp> createState() => _NexTakAppState();
 }
@@ -183,13 +189,10 @@ class _NexTakAppState extends State<NexTakApp> {
     return ListenableBuilder(
       listenable: _locale,
       builder: (context, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
         onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF2E7D32),
-            brightness: Brightness.dark,
-          ),
-        ),
+        // 深色戰術主題（ADR-026），全 App 共用。
+        theme: buildNexTakTheme(),
         // material_ui 的 GlobalMaterialLocalizations.delegates 涵蓋 Material、Cupertino、Widgets。
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -210,6 +213,7 @@ class _NexTakAppState extends State<NexTakApp> {
           nav: widget.nav,
           routingData: widget.routingData,
           updates: widget.updates,
+          location: widget.location,
         ),
       ),
     );

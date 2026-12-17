@@ -459,7 +459,7 @@
   "navVoice": "Voice guidance",
   "navOfflineOnly": "Offline routing only",
   "navOfflineOnlyHint": "Never use the online routing service, even when no offline road data covers the route.",
-  "navLongPressHint": "Long-press the map to pick a destination.",
+  "navLongPressHint": "Tip: long-press anywhere on the map to navigate there or drop a marker.",
   "navRerouted": "Rerouting",
   "navArrived": "You have arrived",
   "navActionDepart": "head out",
@@ -924,5 +924,21 @@
       }
     }
   },
-  "exerciseMe": "Me"
+  "exerciseMe": "Me",
+  "navLinks": "Links",
+  "navMore": "More",
+  "markAtCrosshair": "Mark",
+  "locateMe": "My location",
+  "locationUnavailable": "No location fix yet. Check that location is on and allowed.",
+  "devTools": "Developer tools",
+  "devToolsNote": "Self-tests for troubleshooting. Not needed for normal use.",
+  "settingsLinks": "Links",
+  "settingsMap": "Map",
+  "updateAvailableShort": "Update available",
+  "meshNeedsRegionShort": "Connected, region not set",
+  "linksNote": "TAK Server and Mesh can run at the same time. Teammates from both appear on the same map.",
+  "navCenterDrive": "Drive to crosshair",
+  "navCenterWalk": "Walk to crosshair",
+  "navToMarker": "Go to my marker",
+  "navSettingsAndData": "Navigation settings and offline roads"
 }

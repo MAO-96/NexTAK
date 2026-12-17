@@ -1359,7 +1359,7 @@ abstract class AppLocalizations {
   /// No description provided for @navLongPressHint.
   ///
   /// In en, this message translates to:
-  /// **'Long-press the map to pick a destination.'**
+  /// **'Tip: long-press anywhere on the map to navigate there or drop a marker.'**
   String get navLongPressHint;
 
   /// No description provided for @navRerouted.
@@ -2501,6 +2501,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Me'**
   String get exerciseMe;
+
+  /// No description provided for @navLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get navLinks;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @markAtCrosshair.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get markAtCrosshair;
+
+  /// No description provided for @locateMe.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get locateMe;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No location fix yet. Check that location is on and allowed.'**
+  String get locationUnavailable;
+
+  /// No description provided for @devTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools'**
+  String get devTools;
+
+  /// No description provided for @devToolsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-tests for troubleshooting. Not needed for normal use.'**
+  String get devToolsNote;
+
+  /// No description provided for @settingsLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get settingsLinks;
+
+  /// No description provided for @settingsMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get settingsMap;
+
+  /// No description provided for @updateAvailableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableShort;
+
+  /// No description provided for @meshNeedsRegionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, region not set'**
+  String get meshNeedsRegionShort;
+
+  /// No description provided for @linksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'TAK Server and Mesh can run at the same time. Teammates from both appear on the same map.'**
+  String get linksNote;
+
+  /// No description provided for @navCenterDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive to crosshair'**
+  String get navCenterDrive;
+
+  /// No description provided for @navCenterWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk to crosshair'**
+  String get navCenterWalk;
+
+  /// No description provided for @navToMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my marker'**
+  String get navToMarker;
+
+  /// No description provided for @navSettingsAndData.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation settings and offline roads'**
+  String get navSettingsAndData;
 }
 
 class _AppLocalizationsDelegate

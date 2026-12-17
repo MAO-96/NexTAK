@@ -34,6 +34,8 @@ void main() {
       NexTakApp(core: FakeCore(), maps: fakeMaps(), tak: tak),
     );
 
+    await tester.tap(find.byKey(const Key('open-links')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-tak')));
     await tester.pumpAndSettle();
     expect(find.text('Not connected'), findsOneWidget);
@@ -48,6 +50,9 @@ void main() {
       findsOneWidget,
     );
 
+    // 觸控區加大後頁面較長，先捲到連線按鈕。
+    await tester.ensureVisible(find.byKey(const Key('tak-connect')));
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const Key('tak-connect')));
       await Future<void>.delayed(const Duration(milliseconds: 200));

@@ -755,7 +755,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Never use the online routing service, even when no offline road data covers the route.';
 
   @override
-  String get navLongPressHint => 'Long-press the map to pick a destination.';
+  String get navLongPressHint =>
+      'Tip: long-press anywhere on the map to navigate there or drop a marker.';
 
   @override
   String get navRerouted => 'Rerouting';
@@ -1423,4 +1424,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exerciseMe => 'Me';
+
+  @override
+  String get navLinks => 'Links';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get markAtCrosshair => 'Mark';
+
+  @override
+  String get locateMe => 'My location';
+
+  @override
+  String get locationUnavailable =>
+      'No location fix yet. Check that location is on and allowed.';
+
+  @override
+  String get devTools => 'Developer tools';
+
+  @override
+  String get devToolsNote =>
+      'Self-tests for troubleshooting. Not needed for normal use.';
+
+  @override
+  String get settingsLinks => 'Links';
+
+  @override
+  String get settingsMap => 'Map';
+
+  @override
+  String get updateAvailableShort => 'Update available';
+
+  @override
+  String get meshNeedsRegionShort => 'Connected, region not set';
+
+  @override
+  String get linksNote =>
+      'TAK Server and Mesh can run at the same time. Teammates from both appear on the same map.';
+
+  @override
+  String get navCenterDrive => 'Drive to crosshair';
+
+  @override
+  String get navCenterWalk => 'Walk to crosshair';
+
+  @override
+  String get navToMarker => 'Go to my marker';
+
+  @override
+  String get navSettingsAndData => 'Navigation settings and offline roads';
 }
