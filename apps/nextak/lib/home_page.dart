@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
 import 'core/cot_errors.dart';
+import 'exercise/exercise_controller.dart';
+import 'exercise/exercise_page.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
 import 'map/basemap_sheet.dart';
@@ -43,6 +45,7 @@ class HomePage extends StatefulWidget {
     this.nav,
     this.routingData,
     this.updates,
+    this.exercise,
   });
 
   final CoreBridge core;
@@ -65,6 +68,9 @@ class HomePage extends StatefulWidget {
   /// App 內更新；null 時不顯示（測試用）。
   final UpdateController? updates;
 
+  /// 演練「倒地與救援」；null 時不顯示（測試用）。
+  final ExerciseController? exercise;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -85,6 +91,7 @@ class _HomePageState extends State<HomePage> {
     widget.mesh?.addListener(_syncUnits);
     widget.nav?.addListener(_onNav);
     widget.markers?.addListener(_syncUnits);
+    widget.exercise?.addListener(_syncUnits);
     final hubs = <ChatHub>[?widget.tak, ?widget.mesh];
     _chat = switch (hubs.length) {
       0 => null,
@@ -111,6 +118,7 @@ class _HomePageState extends State<HomePage> {
     widget.mesh?.removeListener(_syncUnits);
     widget.nav?.removeListener(_onNav);
     widget.markers?.removeListener(_syncUnits);
+    widget.exercise?.removeListener(_syncUnits);
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }
@@ -144,7 +152,7 @@ class _HomePageState extends State<HomePage> {
           id: u.uid,
           lat: u.lat,
           lon: u.lon,
-          label: u.callsign,
+          label: _withCasualty(u.uid, u.callsign),
           kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
           color: u.isContact ? teamColorHex(u.team) : markerColorHex(u.cotType),
         ),
@@ -170,6 +178,18 @@ class _HomePageState extends State<HomePage> {
   }
 
   static const _ownMarkerPrefix = 'own-marker:';
+
+  /// 演練中倒地、救援中、陣亡的隊友在名稱後加註。
+  String _withCasualty(String uid, String label) {
+    final s = widget.exercise?.others[uid];
+    if (s == null || s == CasualtyStateDto.alive || !mounted) return label;
+    return '$label (${casualtyLabel(AppLocalizations.of(context), s)})';
+  }
+
+  Map<String, String> _contactNames() => {
+    for (final u in [...?widget.mesh?.units, ...?widget.tak?.units])
+      if (u.isContact) u.uid: u.callsign,
+  };
 
   /// 點選地圖上的圓點：自己的標記可編輯、刪除；其他人顯示名稱與隊伍或備註。
   void _onUnitTap(String id) {
@@ -506,7 +526,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: Text(t.appTitle),
         actions: [
@@ -563,6 +583,18 @@ class _HomePageState extends State<HomePage> {
               tooltip: t.navigation,
               icon: const Icon(Icons.directions),
               onPressed: _openNav,
+            ),
+          if (widget.exercise case final ex?)
+            ListenableBuilder(
+              listenable: ex,
+              builder: (context, _) => IconButton(
+                key: const Key('open-exercise'),
+                tooltip: t.exercise,
+                icon: const Icon(Icons.sports),
+                color: ex.joined ? Colors.orange : null,
+                onPressed: () =>
+                    _open(ExercisePage(controller: ex, names: _contactNames)),
+              ),
             ),
           IconButton(
             key: const Key('open-basemaps'),
@@ -655,6 +687,20 @@ class _HomePageState extends State<HomePage> {
         icon: const Icon(Icons.swap_vert),
         label: Text(t.cotTest),
       ),
+    );
+    final ex = widget.exercise;
+    if (ex == null) return scaffold;
+    // 倒地、救援中、陣亡時蓋住整個畫面，不能關閉。
+    return ListenableBuilder(
+      listenable: ex,
+      builder: (context, child) => Stack(
+        children: [
+          child!,
+          if (ex.joined && ex.state != CasualtyStateDto.alive)
+            Positioned.fill(child: DownedOverlay(controller: ex)),
+        ],
+      ),
+      child: scaffold,
     );
   }
 }

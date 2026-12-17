@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'background/link_service.dart';
 import 'core/core_bridge.dart';
+import 'exercise/exercise_controller.dart';
 import 'home_page.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
@@ -78,6 +79,14 @@ Future<void> main() async {
     sharers: [tak.markerSharer, mesh.markerSharer],
   );
   await markers.init();
+  // 演練「倒地與救援」（ADR-025）：狀態存在本機，事件經 TAK Server 與 Mesh 傳送。
+  final exercise = ExerciseController(
+    rootDir: Directory('${support.path}/exercise'),
+    identity: tak.settingsStore.uid,
+    crypto: const RustExerciseCrypto(),
+    links: [tak.exerciseLink, mesh.exerciseLink],
+  );
+  await exercise.init();
   // 導航：離線道路資料、線上／離線算路、分享路線給 TAK Server 與 Mesh 上的隊友（ADR-023）。
   const routeBridge = RustRouteBridge();
   final routingData = RoutingDataController(
@@ -124,6 +133,7 @@ Future<void> main() async {
       maps: maps,
       locale: locale,
       markers: markers,
+      exercise: exercise,
       tak: tak,
       mesh: mesh,
       nav: nav,
@@ -140,6 +150,7 @@ class NexTakApp extends StatefulWidget {
     required this.maps,
     this.locale,
     this.markers,
+    this.exercise,
     this.tak,
     this.mesh,
     this.nav,
@@ -153,6 +164,7 @@ class NexTakApp extends StatefulWidget {
   /// 介面語言設定；null 時用不存檔的預設（跟隨系統，測試用）。
   final LocaleController? locale;
   final MarkerController? markers;
+  final ExerciseController? exercise;
   final TakController? tak;
   final MeshController? mesh;
   final NavController? nav;
@@ -192,6 +204,7 @@ class _NexTakAppState extends State<NexTakApp> {
           maps: widget.maps,
           locale: _locale,
           markers: widget.markers,
+          exercise: widget.exercise,
           tak: widget.tak,
           mesh: widget.mesh,
           nav: widget.nav,

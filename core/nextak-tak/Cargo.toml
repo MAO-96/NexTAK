@@ -13,6 +13,7 @@ chrono.workspace = true
 thiserror.workspace = true
 nextak-model = { path = "../nextak-model" }
 nextak-net = { path = "../nextak-net" }
+ring = "0.17"
 zip = { version = "7.3", default-features = false, features = ["deflate"] }
 
 # 只供 examples/cot_smoke（測試床工具）使用，不進入產品程式庫。

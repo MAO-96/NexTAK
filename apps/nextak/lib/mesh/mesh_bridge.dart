@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/mesh.dart' as rust;
 import '../src/rust/api/route.dart' show SharedRouteDto;
+import '../src/rust/api/exercise.dart' show ExerciseEventDto;
 import '../src/rust/api/tak.dart' show ChatDto;
 
 export '../src/rust/api/mesh.dart'
@@ -36,6 +37,7 @@ abstract class MeshBridge {
   Future<List<Uint8List>> deleteRoutePackets(String uid);
   Future<List<Uint8List>> markerPackets(MapMarkerDto marker);
   Future<List<Uint8List>> deleteMarkerPackets(String uid, String cotType);
+  Future<List<Uint8List>> exercisePackets(ExerciseEventDto event);
   rust.MeshChannelUrlDto parseChannelUrl(String url);
   Future<List<Uint8List>> joinPackets(String url, {required bool add});
   Future<List<Uint8List>> regionPackets(String region);
@@ -100,6 +102,10 @@ class RustMeshBridge implements MeshBridge {
   @override
   Future<List<Uint8List>> markerPackets(MapMarkerDto marker) =>
       rust.meshMarkerPackets(marker: marker);
+
+  @override
+  Future<List<Uint8List>> exercisePackets(ExerciseEventDto event) =>
+      rust.meshExercisePackets(event: event);
 
   @override
   Future<List<Uint8List>> deleteMarkerPackets(String uid, String cotType) =>

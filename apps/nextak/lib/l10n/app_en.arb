@@ -819,5 +819,110 @@
   "markerShared": "Shared with connected teammates",
   "markerLocalOnly": "Saved on this phone; shared when you connect to a TAK Server or radio",
   "navHereDrive": "Drive here",
-  "navHereWalk": "Walk here"
+  "navHereWalk": "Walk here",
+  "exercise": "Exercise",
+  "exerciseCreate": "Create exercise (I'm the referee)",
+  "exerciseJoin": "Scan to join an exercise",
+  "exerciseName": "Exercise name",
+  "exerciseReviveTime": "Revive time",
+  "exerciseBleedOut": "Downed becomes KIA after",
+  "exerciseBleedOutOff": "Never",
+  "exerciseCreateHint": "Revive and KIA times apply to everyone. Only this device can make referee calls.",
+  "exerciseJoinQr": "Join QR code",
+  "exerciseJoinQrHint": "Players scan this to join. Scanning it does not give referee rights.",
+  "exerciseYouAreReferee": "You are the referee",
+  "exerciseSettingsSummary": "Revive {revive} · KIA {bleed}",
+  "@exerciseSettingsSummary": {
+    "placeholders": {
+      "revive": {
+        "type": "String"
+      },
+      "bleed": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseMyState": "My status: {state}",
+  "@exerciseMyState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "casualtyAlive": "Active",
+  "casualtyDowned": "Downed",
+  "casualtyReviving": "Being revived",
+  "casualtyKia": "KIA",
+  "exerciseMarkDowned": "I'm down",
+  "exerciseMarkDownedConfirm": "Mark yourself as downed? Only a teammate scanning your QR code or the referee can bring you back.",
+  "exerciseScanRevive": "Scan to revive a teammate",
+  "exerciseReviveStarted": "Revive started: {time}",
+  "@exerciseReviveStarted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseScanInvalid": "This is not a NexTAK revive QR code.",
+  "exerciseScanOther": "This teammate is in another exercise.",
+  "exerciseScanSelf": "You cannot revive yourself.",
+  "exerciseScanNotAlive": "You must be active to revive others.",
+  "exerciseNotJoined": "Join an exercise first.",
+  "exerciseJoinInvalid": "This is not a NexTAK exercise QR code.",
+  "exerciseLeave": "Leave exercise",
+  "exerciseLeaveConfirm": "Leave the exercise? Your exercise status on this device is cleared.",
+  "exercisePlayers": "Players",
+  "exerciseRefDown": "Mark downed",
+  "exerciseRefKia": "Mark KIA",
+  "exerciseRefRestore": "Restore",
+  "exerciseLog": "Log",
+  "exerciseLogRevive": "revive scan",
+  "exerciseDownedTitle": "You are down",
+  "exerciseDownedHint": "Ask a teammate to scan this QR code. You are active again {time} after the scan.",
+  "@exerciseDownedHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseBleedOutIn": "KIA in {time}",
+  "@exerciseBleedOutIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseRevivingIn": "Active again in {time}",
+  "@exerciseRevivingIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseKiaHint": "Only the referee can bring you back.",
+  "exerciseRescuing": "Reviving {name}: {time} left",
+  "@exerciseRescuing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSeconds": "{count} s",
+  "@durationSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseMe": "Me"
 }

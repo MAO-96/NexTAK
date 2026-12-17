@@ -1210,6 +1210,152 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navHereWalk => '步行到這裡';
+
+  @override
+  String get exercise => '演練';
+
+  @override
+  String get exerciseCreate => '建立演練（我是裁判）';
+
+  @override
+  String get exerciseJoin => '掃描加入演練';
+
+  @override
+  String get exerciseName => '演練名稱';
+
+  @override
+  String get exerciseReviveTime => '救援時間';
+
+  @override
+  String get exerciseBleedOut => '倒地後判定陣亡';
+
+  @override
+  String get exerciseBleedOutOff => '不限時';
+
+  @override
+  String get exerciseCreateHint => '救援時間與陣亡時間全場統一。只有這台裝置能做裁判判定。';
+
+  @override
+  String get exerciseJoinQr => '加入演練 QR code';
+
+  @override
+  String get exerciseJoinQrHint => '隊員掃描加入；掃描的人不會取得裁判權限。';
+
+  @override
+  String get exerciseYouAreReferee => '你是裁判';
+
+  @override
+  String exerciseSettingsSummary(String revive, String bleed) {
+    return '救援 $revive・陣亡 $bleed';
+  }
+
+  @override
+  String exerciseMyState(String state) {
+    return '我的狀態：$state';
+  }
+
+  @override
+  String get casualtyAlive => '可行動';
+
+  @override
+  String get casualtyDowned => '倒地';
+
+  @override
+  String get casualtyReviving => '救援中';
+
+  @override
+  String get casualtyKia => '陣亡';
+
+  @override
+  String get exerciseMarkDowned => '我倒地了';
+
+  @override
+  String get exerciseMarkDownedConfirm =>
+      '確定標記自己倒地？之後只能由隊友掃你的 QR code 或裁判讓你恢復。';
+
+  @override
+  String get exerciseScanRevive => '掃描救援隊友';
+
+  @override
+  String exerciseReviveStarted(String time) {
+    return '開始救援：$time';
+  }
+
+  @override
+  String get exerciseScanInvalid => '這不是 NexTAK 救援 QR code。';
+
+  @override
+  String get exerciseScanOther => '對方在另一場演練。';
+
+  @override
+  String get exerciseScanSelf => '不能救自己。';
+
+  @override
+  String get exerciseScanNotAlive => '你要能行動才能救人。';
+
+  @override
+  String get exerciseNotJoined => '請先加入演練。';
+
+  @override
+  String get exerciseJoinInvalid => '這不是 NexTAK 演練 QR code。';
+
+  @override
+  String get exerciseLeave => '離開演練';
+
+  @override
+  String get exerciseLeaveConfirm => '確定離開演練？本機的演練狀態會清除。';
+
+  @override
+  String get exercisePlayers => '隊員';
+
+  @override
+  String get exerciseRefDown => '判定倒地';
+
+  @override
+  String get exerciseRefKia => '判定陣亡';
+
+  @override
+  String get exerciseRefRestore => '恢復行動';
+
+  @override
+  String get exerciseLog => '紀錄';
+
+  @override
+  String get exerciseLogRevive => '掃描救援';
+
+  @override
+  String get exerciseDownedTitle => '你已倒地';
+
+  @override
+  String exerciseDownedHint(String time) {
+    return '請隊友掃描這個 QR code，掃描後 $time 恢復行動。';
+  }
+
+  @override
+  String exerciseBleedOutIn(String time) {
+    return '$time 後判定陣亡';
+  }
+
+  @override
+  String exerciseRevivingIn(String time) {
+    return '$time 後恢復行動';
+  }
+
+  @override
+  String get exerciseKiaHint => '只有裁判能讓你恢復行動。';
+
+  @override
+  String exerciseRescuing(String name, String time) {
+    return '救援 $name：剩 $time';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    return '$count 秒';
+  }
+
+  @override
+  String get exerciseMe => '我';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2417,4 +2563,150 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get navHereWalk => '步行到這裡';
+
+  @override
+  String get exercise => '演練';
+
+  @override
+  String get exerciseCreate => '建立演練（我是裁判）';
+
+  @override
+  String get exerciseJoin => '掃描加入演練';
+
+  @override
+  String get exerciseName => '演練名稱';
+
+  @override
+  String get exerciseReviveTime => '救援時間';
+
+  @override
+  String get exerciseBleedOut => '倒地後判定陣亡';
+
+  @override
+  String get exerciseBleedOutOff => '不限時';
+
+  @override
+  String get exerciseCreateHint => '救援時間與陣亡時間全場統一。只有這台裝置能做裁判判定。';
+
+  @override
+  String get exerciseJoinQr => '加入演練 QR code';
+
+  @override
+  String get exerciseJoinQrHint => '隊員掃描加入；掃描的人不會取得裁判權限。';
+
+  @override
+  String get exerciseYouAreReferee => '你是裁判';
+
+  @override
+  String exerciseSettingsSummary(String revive, String bleed) {
+    return '救援 $revive・陣亡 $bleed';
+  }
+
+  @override
+  String exerciseMyState(String state) {
+    return '我的狀態：$state';
+  }
+
+  @override
+  String get casualtyAlive => '可行動';
+
+  @override
+  String get casualtyDowned => '倒地';
+
+  @override
+  String get casualtyReviving => '救援中';
+
+  @override
+  String get casualtyKia => '陣亡';
+
+  @override
+  String get exerciseMarkDowned => '我倒地了';
+
+  @override
+  String get exerciseMarkDownedConfirm =>
+      '確定標記自己倒地？之後只能由隊友掃你的 QR code 或裁判讓你恢復。';
+
+  @override
+  String get exerciseScanRevive => '掃描救援隊友';
+
+  @override
+  String exerciseReviveStarted(String time) {
+    return '開始救援：$time';
+  }
+
+  @override
+  String get exerciseScanInvalid => '這不是 NexTAK 救援 QR code。';
+
+  @override
+  String get exerciseScanOther => '對方在另一場演練。';
+
+  @override
+  String get exerciseScanSelf => '不能救自己。';
+
+  @override
+  String get exerciseScanNotAlive => '你要能行動才能救人。';
+
+  @override
+  String get exerciseNotJoined => '請先加入演練。';
+
+  @override
+  String get exerciseJoinInvalid => '這不是 NexTAK 演練 QR code。';
+
+  @override
+  String get exerciseLeave => '離開演練';
+
+  @override
+  String get exerciseLeaveConfirm => '確定離開演練？本機的演練狀態會清除。';
+
+  @override
+  String get exercisePlayers => '隊員';
+
+  @override
+  String get exerciseRefDown => '判定倒地';
+
+  @override
+  String get exerciseRefKia => '判定陣亡';
+
+  @override
+  String get exerciseRefRestore => '恢復行動';
+
+  @override
+  String get exerciseLog => '紀錄';
+
+  @override
+  String get exerciseLogRevive => '掃描救援';
+
+  @override
+  String get exerciseDownedTitle => '你已倒地';
+
+  @override
+  String exerciseDownedHint(String time) {
+    return '請隊友掃描這個 QR code，掃描後 $time 恢復行動。';
+  }
+
+  @override
+  String exerciseBleedOutIn(String time) {
+    return '$time 後判定陣亡';
+  }
+
+  @override
+  String exerciseRevivingIn(String time) {
+    return '$time 後恢復行動';
+  }
+
+  @override
+  String get exerciseKiaHint => '只有裁判能讓你恢復行動。';
+
+  @override
+  String exerciseRescuing(String name, String time) {
+    return '救援 $name：剩 $time';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    return '$count 秒';
+  }
+
+  @override
+  String get exerciseMe => '我';
 }

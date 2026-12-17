@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../exercise/exercise_controller.dart'
+    show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
 import '../src/rust/api/route.dart' show SharedRouteDto;
@@ -135,6 +137,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 把路線分享到 Mesh 的通道（給導航用）。LoRa 頻寬小：最多 17 點、5 分鐘更新一次。
   late final RouteSharer routeSharer = _MeshRouteSharer(this);
   late final MarkerSharer markerSharer = _MeshMarkerSharer(this);
+  late final ExerciseLink exerciseLink = _MeshExerciseLink(this);
+  final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
   @override
   String? get uid => _me?.uid;
@@ -388,6 +392,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
       case MeshEventKind.removed:
         _units.remove(e.uid);
         _routes.remove(e.uid);
+      case MeshEventKind.exercise:
+        _exerciseEvents.add(e.exercise!);
     }
   }
 
@@ -492,6 +498,11 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
     unawaited(bridge.markerPackets(m).then(_write, onError: _fail));
   }
 
+  void _sendExercise(ExerciseEventDto e) {
+    if (!active) return;
+    unawaited(bridge.exercisePackets(e).then(_write, onError: _fail));
+  }
+
   void _removeMarker(String uid, String cotType) {
     if (!active) return;
     // 刪除封包送兩次，降低 LoRa 掉包造成標記殘留的機會。
@@ -577,6 +588,7 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   @override
   void dispose() {
     unawaited(disconnect(remember: false));
+    unawaited(_exerciseEvents.close());
     super.dispose();
   }
 }
@@ -618,4 +630,22 @@ class _MeshMarkerSharer implements MarkerSharer {
 
   @override
   void remove(String uid, String cotType) => _c._removeMarker(uid, cotType);
+}
+
+class _MeshExerciseLink implements ExerciseLink {
+  _MeshExerciseLink(this._c);
+
+  final MeshController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<ExerciseEventDto> get events => _c._exerciseEvents.stream;
+
+  @override
+  void send(ExerciseEventDto event) => _c._sendExercise(event);
 }

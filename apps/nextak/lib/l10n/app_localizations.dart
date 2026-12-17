@@ -2243,6 +2243,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Walk here'**
   String get navHereWalk;
+
+  /// No description provided for @exercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get exercise;
+
+  /// No description provided for @exerciseCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create exercise (I\'m the referee)'**
+  String get exerciseCreate;
+
+  /// No description provided for @exerciseJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to join an exercise'**
+  String get exerciseJoin;
+
+  /// No description provided for @exerciseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise name'**
+  String get exerciseName;
+
+  /// No description provided for @exerciseReviveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Revive time'**
+  String get exerciseReviveTime;
+
+  /// No description provided for @exerciseBleedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Downed becomes KIA after'**
+  String get exerciseBleedOut;
+
+  /// No description provided for @exerciseBleedOutOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get exerciseBleedOutOff;
+
+  /// No description provided for @exerciseCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Revive and KIA times apply to everyone. Only this device can make referee calls.'**
+  String get exerciseCreateHint;
+
+  /// No description provided for @exerciseJoinQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Join QR code'**
+  String get exerciseJoinQr;
+
+  /// No description provided for @exerciseJoinQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Players scan this to join. Scanning it does not give referee rights.'**
+  String get exerciseJoinQrHint;
+
+  /// No description provided for @exerciseYouAreReferee.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the referee'**
+  String get exerciseYouAreReferee;
+
+  /// No description provided for @exerciseSettingsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Revive {revive} · KIA {bleed}'**
+  String exerciseSettingsSummary(String revive, String bleed);
+
+  /// No description provided for @exerciseMyState.
+  ///
+  /// In en, this message translates to:
+  /// **'My status: {state}'**
+  String exerciseMyState(String state);
+
+  /// No description provided for @casualtyAlive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get casualtyAlive;
+
+  /// No description provided for @casualtyDowned.
+  ///
+  /// In en, this message translates to:
+  /// **'Downed'**
+  String get casualtyDowned;
+
+  /// No description provided for @casualtyReviving.
+  ///
+  /// In en, this message translates to:
+  /// **'Being revived'**
+  String get casualtyReviving;
+
+  /// No description provided for @casualtyKia.
+  ///
+  /// In en, this message translates to:
+  /// **'KIA'**
+  String get casualtyKia;
+
+  /// No description provided for @exerciseMarkDowned.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m down'**
+  String get exerciseMarkDowned;
+
+  /// No description provided for @exerciseMarkDownedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark yourself as downed? Only a teammate scanning your QR code or the referee can bring you back.'**
+  String get exerciseMarkDownedConfirm;
+
+  /// No description provided for @exerciseScanRevive.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to revive a teammate'**
+  String get exerciseScanRevive;
+
+  /// No description provided for @exerciseReviveStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Revive started: {time}'**
+  String exerciseReviveStarted(String time);
+
+  /// No description provided for @exerciseScanInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a NexTAK revive QR code.'**
+  String get exerciseScanInvalid;
+
+  /// No description provided for @exerciseScanOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This teammate is in another exercise.'**
+  String get exerciseScanOther;
+
+  /// No description provided for @exerciseScanSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot revive yourself.'**
+  String get exerciseScanSelf;
+
+  /// No description provided for @exerciseScanNotAlive.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be active to revive others.'**
+  String get exerciseScanNotAlive;
+
+  /// No description provided for @exerciseNotJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Join an exercise first.'**
+  String get exerciseNotJoined;
+
+  /// No description provided for @exerciseJoinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a NexTAK exercise QR code.'**
+  String get exerciseJoinInvalid;
+
+  /// No description provided for @exerciseLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave exercise'**
+  String get exerciseLeave;
+
+  /// No description provided for @exerciseLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the exercise? Your exercise status on this device is cleared.'**
+  String get exerciseLeaveConfirm;
+
+  /// No description provided for @exercisePlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get exercisePlayers;
+
+  /// No description provided for @exerciseRefDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark downed'**
+  String get exerciseRefDown;
+
+  /// No description provided for @exerciseRefKia.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark KIA'**
+  String get exerciseRefKia;
+
+  /// No description provided for @exerciseRefRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get exerciseRefRestore;
+
+  /// No description provided for @exerciseLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get exerciseLog;
+
+  /// No description provided for @exerciseLogRevive.
+  ///
+  /// In en, this message translates to:
+  /// **'revive scan'**
+  String get exerciseLogRevive;
+
+  /// No description provided for @exerciseDownedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are down'**
+  String get exerciseDownedTitle;
+
+  /// No description provided for @exerciseDownedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a teammate to scan this QR code. You are active again {time} after the scan.'**
+  String exerciseDownedHint(String time);
+
+  /// No description provided for @exerciseBleedOutIn.
+  ///
+  /// In en, this message translates to:
+  /// **'KIA in {time}'**
+  String exerciseBleedOutIn(String time);
+
+  /// No description provided for @exerciseRevivingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Active again in {time}'**
+  String exerciseRevivingIn(String time);
+
+  /// No description provided for @exerciseKiaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the referee can bring you back.'**
+  String get exerciseKiaHint;
+
+  /// No description provided for @exerciseRescuing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviving {name}: {time} left'**
+  String exerciseRescuing(String name, String time);
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String durationSeconds(int count);
+
+  /// No description provided for @exerciseMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get exerciseMe;
 }
 
 class _AppLocalizationsDelegate

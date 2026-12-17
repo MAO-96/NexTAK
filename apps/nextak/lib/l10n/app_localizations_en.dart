@@ -1274,4 +1274,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navHereWalk => 'Walk here';
+
+  @override
+  String get exercise => 'Exercise';
+
+  @override
+  String get exerciseCreate => 'Create exercise (I\'m the referee)';
+
+  @override
+  String get exerciseJoin => 'Scan to join an exercise';
+
+  @override
+  String get exerciseName => 'Exercise name';
+
+  @override
+  String get exerciseReviveTime => 'Revive time';
+
+  @override
+  String get exerciseBleedOut => 'Downed becomes KIA after';
+
+  @override
+  String get exerciseBleedOutOff => 'Never';
+
+  @override
+  String get exerciseCreateHint =>
+      'Revive and KIA times apply to everyone. Only this device can make referee calls.';
+
+  @override
+  String get exerciseJoinQr => 'Join QR code';
+
+  @override
+  String get exerciseJoinQrHint =>
+      'Players scan this to join. Scanning it does not give referee rights.';
+
+  @override
+  String get exerciseYouAreReferee => 'You are the referee';
+
+  @override
+  String exerciseSettingsSummary(String revive, String bleed) {
+    return 'Revive $revive · KIA $bleed';
+  }
+
+  @override
+  String exerciseMyState(String state) {
+    return 'My status: $state';
+  }
+
+  @override
+  String get casualtyAlive => 'Active';
+
+  @override
+  String get casualtyDowned => 'Downed';
+
+  @override
+  String get casualtyReviving => 'Being revived';
+
+  @override
+  String get casualtyKia => 'KIA';
+
+  @override
+  String get exerciseMarkDowned => 'I\'m down';
+
+  @override
+  String get exerciseMarkDownedConfirm =>
+      'Mark yourself as downed? Only a teammate scanning your QR code or the referee can bring you back.';
+
+  @override
+  String get exerciseScanRevive => 'Scan to revive a teammate';
+
+  @override
+  String exerciseReviveStarted(String time) {
+    return 'Revive started: $time';
+  }
+
+  @override
+  String get exerciseScanInvalid => 'This is not a NexTAK revive QR code.';
+
+  @override
+  String get exerciseScanOther => 'This teammate is in another exercise.';
+
+  @override
+  String get exerciseScanSelf => 'You cannot revive yourself.';
+
+  @override
+  String get exerciseScanNotAlive => 'You must be active to revive others.';
+
+  @override
+  String get exerciseNotJoined => 'Join an exercise first.';
+
+  @override
+  String get exerciseJoinInvalid => 'This is not a NexTAK exercise QR code.';
+
+  @override
+  String get exerciseLeave => 'Leave exercise';
+
+  @override
+  String get exerciseLeaveConfirm =>
+      'Leave the exercise? Your exercise status on this device is cleared.';
+
+  @override
+  String get exercisePlayers => 'Players';
+
+  @override
+  String get exerciseRefDown => 'Mark downed';
+
+  @override
+  String get exerciseRefKia => 'Mark KIA';
+
+  @override
+  String get exerciseRefRestore => 'Restore';
+
+  @override
+  String get exerciseLog => 'Log';
+
+  @override
+  String get exerciseLogRevive => 'revive scan';
+
+  @override
+  String get exerciseDownedTitle => 'You are down';
+
+  @override
+  String exerciseDownedHint(String time) {
+    return 'Ask a teammate to scan this QR code. You are active again $time after the scan.';
+  }
+
+  @override
+  String exerciseBleedOutIn(String time) {
+    return 'KIA in $time';
+  }
+
+  @override
+  String exerciseRevivingIn(String time) {
+    return 'Active again in $time';
+  }
+
+  @override
+  String get exerciseKiaHint => 'Only the referee can bring you back.';
+
+  @override
+  String exerciseRescuing(String name, String time) {
+    return 'Reviving $name: $time left';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get exerciseMe => 'Me';
 }

@@ -699,3 +699,23 @@ fn v2_marker_roundtrip() {
     assert_eq!(report.callsign, "OP1");
     assert!((report.lat - 25.0331).abs() < 1e-6);
 }
+
+#[test]
+fn v2_exercise_roundtrip_fits_with_signature() {
+    use nextak_model::exercise::{ExerciseAction, ExerciseEvent};
+    // 最長的情況：裁判簽章（64 位元組 → 86 字元）＋倒地代碼。
+    let e = ExerciseEvent {
+        exercise_id: "a1b2c3d4".into(),
+        action: ExerciseAction::Kia,
+        target_uid: "NEXTAK-0123456789abcdef".into(),
+        actor_uid: "NEXTAK-fedcba9876543210".into(),
+        state: None,
+        token: Some("0011223344556677".into()),
+        at_s: 1_765_900_000,
+        signature: Some("A".repeat(86)),
+    };
+    let wire = tak::exercise_to_v2("NEXTAK-fedcba9876543210", &e).unwrap();
+    assert!(wire.len() <= v2::MAX_WIRE_BYTES, "{} bytes", wire.len());
+    let p = v2::decode(&wire).unwrap();
+    assert_eq!(tak::from_v2(&p, NOW), Some(TakItem::Exercise(e)));
+}

@@ -9,11 +9,13 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
+use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::{ChatMessage, MapMarker, PositionReport, SharedRoute, TeamGroup, UnitKind};
 use nextak_net::{ByteStream, Endpoint};
 
 use crate::chat::{chat_to_cot, cot_to_chat};
 use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
+use crate::exercise::{cot_exercise, exercise_to_cot};
 use crate::framer::EventFramer;
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
 use crate::marker::marker_to_cot;
@@ -21,6 +23,9 @@ use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
 
 /// 斷線期間最多排隊的聊天數。
 pub const MAX_QUEUED_CHATS: usize = 100;
+
+/// 斷線期間最多保留的演練事件數。
+pub const MAX_QUEUED_EXERCISE: usize = 20;
 /// 閒置多久送一次 ping（`t-x-c-t`），讓中間的 NAT／防火牆不會切斷閒置連線。
 const PING_INTERVAL: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
@@ -66,6 +71,8 @@ pub enum ClientEvent {
     Chat(ChatMessage),
     /// 隊友分享的路線（新增或更新）。
     Route(SharedRoute),
+    /// 演練事件（倒地與救援，ADR-025）；簽章由上層檢查。
+    Exercise(ExerciseEvent),
 }
 
 enum Command {
@@ -75,6 +82,7 @@ enum Command {
     Marker(MapMarker),
     /// 刪除（target uid, target CoT type）。
     Delete(String, String),
+    Exercise(ExerciseEvent),
     Stop,
 }
 
@@ -126,6 +134,11 @@ impl TakClient {
         let _ = self.tx.send(Command::Delete(uid, cot_type));
     }
 
+    /// 送出演練事件。斷線期間最多保留 [`MAX_QUEUED_EXERCISE`] 則。
+    pub fn send_exercise(&self, e: ExerciseEvent) {
+        let _ = self.tx.send(Command::Exercise(e));
+    }
+
     /// 要求所有用戶端移除路線（例如抵達後撤除）。
     pub fn delete_route(&self, uid: String) {
         let _ = self.tx.send(Command::Delete(uid, ROUTE_TYPE.into()));
@@ -162,6 +175,7 @@ struct Session<F> {
     pending_routes: Vec<SharedRoute>,
     pending_markers: Vec<MapMarker>,
     pending_deletes: Vec<(String, String)>,
+    pending_exercise: Vec<ExerciseEvent>,
     stopped: bool,
 }
 
@@ -182,6 +196,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             pending_routes: Vec::new(),
             pending_markers: Vec::new(),
             pending_deletes: Vec::new(),
+            pending_exercise: Vec::new(),
             stopped: false,
         }
     }
@@ -278,6 +293,12 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     self.pending_deletes.push((uid, ty));
                 }
             }
+            Command::Exercise(e) => {
+                if self.pending_exercise.len() >= MAX_QUEUED_EXERCISE {
+                    self.pending_exercise.remove(0);
+                }
+                self.pending_exercise.push(e);
+            }
             Command::Stop => {
                 self.stopped = true;
                 return false;
@@ -339,6 +360,18 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             for (uid, ty) in self.pending_deletes.drain(..) {
                 out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms).to_xml());
             }
+            for e in self.pending_exercise.drain(..) {
+                let uid = format!(
+                    "{}.ex.{}.{}.{}",
+                    self.config.uid,
+                    e.at_s,
+                    e.action.code(),
+                    e.target_uid
+                );
+                if let Ok(c) = exercise_to_cot(&uid, &e) {
+                    out.push(c.to_xml());
+                }
+            }
             if out.is_empty() && last_write.elapsed() >= PING_INTERVAL {
                 out.push(ping(&self.config.uid).to_xml());
             }
@@ -397,6 +430,12 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
     if t == "t-x-d-d" {
         return detail_attr(&e.detail_xml, b"link", b"uid")
             .map(|u| vec![ClientEvent::UnitRemoved(u)])
+            .unwrap_or_default();
+    }
+    if t == EXERCISE_COT_TYPE {
+        return cot_exercise(e)
+            .filter(|x| x.actor_uid != own_uid)
+            .map(|x| vec![ClientEvent::Exercise(x)])
             .unwrap_or_default();
     }
     if t == ROUTE_TYPE {
@@ -461,6 +500,27 @@ mod tests {
 
     fn parse(xml: &str) -> CotEvent {
         CotEvent::from_xml(xml).unwrap()
+    }
+
+    #[test]
+    fn interprets_exercise_events() {
+        use nextak_model::exercise::{CasualtyState, ExerciseAction};
+        let ev = ExerciseEvent {
+            exercise_id: "a1b2c3d4".into(),
+            action: ExerciseAction::Status,
+            target_uid: "OTHER".into(),
+            actor_uid: "OTHER".into(),
+            state: Some(CasualtyState::Downed),
+            token: None,
+            at_s: 1_765_900_000,
+            signature: None,
+        };
+        let cot = exercise_to_cot("x", &ev).unwrap();
+        assert_eq!(
+            interpret(&cot, "ME"),
+            vec![ClientEvent::Exercise(ev.clone())]
+        );
+        assert!(interpret(&cot, "OTHER").is_empty(), "自己送的不重複處理");
     }
 
     #[test]

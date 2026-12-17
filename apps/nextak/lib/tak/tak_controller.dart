@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../chat/chat_hub.dart';
+import '../exercise/exercise_controller.dart'
+    show ExerciseEventDto, ExerciseLink;
 import '../markers/marker_controller.dart' show MapMarkerDto, MarkerSharer;
 import '../nav/nav_controller.dart' show RouteSharer;
 import '../src/rust/api/route.dart' show SharedRouteDto;
@@ -103,6 +105,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   /// 把路線分享到 TAK Server 的通道（給導航用）。
   late final RouteSharer routeSharer = _TakRouteSharer(this);
   late final MarkerSharer markerSharer = _TakMarkerSharer(this);
+  late final ExerciseLink exerciseLink = _TakExerciseLink(this);
+  final _exerciseEvents = StreamController<ExerciseEventDto>.broadcast();
 
   String? _clientSubject;
   int? _caCount;
@@ -322,6 +326,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
       case TakEventKind.route:
         final r = e.route!;
         _routes[r.uid] = r;
+      case TakEventKind.exercise:
+        _exerciseEvents.add(e.exercise!);
     }
     notifyListeners();
   }
@@ -363,6 +369,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   @override
   void dispose() {
     unawaited(disconnect());
+    unawaited(_exerciseEvents.close());
     super.dispose();
   }
 }
@@ -405,4 +412,22 @@ class _TakMarkerSharer implements MarkerSharer {
   @override
   void remove(String uid, String cotType) =>
       _c.bridge.deleteMarker(uid, cotType);
+}
+
+class _TakExerciseLink implements ExerciseLink {
+  _TakExerciseLink(this._c);
+
+  final TakController _c;
+
+  @override
+  bool get active => _c.active;
+
+  @override
+  Listenable get changes => _c;
+
+  @override
+  Stream<ExerciseEventDto> get events => _c._exerciseEvents.stream;
+
+  @override
+  void send(ExerciseEventDto event) => _c.bridge.sendExercise(event);
 }

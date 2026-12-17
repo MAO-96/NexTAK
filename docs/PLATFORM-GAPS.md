@@ -3,7 +3,7 @@
 > Android 是主要平台與基準實作。本文件記錄 iOS 與 Windows 相對 Android 的每一項功能缺口或行為差異。
 > 規則：任何造成平台差異的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 
-最後更新：2026-12-17（介面語言切換 ADR-017：三平台都有 App 內設定，無新增缺口；Android 13 以上與 iOS 另可在系統設定為 NexTAK 單獨選語言，Android 12 以下與 Windows 沒有這個系統選項，改用 App 內設定或整機語言；導航 ADR-023：IOS-14、WIN-13；背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
+最後更新：2026-12-17（演練倒地與救援 ADR-025：新增 WIN-15，iOS 只經 TAK Server（Mesh 依 IOS-08 不含）；介面語言切換 ADR-017：三平台都有 App 內設定，無新增缺口；Android 13 以上與 iOS 另可在系統設定為 NexTAK 單獨選語言，Android 12 以下與 Windows 沒有這個系統選項，改用 App 內設定或整機語言；導航 ADR-023：IOS-14、WIN-13；背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
 
 > Phase 0 原型目前只在 Linux 主機跑過單元與 widget 測試；Android、iOS、Windows 三平台已在 CI 建置成功（2026-12-13），尚未在實機執行（見 SETUP.md §1）。
 
@@ -53,6 +53,7 @@
 | WIN-13 | 導航（ADR-023） | 看不到地圖（WIN-04），無法長按選目的地，導航畫面不可用；離線道路資料頁與設定可用；多數桌機沒有 GPS（WIN-03） | 同 WIN-03、WIN-04 | 阻礙 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上 |
 | WIN-10 | TAK Server 連線（ROADMAP 0.4） | 可匯入資料包與憑證、連線、收發聊天；但看不到地圖上的單位（WIN-04）；自己的位置依 Windows 定位服務，多數桌機沒有 GPS 時不送位置（WIN-03），ATAK 端看不到這台 Windows | 同 WIN-03、WIN-04 | 降級 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖方案補上單位顯示；手動設定位置隨 WIN-03 補上 |
 | WIN-14 | App 內更新（ADR-024） | Windows 沒有 App 內檢查與安裝新版；Release workflow 目前也不發佈 Windows 安裝檔 | 尚未建立 Windows 安裝檔與程式碼簽章（MSIX 或安裝程式） | 輕微 | 預期 | 開始發佈 Windows 版時一併評估 MSIX＋App Installer 自動更新 |
+| WIN-15 | 演練倒地與救援（ADR-025） | 演練頁、裁判判定、倒地畫面與 QR code 可用；多數桌機沒有相機，無法「掃描加入」與「掃描救援」；地圖上看不到隊友倒地標註（WIN-04） | 硬體、同 WIN-04 | 輕微 | 預期（Windows CI 只驗證建置） | Windows 多半當裁判台使用；需要時補「從圖片讀 QR」 |
 
 ## 網頁指揮所（ADR-020）
 

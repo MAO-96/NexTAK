@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'core.dart';
+import 'exercise.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -47,6 +48,10 @@ bool takSendPosition({
   team: team,
   role: role,
 );
+
+/// 送出演練事件（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
+bool takSendExercise({required ExerciseEventDto event}) =>
+    RustLib.instance.api.crateApiTakTakSendExercise(event: event);
 
 /// 分享（或更新）自己放的標記（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
 bool takSendMarker({required MapMarkerDto marker}) =>
@@ -192,6 +197,7 @@ class TakEventDto {
   final String? uid;
   final ChatDto? message;
   final SharedRouteDto? route;
+  final ExerciseEventDto? exercise;
 
   const TakEventDto({
     required this.kind,
@@ -208,6 +214,7 @@ class TakEventDto {
     this.uid,
     this.message,
     this.route,
+    this.exercise,
   });
 
   @override
@@ -225,7 +232,8 @@ class TakEventDto {
       remarks.hashCode ^
       uid.hashCode ^
       message.hashCode ^
-      route.hashCode;
+      route.hashCode ^
+      exercise.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -245,7 +253,8 @@ class TakEventDto {
           remarks == other.remarks &&
           uid == other.uid &&
           message == other.message &&
-          route == other.route;
+          route == other.route &&
+          exercise == other.exercise;
 }
 
 /// 連線事件種類。
@@ -270,6 +279,9 @@ enum TakEventKind {
 
   /// `route`：隊友分享的路線（新增或更新）。
   route,
+
+  /// `exercise`：演練事件（簽章由 App 檢查）。
+  exercise,
 }
 
 /// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。

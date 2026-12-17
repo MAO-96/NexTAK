@@ -6,6 +6,7 @@
 //! iOS 建置不含 Meshtastic 協定（PLATFORM-GAPS IOS-08），所有函式回傳 `MESH_UNSUPPORTED_PLATFORM`。
 
 use crate::api::core::{MapMarkerDto, PositionDto};
+use crate::api::exercise::ExerciseEventDto;
 use crate::api::route::SharedRouteDto;
 use crate::api::tak::ChatDto;
 use crate::mesh_impl as imp;
@@ -96,6 +97,8 @@ pub enum MeshEventKind {
     Route,
     /// `uid`：單位或路線被刪除。
     Removed,
+    /// `exercise`：演練事件（簽章由 App 檢查）。
+    Exercise,
 }
 
 /// 事件。依 `kind` 只填對應欄位。
@@ -116,6 +119,7 @@ pub struct MeshEventDto {
     pub native_text: bool,
     pub route: Option<SharedRouteDto>,
     pub uid: Option<String>,
+    pub exercise: Option<ExerciseEventDto>,
 }
 
 /// 這個平台的建置是否包含 Meshtastic 功能。
@@ -188,6 +192,11 @@ pub fn mesh_chat_packets(
 /// 分享路線 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
 pub fn mesh_route_packets(route: SharedRouteDto) -> anyhow::Result<Vec<Vec<u8>>> {
     imp::route_packets(route)
+}
+
+/// 演練事件 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。
+pub fn mesh_exercise_packets(event: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {
+    imp::exercise_packets(event)
 }
 
 /// 自己放的標記 → 要寫入電台的封包（只有 TAK V2 網路能送；V1 回傳空清單）。

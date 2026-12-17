@@ -535,6 +535,27 @@ impl MeshSession {
         )])
     }
 
+    /// 演練事件 → 要寫入電台的封包（只有 V2；V1 網路回傳空清單）。
+    pub fn exercise_packets(
+        &mut self,
+        e: &nextak_model::exercise::ExerciseEvent,
+    ) -> Result<Vec<Vec<u8>>, MeshError> {
+        if !self.ready {
+            return Err(MeshError::NotReady);
+        }
+        if self.tak_version() != 2 {
+            return Ok(Vec::new());
+        }
+        let ch = self.tak_channel;
+        let wire = tak::exercise_to_v2(&self.me.uid, e)?;
+        Ok(vec![self.data_packet(
+            PortNum::AtakPluginV2,
+            wire,
+            BROADCAST,
+            ch,
+        )])
+    }
+
     /// 刪除路線或標記 → 要寫入電台的封包（只有 V2）。
     pub fn delete_packets(
         &mut self,

@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-16（App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-17（演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -346,6 +346,23 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 - **Apple Watch**：Xcode＋watchOS 模擬器，實機需 Apple Developer 帳號。
 - **Garmin**：Connect IQ SDK＋模擬器；SDK 授權條款查核（ROADMAP 0.9）。
 
+### 5.6 演練「倒地與救援」（ADR-025）
+
+不需額外伺服器：事件經已連線的 TAK Server 與 Meshtastic 電台（TAK V2 網路）傳送；兩者都沒連線時只在本機運作。
+
+1. **建立**：裁判在主畫面「演練」（哨子圖示）→「建立演練（我是裁判）」→ 名稱、救援時間（15 秒～5 分鐘）、倒地後判定陣亡（不限時或 2～30 分鐘）。App 產生裁判金鑰（Ed25519），私鑰只存在這台裝置；頁面顯示加入演練的 QR code（內含演練代碼、兩個時間與裁判公鑰）。
+2. **加入**：隊員在「演練」→「掃描加入演練」掃裁判的 QR code。掃描者不會取得裁判權限。
+3. **倒地**：隊員按「我倒地了」並確認，或裁判在隊員清單選「判定倒地」。倒地後整個畫面被蓋住，顯示救援 QR code（每次倒地重新產生代碼，不廣播）與陣亡倒數；重開 App 仍維持倒地。
+4. **救援**：隊友在「演練」→「掃描救援隊友」掃倒地者的 QR code，倒地者進入「救援中」，經過救援時間恢復行動。不檢查距離（Mao 2026-12-17 決定）。救援者沒看到對方進入救援中時每 10 秒重送，最多 3 次。
+5. **陣亡**：設定了陣亡時間時，倒地超過時間（救援中不計）判定陣亡；之後只有裁判能按「恢復行動」。裁判也可隨時「判定陣亡」。
+6. **紀錄**：「演練」頁列出最近 200 筆事件（誰、對誰、什麼），供裁判事後檢查。
+
+資料存放：`<ApplicationSupport>/exercise/exercise.json`（演練設定、自己的狀態、倒地代碼；裁判裝置另存裁判私鑰）。「離開演練」會刪除此檔。
+
+目前限制：沒有中央伺服器，作弊防護是「倒地者自己不能恢復、代碼每次倒地更新、裁判判定以簽章防偽造與重播」，無法防止改過的 App；Meshtastic V1 網路不送演練事件；ATAK 看不到倒地狀態（TAK-COMPATIBILITY #38）。
+
+**實機驗收步驟**（AC-31）：3 台 Android（裁判 A、隊員 B、C），先都連上同一個 TAK Server 測一次，再全部只連 Mesh 測一次：A 建立演練（救援 30 秒、陣亡 2 分鐘）→ B、C 掃描加入 → B 按「我倒地了」→ A、C 地圖上 B 的名稱後出現「倒地」→ C 掃 B 的 QR code → 30 秒後 B 恢復 → B 再倒地且無人救援 → 2 分鐘後陣亡 → C 掃舊 QR code 無效 → A 判定恢復 → B 恢復；強制關閉 B 的 App 重開狀態仍在；結果記入 TEST-PLAN。
+
 ## 6. 地圖與圖源
 
 | 圖源 | 用途 | 可否離線下載 | 授權 | 狀態 |
@@ -421,6 +438,7 @@ App 右上角電台塔圖示進入「Meshtastic 電台」頁（Android、Windows
 | material_ui | Dart | 1.13.0 | BSD-3-Clause | Material 元件（Flutter 3.47 起從 SDK 拆出） | 寬鬆授權，免核准 |
 | flutter_lints | Dart（開發） | 6.0.0 | BSD-3-Clause | 靜態檢查 | 寬鬆授權，免核准 |
 | rustls（`ring` 加密供應器；間接相依 rustls-webpki、untrusted 為 ISC） | Rust（`nextak-net`，App 與 `cot_smoke`） | 0.23 | Apache-2.0 OR ISC OR MIT（ring：Apache-2.0 AND ISC） | TAK Server TLS 雙向憑證連線 | 寬鬆授權，免核准 |
+| ring | Rust（`nextak-tak`，直接相依；原本已是 rustls 的間接相依） | 0.17 | Apache-2.0 AND ISC | 演練裁判簽章（Ed25519，ADR-025） | 寬鬆授權，免核准 |
 | p12-keystore | Rust（`nextak-net`，App 與 `cot_smoke`） | 0.4 | MIT OR Apache-2.0 | 讀取 TAK 的 `.p12` 憑證（含 RC2／3DES legacy 格式） | 寬鬆授權，免核准 |
 | rcgen | Rust（僅測試） | 0.14 | MIT OR Apache-2.0 | 測試時產生假 CA、伺服器與用戶端憑證 | 寬鬆授權，免核准 |
 | geolocator | Dart | 14.0.1 | MIT | 自己的位置與定位權限 | 寬鬆授權，免核准 |

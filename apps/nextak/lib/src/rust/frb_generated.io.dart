@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/core.dart';
+import 'api/exercise.dart';
 import 'api/map.dart';
 import 'api/mesh.dart';
 import 'api/route.dart';
@@ -50,7 +51,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BoundsDto dco_decode_box_autoadd_bounds_dto(dynamic raw);
 
   @protected
+  CasualtyStateDto dco_decode_box_autoadd_casualty_state_dto(dynamic raw);
+
+  @protected
   ChatDto dco_decode_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
+  ExerciseEventDto dco_decode_box_autoadd_exercise_event_dto(dynamic raw);
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
@@ -104,7 +111,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_box_autoadd_u_64(dynamic raw);
 
   @protected
+  CasualtyStateDto dco_decode_casualty_state_dto(dynamic raw);
+
+  @protected
   ChatDto dco_decode_chat_dto(dynamic raw);
+
+  @protected
+  ExerciseActionDto dco_decode_exercise_action_dto(dynamic raw);
+
+  @protected
+  ExerciseEventDto dco_decode_exercise_event_dto(dynamic raw);
 
   @protected
   ExtractedMapFileDto dco_decode_extracted_map_file_dto(dynamic raw);
@@ -218,7 +234,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BoundsDto? dco_decode_opt_box_autoadd_bounds_dto(dynamic raw);
 
   @protected
+  CasualtyStateDto? dco_decode_opt_box_autoadd_casualty_state_dto(dynamic raw);
+
+  @protected
   ChatDto? dco_decode_opt_box_autoadd_chat_dto(dynamic raw);
+
+  @protected
+  ExerciseEventDto? dco_decode_opt_box_autoadd_exercise_event_dto(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
@@ -260,6 +282,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PositionDto dco_decode_position_dto(dynamic raw);
+
+  @protected
+  RefereeKeyDto dco_decode_referee_key_dto(dynamic raw);
 
   @protected
   RouteDto dco_decode_route_dto(dynamic raw);
@@ -348,7 +373,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BoundsDto sse_decode_box_autoadd_bounds_dto(SseDeserializer deserializer);
 
   @protected
+  CasualtyStateDto sse_decode_box_autoadd_casualty_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ChatDto sse_decode_box_autoadd_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  ExerciseEventDto sse_decode_box_autoadd_exercise_event_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
@@ -422,7 +457,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
+  CasualtyStateDto sse_decode_casualty_state_dto(SseDeserializer deserializer);
+
+  @protected
   ChatDto sse_decode_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  ExerciseActionDto sse_decode_exercise_action_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExerciseEventDto sse_decode_exercise_event_dto(SseDeserializer deserializer);
 
   @protected
   ExtractedMapFileDto sse_decode_extracted_map_file_dto(
@@ -554,7 +600,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  CasualtyStateDto? sse_decode_opt_box_autoadd_casualty_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ChatDto? sse_decode_opt_box_autoadd_chat_dto(SseDeserializer deserializer);
+
+  @protected
+  ExerciseEventDto? sse_decode_opt_box_autoadd_exercise_event_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
@@ -606,6 +662,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PositionDto sse_decode_position_dto(SseDeserializer deserializer);
+
+  @protected
+  RefereeKeyDto sse_decode_referee_key_dto(SseDeserializer deserializer);
 
   @protected
   RouteDto sse_decode_route_dto(SseDeserializer deserializer);
@@ -707,7 +766,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_casualty_state_dto(
+    CasualtyStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_chat_dto(ChatDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_exercise_event_dto(
+    ExerciseEventDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
@@ -800,7 +871,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
 
   @protected
+  void sse_encode_casualty_state_dto(
+    CasualtyStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_chat_dto(ChatDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_exercise_action_dto(
+    ExerciseActionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_exercise_event_dto(
+    ExerciseEventDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_extracted_map_file_dto(
@@ -977,8 +1066,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_casualty_state_dto(
+    CasualtyStateDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_chat_dto(
     ChatDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_exercise_event_dto(
+    ExerciseEventDto? self,
     SseSerializer serializer,
   );
 
@@ -1044,6 +1145,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_position_dto(PositionDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_referee_key_dto(RefereeKeyDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_route_dto(RouteDto self, SseSerializer serializer);

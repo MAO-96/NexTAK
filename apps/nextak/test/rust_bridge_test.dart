@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nextak/exercise/exercise_controller.dart';
 import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/mesh/mesh_bridge.dart';
 import 'package:nextak/nav/route_bridge.dart';
@@ -225,6 +226,22 @@ void main() {
       throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
     );
     expect(mesh.close(), isNotNull);
+  }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
+
+  test('演練：裁判金鑰、簽章、驗證', () {
+    const crypto = RustExerciseCrypto();
+    final k = crypto.keygen();
+    final e = ExerciseEventDto(
+      exerciseId: 'a1b2c3d4',
+      action: ExerciseActionDto.kia,
+      targetUid: 'NEXTAK-1',
+      actorUid: 'NEXTAK-9',
+      atS: 1765900000,
+    );
+    final signed = crypto.sign(k.privateKey, e);
+    expect(crypto.verify(k.publicKey, signed), isTrue);
+    expect(crypto.verify(k.publicKey, e), isFalse);
+    expect(crypto.verify(crypto.keygen().publicKey, signed), isFalse);
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
 
   test('路線：匯入 PBF、離線算路、導航進度、線上回應、TAK 與 Mesh 分享', () async {

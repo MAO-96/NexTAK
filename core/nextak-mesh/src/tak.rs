@@ -3,6 +3,7 @@
 //! V1 只有位置（PLI）與 GeoChat；V2 另有標記、圖形等，本版把有座標的 V2 物件顯示為地圖單位，
 //! 聊天回條與分段封包略過。
 
+use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::{
     parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, MapMarker,
     PositionReport, SharedRoute, TeamColor, TeamGroup, TeamRole, TravelMode,
@@ -44,6 +45,8 @@ pub enum TakItem {
     Route(SharedRoute),
     /// 刪除單位或路線（uid）。
     Removed(String),
+    /// 演練事件（倒地與救援，ADR-025）；簽章由上層檢查。
+    Exercise(ExerciseEvent),
 }
 
 /// V2 路線最多的點數（起點在封包本身，其餘最多 16 個 link）。
@@ -319,6 +322,25 @@ pub fn delete_to_v2(
     v2::encode(&packet, "t-x-d-d")
 }
 
+/// 演練事件 → V2 封包（原始 detail，未壓縮時也在 Meshtastic 封包上限內）。
+pub fn exercise_to_v2(own_uid: &str, e: &ExerciseEvent) -> Result<Vec<u8>, MeshError> {
+    if !e.is_valid() {
+        return Err(MeshError::Malformed("exercise"));
+    }
+    let packet = TakPacketV2 {
+        cot_type_id: CotType::Other as i32,
+        cot_type_str: EXERCISE_COT_TYPE.into(),
+        how: CotHow::HGIGO as i32,
+        uid: format!("{own_uid}.ex"),
+        stale_seconds: 120,
+        payload_variant: Some(tak_packet_v2::PayloadVariant::RawDetail(
+            format!("<__nextak>{}</__nextak>", e.to_detail()).into_bytes(),
+        )),
+        ..Default::default()
+    };
+    v2::encode(&packet, EXERCISE_COT_TYPE)
+}
+
 fn link_uid_in(detail: &[u8]) -> Option<String> {
     let s = std::str::from_utf8(detail).ok()?;
     let i = s.find("<link ")?;
@@ -380,6 +402,15 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
             _ => None,
         };
         return target.filter(|u| !u.is_empty()).map(TakItem::Removed);
+    }
+    if cot_type == EXERCISE_COT_TYPE {
+        return match &p.payload_variant {
+            Some(tak_packet_v2::PayloadVariant::RawDetail(d)) => std::str::from_utf8(d)
+                .ok()
+                .and_then(ExerciseEvent::from_detail)
+                .map(TakItem::Exercise),
+            _ => None,
+        };
     }
     match &p.payload_variant {
         Some(tak_packet_v2::PayloadVariant::Route(r)) => {

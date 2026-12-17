@@ -1261,6 +1261,7 @@ dependencies = [
  "nextak-net",
  "p12-keystore",
  "quick-xml",
+ "ring",
  "rustls",
  "thiserror 2.0.21",
  "zip",

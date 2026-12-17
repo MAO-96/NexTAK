@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../src/rust/api/core.dart' show MapMarkerDto, PositionDto;
 import '../src/rust/api/route.dart' show SharedRouteDto;
+import '../src/rust/api/exercise.dart' show ExerciseEventDto;
 import '../src/rust/api/tak.dart' as rust;
 
 export '../src/rust/api/core.dart' show PositionDto;
@@ -37,6 +38,9 @@ abstract class TakBridge {
 
   /// 要求所有用戶端移除自己放的標記。
   bool deleteMarker(String uid, String cotType);
+
+  /// 送出演練事件（ADR-025）。
+  bool sendExercise(ExerciseEventDto event);
 }
 
 /// 透過 flutter_rust_bridge 呼叫 core/nextak-ffi。
@@ -78,6 +82,10 @@ class RustTakBridge implements TakBridge {
 
   @override
   bool sendMarker(MapMarkerDto marker) => rust.takSendMarker(marker: marker);
+
+  @override
+  bool sendExercise(ExerciseEventDto event) =>
+      rust.takSendExercise(event: event);
 
   @override
   bool deleteMarker(String uid, String cotType) =>

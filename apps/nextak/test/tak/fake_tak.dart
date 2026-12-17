@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:nextak/tak/location_source.dart';
 import 'package:nextak/src/rust/api/core.dart' show MapMarkerDto;
 import 'package:nextak/src/rust/api/route.dart' show SharedRouteDto;
+import 'package:nextak/src/rust/api/exercise.dart' show ExerciseEventDto;
 import 'package:nextak/tak/tak_bridge.dart';
 
 /// 不載入原生函式庫的假 TAK 閘道：記錄送出的資料，事件由測試注入。
@@ -88,6 +89,14 @@ class FakeTakBridge implements TakBridge {
   @override
   bool deleteMarker(String uid, String cotType) {
     deletedMarkers.add((uid, cotType));
+    return events != null;
+  }
+
+  final exercises = <ExerciseEventDto>[];
+
+  @override
+  bool sendExercise(ExerciseEventDto event) {
+    exercises.add(event);
     return events != null;
   }
 }

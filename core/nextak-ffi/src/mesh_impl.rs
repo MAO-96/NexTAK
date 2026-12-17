@@ -17,6 +17,7 @@ mod real {
     use nextak_model::{ChatMessage, ChatTarget};
 
     use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
+    use crate::api::exercise::ExerciseEventDto;
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
@@ -101,6 +102,7 @@ mod real {
             native_text: false,
             route: None,
             uid: None,
+            exercise: None,
         }
     }
 
@@ -144,6 +146,10 @@ mod real {
             MeshEvent::Tak(TakItem::Removed(uid)) => MeshEventDto {
                 uid: Some(uid),
                 ..event(K::Removed)
+            },
+            MeshEvent::Tak(TakItem::Exercise(e)) => MeshEventDto {
+                exercise: Some(e.into()),
+                ..event(K::Exercise)
             },
             MeshEvent::Text {
                 from,
@@ -250,6 +256,10 @@ mod real {
         with(|s| s.marker_packets(&m.into()))
     }
 
+    pub fn exercise_packets(e: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        with(|s| s.exercise_packets(&e.into()))
+    }
+
     pub fn delete_packets(uid: String, cot_type: String) -> anyhow::Result<Vec<Vec<u8>>> {
         with(|s| s.delete_packets(&uid, &cot_type))
     }
@@ -313,6 +323,7 @@ mod real {
 #[cfg(target_os = "ios")]
 mod stub {
     use crate::api::core::{MapMarkerDto, PositionDto};
+    use crate::api::exercise::ExerciseEventDto;
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
@@ -360,6 +371,9 @@ mod stub {
         unsupported()
     }
     pub fn marker_packets(_: MapMarkerDto) -> anyhow::Result<Vec<Vec<u8>>> {
+        unsupported()
+    }
+    pub fn exercise_packets(_: ExerciseEventDto) -> anyhow::Result<Vec<Vec<u8>>> {
         unsupported()
     }
     pub fn delete_packets(_: String, _: String) -> anyhow::Result<Vec<Vec<u8>>> {
