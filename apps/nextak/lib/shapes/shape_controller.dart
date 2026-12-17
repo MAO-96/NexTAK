@@ -156,12 +156,50 @@ class ShapeController extends ChangeNotifier {
 
   bool isOwn(String uid) => _own.containsKey(uid);
 
+  /// 沒有建立者資訊的匯入圖形用的建立者 uid。
+  static const importedCreator = 'NEXTAK-IMPORTED';
+
+  /// 自己的 uid（init 時取得）；別人建立、從資料包匯入的圖形只存在本機：
+  /// 不補送、修改不分享、刪除不要求隊友移除。
+  String? _meUid;
+
+  bool _mine(MapShapeDto s) =>
+      s.creatorUid.isEmpty || (_meUid != null && s.creatorUid == _meUid);
+
+  /// 匯入資料包裡的圖形（只存本機、不自動分享）；同一 uid 以較新的為準。回傳新增或更新的數量。
+  Future<int> importShapes(List<MapShapeDto> list) async {
+    _meUid ??= (await identity()).uid;
+    var n = 0;
+    for (final raw in list) {
+      final s = raw.creatorUid.isEmpty
+          ? _copy(raw, creatorUid: importedCreator)
+          : raw;
+      final old = _own[s.uid];
+      if (old != null && old.timestampMs >= s.timestampMs) continue;
+      if (old != null && _mine(old)) continue;
+      // 隊友正在即時分享較新的版本時以即時版本為準。
+      final live = _received[s.uid];
+      if (live != null && live.timestampMs >= s.timestampMs) continue;
+      // 重新匯入自己刪掉的圖形：取消待送的刪除，以免隊友那邊一出現就被刪掉。
+      _deleted.remove(s.uid);
+      _own[s.uid] = s;
+      _received.remove(s.uid);
+      n++;
+    }
+    if (n > 0) {
+      await _save();
+      notifyListeners();
+    }
+    return n;
+  }
+
   File? get _file =>
       rootDir == null ? null : File('${rootDir!.path}/shapes.json');
 
   int _now() => _clock().toUtc().millisecondsSinceEpoch;
 
   Future<void> init() async {
+    _meUid = (await identity()).uid;
     final f = _file;
     if (f != null && await f.exists()) {
       try {
@@ -210,7 +248,7 @@ class ShapeController extends ChangeNotifier {
     _wasUp[l] = up;
     if (up && !was) {
       final now = _now();
-      for (final s in _own.values.toList()) {
+      for (final s in _own.values.where(_mine).toList()) {
         final fresh = _copy(
           s,
           timestampMs: now,
@@ -228,8 +266,15 @@ class ShapeController extends ChangeNotifier {
   }
 
   void _onShape(MapShapeDto s) {
-    // 自己的圖形經伺服器或其他節點繞回來時不當成隊友的。
-    if (_own.containsKey(s.uid) || _deleted.containsKey(s.uid)) return;
+    if (_deleted.containsKey(s.uid)) return;
+    final stored = _own[s.uid];
+    if (stored != null) {
+      // 自己的圖形經伺服器或其他節點繞回來時不當成隊友的；從資料包匯入的別人圖形
+      // 收到較新的即時版本時，改由即時版本取代（之後跟著隊友更新、刪除、過期）。
+      if (_mine(stored) || stored.timestampMs > s.timestampMs) return;
+      _own.remove(s.uid);
+      unawaited(_save());
+    }
     final old = _received[s.uid];
     if (old != null && old.timestampMs > s.timestampMs) return;
     _received[s.uid] = s;
@@ -237,7 +282,15 @@ class ShapeController extends ChangeNotifier {
   }
 
   void _onRemoved(String uid) {
-    if (_received.remove(uid) != null) notifyListeners();
+    var changed = _received.remove(uid) != null;
+    final stored = _own[uid];
+    if (stored != null && !_mine(stored)) {
+      // 建立者刪除了：匯入的副本也移除。
+      _own.remove(uid);
+      unawaited(_save());
+      changed = true;
+    }
+    if (changed) notifyListeners();
   }
 
   void _dropOldDeletes(int now) =>
@@ -248,7 +301,9 @@ class ShapeController extends ChangeNotifier {
     if (!links.any((l) => l.active)) return;
     final now = _now();
     final soon = now + const Duration(days: 1).inMilliseconds;
-    final aging = _own.values.where((s) => s.staleMs < soon).toList();
+    final aging = _own.values
+        .where((s) => _mine(s) && s.staleMs < soon)
+        .toList();
     if (aging.isEmpty) return;
     for (final s in aging) {
       final fresh = _copy(
@@ -345,12 +400,17 @@ class ShapeController extends ChangeNotifier {
     _own[uid] = s;
     await _save();
     notifyListeners();
-    _share(s);
+    if (_mine(s)) _share(s);
   }
 
   /// 刪除自己的圖形並請隊友移除；隊友的圖形只從本機地圖移除（對方再送時會再出現）。
   Future<void> delete(String uid) async {
     final s = _own.remove(uid);
+    if (s != null && !_mine(s)) {
+      await _save();
+      notifyListeners();
+      return;
+    }
     if (s != null) {
       final type = shapeCotType(s.kind);
       // 記下刪除：目前沒連上的管道在連上時補送（已連上的也會再送一次，無害）。
@@ -408,6 +468,7 @@ class ShapeController extends ChangeNotifier {
     String? remarks,
     int? timestampMs,
     int? staleMs,
+    String? creatorUid,
   }) => MapShapeDto(
     uid: s.uid,
     name: name ?? s.name,
@@ -418,7 +479,7 @@ class ShapeController extends ChangeNotifier {
     strokeWeight: s.strokeWeight,
     fillArgb: clearFill ? null : (fillArgb ?? s.fillArgb),
     remarks: remarks ?? s.remarks,
-    creatorUid: s.creatorUid,
+    creatorUid: creatorUid ?? s.creatorUid,
     creatorCallsign: s.creatorCallsign,
     timestampMs: timestampMs ?? s.timestampMs,
     staleMs: staleMs ?? s.staleMs,

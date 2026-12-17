@@ -1169,6 +1169,12 @@ class _HomePageState extends State<HomePage> {
             points: sc.geometry.outline(s),
             kind: MapRouteKind.shape,
             color: argbHex(s.strokeArgb),
+            fillColor: s.fillArgb == null || s.kind == ShapeKindDto.polyline
+                ? null
+                : argbHex(s.fillArgb!),
+            fillOpacity: s.fillArgb == null
+                ? 0
+                : ((s.fillArgb! >> 24) & 0xFF) / 255,
           ),
         if (_shapeDraft case final d?)
           MapRoute(
@@ -1916,8 +1922,15 @@ class _HomePageState extends State<HomePage> {
               key: const Key('open-datapackage'),
               icon: Icons.archive_outlined,
               label: t.dataPackage,
-              onTap: () =>
-                  go(() => _open(DataPackagePage(markers: mk, workDir: dir))),
+              onTap: () => go(
+                () => _open(
+                  DataPackagePage(
+                    markers: mk,
+                    shapes: widget.shapes,
+                    workDir: dir,
+                  ),
+                ),
+              ),
             ),
           ToolTile(
             key: const Key('open-offline'),

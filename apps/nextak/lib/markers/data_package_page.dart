@@ -9,6 +9,8 @@ import '../l10n/app_localizations.dart';
 import '../src/rust/api/datapackage.dart' as rust;
 import '../src/rust/api/datapackage.dart'
     show AttachmentFileDto, DataPackageDto;
+import '../shapes/shape_controller.dart';
+import '../shapes/shape_page.dart' show shapeKindIcon, shapeKindLabel;
 import 'marker_controller.dart';
 
 export '../src/rust/api/datapackage.dart'
@@ -21,6 +23,7 @@ abstract class DataPackageBridge {
     String packageUid,
     String name,
     List<MapMarkerDto> markers,
+    List<MapShapeDto> shapes,
     List<AttachmentFileDto> attachments,
   );
 
@@ -41,12 +44,14 @@ class RustDataPackageBridge implements DataPackageBridge {
     String packageUid,
     String name,
     List<MapMarkerDto> markers,
+    List<MapShapeDto> shapes,
     List<AttachmentFileDto> attachments,
   ) => rust.datapackageBuild(
     path: path,
     packageUid: packageUid,
     name: name,
     markers: markers,
+    shapes: shapes,
     attachments: attachments,
   );
 
@@ -90,18 +95,22 @@ class PickerDataPackageFiles implements DataPackageFiles {
   }
 }
 
-/// 任務資料包（ROADMAP 1.12）：選標記打包成 TAK 相容的 ZIP（可給 ATAK 匯入或傳給隊友），
+/// 任務資料包（ROADMAP 1.12）：選標記與繪圖打包成 TAK 相容的 ZIP（可給 ATAK 匯入或傳給隊友），
 /// 以及匯入別人的資料包。
 class DataPackagePage extends StatefulWidget {
   const DataPackagePage({
     super.key,
     required this.markers,
+    this.shapes,
     required this.workDir,
     this.bridge = const RustDataPackageBridge(),
     this.files = const PickerDataPackageFiles(),
   });
 
   final MarkerController markers;
+
+  /// 繪圖（ROADMAP 1.14）；null 時只處理標記。
+  final ShapeController? shapes;
 
   /// 打包時的暫存資料夾（App 快取）。
   final Directory workDir;
@@ -127,6 +136,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
   void initState() {
     super.initState();
     _selected.addAll(widget.markers.markers.map((m) => m.uid));
+    _selected.addAll(_shapes.map((s) => s.uid));
   }
 
   @override
@@ -134,6 +144,12 @@ class _DataPackagePageState extends State<DataPackagePage> {
     _name.dispose();
     super.dispose();
   }
+
+  List<MapShapeDto> get _shapes => widget.shapes?.own ?? const [];
+
+  bool get _anySelected =>
+      widget.markers.markers.any((m) => _selected.contains(m.uid)) ||
+      _shapes.any((s) => _selected.contains(s.uid));
 
   void _toast(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -143,7 +159,8 @@ class _DataPackagePageState extends State<DataPackagePage> {
     final list = widget.markers.markers
         .where((m) => _selected.contains(m.uid))
         .toList();
-    if (list.isEmpty) return;
+    final shapes = _shapes.where((s) => _selected.contains(s.uid)).toList();
+    if (list.isEmpty && shapes.isEmpty) return;
     setState(() => _busy = true);
     final name = _name.text.trim().isEmpty ? 'NexTAK' : _name.text.trim();
     final now = DateTime.now();
@@ -157,6 +174,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
         'NEXTAK-DP-${now.microsecondsSinceEpoch}',
         name,
         list,
+        shapes,
         [
           for (final m in list)
             if (widget.markers.photoPath(m.uid) case final p?)
@@ -168,7 +186,9 @@ class _DataPackagePageState extends State<DataPackagePage> {
         '$safe.zip',
         await file.readAsBytes(),
       );
-      if (saved && mounted) _toast(t.dataPackageExported(list.length));
+      if (saved && mounted) {
+        _toast(t.dataPackageExported(list.length + shapes.length));
+      }
     } catch (_) {
       if (mounted) _toast(t.dataPackageExportFailed);
     } finally {
@@ -194,7 +214,8 @@ class _DataPackagePageState extends State<DataPackagePage> {
         attachDir.path,
       );
       if (!mounted) return;
-      if (p.markers.isEmpty) {
+      final shapeCount = widget.shapes == null ? 0 : p.shapes.length;
+      if (p.markers.isEmpty && shapeCount == 0) {
         _toast(t.dataPackageNothing(p.skipped));
         return;
       }
@@ -203,7 +224,10 @@ class _DataPackagePageState extends State<DataPackagePage> {
         builder: (c) => AlertDialog(
           title: Text(p.name.isEmpty ? t.dataPackage : p.name),
           content: Text(
-            t.dataPackageImportConfirm(p.markers.length, p.skipped),
+            t.dataPackageImportConfirm(
+              p.markers.length + shapeCount,
+              p.skipped + p.shapes.length - shapeCount,
+            ),
           ),
           actions: [
             TextButton(
@@ -223,7 +247,8 @@ class _DataPackagePageState extends State<DataPackagePage> {
         p.markers,
         photos: {for (final a in p.attachments) a.markerUid: a.path},
       );
-      if (mounted) _toast(t.dataPackageImported(n));
+      final ns = await widget.shapes?.importShapes(p.shapes) ?? 0;
+      if (mounted) _toast(t.dataPackageImported(n + ns));
     } catch (_) {
       if (mounted) _toast(t.dataPackageImportFailed);
     } finally {
@@ -243,6 +268,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final markers = widget.markers.markers;
+    final shapes = _shapes;
     return Scaffold(
       appBar: AppBar(title: Text(t.dataPackage)),
       body: SafeArea(
@@ -268,7 +294,7 @@ class _DataPackagePageState extends State<DataPackagePage> {
                 decoration: InputDecoration(labelText: t.dataPackageName),
               ),
             ),
-            if (markers.isEmpty)
+            if (markers.isEmpty && shapes.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(t.dataPackageNoMarkers),
@@ -290,12 +316,28 @@ class _DataPackagePageState extends State<DataPackagePage> {
                   }
                 }),
               ),
+            for (final s in shapes)
+              CheckboxListTile(
+                key: Key('datapackage-shape-${s.uid}'),
+                value: _selected.contains(s.uid),
+                title: Text(
+                  s.name.isEmpty ? shapeKindLabel(t, s.kind) : s.name,
+                ),
+                subtitle: Text(shapeKindLabel(t, s.kind)),
+                secondary: Icon(shapeKindIcon(s.kind)),
+                onChanged: (v) => setState(() {
+                  if (v == true) {
+                    _selected.add(s.uid);
+                  } else {
+                    _selected.remove(s.uid);
+                  }
+                }),
+              ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: FilledButton.icon(
                 key: const Key('datapackage-export'),
-                onPressed:
-                    _busy || !markers.any((m) => _selected.contains(m.uid))
+                onPressed: _busy || !_anySelected
                     ? null
                     : () => unawaited(_export()),
                 icon: const Icon(Icons.archive_outlined),

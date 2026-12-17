@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/markers/data_package_page.dart';
 import 'package:nextak/markers/marker_controller.dart';
+import 'package:nextak/shapes/shape_controller.dart';
 
+import '../shapes/shape_test.dart' show FakeGeometry, teammateShape;
 import 'marker_controller_test.dart' show FakeSharer;
 
 MapMarkerDto marker(String uid, {String creator = '', int ts = 1000}) =>
@@ -26,6 +28,7 @@ MapMarkerDto marker(String uid, {String creator = '', int ts = 1000}) =>
 class FakeBridge implements DataPackageBridge {
   DataPackageDto? toRead;
   final built = <List<MapMarkerDto>>[];
+  final builtShapes = <List<MapShapeDto>>[];
   final builtAttachments = <List<AttachmentFileDto>>[];
   String? attachmentDir;
 
@@ -35,8 +38,10 @@ class FakeBridge implements DataPackageBridge {
     String packageUid,
     String name,
     List<MapMarkerDto> markers,
+    List<MapShapeDto> shapes,
     List<AttachmentFileDto> attachments,
   ) async {
+    builtShapes.add(shapes);
     built.add(markers);
     builtAttachments.add(attachments);
     await File(path).writeAsBytes([0x50, 0x4b]);
@@ -183,6 +188,7 @@ void main() {
         uid: 'P1',
         name: 'Ops',
         markers: [marker('X'), marker('Y')],
+        shapes: const [],
         attachments: const [],
         skipped: 1,
       );
@@ -196,17 +202,17 @@ void main() {
       ),
     );
     expect(
-      find.text('No markers yet. Long-press the map to add one.'),
+      find.text('No markers or drawings yet. Long-press the map to add one.'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('datapackage-import')));
     await tester.pumpAndSettle();
     expect(find.text('Ops'), findsOneWidget);
-    expect(find.textContaining('Import 2 markers'), findsOneWidget);
+    expect(find.textContaining('Import 2 items'), findsOneWidget);
     await tester.tap(find.byKey(const Key('datapackage-import-confirm')));
     await tester.pumpAndSettle();
     expect(c.markers.length, 2);
-    expect(find.text('Imported 2 markers'), findsOneWidget);
+    expect(find.text('Imported 2 items'), findsOneWidget);
   });
 
   testWidgets('沒有勾選標記時不能匯出', (tester) async {
@@ -263,5 +269,70 @@ void main() {
     expect(bridge.builtAttachments.single.single.path, '/fake/a.jpg');
     expect(files.saved.single, 'Op_1.zip');
     expect(dir.listSync(), isEmpty);
+  });
+
+  testWidgets('繪圖也能匯出與匯入', (tester) async {
+    final c = MarkerController(identity: () async => me);
+    final shapes = ShapeController(
+      identity: () async => me,
+      geometry: const FakeGeometry(),
+    );
+    await tester.runAsync(() async {
+      await c.init();
+      await shapes.init();
+      await shapes.add(
+        kind: ShapeKindDto.polyline,
+        points: const [(1.0, 1.0), (1.0, 2.0)],
+        name: 'Route A',
+      );
+    });
+    final bridge = FakeBridge()
+      ..toRead = DataPackageDto(
+        uid: 'P2',
+        name: 'Plan',
+        markers: const [],
+        shapes: [teammateShape()],
+        attachments: const [],
+        skipped: 0,
+      );
+    final files = FakeFiles();
+    final dir = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('nextak-dp'),
+    ))!;
+    addTearDown(() => dir.deleteSync(recursive: true));
+    await pump(
+      tester,
+      DataPackagePage(
+        markers: c,
+        shapes: shapes,
+        workDir: dir,
+        bridge: bridge,
+        files: files,
+      ),
+    );
+    expect(find.text('Route A'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('datapackage-export')));
+      for (var i = 0; i < 50 && files.saved.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+    expect(bridge.built.single, isEmpty);
+    expect(bridge.builtShapes.single.single.name, 'Route A');
+
+    await tester.tap(find.byKey(const Key('datapackage-import')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Import 1 items'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('datapackage-import-confirm')));
+      for (var i = 0; i < 50 && shapes.own.length < 2; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(shapes.byUid('ATAK-SHAPE-1')?.name, 'OBJ');
+    shapes.dispose();
   });
 }

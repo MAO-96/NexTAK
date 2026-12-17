@@ -238,6 +238,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MapMarkerDto> dco_decode_list_map_marker_dto(dynamic raw);
 
   @protected
+  List<MapShapeDto> dco_decode_list_map_shape_dto(dynamic raw);
+
+  @protected
   List<MeshChannelDto> dco_decode_list_mesh_channel_dto(dynamic raw);
 
   @protected
@@ -774,6 +777,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MapMarkerDto> sse_decode_list_map_marker_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<MapShapeDto> sse_decode_list_map_shape_dto(SseDeserializer deserializer);
 
   @protected
   List<MeshChannelDto> sse_decode_list_mesh_channel_dto(
@@ -1429,6 +1435,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_map_marker_dto(
     List<MapMarkerDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_map_shape_dto(
+    List<MapShapeDto> self,
     SseSerializer serializer,
   );
 

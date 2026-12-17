@@ -253,6 +253,41 @@ void main() {
     expect(link2.shared.single.timestampMs, now.millisecondsSinceEpoch);
   });
 
+  test('匯入資料包的圖形只存本機：不分享、修改不送、刪除不要求隊友移除', () async {
+    final link = FakeLink();
+    final c = make(link);
+    await c.init();
+    expect(await c.importShapes([teammateShape(ts: 2000)]), 1);
+    expect(await c.importShapes([teammateShape(ts: 1000)]), 0);
+    expect(c.isOwn('ATAK-SHAPE-1'), isTrue);
+    expect(link.shared, isEmpty);
+    await c.update('ATAK-SHAPE-1', name: 'OBJ 2');
+    expect(c.byUid('ATAK-SHAPE-1')!.name, 'OBJ 2');
+    expect(link.shared, isEmpty);
+    link.setUp(false);
+    link.setUp(true);
+    expect(link.shared, isEmpty);
+    await c.delete('ATAK-SHAPE-1');
+    expect(c.own, isEmpty);
+    expect(link.removedSent, isEmpty);
+
+    // 匯入的副本之後跟著建立者的即時更新與刪除。
+    await c.importShapes([teammateShape(ts: 2000)]);
+    link.receive(teammateShape(ts: 3000));
+    await Future<void>.delayed(Duration.zero);
+    expect(c.isOwn('ATAK-SHAPE-1'), isFalse);
+    expect(c.received.single.timestampMs, 3000);
+    await c.importShapes([teammateShape(ts: 2500)]);
+    expect(c.isOwn('ATAK-SHAPE-1'), isFalse);
+    link.delete('ATAK-SHAPE-1');
+    await Future<void>.delayed(Duration.zero);
+    expect(c.visible, isEmpty);
+    await c.importShapes([teammateShape(ts: 4000)]);
+    link.delete('ATAK-SHAPE-1');
+    await Future<void>.delayed(Duration.zero);
+    expect(c.own, isEmpty);
+  });
+
   test('JSON 損壞或欄位錯誤時略過', () {
     expect(shapeFromJson({'uid': 'x', 'kind': 'nope', 'points': []}), isNull);
     expect(

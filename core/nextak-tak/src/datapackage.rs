@@ -4,12 +4,14 @@
 //! 格式：`MANIFEST/manifest.xml`（`MissionPackageManifest version="2"`，含資料包 uid 與名稱、
 //! 每個內容檔的 `zipEntry`）＋每個標記一個 CoT 檔 `<uid>/<uid>.cot`。
 //! 標記的照片（ROADMAP 1.13）以附件放入，manifest 中以 `uid` 參數指向所屬標記。
+//! 繪圖圖形（ROADMAP 1.14）與標記一樣每個一個 CoT 檔（`u-d-f`、`u-d-r`、`u-d-c-c`）。
 //! 讀取時依 manifest 列出的內容（沒有 manifest 時掃描所有 `.cot`），只收位置類 CoT
 //! （`a-*`、`b-m-p-*`）為標記，以及指向這些標記的圖片附件；其他檔案（圖資等）計數後略過。
 
 use std::io::{Cursor, Read, Seek, Write};
 
 use chrono::Utc;
+use nextak_model::shape::MapShape;
 use nextak_model::{MapMarker, MarkerAffiliation};
 use quick_xml::escape::escape;
 use quick_xml::events::Event;
@@ -18,6 +20,7 @@ use zip::write::SimpleFileOptions;
 
 use crate::cot::{detail_attr, detail_text, CotEvent};
 use crate::marker::marker_to_cot;
+use crate::shape::{cot_to_shape, shape_to_cot};
 
 /// 單一 CoT 檔上限。
 const MAX_COT_BYTES: u64 = 256 * 1024;
@@ -105,17 +108,19 @@ fn safe_name(s: &str) -> String {
     }
 }
 
-/// 把標記（與其附件）打包成資料包 ZIP。`package_uid` 讓對方辨認同一個資料包（重複匯入時覆蓋）。
+/// 把標記（與其附件）與圖形打包成資料包 ZIP。`package_uid` 讓對方辨認同一個資料包（重複匯入時覆蓋）。
 /// 不屬於任何標記的附件會略過。
 pub fn build_data_package(
     package_uid: &str,
     name: &str,
     markers: &[MapMarker],
+    shapes: &[MapShape],
     attachments: &[Attachment],
 ) -> Result<Vec<u8>, DataPackageError> {
     let events: Vec<CotEvent> = markers
         .iter()
         .filter_map(|m| marker_to_cot(m).ok())
+        .chain(shapes.iter().filter_map(|s| shape_to_cot(s).ok()))
         .collect();
     if events.is_empty() {
         return Err(DataPackageError::Empty);
@@ -179,6 +184,8 @@ pub struct DataPackageContent {
     pub uid: String,
     pub name: String,
     pub markers: Vec<MapMarker>,
+    /// 繪圖圖形（線、多邊形、矩形、圓形）。
+    pub shapes: Vec<MapShape>,
     /// 屬於上面標記的圖片附件。
     pub attachments: Vec<Attachment>,
     /// 沒有匯入的項目數（圖資、其他附件、其他 CoT 類型）。
@@ -325,6 +332,7 @@ pub fn read_data_package<R: Read + Seek>(
     };
     let now = Utc::now().timestamp_millis();
     let mut markers = Vec::new();
+    let mut shapes = Vec::new();
     let mut skipped = 0u32;
     // 附件：先記下，等所有標記讀完再確認所屬標記存在。
     let mut linked: Vec<(&str, &str)> = Vec::new();
@@ -333,22 +341,29 @@ pub fn read_data_package<R: Read + Seek>(
             linked.push((name, uid));
             continue;
         }
-        let marker = name
+        let event = name
             .to_ascii_lowercase()
             .ends_with(".cot")
             .then(|| read_entry(&mut zip, name))
             .flatten()
-            .and_then(|xml| CotEvent::from_xml(&xml).ok())
-            .and_then(|e| cot_to_marker(&e));
-        match marker {
-            Some(mut m) => {
-                // 保留原本的時間（匯入時用來比較新舊），只延長過期時間。
-                if m.stale_ms <= now {
-                    m.stale_ms = now + marker_lifetime_ms;
-                }
-                markers.push(m);
+            .and_then(|xml| CotEvent::from_xml(&xml).ok());
+        let Some(event) = event else {
+            skipped += 1;
+            continue;
+        };
+        // 保留原本的時間（匯入時用來比較新舊），只延長過期時間。
+        if let Some(mut m) = cot_to_marker(&event) {
+            if m.stale_ms <= now {
+                m.stale_ms = now + marker_lifetime_ms;
             }
-            None => skipped += 1,
+            markers.push(m);
+        } else if let Some(mut s) = cot_to_shape(&event) {
+            if s.stale_ms <= now {
+                s.stale_ms = now + marker_lifetime_ms;
+            }
+            shapes.push(s);
+        } else {
+            skipped += 1;
         }
     }
     skipped += entries.len().saturating_sub(MAX_ENTRIES) as u32;
@@ -376,6 +391,7 @@ pub fn read_data_package<R: Read + Seek>(
         uid,
         name,
         markers,
+        shapes,
         attachments,
         skipped,
     })
@@ -402,9 +418,40 @@ mod tests {
     }
 
     #[test]
+    fn shapes_round_trip_and_shapes_only_package() {
+        use nextak_model::shape::{ShapeKind, DEFAULT_STROKE_ARGB};
+        let shape = MapShape {
+            uid: "S-1".into(),
+            name: "AO".into(),
+            kind: ShapeKind::Polygon,
+            points: vec![(23.0, 121.0), (23.01, 121.0), (23.01, 121.01)],
+            radius_m: 0.0,
+            stroke_argb: DEFAULT_STROKE_ARGB,
+            stroke_weight: 3.0,
+            fill_argb: Some(0x40FF_EB3B),
+            remarks: String::new(),
+            creator_uid: "NEXTAK-1".into(),
+            creator_callsign: "ALPHA".into(),
+            timestamp_ms: 1_767_225_600_000,
+            stale_ms: 1_767_225_600_000,
+        };
+        let zip = build_data_package("PKG", "n", &[], std::slice::from_ref(&shape), &[]).unwrap();
+        let got = read_data_package(Cursor::new(zip), 3_600_000).unwrap();
+        assert!(got.markers.is_empty());
+        assert_eq!(got.skipped, 0);
+        let back = &got.shapes[0];
+        assert_eq!(back.kind, ShapeKind::Polygon);
+        assert_eq!(back.points, shape.points);
+        assert_eq!(back.fill_argb, shape.fill_argb);
+        // 已過期的圖形延長有效期限，時間保留。
+        assert_eq!(back.timestamp_ms, shape.timestamp_ms);
+        assert!(back.stale_ms > shape.stale_ms);
+    }
+
+    #[test]
     fn round_trip() {
         let ms = [marker("M-1", "OP <1>"), marker("../evil", "Gate")];
-        let zip = build_data_package("PKG-1", "Patrol & plan", &ms, &[]).unwrap();
+        let zip = build_data_package("PKG-1", "Patrol & plan", &ms, &[], &[]).unwrap();
         let got = read_data_package(Cursor::new(zip.clone()), 86_400_000).unwrap();
         assert_eq!(got.uid, "PKG-1");
         assert_eq!(got.name, "Patrol & plan");
@@ -452,7 +499,7 @@ mod tests {
             DataPackageError::NotZip
         );
         assert_eq!(
-            build_data_package("P", "n", &[], &[]).unwrap_err(),
+            build_data_package("P", "n", &[], &[], &[]).unwrap_err(),
             DataPackageError::Empty
         );
     }
@@ -479,7 +526,7 @@ mod tests {
                 bytes: vec![9],
             },
         ];
-        let zip = build_data_package("PKG", "n", &ms, &atts).unwrap();
+        let zip = build_data_package("PKG", "n", &ms, &[], &atts).unwrap();
         let got = read_data_package(Cursor::new(zip.clone()), 1).unwrap();
         assert_eq!(got.skipped, 0);
         assert_eq!(got.attachments.len(), 1);

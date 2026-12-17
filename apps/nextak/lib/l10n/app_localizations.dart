@@ -3465,7 +3465,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataPackageHint.
   ///
   /// In en, this message translates to:
-  /// **'Bundle markers into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.'**
+  /// **'Bundle markers and drawings into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.'**
   String get dataPackageHint;
 
   /// No description provided for @dataPackageImport.
@@ -3483,7 +3483,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataPackageNoMarkers.
   ///
   /// In en, this message translates to:
-  /// **'No markers yet. Long-press the map to add one.'**
+  /// **'No markers or drawings yet. Long-press the map to add one.'**
   String get dataPackageNoMarkers;
 
   /// No description provided for @dataPackageExport.
@@ -3495,7 +3495,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataPackageExported.
   ///
   /// In en, this message translates to:
-  /// **'Exported {count} markers'**
+  /// **'Exported {count} items'**
   String dataPackageExported(int count);
 
   /// No description provided for @dataPackageExportFailed.
@@ -3507,13 +3507,13 @@ abstract class AppLocalizations {
   /// No description provided for @dataPackageNothing.
   ///
   /// In en, this message translates to:
-  /// **'No markers found in this package ({skipped} items not supported)'**
+  /// **'No markers or drawings found in this package ({skipped} items not supported)'**
   String dataPackageNothing(int skipped);
 
   /// No description provided for @dataPackageImportConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Import {markers} markers? {skipped} items are not supported and will be skipped.'**
+  /// **'Import {markers} items? {skipped} items are not supported and will be skipped.'**
   String dataPackageImportConfirm(int markers, int skipped);
 
   /// No description provided for @importAction.
@@ -3525,7 +3525,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataPackageImported.
   ///
   /// In en, this message translates to:
-  /// **'Imported {count} markers'**
+  /// **'Imported {count} items'**
   String dataPackageImported(int count);
 
   /// No description provided for @dataPackageImportFailed.

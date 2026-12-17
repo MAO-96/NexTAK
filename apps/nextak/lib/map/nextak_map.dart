@@ -72,6 +72,13 @@ class _NexTakMapState extends State<NexTakMap> {
       ),
       // 追蹤視角，center()、3D 切換與傾斜狀態才會是目前畫面而不是啟動時的位置。
       trackCameraPosition: true,
+      // 圖形填色在最下層：不蓋住隊友圓點、標記與線，也不搶它們的點選。
+      annotationOrder: const [
+        AnnotationType.fill,
+        AnnotationType.line,
+        AnnotationType.symbol,
+        AnnotationType.circle,
+      ],
       onCameraIdle: () {
         final c = _controller;
         if (c != null) widget.onTiltChanged?.call(c.tilted);
@@ -126,6 +133,8 @@ class MapRoute {
     required this.points,
     required this.kind,
     this.color,
+    this.fillColor,
+    this.fillOpacity = 0.25,
   });
 
   final String id;
@@ -136,6 +145,10 @@ class MapRoute {
 
   /// 線的顏色（#RRGGBB）；null 時依 [kind]。
   final String? color;
+
+  /// 封閉圖形的填色（#RRGGBB）；null 時不填色。[points] 需首尾相同。
+  final String? fillColor;
+  final double fillOpacity;
 }
 
 /// 要畫在地圖上的單位（與地圖引擎無關）。
@@ -202,7 +215,16 @@ class _MapLibreController implements NexTakMapController {
       final id = _lineIds[line.id];
       if (id != null) _onRouteTap(id);
     });
+    _c.onFillTapped.add((fill) {
+      final id = _fillIds[fill.id];
+      if (id != null) _onRouteTap(id);
+    });
   }
+
+  /// 圖形填色（ROADMAP 1.14）：路線 id → 填色、內容摘要；填色 id → 路線 id。
+  final Map<String, Fill> _fills = {};
+  final Map<String, String> _fillSigs = {};
+  final Map<String, String> _fillIds = {};
 
   final MapLibreMapController _c;
   final ValueChanged<String> _onTap;
@@ -274,7 +296,47 @@ class _MapLibreController implements NexTakMapController {
         .catchError((_) {});
   }
 
+  Future<void> _applyFills(List<MapRoute> routes) async {
+    final wanted = {
+      for (final r in routes)
+        if (r.fillColor != null && r.points.length >= 4) r.id: r,
+    };
+    for (final id in _fills.keys.toList()) {
+      if (!wanted.containsKey(id)) {
+        final f = _fills.remove(id)!;
+        _fillSigs.remove(id);
+        _fillIds.remove(f.id);
+        await _c.removeFill(f);
+      }
+    }
+    for (final r in wanted.values) {
+      final sig = '${r.fillColor}|${r.fillOpacity}|${Object.hashAll(r.points)}';
+      if (_fills.containsKey(r.id) && _fillSigs[r.id] == sig) continue;
+      _fillSigs[r.id] = sig;
+      final opts = FillOptions(
+        geometry: [
+          [for (final (lat, lon) in r.points) LatLng(lat, lon)],
+        ],
+        fillColor: r.fillColor,
+        fillOpacity: r.fillOpacity,
+      );
+      final existing = _fills[r.id];
+      if (existing == null) {
+        final f = await _c.addFill(opts);
+        _fills[r.id] = f;
+        _fillIds[f.id] = r.id;
+      } else {
+        await _c.updateFill(existing, opts);
+      }
+    }
+  }
+
   Future<void> _applyRoutes(List<MapRoute> routes) async {
+    try {
+      await _applyFills(routes);
+    } catch (_) {
+      // 填色失敗（例如不合法的匯入圖形）不影響路線與軌跡的更新。
+    }
     final wanted = {for (final r in routes) r.id: r};
     for (final id in _lines.keys.toList()) {
       if (!wanted.containsKey(id)) {

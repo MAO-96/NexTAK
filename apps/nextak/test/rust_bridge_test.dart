@@ -390,21 +390,50 @@ void main() {
     final path = '${dir.path}/p.zip';
     const bridge = RustDataPackageBridge();
     final now = DateTime.now().millisecondsSinceEpoch;
-    await bridge.build(path, 'P-1', 'Ops', [
-      MapMarkerDto(
-        uid: 'NEXTAK-MRK-0011223344556677',
-        name: 'OP1',
-        affiliation: MarkerAffiliationDto.hostile,
-        lat: 25.03,
-        lon: 121.56,
-        remarks: 'bridge',
-        creatorUid: 'NEXTAK-0000000000000001',
-        creatorCallsign: 'ALPHA',
-        timestampMs: now,
-        staleMs: now + 60000,
-      ),
-    ], []);
+    await bridge.build(
+      path,
+      'P-1',
+      'Ops',
+      [
+        MapMarkerDto(
+          uid: 'NEXTAK-MRK-0011223344556677',
+          name: 'OP1',
+          affiliation: MarkerAffiliationDto.hostile,
+          lat: 25.03,
+          lon: 121.56,
+          remarks: 'bridge',
+          creatorUid: 'NEXTAK-0000000000000001',
+          creatorCallsign: 'ALPHA',
+          timestampMs: now,
+          staleMs: now + 60000,
+        ),
+      ],
+      [
+        MapShapeDto(
+          uid: 'S-1',
+          name: 'AO',
+          kind: ShapeKindDto.rectangle,
+          points: const [
+            GeoPointDto(lat: 25.1, lon: 121.5),
+            GeoPointDto(lat: 25.1, lon: 121.6),
+            GeoPointDto(lat: 25.0, lon: 121.6),
+            GeoPointDto(lat: 25.0, lon: 121.5),
+          ],
+          radiusM: 0,
+          strokeArgb: 0xFF2196F3,
+          strokeWeight: 3,
+          remarks: '',
+          creatorUid: 'NEXTAK-0000000000000001',
+          creatorCallsign: 'ALPHA',
+          timestampMs: now,
+          staleMs: now + 60000,
+        ),
+      ],
+      [],
+    );
     final p = await bridge.read(path, 3600000, '${dir.path}/att');
+    expect(p.shapes.single.kind, ShapeKindDto.rectangle);
+    expect(p.shapes.single.fillArgb, isNull);
     expect(p.name, 'Ops');
     expect(p.markers.single.name, 'OP1');
     expect(p.markers.single.affiliation, MarkerAffiliationDto.hostile);

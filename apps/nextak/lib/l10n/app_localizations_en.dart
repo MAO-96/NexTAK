@@ -1981,7 +1981,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataPackageHint =>
-      'Bundle markers into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.';
+      'Bundle markers and drawings into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.';
 
   @override
   String get dataPackageImport => 'Import data package';
@@ -1991,14 +1991,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataPackageNoMarkers =>
-      'No markers yet. Long-press the map to add one.';
+      'No markers or drawings yet. Long-press the map to add one.';
 
   @override
   String get dataPackageExport => 'Export selected';
 
   @override
   String dataPackageExported(int count) {
-    return 'Exported $count markers';
+    return 'Exported $count items';
   }
 
   @override
@@ -2006,12 +2006,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dataPackageNothing(int skipped) {
-    return 'No markers found in this package ($skipped items not supported)';
+    return 'No markers or drawings found in this package ($skipped items not supported)';
   }
 
   @override
   String dataPackageImportConfirm(int markers, int skipped) {
-    return 'Import $markers markers? $skipped items are not supported and will be skipped.';
+    return 'Import $markers items? $skipped items are not supported and will be skipped.';
   }
 
   @override
@@ -2019,7 +2019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dataPackageImported(int count) {
-    return 'Imported $count markers';
+    return 'Imported $count items';
   }
 
   @override

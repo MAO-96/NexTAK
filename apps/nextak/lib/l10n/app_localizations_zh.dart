@@ -1885,7 +1885,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataPackage => '資料包';
 
   @override
-  String get dataPackageHint => '把標記打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
+  String get dataPackageHint =>
+      '把標記與繪圖打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
 
   @override
   String get dataPackageImport => '匯入資料包';
@@ -1894,14 +1895,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataPackageName => '資料包名稱';
 
   @override
-  String get dataPackageNoMarkers => '還沒有標記。長按地圖可新增。';
+  String get dataPackageNoMarkers => '還沒有標記或繪圖。長按地圖可新增。';
 
   @override
   String get dataPackageExport => '匯出所選';
 
   @override
   String dataPackageExported(int count) {
-    return '已匯出 $count 個標記';
+    return '已匯出 $count 個項目';
   }
 
   @override
@@ -1909,12 +1910,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dataPackageNothing(int skipped) {
-    return '資料包裡沒有可用的標記（$skipped 項不支援）';
+    return '資料包裡沒有可用的標記或繪圖（$skipped 項不支援）';
   }
 
   @override
   String dataPackageImportConfirm(int markers, int skipped) {
-    return '要匯入 $markers 個標記嗎？$skipped 項不支援，會略過。';
+    return '要匯入 $markers 個項目嗎？$skipped 項不支援，會略過。';
   }
 
   @override
@@ -1922,7 +1923,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dataPackageImported(int count) {
-    return '已匯入 $count 個標記';
+    return '已匯入 $count 個項目';
   }
 
   @override
@@ -4341,7 +4342,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dataPackage => '資料包';
 
   @override
-  String get dataPackageHint => '把標記打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
+  String get dataPackageHint =>
+      '把標記與繪圖打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
 
   @override
   String get dataPackageImport => '匯入資料包';
@@ -4350,14 +4352,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dataPackageName => '資料包名稱';
 
   @override
-  String get dataPackageNoMarkers => '還沒有標記。長按地圖可新增。';
+  String get dataPackageNoMarkers => '還沒有標記或繪圖。長按地圖可新增。';
 
   @override
   String get dataPackageExport => '匯出所選';
 
   @override
   String dataPackageExported(int count) {
-    return '已匯出 $count 個標記';
+    return '已匯出 $count 個項目';
   }
 
   @override
@@ -4365,12 +4367,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String dataPackageNothing(int skipped) {
-    return '資料包裡沒有可用的標記（$skipped 項不支援）';
+    return '資料包裡沒有可用的標記或繪圖（$skipped 項不支援）';
   }
 
   @override
   String dataPackageImportConfirm(int markers, int skipped) {
-    return '要匯入 $markers 個標記嗎？$skipped 項不支援，會略過。';
+    return '要匯入 $markers 個項目嗎？$skipped 項不支援，會略過。';
   }
 
   @override
@@ -4378,7 +4380,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String dataPackageImported(int count) {
-    return '已匯入 $count 個標記';
+    return '已匯入 $count 個項目';
   }
 
   @override
