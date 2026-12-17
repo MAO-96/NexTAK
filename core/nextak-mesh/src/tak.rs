@@ -5,13 +5,13 @@
 
 use nextak_model::{
     parse_route_progress_remarks, route_progress_remarks, ChatMessage, ChatTarget, PositionReport,
-    SharedRoute, TravelMode,
+    SharedRoute, TeamColor, TeamGroup, TeamRole, TravelMode,
 };
 
 use crate::error::MeshError;
 use crate::proto::{
     geo_chat::ReceiptType, route, tak_packet, tak_packet_v2, Contact, CotGeoPoint, CotHow, CotType,
-    GeoChat, GeoPointSource, Group, MemberRole, Pli, Route, Status, TakPacket, TakPacketV2, Team,
+    GeoChat, GeoPointSource, Group, Pli, Route, Status, TakPacket, TakPacketV2,
 };
 use crate::v2;
 
@@ -34,6 +34,8 @@ pub enum TakItem {
         report: PositionReport,
         is_contact: bool,
         cot_type: String,
+        /// 使用者的隊伍色與職務；標記或不認得的隊伍為 None。
+        group: Option<TeamGroup>,
     },
     Chat(ChatMessage),
     /// 隊友分享的路線（V2）。
@@ -55,6 +57,16 @@ pub struct SelfInfo {
     /// 0–100；未知為 None。
     pub battery: Option<u32>,
     pub app_version: String,
+    /// 自己的隊伍色與職務（TAK 模組欄位）。
+    pub group: TeamGroup,
+}
+
+/// TAK 模組的隊伍與職務編號 → 隊伍；隊伍未指定（0）或不認得時為 None。
+fn mesh_group(team: i32, role: i32) -> Option<TeamGroup> {
+    Some(TeamGroup {
+        team: TeamColor::from_mesh_code(team)?,
+        role: TeamRole::from_mesh_code(role).unwrap_or_default(),
+    })
 }
 
 fn to_e7(v: f64) -> i32 {
@@ -113,8 +125,8 @@ pub fn position_to_v2(p: &PositionReport, me: &SelfInfo) -> Result<Vec<u8>, Mesh
         cot_type_id: cot_type_id(SELF_COT_TYPE) as i32,
         how: CotHow::MG as i32,
         callsign: p.callsign.clone(),
-        team: Team::Cyan as i32,
-        role: MemberRole::TeamMember as i32,
+        team: me.group.team.mesh_code(),
+        role: me.group.role.mesh_code(),
         latitude_i: to_e7(p.lat),
         longitude_i: to_e7(p.lon),
         altitude: p.hae_m.map(|h| h.round() as i32).unwrap_or(0),
@@ -409,6 +421,11 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
                 report,
                 is_contact,
                 cot_type,
+                group: if is_contact {
+                    mesh_group(p.team, p.role)
+                } else {
+                    None
+                },
             })
         }
         _ => None,
@@ -436,8 +453,8 @@ pub fn position_to_v1(p: &PositionReport, me: &SelfInfo) -> Vec<u8> {
             device_callsign: p.uid.clone(),
         }),
         group: Some(Group {
-            role: MemberRole::TeamMember as i32,
-            team: Team::Cyan as i32,
+            role: me.group.role.mesh_code(),
+            team: me.group.team.mesh_code(),
         }),
         status: Some(Status {
             battery: me.battery.unwrap_or(0),
@@ -507,6 +524,7 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
                     report,
                     is_contact: true,
                     cot_type: SELF_COT_TYPE.into(),
+                    group: p.group.as_ref().and_then(|g| mesh_group(g.team, g.role)),
                 },
             )
         }
@@ -540,6 +558,34 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::proto::{MemberRole, Team};
+
+    /// NexTAK 的隊伍與職務編號必須和 Meshtastic TAK 模組的列舉值相同。
+    #[test]
+    fn team_codes_match_protobuf() {
+        for t in TeamColor::ALL {
+            let p = Team::try_from(t.mesh_code()).unwrap();
+            assert_eq!(
+                p.as_str_name().replace('_', "").to_lowercase(),
+                t.tak_name().replace(' ', "").to_lowercase()
+            );
+        }
+        for r in TeamRole::ALL {
+            let p = MemberRole::try_from(r.mesh_code()).unwrap();
+            assert_eq!(
+                p.as_str_name().replace('_', "").to_lowercase(),
+                r.tak_name().replace(' ', "").to_lowercase()
+            );
+        }
+        assert_eq!(mesh_group(0, 1), None);
+        assert_eq!(
+            mesh_group(Team::Red as i32, MemberRole::Medic as i32),
+            Some(TeamGroup {
+                team: TeamColor::Red,
+                role: TeamRole::Medic
+            })
+        );
+    }
 
     fn route(n: usize) -> SharedRoute {
         SharedRoute {

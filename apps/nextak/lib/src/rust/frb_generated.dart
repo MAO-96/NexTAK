@@ -259,7 +259,11 @@ abstract class RustLibApi extends BaseApi {
     double? lon,
   });
 
-  bool crateApiTakTakSendPosition({required PositionDto position});
+  bool crateApiTakTakSendPosition({
+    required PositionDto position,
+    required String team,
+    required String role,
+  });
 
   bool crateApiTakTakSendRoute({required SharedRouteDto route});
 }
@@ -1750,12 +1754,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  bool crateApiTakTakSendPosition({required PositionDto position}) {
+  bool crateApiTakTakSendPosition({
+    required PositionDto position,
+    required String team,
+    required String role,
+  }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_position_dto(position, serializer);
+          sse_encode_String(team, serializer);
+          sse_encode_String(role, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52)!;
         },
         codec: SseCodec(
@@ -1763,7 +1773,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiTakTakSendPositionConstMeta,
-        argValues: [position],
+        argValues: [position, team, role],
         apiImpl: this,
       ),
     );
@@ -1771,7 +1781,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiTakTakSendPositionConstMeta => const TaskConstMeta(
     debugName: "tak_send_position",
-    argNames: ["position"],
+    argNames: ["position", "team", "role"],
   );
 
   @override
@@ -2169,18 +2179,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MeshEventDto dco_decode_mesh_event_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return MeshEventDto(
       kind: dco_decode_mesh_event_kind(arr[0]),
       node: dco_decode_opt_box_autoadd_mesh_node_dto(arr[1]),
       position: dco_decode_opt_box_autoadd_position_dto(arr[2]),
       isContact: dco_decode_bool(arr[3]),
       cotType: dco_decode_opt_String(arr[4]),
-      message: dco_decode_opt_box_autoadd_chat_dto(arr[5]),
-      nativeText: dco_decode_bool(arr[6]),
-      route: dco_decode_opt_box_autoadd_shared_route_dto(arr[7]),
-      uid: dco_decode_opt_String(arr[8]),
+      team: dco_decode_opt_String(arr[5]),
+      role: dco_decode_opt_String(arr[6]),
+      message: dco_decode_opt_box_autoadd_chat_dto(arr[7]),
+      nativeText: dco_decode_bool(arr[8]),
+      route: dco_decode_opt_box_autoadd_shared_route_dto(arr[9]),
+      uid: dco_decode_opt_String(arr[10]),
     );
   }
 
@@ -2235,13 +2247,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MeshSelfDto dco_decode_mesh_self_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return MeshSelfDto(
       uid: dco_decode_String(arr[0]),
       callsign: dco_decode_String(arr[1]),
       battery: dco_decode_opt_box_autoadd_u_32(arr[2]),
       appVersion: dco_decode_String(arr[3]),
+      team: dco_decode_String(arr[4]),
+      role: dco_decode_String(arr[5]),
     );
   }
 
@@ -2483,8 +2497,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TakEventDto dco_decode_tak_event_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 13)
+      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
     return TakEventDto(
       kind: dco_decode_tak_event_kind(arr[0]),
       code: dco_decode_opt_String(arr[1]),
@@ -2494,9 +2508,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       position: dco_decode_opt_box_autoadd_position_dto(arr[5]),
       isContact: dco_decode_bool(arr[6]),
       cotType: dco_decode_opt_String(arr[7]),
-      uid: dco_decode_opt_String(arr[8]),
-      message: dco_decode_opt_box_autoadd_chat_dto(arr[9]),
-      route: dco_decode_opt_box_autoadd_shared_route_dto(arr[10]),
+      team: dco_decode_opt_String(arr[8]),
+      role: dco_decode_opt_String(arr[9]),
+      uid: dco_decode_opt_String(arr[10]),
+      message: dco_decode_opt_box_autoadd_chat_dto(arr[11]),
+      route: dco_decode_opt_box_autoadd_shared_route_dto(arr[12]),
     );
   }
 
@@ -3112,6 +3128,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_position = sse_decode_opt_box_autoadd_position_dto(deserializer);
     var var_isContact = sse_decode_bool(deserializer);
     var var_cotType = sse_decode_opt_String(deserializer);
+    var var_team = sse_decode_opt_String(deserializer);
+    var var_role = sse_decode_opt_String(deserializer);
     var var_message = sse_decode_opt_box_autoadd_chat_dto(deserializer);
     var var_nativeText = sse_decode_bool(deserializer);
     var var_route = sse_decode_opt_box_autoadd_shared_route_dto(deserializer);
@@ -3122,6 +3140,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       position: var_position,
       isContact: var_isContact,
       cotType: var_cotType,
+      team: var_team,
+      role: var_role,
       message: var_message,
       nativeText: var_nativeText,
       route: var_route,
@@ -3199,11 +3219,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_callsign = sse_decode_String(deserializer);
     var var_battery = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_appVersion = sse_decode_String(deserializer);
+    var var_team = sse_decode_String(deserializer);
+    var var_role = sse_decode_String(deserializer);
     return MeshSelfDto(
       uid: var_uid,
       callsign: var_callsign,
       battery: var_battery,
       appVersion: var_appVersion,
+      team: var_team,
+      role: var_role,
     );
   }
 
@@ -3570,6 +3594,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_position = sse_decode_opt_box_autoadd_position_dto(deserializer);
     var var_isContact = sse_decode_bool(deserializer);
     var var_cotType = sse_decode_opt_String(deserializer);
+    var var_team = sse_decode_opt_String(deserializer);
+    var var_role = sse_decode_opt_String(deserializer);
     var var_uid = sse_decode_opt_String(deserializer);
     var var_message = sse_decode_opt_box_autoadd_chat_dto(deserializer);
     var var_route = sse_decode_opt_box_autoadd_shared_route_dto(deserializer);
@@ -3582,6 +3608,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       position: var_position,
       isContact: var_isContact,
       cotType: var_cotType,
+      team: var_team,
+      role: var_role,
       uid: var_uid,
       message: var_message,
       route: var_route,
@@ -4220,6 +4248,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_position_dto(self.position, serializer);
     sse_encode_bool(self.isContact, serializer);
     sse_encode_opt_String(self.cotType, serializer);
+    sse_encode_opt_String(self.team, serializer);
+    sse_encode_opt_String(self.role, serializer);
     sse_encode_opt_box_autoadd_chat_dto(self.message, serializer);
     sse_encode_bool(self.nativeText, serializer);
     sse_encode_opt_box_autoadd_shared_route_dto(self.route, serializer);
@@ -4273,6 +4303,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.callsign, serializer);
     sse_encode_opt_box_autoadd_u_32(self.battery, serializer);
     sse_encode_String(self.appVersion, serializer);
+    sse_encode_String(self.team, serializer);
+    sse_encode_String(self.role, serializer);
   }
 
   @protected
@@ -4584,6 +4616,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_position_dto(self.position, serializer);
     sse_encode_bool(self.isContact, serializer);
     sse_encode_opt_String(self.cotType, serializer);
+    sse_encode_opt_String(self.team, serializer);
+    sse_encode_opt_String(self.role, serializer);
     sse_encode_opt_String(self.uid, serializer);
     sse_encode_opt_box_autoadd_chat_dto(self.message, serializer);
     sse_encode_opt_box_autoadd_shared_route_dto(self.route, serializer);

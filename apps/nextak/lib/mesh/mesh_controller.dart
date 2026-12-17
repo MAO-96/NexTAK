@@ -12,6 +12,7 @@ import '../tak/location_source.dart';
 import '../tak/tak_controller.dart' show TakUnit;
 import 'mesh_bridge.dart';
 import 'mesh_link.dart';
+import '../tak/team.dart';
 import 'mesh_settings.dart';
 
 /// 電台連線狀態。
@@ -19,10 +20,19 @@ enum MeshStatus { idle, connecting, handshaking, ready, reconnecting }
 
 /// 自己在 Mesh 上的身分（與 TAK Server 連線共用 uid 與呼號）。
 class MeshIdentity {
-  const MeshIdentity({required this.uid, required this.callsign});
+  const MeshIdentity({
+    required this.uid,
+    required this.callsign,
+    this.team = defaultTeam,
+    this.role = defaultRole,
+  });
 
   final String uid;
   final String callsign;
+
+  /// 隊伍顏色與職務（TAK 名稱），寫進 TAK 模組封包。
+  final String team;
+  final String role;
 }
 
 /// Meshtastic 電台：BLE 連線、握手、TAK 位置與聊天收發、頻道與區域設定（ROADMAP 0.6）。
@@ -196,6 +206,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
               uid: me.uid,
               callsign: me.callsign,
               appVersion: appVersion,
+              team: me.team,
+              role: me.role,
             ),
             _random.nextInt(1 << 32),
           )
@@ -342,6 +354,8 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
           isContact: e.isContact,
           cotType: e.cotType ?? '',
           staleMs: p.staleMs,
+          team: e.team,
+          role: e.role,
         );
       case MeshEventKind.chat:
         addMessage(e.message!, incoming: true);
@@ -473,7 +487,13 @@ class MeshController extends ChangeNotifier with ChatLog implements ChatHub {
   Future<void> syncOwnerName() async {
     final me = _me = await identity();
     bridge.setSelf(
-      MeshSelfDto(uid: me.uid, callsign: me.callsign, appVersion: appVersion),
+      MeshSelfDto(
+        uid: me.uid,
+        callsign: me.callsign,
+        appVersion: appVersion,
+        team: me.team,
+        role: me.role,
+      ),
     );
     final short = me.callsign
         .replaceAll(RegExp(r'[^A-Za-z0-9]'), '')

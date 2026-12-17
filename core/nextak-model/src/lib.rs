@@ -160,6 +160,162 @@ pub fn parse_route_progress_remarks(text: &str, now_ms: i64) -> (Option<i64>, Op
     (eta, remaining)
 }
 
+/// 隊伍顏色。TAK 用戶端以此畫出使用者的圓點顏色；值與 TAK `<__group name>`、
+/// Meshtastic TAK 模組的隊伍編號一一對應（順序即 Meshtastic 編號 1–14）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum TeamColor {
+    White,
+    Yellow,
+    Orange,
+    Magenta,
+    Red,
+    Maroon,
+    Purple,
+    DarkBlue,
+    Blue,
+    #[default]
+    Cyan,
+    Teal,
+    Green,
+    DarkGreen,
+    Brown,
+}
+
+impl TeamColor {
+    pub const ALL: [TeamColor; 14] = [
+        TeamColor::White,
+        TeamColor::Yellow,
+        TeamColor::Orange,
+        TeamColor::Magenta,
+        TeamColor::Red,
+        TeamColor::Maroon,
+        TeamColor::Purple,
+        TeamColor::DarkBlue,
+        TeamColor::Blue,
+        TeamColor::Cyan,
+        TeamColor::Teal,
+        TeamColor::Green,
+        TeamColor::DarkGreen,
+        TeamColor::Brown,
+    ];
+
+    /// TAK `<__group name>` 的值（例如 `Dark Blue`）。
+    pub fn tak_name(self) -> &'static str {
+        match self {
+            TeamColor::White => "White",
+            TeamColor::Yellow => "Yellow",
+            TeamColor::Orange => "Orange",
+            TeamColor::Magenta => "Magenta",
+            TeamColor::Red => "Red",
+            TeamColor::Maroon => "Maroon",
+            TeamColor::Purple => "Purple",
+            TeamColor::DarkBlue => "Dark Blue",
+            TeamColor::Blue => "Blue",
+            TeamColor::Cyan => "Cyan",
+            TeamColor::Teal => "Teal",
+            TeamColor::Green => "Green",
+            TeamColor::DarkGreen => "Dark Green",
+            TeamColor::Brown => "Brown",
+        }
+    }
+
+    /// 由 TAK 名稱解析（不分大小寫、忽略空白）；不認得時為 None。
+    pub fn from_tak_name(s: &str) -> Option<Self> {
+        let key: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+        Self::ALL
+            .into_iter()
+            .find(|t| t.tak_name().replace(' ', "").eq_ignore_ascii_case(&key))
+    }
+
+    /// Meshtastic TAK 模組的隊伍編號（1–14）。
+    pub fn mesh_code(self) -> i32 {
+        Self::ALL.iter().position(|t| *t == self).unwrap_or(9) as i32 + 1
+    }
+
+    pub fn from_mesh_code(code: i32) -> Option<Self> {
+        usize::try_from(code - 1)
+            .ok()
+            .and_then(|i| Self::ALL.get(i).copied())
+    }
+}
+
+/// 隊伍內的職務。值與 TAK `<__group role>`、Meshtastic TAK 模組的職務編號一一對應
+/// （順序即 Meshtastic 編號 1–8）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum TeamRole {
+    #[default]
+    TeamMember,
+    TeamLead,
+    Hq,
+    Sniper,
+    Medic,
+    ForwardObserver,
+    Rto,
+    K9,
+}
+
+impl TeamRole {
+    pub const ALL: [TeamRole; 8] = [
+        TeamRole::TeamMember,
+        TeamRole::TeamLead,
+        TeamRole::Hq,
+        TeamRole::Sniper,
+        TeamRole::Medic,
+        TeamRole::ForwardObserver,
+        TeamRole::Rto,
+        TeamRole::K9,
+    ];
+
+    /// TAK `<__group role>` 的值（例如 `Team Member`）。
+    pub fn tak_name(self) -> &'static str {
+        match self {
+            TeamRole::TeamMember => "Team Member",
+            TeamRole::TeamLead => "Team Lead",
+            TeamRole::Hq => "HQ",
+            TeamRole::Sniper => "Sniper",
+            TeamRole::Medic => "Medic",
+            TeamRole::ForwardObserver => "Forward Observer",
+            TeamRole::Rto => "RTO",
+            TeamRole::K9 => "K9",
+        }
+    }
+
+    pub fn from_tak_name(s: &str) -> Option<Self> {
+        let key: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+        Self::ALL
+            .into_iter()
+            .find(|r| r.tak_name().replace(' ', "").eq_ignore_ascii_case(&key))
+    }
+
+    /// Meshtastic TAK 模組的職務編號（1–8）。
+    pub fn mesh_code(self) -> i32 {
+        Self::ALL.iter().position(|r| *r == self).unwrap_or(0) as i32 + 1
+    }
+
+    pub fn from_mesh_code(code: i32) -> Option<Self> {
+        usize::try_from(code - 1)
+            .ok()
+            .and_then(|i| Self::ALL.get(i).copied())
+    }
+}
+
+/// 自己在隊伍中的顏色與職務（預設 Cyan／Team Member）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct TeamGroup {
+    pub team: TeamColor,
+    pub role: TeamRole,
+}
+
+impl TeamGroup {
+    /// 由 TAK 名稱建立；不認得的值用預設值。
+    pub fn from_tak_names(team: &str, role: &str) -> Self {
+        TeamGroup {
+            team: TeamColor::from_tak_name(team).unwrap_or_default(),
+            role: TeamRole::from_tak_name(role).unwrap_or_default(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -212,5 +368,32 @@ mod tests {
         assert_eq!(e, Some(now + 20 * 60_000));
         assert_eq!(route_progress_remarks(None, Some(80.4)), "80 m left");
         assert_eq!(parse_route_progress_remarks("hello", now), (None, None));
+    }
+
+    #[test]
+    fn team_and_role_names_and_codes_roundtrip() {
+        for t in TeamColor::ALL {
+            assert_eq!(TeamColor::from_tak_name(t.tak_name()), Some(t));
+            assert_eq!(TeamColor::from_mesh_code(t.mesh_code()), Some(t));
+        }
+        for r in TeamRole::ALL {
+            assert_eq!(TeamRole::from_tak_name(r.tak_name()), Some(r));
+            assert_eq!(TeamRole::from_mesh_code(r.mesh_code()), Some(r));
+        }
+        assert_eq!(TeamColor::Cyan.mesh_code(), 10);
+        assert_eq!(TeamColor::Brown.mesh_code(), 14);
+        assert_eq!(TeamRole::K9.mesh_code(), 8);
+        assert_eq!(
+            TeamColor::from_tak_name("darkblue"),
+            Some(TeamColor::DarkBlue)
+        );
+        assert_eq!(TeamColor::from_mesh_code(0), None);
+        assert_eq!(
+            TeamGroup::from_tak_names("?", "Medic"),
+            TeamGroup {
+                team: TeamColor::Cyan,
+                role: TeamRole::Medic
+            }
+        );
     }
 }

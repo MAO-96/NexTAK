@@ -23,6 +23,8 @@ class TakUnit {
     required this.isContact,
     required this.cotType,
     required this.staleMs,
+    this.team,
+    this.role,
   });
 
   final String uid;
@@ -34,6 +36,10 @@ class TakUnit {
   final bool isContact;
   final String cotType;
   final int staleMs;
+
+  /// 使用者的隊伍顏色與職務（TAK 名稱）；標記為 null。
+  final String? team;
+  final String? role;
 }
 
 /// TAK Server 連線、位置回報、單位清單與聊天紀錄。
@@ -258,6 +264,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         timestampMs: now,
         staleMs: now + selfStale.inMilliseconds,
       ),
+      s.team,
+      s.role,
     );
   }
 
@@ -296,6 +304,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
           isContact: e.isContact,
           cotType: e.cotType ?? '',
           staleMs: p.staleMs,
+          team: e.team,
+          role: e.role,
         );
       case TakEventKind.unitRemoved:
         _units.remove(e.uid);

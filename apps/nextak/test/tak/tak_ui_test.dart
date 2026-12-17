@@ -76,6 +76,10 @@ void main() {
   });
 
   testWidgets('匯入資料包：帶入伺服器、密碼錯誤時詢問、需註冊時提示', (tester) async {
+    // 設定頁較長（隊伍顏色、職務），放大畫面讓憑證狀態列在可視範圍內。
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final bridge = FakeTakBridge()
       ..package = TakPackageDto(
         description: 'Example',

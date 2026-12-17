@@ -17,6 +17,9 @@ pub struct MeshSelfDto {
     pub callsign: String,
     pub battery: Option<u32>,
     pub app_version: String,
+    /// 自己的隊伍色與職務（TAK 名稱，例如 `Cyan`、`Team Member`）。
+    pub team: String,
+    pub role: String,
 }
 
 /// 電台狀態。
@@ -101,6 +104,9 @@ pub struct MeshEventDto {
     pub position: Option<PositionDto>,
     pub is_contact: bool,
     pub cot_type: Option<String>,
+    /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
+    pub team: Option<String>,
+    pub role: Option<String>,
     pub message: Option<ChatDto>,
     /// 聊天來自一般 Meshtastic 文字（埠 1），不是 TAK GeoChat。
     pub native_text: bool,
@@ -231,6 +237,8 @@ mod tests {
             callsign: "A".into(),
             battery: None,
             app_version: "t".into(),
+            team: "Red".into(),
+            role: "Medic".into(),
         };
         assert!(!mesh_open(me, 7).unwrap().is_empty());
         let r = mesh_radio().unwrap();

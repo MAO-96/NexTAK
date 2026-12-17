@@ -156,6 +156,10 @@ class MeshEventDto {
   final PositionDto? position;
   final bool isContact;
   final String? cotType;
+
+  /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
+  final String? team;
+  final String? role;
   final ChatDto? message;
 
   /// 聊天來自一般 Meshtastic 文字（埠 1），不是 TAK GeoChat。
@@ -169,6 +173,8 @@ class MeshEventDto {
     this.position,
     required this.isContact,
     this.cotType,
+    this.team,
+    this.role,
     this.message,
     required this.nativeText,
     this.route,
@@ -182,6 +188,8 @@ class MeshEventDto {
       position.hashCode ^
       isContact.hashCode ^
       cotType.hashCode ^
+      team.hashCode ^
+      role.hashCode ^
       message.hashCode ^
       nativeText.hashCode ^
       route.hashCode ^
@@ -197,6 +205,8 @@ class MeshEventDto {
           position == other.position &&
           isContact == other.isContact &&
           cotType == other.cotType &&
+          team == other.team &&
+          role == other.role &&
           message == other.message &&
           nativeText == other.nativeText &&
           route == other.route &&
@@ -360,16 +370,27 @@ class MeshSelfDto {
   final int? battery;
   final String appVersion;
 
+  /// 自己的隊伍色與職務（TAK 名稱，例如 `Cyan`、`Team Member`）。
+  final String team;
+  final String role;
+
   const MeshSelfDto({
     required this.uid,
     required this.callsign,
     this.battery,
     required this.appVersion,
+    required this.team,
+    required this.role,
   });
 
   @override
   int get hashCode =>
-      uid.hashCode ^ callsign.hashCode ^ battery.hashCode ^ appVersion.hashCode;
+      uid.hashCode ^
+      callsign.hashCode ^
+      battery.hashCode ^
+      appVersion.hashCode ^
+      team.hashCode ^
+      role.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -379,5 +400,7 @@ class MeshSelfDto {
           uid == other.uid &&
           callsign == other.callsign &&
           battery == other.battery &&
-          appVersion == other.appVersion;
+          appVersion == other.appVersion &&
+          team == other.team &&
+          role == other.role;
 }

@@ -16,7 +16,7 @@ mod real {
     };
     use nextak_model::{ChatMessage, ChatTarget};
 
-    use crate::api::core::PositionDto;
+    use crate::api::core::{group_names, group_of, PositionDto};
     use crate::api::mesh::*;
     use crate::api::route::SharedRouteDto;
     use crate::api::tak::ChatDto;
@@ -46,6 +46,7 @@ mod real {
             callsign: me.callsign,
             battery: me.battery,
             app_version: me.app_version,
+            group: group_of(&me.team, &me.role),
         }
     }
 
@@ -93,6 +94,8 @@ mod real {
             position: None,
             is_contact: false,
             cot_type: None,
+            team: None,
+            role: None,
             message: None,
             native_text: false,
             route: None,
@@ -115,12 +118,18 @@ mod real {
                 report,
                 is_contact,
                 cot_type,
-            }) => MeshEventDto {
-                position: Some(report.into()),
-                is_contact,
-                cot_type: Some(cot_type),
-                ..event(K::Unit)
-            },
+                group,
+            }) => {
+                let (team, role) = group_names(group);
+                MeshEventDto {
+                    position: Some(report.into()),
+                    is_contact,
+                    cot_type: Some(cot_type),
+                    team,
+                    role,
+                    ..event(K::Unit)
+                }
+            }
             MeshEvent::Tak(TakItem::Chat(m)) => MeshEventDto {
                 message: Some(m.into()),
                 ..event(K::Chat)

@@ -37,9 +37,16 @@ Stream<TakEventDto> takConnect({required TakConnectDto config}) =>
 /// 中斷連線（沒有連線時不做事）。
 Future<void> takDisconnect() => RustLib.instance.api.crateApiTakTakDisconnect();
 
-/// 送出自己的位置。沒有連線時回傳 false。
-bool takSendPosition({required PositionDto position}) =>
-    RustLib.instance.api.crateApiTakTakSendPosition(position: position);
+/// 送出自己的位置，附上自己的隊伍色與職務（TAK 名稱）。沒有連線時回傳 false。
+bool takSendPosition({
+  required PositionDto position,
+  required String team,
+  required String role,
+}) => RustLib.instance.api.crateApiTakTakSendPosition(
+  position: position,
+  team: team,
+  role: role,
+);
 
 /// 送出聊天（斷線時排隊，重連後送出）。沒有連線設定時回傳 false。
 bool takSendChat({required ChatDto message, double? lat, double? lon}) =>
@@ -167,6 +174,10 @@ class TakEventDto {
   final PositionDto? position;
   final bool isContact;
   final String? cotType;
+
+  /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
+  final String? team;
+  final String? role;
   final String? uid;
   final ChatDto? message;
   final SharedRouteDto? route;
@@ -180,6 +191,8 @@ class TakEventDto {
     this.position,
     required this.isContact,
     this.cotType,
+    this.team,
+    this.role,
     this.uid,
     this.message,
     this.route,
@@ -195,6 +208,8 @@ class TakEventDto {
       position.hashCode ^
       isContact.hashCode ^
       cotType.hashCode ^
+      team.hashCode ^
+      role.hashCode ^
       uid.hashCode ^
       message.hashCode ^
       route.hashCode;
@@ -212,6 +227,8 @@ class TakEventDto {
           position == other.position &&
           isContact == other.isContact &&
           cotType == other.cotType &&
+          team == other.team &&
+          role == other.role &&
           uid == other.uid &&
           message == other.message &&
           route == other.route;

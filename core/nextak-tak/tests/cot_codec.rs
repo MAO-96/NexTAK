@@ -1,9 +1,9 @@
 //! CoT 編解碼測試。測試資料為手寫合成資料（虛構 uid、呼號與座標），不含實機錄製內容。
 
-use nextak_model::PositionReport;
+use nextak_model::{PositionReport, TeamColor, TeamGroup, TeamRole};
 use nextak_tak::cot::{format_time, UNKNOWN_ERROR};
 use nextak_tak::mapping::{
-    cot_to_position, position_to_cot, position_to_cot_with, track_between, Track,
+    cot_group, cot_to_position, position_to_cot, position_to_cot_with, track_between, Track,
 };
 use nextak_tak::{CotError, CotEvent};
 
@@ -240,6 +240,7 @@ fn self_pli_has_user_detail() {
             course_deg: 90.0,
             speed_mps: 1.5,
         }),
+        TeamGroup::default(),
     )
     .unwrap();
     let d = &e.detail_xml;
@@ -281,4 +282,23 @@ fn track_from_two_fixes() {
     );
     // 時間沒前進。
     assert!(track_between(&b, &a, 0.0).is_none());
+}
+
+/// 自己設定的隊伍色與職務寫進 `<__group>`，接收端可解回。
+#[test]
+fn team_group_roundtrip() {
+    let g = TeamGroup {
+        team: TeamColor::DarkBlue,
+        role: TeamRole::Medic,
+    };
+    let e = position_to_cot_with(&pli(23.5, 120.9, 1_767_225_600_000), None, g).unwrap();
+    assert!(e
+        .detail_xml
+        .contains("<__group name=\"Dark Blue\" role=\"Medic\"/>"));
+    let back = CotEvent::from_xml(&e.to_xml()).unwrap();
+    assert_eq!(cot_group(&back), Some(g));
+    let plain = position_to_cot(&pli(23.5, 120.9, 1_767_225_600_000)).unwrap();
+    let mut marker = plain.clone();
+    marker.detail_xml = String::new();
+    assert_eq!(cot_group(&marker), None);
 }

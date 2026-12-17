@@ -8,7 +8,7 @@ use nextak_mesh::proto::{
 use nextak_mesh::{
     channel_url, tak, v2, JoinMode, MeshError, MeshEvent, MeshSession, SelfInfo, TakItem,
 };
-use nextak_model::{ChatMessage, ChatTarget, PositionReport};
+use nextak_model::{ChatMessage, ChatTarget, PositionReport, TeamColor, TeamGroup, TeamRole};
 use prost::Message;
 
 const NOW: i64 = 1_767_225_600_000;
@@ -27,6 +27,10 @@ fn me() -> SelfInfo {
         callsign: "ALPHA".into(),
         battery: Some(80),
         app_version: "0.1.0".into(),
+        group: TeamGroup {
+            team: TeamColor::Green,
+            role: TeamRole::TeamLead,
+        },
     }
 }
 
@@ -79,11 +83,13 @@ fn sdk_pli_maps_to_contact() {
         report,
         is_contact,
         cot_type,
+        group,
     }) = tak::from_v2(&p, NOW)
     else {
         panic!("expected unit");
     };
     assert!(is_contact);
+    assert!(group.is_some(), "SDK PLI carries a team");
     assert_eq!(cot_type, "a-f-G-U-C");
     assert_eq!(report.uid, "ANDROID-0000000000000002");
     assert_eq!(report.callsign, "TESTNODE-01");
@@ -125,11 +131,13 @@ fn sdk_marker_maps_to_marker() {
         is_contact,
         cot_type,
         report,
+        group,
     }) = tak::from_v2(&p, NOW)
     else {
         panic!("expected marker");
     };
     assert!(!is_contact);
+    assert_eq!(group, None);
     assert_eq!(cot_type, "b-m-p-s-m");
     assert_eq!(report.callsign, "R 1");
 }
@@ -144,12 +152,16 @@ fn v2_position_roundtrip_fits_and_compresses() {
     let p = v2::decode(&wire).unwrap();
     assert_eq!(p.tak_platform, "NexTAK");
     let Some(TakItem::Unit {
-        report, is_contact, ..
+        report,
+        is_contact,
+        group,
+        ..
     }) = tak::from_v2(&p, NOW)
     else {
         panic!()
     };
     assert!(is_contact);
+    assert_eq!(group, Some(me().group));
     assert_eq!(report.uid, position().uid);
     assert!((report.lat - 25.0330).abs() < 1e-6);
     assert_eq!(report.hae_m, Some(12.0));
@@ -217,10 +229,11 @@ fn v1_roundtrip_and_plugin_format() {
     let wire = tak::position_to_v1(&position(), &me());
     let p = TakPacket::decode(wire.as_slice()).unwrap();
     assert_eq!(p.contact.as_ref().unwrap().device_callsign, position().uid);
-    let Some(TakItem::Unit { report, .. }) = tak::from_v1(&p, NOW, "x") else {
+    let Some(TakItem::Unit { report, group, .. }) = tak::from_v1(&p, NOW, "x") else {
         panic!()
     };
     assert_eq!(report.callsign, "ALPHA");
+    assert_eq!(group, Some(me().group));
 
     let m = chat(ChatTarget::All);
     let p = TakPacket::decode(tak::chat_to_v1(&m).unwrap().as_slice()).unwrap();

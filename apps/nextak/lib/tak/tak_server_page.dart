@@ -11,6 +11,7 @@ import 'tak_bridge.dart';
 import 'tak_controller.dart';
 import 'tak_errors.dart';
 import 'tak_settings.dart';
+import 'team.dart';
 
 /// 選到的檔案。
 class PickedFile {
@@ -55,6 +56,8 @@ class _TakServerPageState extends State<TakServerPage> {
   late final TextEditingController _callsign;
   late bool _tls;
   late bool _verifyHostname;
+  late String _team;
+  late String _role;
   bool _busy = false;
 
   TakController get _c => widget.controller;
@@ -70,6 +73,8 @@ class _TakServerPageState extends State<TakServerPage> {
     _callsign = TextEditingController(text: s?.callsign ?? '');
     _tls = s?.tls ?? true;
     _verifyHostname = s?.verifyHostname ?? false;
+    _team = s?.team ?? defaultTeam;
+    _role = s?.role ?? defaultRole;
   }
 
   @override
@@ -86,6 +91,8 @@ class _TakServerPageState extends State<TakServerPage> {
     tls: _tls,
     verifyHostname: _verifyHostname,
     callsign: _callsign.text.trim(),
+    team: _team,
+    role: _role,
     description: _c.settings?.description,
   );
 
@@ -218,6 +225,8 @@ class _TakServerPageState extends State<TakServerPage> {
           tls: _tls,
           verifyHostname: _verifyHostname,
           callsign: _callsign.text.trim(),
+          team: _team,
+          role: _role,
           description: p.description,
         ),
       );
@@ -303,6 +312,68 @@ class _TakServerPageState extends State<TakServerPage> {
                 enabled: !locked,
                 autocorrect: false,
                 decoration: InputDecoration(labelText: t.takCallsign),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      key: const Key('tak-team'),
+                      initialValue: _team,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: t.takTeam),
+                      items: [
+                        for (final team in teamColors)
+                          DropdownMenuItem(
+                            value: team,
+                            child: Row(
+                              children: [
+                                _TeamDot(team: team),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    teamColorLabel(t, team),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                      onChanged: locked
+                          ? null
+                          : (v) => setState(() => _team = v ?? _team),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      key: const Key('tak-role'),
+                      initialValue: _role,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: t.takRole),
+                      items: [
+                        for (final role in teamRoles)
+                          DropdownMenuItem(
+                            value: role,
+                            child: Text(
+                              teamRoleLabel(t, role),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: locked
+                          ? null
+                          : (v) => setState(() => _role = v ?? _role),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  t.takTeamHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
               SwitchListTile(
                 key: const Key('tak-tls'),
@@ -433,6 +504,27 @@ class _StatusCard extends StatelessWidget {
         subtitle: lines.isEmpty
             ? null
             : Text(lines.join('\n'), key: const Key('tak-status-detail')),
+      ),
+    );
+  }
+}
+
+/// 隊伍顏色的小圓點。
+class _TeamDot extends StatelessWidget {
+  const _TeamDot({required this.team});
+
+  final String team;
+
+  @override
+  Widget build(BuildContext context) {
+    final hex = teamColorHex(team) ?? '#00BCD4';
+    return Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        color: Color(int.parse('FF${hex.substring(1)}', radix: 16)),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.black54),
       ),
     );
   }

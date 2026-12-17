@@ -1,6 +1,6 @@
 //! Phase 0 核心 API：版本查詢與位置回報的 CoT 編解碼。
 
-use nextak_model::PositionReport;
+use nextak_model::{PositionReport, TeamGroup};
 use nextak_tak::mapping::{cot_to_position, position_to_cot};
 use nextak_tak::{CotError, CotEvent};
 
@@ -53,6 +53,22 @@ pub fn core_version() -> String {
     format!("nextak-core {}", env!("CARGO_PKG_VERSION"))
 }
 
+/// 隊伍色與職務（TAK 名稱）→ 模型；不認得的值用預設 Cyan／Team Member。
+pub(crate) fn group_of(team: &str, role: &str) -> TeamGroup {
+    TeamGroup::from_tak_names(team, role)
+}
+
+/// 模型 → 隊伍色與職務（TAK 名稱）。
+pub(crate) fn group_names(g: Option<TeamGroup>) -> (Option<String>, Option<String>) {
+    match g {
+        Some(g) => (
+            Some(g.team.tak_name().into()),
+            Some(g.role.tak_name().into()),
+        ),
+        None => (None, None),
+    }
+}
+
 /// 錯誤訊息以 `錯誤碼: 英文說明` 傳給 Dart，UI 依錯誤碼顯示在地化文字（ADR-017）。
 fn cerr(e: CotError) -> anyhow::Error {
     anyhow::anyhow!("{}: {}", e.code(), e)
@@ -97,5 +113,9 @@ mod tests {
         let err = decode_position_cot("<bad".into()).unwrap_err().to_string();
         assert!(err.starts_with("COT_"), "{err}");
         assert!(core_version().starts_with("nextak-core "));
+        let (team, role) = group_names(Some(group_of("Dark Blue", "RTO")));
+        assert_eq!(team.as_deref(), Some("Dark Blue"));
+        assert_eq!(role.as_deref(), Some("RTO"));
+        assert_eq!(group_names(None), (None, None));
     }
 }

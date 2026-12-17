@@ -1104,4 +1104,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String errCotGeneric(String code) {
     return 'CoT error: $code';
   }
+
+  @override
+  String get takTeam => 'Team color';
+
+  @override
+  String get takRole => 'Role';
+
+  @override
+  String get takTeamHint =>
+      'Shown to teammates in TAK apps and over Mesh. Use the same color as your team.';
+
+  @override
+  String get teamWhite => 'White';
+
+  @override
+  String get teamYellow => 'Yellow';
+
+  @override
+  String get teamOrange => 'Orange';
+
+  @override
+  String get teamMagenta => 'Magenta';
+
+  @override
+  String get teamRed => 'Red';
+
+  @override
+  String get teamMaroon => 'Maroon';
+
+  @override
+  String get teamPurple => 'Purple';
+
+  @override
+  String get teamDarkBlue => 'Dark Blue';
+
+  @override
+  String get teamBlue => 'Blue';
+
+  @override
+  String get teamCyan => 'Cyan';
+
+  @override
+  String get teamTeal => 'Teal';
+
+  @override
+  String get teamGreen => 'Green';
+
+  @override
+  String get teamDarkGreen => 'Dark Green';
+
+  @override
+  String get teamBrown => 'Brown';
+
+  @override
+  String get roleTeamMember => 'Team Member';
+
+  @override
+  String get roleTeamLead => 'Team Lead';
+
+  @override
+  String get roleHq => 'HQ';
+
+  @override
+  String get roleSniper => 'Sniper';
+
+  @override
+  String get roleMedic => 'Medic';
+
+  @override
+  String get roleForwardObserver => 'Forward Observer';
+
+  @override
+  String get roleRto => 'RTO (radio operator)';
+
+  @override
+  String get roleK9 => 'K9';
+
+  @override
+  String unitTeamRole(String team, String role) {
+    return '$team · $role';
+  }
 }

@@ -21,7 +21,9 @@ abstract class TakBridge {
   /// 開始連線；事件串流直到 [disconnect]。
   Stream<rust.TakEventDto> connect(rust.TakConnectDto config);
   Future<void> disconnect();
-  bool sendPosition(PositionDto position);
+
+  /// [team]、[role] 為自己的隊伍顏色與職務（TAK 名稱）。
+  bool sendPosition(PositionDto position, String team, String role);
   bool sendChat(rust.ChatDto message, {double? lat, double? lon});
 
   /// 分享（或更新）路線；沒有連線設定時回傳 false。
@@ -55,8 +57,8 @@ class RustTakBridge implements TakBridge {
   Future<void> disconnect() => rust.takDisconnect();
 
   @override
-  bool sendPosition(PositionDto position) =>
-      rust.takSendPosition(position: position);
+  bool sendPosition(PositionDto position, String team, String role) =>
+      rust.takSendPosition(position: position, team: team, role: role);
 
   @override
   bool sendChat(rust.ChatDto message, {double? lat, double? lon}) =>

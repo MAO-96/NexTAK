@@ -10,6 +10,7 @@ class FakeTakBridge implements TakBridge {
   StreamController<TakEventDto>? events;
   TakConnectDto? lastConfig;
   final positions = <PositionDto>[];
+  final groups = <(String, String)>[];
   final chats = <ChatDto>[];
   final routes = <SharedRouteDto>[];
   final deletedRoutes = <String>[];
@@ -49,8 +50,9 @@ class FakeTakBridge implements TakBridge {
   }
 
   @override
-  bool sendPosition(PositionDto position) {
+  bool sendPosition(PositionDto position, String team, String role) {
     positions.add(position);
+    groups.add((team, role));
     return true;
   }
 
@@ -82,6 +84,8 @@ TakEventDto ev(
   String? version,
   PositionDto? position,
   bool isContact = false,
+  String? team,
+  String? role,
   String? uid,
   ChatDto? message,
   SharedRouteDto? route,
@@ -93,6 +97,8 @@ TakEventDto ev(
   position: position,
   isContact: isContact,
   cotType: position == null ? null : 'a-f-G-U-C',
+  team: team,
+  role: role,
   uid: uid,
   message: message,
   route: route,

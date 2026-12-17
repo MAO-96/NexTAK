@@ -10,7 +10,7 @@ use nextak_net::{Endpoint, TlsSettings, TransportError};
 use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
 
-use crate::api::core::PositionDto;
+use crate::api::core::{group_names, group_of, PositionDto};
 use crate::api::route::SharedRouteDto;
 use crate::frb_generated::StreamSink;
 
@@ -127,6 +127,9 @@ pub struct TakEventDto {
     pub position: Option<PositionDto>,
     pub is_contact: bool,
     pub cot_type: Option<String>,
+    /// 使用者的隊伍色與職務（TAK 名稱）；標記為 None。
+    pub team: Option<String>,
+    pub role: Option<String>,
     pub uid: Option<String>,
     pub message: Option<ChatDto>,
     pub route: Option<SharedRouteDto>,
@@ -143,6 +146,8 @@ impl TakEventDto {
             position: None,
             is_contact: false,
             cot_type: None,
+            team: None,
+            role: None,
             uid: None,
             message: None,
             route: None,
@@ -170,12 +175,17 @@ impl From<ClientEvent> for TakEventDto {
                 version: Some(version),
                 ..Self::of(K::ServerVersion)
             },
-            ClientEvent::Unit(u) => Self {
-                position: Some(u.report.into()),
-                is_contact: u.kind == UnitKind::Contact,
-                cot_type: Some(u.cot_type),
-                ..Self::of(K::Unit)
-            },
+            ClientEvent::Unit(u) => {
+                let (team, role) = group_names(u.group);
+                Self {
+                    position: Some(u.report.into()),
+                    is_contact: u.kind == UnitKind::Contact,
+                    cot_type: Some(u.cot_type),
+                    team,
+                    role,
+                    ..Self::of(K::Unit)
+                }
+            }
             ClientEvent::UnitRemoved(uid) => Self {
                 uid: Some(uid),
                 ..Self::of(K::UnitRemoved)
@@ -281,12 +291,12 @@ pub fn tak_disconnect() {
     }
 }
 
-/// 送出自己的位置。沒有連線時回傳 false。
+/// 送出自己的位置，附上自己的隊伍色與職務（TAK 名稱）。沒有連線時回傳 false。
 #[flutter_rust_bridge::frb(sync)]
-pub fn tak_send_position(position: PositionDto) -> bool {
+pub fn tak_send_position(position: PositionDto, team: String, role: String) -> bool {
     match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         Some(c) => {
-            c.send_position(position.into());
+            c.send_position(position.into(), group_of(&team, &role));
             true
         }
         None => false,
@@ -355,15 +365,19 @@ mod tests {
         assert!(e.to_string().starts_with("TAK_PACKAGE_INVALID"));
         let e = tak_inspect_identity(b"bad".to_vec(), "x".into()).unwrap_err();
         assert!(e.to_string().starts_with("TLS_CLIENT_CERT_UNREADABLE"));
-        assert!(!tak_send_position(PositionDto {
-            uid: "u".into(),
-            callsign: "c".into(),
-            lat: 0.0,
-            lon: 0.0,
-            hae_m: None,
-            accuracy_m: None,
-            timestamp_ms: 0,
-            stale_ms: 1,
-        }));
+        assert!(!tak_send_position(
+            PositionDto {
+                uid: "u".into(),
+                callsign: "c".into(),
+                lat: 0.0,
+                lon: 0.0,
+                hae_m: None,
+                accuracy_m: None,
+                timestamp_ms: 0,
+                stale_ms: 1,
+            },
+            "Cyan".into(),
+            "Team Member".into()
+        ));
     }
 }

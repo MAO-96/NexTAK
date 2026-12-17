@@ -6,6 +6,7 @@ import 'package:nextak/tak/location_source.dart';
 import 'package:nextak/tak/tak_bridge.dart';
 import 'package:nextak/tak/tak_controller.dart';
 import 'package:nextak/tak/tak_settings.dart';
+import 'package:nextak/tak/team.dart';
 
 import 'fake_tak.dart';
 
@@ -91,6 +92,8 @@ void main() {
         tls: false,
         verifyHostname: false,
         callsign: 'ALPHA',
+        team: 'Red',
+        role: 'Medic',
       ),
     );
     await c.connect();
@@ -108,6 +111,7 @@ void main() {
     expect(bridge.positions, hasLength(1));
     final p = bridge.positions.single;
     expect(p.callsign, 'ALPHA');
+    expect(bridge.groups.single, ('Red', 'Medic'));
     expect(p.staleMs - p.timestampMs, TakController.selfStale.inMilliseconds);
 
     final ms = now.millisecondsSinceEpoch;
@@ -115,6 +119,8 @@ void main() {
       ev(
         TakEventKind.unit,
         isContact: true,
+        team: 'Green',
+        role: 'Team Lead',
         position: PositionDto(
           uid: 'ANDROID-1',
           callsign: 'BRAVO',
@@ -128,6 +134,8 @@ void main() {
     bridge.emit(ev(TakEventKind.serverVersion, version: '5.7-TEST'));
     await Future<void>.delayed(Duration.zero);
     expect(c.units.single.callsign, 'BRAVO');
+    expect(c.units.single.team, 'Green');
+    expect(c.units.single.role, 'Team Lead');
     expect(c.directPeers, {'ANDROID-1': 'BRAVO'});
     expect(c.serverVersion, '5.7-TEST');
 
@@ -218,4 +226,22 @@ void main() {
     expect(c.units, isEmpty);
     await c.disconnect();
   }, timeout: const Timeout(Duration(seconds: 30)));
+
+  test('隊伍顏色與職務存檔；不認得的值回到預設', () {
+    const s = TakServerSettings(
+      host: 'h',
+      port: 1,
+      tls: true,
+      verifyHostname: false,
+      callsign: 'A',
+      team: 'Dark Blue',
+      role: 'RTO',
+    );
+    final back = TakServerSettings.fromJson(s.toJson());
+    expect(back.team, 'Dark Blue');
+    expect(back.role, 'RTO');
+    final old = TakServerSettings.fromJson({'host': 'h', 'team': 'Pink'});
+    expect(old.team, defaultTeam);
+    expect(old.role, defaultRole);
+  });
 }

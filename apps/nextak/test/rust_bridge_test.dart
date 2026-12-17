@@ -148,6 +148,8 @@ void main() {
           timestampMs: now,
           staleMs: now + 60000,
         ),
+        'Dark Green',
+        'Medic',
       ),
       isTrue,
     );
@@ -155,6 +157,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     expect(received.toString(), contains('callsign="ALPHA"'));
+    expect(
+      received.toString(),
+      contains('<__group name="Dark Green" role="Medic"/>'),
+    );
 
     await tak.disconnect();
     await sub.cancel();
@@ -171,7 +177,13 @@ void main() {
     expect(u.region, 'US');
     expect(u.channels.single.publicKey, isTrue);
     final start = mesh.open(
-      const MeshSelfDto(uid: 'NEXTAK-1', callsign: 'A', appVersion: 't'),
+      const MeshSelfDto(
+        uid: 'NEXTAK-1',
+        callsign: 'A',
+        appVersion: 't',
+        team: 'Cyan',
+        role: 'Team Member',
+      ),
       7,
     );
     expect(start, isNotEmpty);

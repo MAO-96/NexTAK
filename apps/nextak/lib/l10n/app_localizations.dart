@@ -1931,6 +1931,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CoT error: {code}'**
   String errCotGeneric(String code);
+
+  /// No description provided for @takTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team color'**
+  String get takTeam;
+
+  /// No description provided for @takRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get takRole;
+
+  /// No description provided for @takTeamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to teammates in TAK apps and over Mesh. Use the same color as your team.'**
+  String get takTeamHint;
+
+  /// No description provided for @teamWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get teamWhite;
+
+  /// No description provided for @teamYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get teamYellow;
+
+  /// No description provided for @teamOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get teamOrange;
+
+  /// No description provided for @teamMagenta.
+  ///
+  /// In en, this message translates to:
+  /// **'Magenta'**
+  String get teamMagenta;
+
+  /// No description provided for @teamRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get teamRed;
+
+  /// No description provided for @teamMaroon.
+  ///
+  /// In en, this message translates to:
+  /// **'Maroon'**
+  String get teamMaroon;
+
+  /// No description provided for @teamPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get teamPurple;
+
+  /// No description provided for @teamDarkBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Blue'**
+  String get teamDarkBlue;
+
+  /// No description provided for @teamBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get teamBlue;
+
+  /// No description provided for @teamCyan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get teamCyan;
+
+  /// No description provided for @teamTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get teamTeal;
+
+  /// No description provided for @teamGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get teamGreen;
+
+  /// No description provided for @teamDarkGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Green'**
+  String get teamDarkGreen;
+
+  /// No description provided for @teamBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get teamBrown;
+
+  /// No description provided for @roleTeamMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Team Member'**
+  String get roleTeamMember;
+
+  /// No description provided for @roleTeamLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Team Lead'**
+  String get roleTeamLead;
+
+  /// No description provided for @roleHq.
+  ///
+  /// In en, this message translates to:
+  /// **'HQ'**
+  String get roleHq;
+
+  /// No description provided for @roleSniper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sniper'**
+  String get roleSniper;
+
+  /// No description provided for @roleMedic.
+  ///
+  /// In en, this message translates to:
+  /// **'Medic'**
+  String get roleMedic;
+
+  /// No description provided for @roleForwardObserver.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward Observer'**
+  String get roleForwardObserver;
+
+  /// No description provided for @roleRto.
+  ///
+  /// In en, this message translates to:
+  /// **'RTO (radio operator)'**
+  String get roleRto;
+
+  /// No description provided for @roleK9.
+  ///
+  /// In en, this message translates to:
+  /// **'K9'**
+  String get roleK9;
+
+  /// No description provided for @unitTeamRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} · {role}'**
+  String unitTeamRole(String team, String role);
 }
 
 class _AppLocalizationsDelegate

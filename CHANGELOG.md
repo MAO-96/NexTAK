@@ -7,6 +7,8 @@
 ### Added
 - 介面語言切換（ADR-017，ROADMAP 0.12）：主畫面右上新增「設定」（齒輪），可選「跟隨系統／English／繁體中文」，不需重開即全部切換，選擇保存在本機；導航語音與背景常駐通知也跟著切換。Android 13 以上與 iOS 可在系統設定為 NexTAK 單獨選語言。ARB 中英鍵與參數一致檢查併入 `flutter test`。SETUP §4.0、§4.2、§4.3；PLATFORM-GAPS 無新增缺口。Android 實機尚未驗證（AC-22）。
 
+- 自訂隊伍顏色與職務（ROADMAP 0.6.5、0.4）：TAK Server 頁可選 14 種隊伍顏色與 8 種職務（預設 Cyan／Team Member），經 TAK Server（`__group`）與 Mesh（TAK 模組 V1、V2）送出；收到的隊友依對方隊伍色畫在地圖上。設定存在 `tak/server.json`。SETUP §5.5、§5.1；TAK-COMPATIBILITY #34。Android 實機與 ATAK 尚未驗證。
+
 ### Changed
 - 「關於與更新」移到設定頁（主畫面右上齒輪；有新版時齒輪顯示紅點）。
 - Rust 核心的 CoT 錯誤改為錯誤碼（`COT_XML`、`COT_MISSING_POINT` 等）加英文開發者訊息，介面依目前語言顯示（ADR-017）。

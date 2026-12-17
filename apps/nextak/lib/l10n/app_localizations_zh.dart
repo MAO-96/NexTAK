@@ -1044,6 +1044,86 @@ class AppLocalizationsZh extends AppLocalizations {
   String errCotGeneric(String code) {
     return 'CoT 錯誤：$code';
   }
+
+  @override
+  String get takTeam => '隊伍顏色';
+
+  @override
+  String get takRole => '職務';
+
+  @override
+  String get takTeamHint => 'TAK App 與 Mesh 上的隊友會看到這個顏色與職務，請與同隊使用相同顏色。';
+
+  @override
+  String get teamWhite => '白';
+
+  @override
+  String get teamYellow => '黃';
+
+  @override
+  String get teamOrange => '橘';
+
+  @override
+  String get teamMagenta => '洋紅';
+
+  @override
+  String get teamRed => '紅';
+
+  @override
+  String get teamMaroon => '栗紅';
+
+  @override
+  String get teamPurple => '紫';
+
+  @override
+  String get teamDarkBlue => '深藍';
+
+  @override
+  String get teamBlue => '藍';
+
+  @override
+  String get teamCyan => '青';
+
+  @override
+  String get teamTeal => '藍綠';
+
+  @override
+  String get teamGreen => '綠';
+
+  @override
+  String get teamDarkGreen => '深綠';
+
+  @override
+  String get teamBrown => '棕';
+
+  @override
+  String get roleTeamMember => '隊員';
+
+  @override
+  String get roleTeamLead => '小隊長';
+
+  @override
+  String get roleHq => '指揮部（HQ）';
+
+  @override
+  String get roleSniper => '狙擊手';
+
+  @override
+  String get roleMedic => '醫護兵';
+
+  @override
+  String get roleForwardObserver => '前進觀測員';
+
+  @override
+  String get roleRto => '無線電員（RTO）';
+
+  @override
+  String get roleK9 => '軍犬（K9）';
+
+  @override
+  String unitTeamRole(String team, String role) {
+    return '$team・$role';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2084,5 +2164,85 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String errCotGeneric(String code) {
     return 'CoT 錯誤：$code';
+  }
+
+  @override
+  String get takTeam => '隊伍顏色';
+
+  @override
+  String get takRole => '職務';
+
+  @override
+  String get takTeamHint => 'TAK App 與 Mesh 上的隊友會看到這個顏色與職務，請與同隊使用相同顏色。';
+
+  @override
+  String get teamWhite => '白';
+
+  @override
+  String get teamYellow => '黃';
+
+  @override
+  String get teamOrange => '橘';
+
+  @override
+  String get teamMagenta => '洋紅';
+
+  @override
+  String get teamRed => '紅';
+
+  @override
+  String get teamMaroon => '栗紅';
+
+  @override
+  String get teamPurple => '紫';
+
+  @override
+  String get teamDarkBlue => '深藍';
+
+  @override
+  String get teamBlue => '藍';
+
+  @override
+  String get teamCyan => '青';
+
+  @override
+  String get teamTeal => '藍綠';
+
+  @override
+  String get teamGreen => '綠';
+
+  @override
+  String get teamDarkGreen => '深綠';
+
+  @override
+  String get teamBrown => '棕';
+
+  @override
+  String get roleTeamMember => '隊員';
+
+  @override
+  String get roleTeamLead => '小隊長';
+
+  @override
+  String get roleHq => '指揮部（HQ）';
+
+  @override
+  String get roleSniper => '狙擊手';
+
+  @override
+  String get roleMedic => '醫護兵';
+
+  @override
+  String get roleForwardObserver => '前進觀測員';
+
+  @override
+  String get roleRto => '無線電員（RTO）';
+
+  @override
+  String get roleK9 => '軍犬（K9）';
+
+  @override
+  String unitTeamRole(String team, String role) {
+    return '$team・$role';
   }
 }

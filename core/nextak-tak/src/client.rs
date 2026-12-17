@@ -9,13 +9,13 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
-use nextak_model::{ChatMessage, PositionReport, SharedRoute, UnitKind};
+use nextak_model::{ChatMessage, PositionReport, SharedRoute, TeamGroup, UnitKind};
 use nextak_net::{ByteStream, Endpoint};
 
 use crate::chat::{chat_to_cot, cot_to_chat};
 use crate::cot::{detail_attr, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::framer::EventFramer;
-use crate::mapping::{cot_to_position, position_to_cot_with, track_between, Track};
+use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
 use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
 
 /// 斷線期間最多排隊的聊天數。
@@ -41,6 +41,8 @@ pub struct UnitUpdate {
     pub kind: UnitKind,
     /// 原始 CoT 類型（例如 `a-f-G-U-C`），UI 用來決定顏色。
     pub cot_type: String,
+    /// 使用者的隊伍色與職務（`<__group>`）；一般標記為 None。
+    pub group: Option<TeamGroup>,
 }
 
 /// 工作階段事件。
@@ -64,7 +66,7 @@ pub enum ClientEvent {
 }
 
 enum Command {
-    Position(PositionReport),
+    Position(PositionReport, TeamGroup),
     Chat(ChatMessage, Option<(f64, f64)>),
     Route(SharedRoute),
     /// 刪除（target uid, target CoT type）。
@@ -95,9 +97,9 @@ impl TakClient {
         }
     }
 
-    /// 送出（或在斷線時暫存）自己的位置。
-    pub fn send_position(&self, p: PositionReport) {
-        let _ = self.tx.send(Command::Position(p));
+    /// 送出（或在斷線時暫存）自己的位置，附上自己的隊伍色與職務。
+    pub fn send_position(&self, p: PositionReport, group: TeamGroup) {
+        let _ = self.tx.send(Command::Position(p, group));
     }
 
     /// 送出聊天。`position` 為自己目前位置（放在 CoT point）。
@@ -138,7 +140,7 @@ struct Session<F> {
     config: ClientConfig,
     rx: Receiver<Command>,
     on_event: F,
-    last_position: Option<PositionReport>,
+    last_position: Option<(PositionReport, TeamGroup)>,
     /// 上一筆送出的位置與推算的移動方向。
     last_sent: Option<(PositionReport, Option<Track>)>,
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
@@ -236,7 +238,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
     /// 把命令放進暫存。回傳 false 表示停止。
     fn queue(&mut self, cmd: Command) -> bool {
         match cmd {
-            Command::Position(p) => self.last_position = Some(p),
+            Command::Position(p, g) => self.last_position = Some((p, g)),
             Command::Chat(m, pos) => {
                 if self.pending_chats.len() >= MAX_QUEUED_CHATS {
                     self.pending_chats.remove(0);
@@ -283,14 +285,14 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                 }
             }
             let mut out: Vec<String> = Vec::new();
-            if let Some(p) = self.last_position.take() {
+            if let Some((p, group)) = self.last_position.take() {
                 // 無效座標（例如尚未定位）直接略過。
                 // 方向與速度由上一筆送出的位置推算，ATAK 依此轉動箭頭。
                 let track = self
                     .last_sent
                     .as_ref()
                     .and_then(|(prev, t)| track_between(prev, &p, t.map_or(0.0, |t| t.course_deg)));
-                if let Ok(e) = position_to_cot_with(&p, track) {
+                if let Ok(e) = position_to_cot_with(&p, track, group) {
                     out.push(e.to_xml());
                     let keep = track.or_else(|| self.last_sent.as_ref().and_then(|s| s.1));
                     self.last_sent = Some((p, keep));
@@ -386,6 +388,7 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
             report: cot_to_position(e),
             kind,
             cot_type: e.cot_type.clone(),
+            group: cot_group(e),
         })];
     }
     Vec::new()
@@ -554,7 +557,7 @@ mod tests {
         sock.write_all(b).unwrap();
 
         let now = Utc::now().timestamp_millis();
-        client.send_position(me(now));
+        client.send_position(me(now), TeamGroup::default());
         client.send_chat(
             ChatMessage {
                 message_id: "m2".into(),

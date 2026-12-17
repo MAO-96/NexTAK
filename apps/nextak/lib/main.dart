@@ -24,6 +24,7 @@ import 'tak/location_source.dart';
 import 'tak/tak_bridge.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_settings.dart';
+import 'tak/team.dart';
 import 'update/update_controller.dart';
 import 'update/update_platform.dart';
 
@@ -54,10 +55,13 @@ Future<void> main() async {
     ),
     identity: () async {
       final uid = await tak.settingsStore.uid();
-      final callsign = tak.settings?.callsign ?? '';
+      final s = tak.settings;
+      final callsign = s?.callsign ?? '';
       return MeshIdentity(
         uid: uid,
         callsign: callsign.isEmpty ? uid : callsign,
+        team: s?.team ?? defaultTeam,
+        role: s?.role ?? defaultRole,
       );
     },
   );

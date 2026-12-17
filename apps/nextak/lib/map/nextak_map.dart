@@ -108,6 +108,7 @@ class MapUnit {
     required this.lon,
     required this.label,
     required this.kind,
+    this.color,
   });
 
   final String id;
@@ -115,6 +116,9 @@ class MapUnit {
   final double lon;
   final String label;
   final MapUnitKind kind;
+
+  /// 圓點顏色（#RRGGBB，例如隊友的隊伍色）；null 時依 [kind] 的預設色。
+  final String? color;
 }
 
 /// 與地圖引擎無關的地圖操作介面。
@@ -182,7 +186,7 @@ class _MapLibreController implements NexTakMapController {
       final opts = CircleOptions(
         geometry: LatLng(u.lat, u.lon),
         circleRadius: u.kind == MapUnitKind.self ? 9 : 7,
-        circleColor: _color(u.kind),
+        circleColor: u.color ?? _color(u.kind),
         circleStrokeWidth: 2,
         circleStrokeColor: '#FFFFFF',
       );

@@ -1,3 +1,5 @@
+import 'team.dart';
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -50,6 +52,8 @@ class TakServerSettings {
     required this.tls,
     required this.verifyHostname,
     required this.callsign,
+    this.team = defaultTeam,
+    this.role = defaultRole,
     this.description,
   });
 
@@ -58,6 +62,10 @@ class TakServerSettings {
   final bool tls;
   final bool verifyHostname;
   final String callsign;
+
+  /// 自己的隊伍顏色與職務（TAK 名稱，見 `team.dart`），TAK Server 與 Mesh 共用。
+  final String team;
+  final String role;
   final String? description;
 
   static const defaultPort = 8089;
@@ -68,6 +76,8 @@ class TakServerSettings {
     'tls': tls,
     'verifyHostname': verifyHostname,
     'callsign': callsign,
+    'team': team,
+    'role': role,
     if (description != null) 'description': description,
   };
 
@@ -78,6 +88,10 @@ class TakServerSettings {
         tls: j['tls'] as bool? ?? true,
         verifyHostname: j['verifyHostname'] as bool? ?? false,
         callsign: j['callsign'] as String? ?? '',
+        team: teamColors.contains(j['team'])
+            ? j['team'] as String
+            : defaultTeam,
+        role: teamRoles.contains(j['role']) ? j['role'] as String : defaultRole,
         description: j['description'] as String?,
       );
 }

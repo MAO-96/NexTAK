@@ -22,6 +22,7 @@ import 'settings/settings_page.dart';
 import 'tak/chat_page.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
+import 'tak/team.dart';
 import 'update/update_controller.dart';
 import 'update/update_page.dart';
 
@@ -135,6 +136,7 @@ class _HomePageState extends State<HomePage> {
           lon: u.lon,
           label: u.callsign,
           kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
+          color: u.isContact ? teamColorHex(u.team) : null,
         ),
       if (dest != null)
         MapUnit(

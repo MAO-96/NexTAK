@@ -1801,9 +1801,15 @@ fn wire__crate__api__tak__tak_send_position_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_position = <crate::api::core::PositionDto>::sse_decode(&mut deserializer);
+            let api_team = <String>::sse_decode(&mut deserializer);
+            let api_role = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::tak::tak_send_position(api_position))?;
+                let output_ok = Ok::<_, ()>(crate::api::tak::tak_send_position(
+                    api_position,
+                    api_team,
+                    api_role,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -2238,6 +2244,8 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
         let mut var_position = <Option<crate::api::core::PositionDto>>::sse_decode(deserializer);
         let mut var_isContact = <bool>::sse_decode(deserializer);
         let mut var_cotType = <Option<String>>::sse_decode(deserializer);
+        let mut var_team = <Option<String>>::sse_decode(deserializer);
+        let mut var_role = <Option<String>>::sse_decode(deserializer);
         let mut var_message = <Option<crate::api::tak::ChatDto>>::sse_decode(deserializer);
         let mut var_nativeText = <bool>::sse_decode(deserializer);
         let mut var_route = <Option<crate::api::route::SharedRouteDto>>::sse_decode(deserializer);
@@ -2248,6 +2256,8 @@ impl SseDecode for crate::api::mesh::MeshEventDto {
             position: var_position,
             is_contact: var_isContact,
             cot_type: var_cotType,
+            team: var_team,
+            role: var_role,
             message: var_message,
             native_text: var_nativeText,
             route: var_route,
@@ -2340,11 +2350,15 @@ impl SseDecode for crate::api::mesh::MeshSelfDto {
         let mut var_callsign = <String>::sse_decode(deserializer);
         let mut var_battery = <Option<u32>>::sse_decode(deserializer);
         let mut var_appVersion = <String>::sse_decode(deserializer);
+        let mut var_team = <String>::sse_decode(deserializer);
+        let mut var_role = <String>::sse_decode(deserializer);
         return crate::api::mesh::MeshSelfDto {
             uid: var_uid,
             callsign: var_callsign,
             battery: var_battery,
             app_version: var_appVersion,
+            team: var_team,
+            role: var_role,
         };
     }
 }
@@ -2722,6 +2736,8 @@ impl SseDecode for crate::api::tak::TakEventDto {
         let mut var_position = <Option<crate::api::core::PositionDto>>::sse_decode(deserializer);
         let mut var_isContact = <bool>::sse_decode(deserializer);
         let mut var_cotType = <Option<String>>::sse_decode(deserializer);
+        let mut var_team = <Option<String>>::sse_decode(deserializer);
+        let mut var_role = <Option<String>>::sse_decode(deserializer);
         let mut var_uid = <Option<String>>::sse_decode(deserializer);
         let mut var_message = <Option<crate::api::tak::ChatDto>>::sse_decode(deserializer);
         let mut var_route = <Option<crate::api::route::SharedRouteDto>>::sse_decode(deserializer);
@@ -2734,6 +2750,8 @@ impl SseDecode for crate::api::tak::TakEventDto {
             position: var_position,
             is_contact: var_isContact,
             cot_type: var_cotType,
+            team: var_team,
+            role: var_role,
             uid: var_uid,
             message: var_message,
             route: var_route,
@@ -3215,6 +3233,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshEventDto {
             self.position.into_into_dart().into_dart(),
             self.is_contact.into_into_dart().into_dart(),
             self.cot_type.into_into_dart().into_dart(),
+            self.team.into_into_dart().into_dart(),
+            self.role.into_into_dart().into_dart(),
             self.message.into_into_dart().into_dart(),
             self.native_text.into_into_dart().into_dart(),
             self.route.into_into_dart().into_dart(),
@@ -3326,6 +3346,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::mesh::MeshSelfDto {
             self.callsign.into_into_dart().into_dart(),
             self.battery.into_into_dart().into_dart(),
             self.app_version.into_into_dart().into_dart(),
+            self.team.into_into_dart().into_dart(),
+            self.role.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3578,6 +3600,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::tak::TakEventDto {
             self.position.into_into_dart().into_dart(),
             self.is_contact.into_into_dart().into_dart(),
             self.cot_type.into_into_dart().into_dart(),
+            self.team.into_into_dart().into_dart(),
+            self.role.into_into_dart().into_dart(),
             self.uid.into_into_dart().into_dart(),
             self.message.into_into_dart().into_dart(),
             self.route.into_into_dart().into_dart(),
@@ -4106,6 +4130,8 @@ impl SseEncode for crate::api::mesh::MeshEventDto {
         <Option<crate::api::core::PositionDto>>::sse_encode(self.position, serializer);
         <bool>::sse_encode(self.is_contact, serializer);
         <Option<String>>::sse_encode(self.cot_type, serializer);
+        <Option<String>>::sse_encode(self.team, serializer);
+        <Option<String>>::sse_encode(self.role, serializer);
         <Option<crate::api::tak::ChatDto>>::sse_encode(self.message, serializer);
         <bool>::sse_encode(self.native_text, serializer);
         <Option<crate::api::route::SharedRouteDto>>::sse_encode(self.route, serializer);
@@ -4176,6 +4202,8 @@ impl SseEncode for crate::api::mesh::MeshSelfDto {
         <String>::sse_encode(self.callsign, serializer);
         <Option<u32>>::sse_encode(self.battery, serializer);
         <String>::sse_encode(self.app_version, serializer);
+        <String>::sse_encode(self.team, serializer);
+        <String>::sse_encode(self.role, serializer);
     }
 }
 
@@ -4465,6 +4493,8 @@ impl SseEncode for crate::api::tak::TakEventDto {
         <Option<crate::api::core::PositionDto>>::sse_encode(self.position, serializer);
         <bool>::sse_encode(self.is_contact, serializer);
         <Option<String>>::sse_encode(self.cot_type, serializer);
+        <Option<String>>::sse_encode(self.team, serializer);
+        <Option<String>>::sse_encode(self.role, serializer);
         <Option<String>>::sse_encode(self.uid, serializer);
         <Option<crate::api::tak::ChatDto>>::sse_encode(self.message, serializer);
         <Option<crate::api::route::SharedRouteDto>>::sse_encode(self.route, serializer);

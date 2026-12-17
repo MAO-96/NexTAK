@@ -729,5 +729,41 @@
         "type": "String"
       }
     }
+  },
+  "takTeam": "Team color",
+  "takRole": "Role",
+  "takTeamHint": "Shown to teammates in TAK apps and over Mesh. Use the same color as your team.",
+  "teamWhite": "White",
+  "teamYellow": "Yellow",
+  "teamOrange": "Orange",
+  "teamMagenta": "Magenta",
+  "teamRed": "Red",
+  "teamMaroon": "Maroon",
+  "teamPurple": "Purple",
+  "teamDarkBlue": "Dark Blue",
+  "teamBlue": "Blue",
+  "teamCyan": "Cyan",
+  "teamTeal": "Teal",
+  "teamGreen": "Green",
+  "teamDarkGreen": "Dark Green",
+  "teamBrown": "Brown",
+  "roleTeamMember": "Team Member",
+  "roleTeamLead": "Team Lead",
+  "roleHq": "HQ",
+  "roleSniper": "Sniper",
+  "roleMedic": "Medic",
+  "roleForwardObserver": "Forward Observer",
+  "roleRto": "RTO (radio operator)",
+  "roleK9": "K9",
+  "unitTeamRole": "{team} · {role}",
+  "@unitTeamRole": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
   }
 }
