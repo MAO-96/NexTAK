@@ -2861,6 +2861,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'requested {name}'**
   String missionLogApply(String name);
+
+  /// No description provided for @importMapText.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from link or text'**
+  String get importMapText;
+
+  /// No description provided for @importMapTextSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link to a map source / map package, or the XML itself'**
+  String get importMapTextSubtitle;
+
+  /// No description provided for @importMapTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://… or <customMapSource>…'**
+  String get importMapTextHint;
+
+  /// No description provided for @importMapQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan map source QR'**
+  String get importMapQr;
+
+  /// No description provided for @importMapQrSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From a teammate\'s NexTAK, or a QR with a link'**
+  String get importMapQrSubtitle;
+
+  /// No description provided for @shareMapSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Share map source'**
+  String get shareMapSource;
+
+  /// No description provided for @shareMapSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates scan this in Base maps → Scan map source QR.'**
+  String get shareMapSourceHint;
+
+  /// No description provided for @shareMapSourceTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This source is too long for a QR code. Copy the XML and send it instead.'**
+  String get shareMapSourceTooLong;
+
+  /// No description provided for @copyXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy XML'**
+  String get copyXml;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @errMapUrlFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download from this link'**
+  String get errMapUrlFailed;
+
+  /// No description provided for @errMapUrlTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file at this link is too large'**
+  String get errMapUrlTooLarge;
 }
 
 class _AppLocalizationsDelegate

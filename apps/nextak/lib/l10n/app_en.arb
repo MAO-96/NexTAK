@@ -1052,5 +1052,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "importMapText": "Import from link or text",
+  "importMapTextSubtitle": "Paste a link to a map source / map package, or the XML itself",
+  "importMapTextHint": "https://… or <customMapSource>…",
+  "importMapQr": "Scan map source QR",
+  "importMapQrSubtitle": "From a teammate's NexTAK, or a QR with a link",
+  "shareMapSource": "Share map source",
+  "shareMapSourceHint": "Teammates scan this in Base maps → Scan map source QR.",
+  "shareMapSourceTooLong": "This source is too long for a QR code. Copy the XML and send it instead.",
+  "copyXml": "Copy XML",
+  "close": "Close",
+  "errMapUrlFailed": "Could not download from this link",
+  "errMapUrlTooLarge": "The file at this link is too large"
 }

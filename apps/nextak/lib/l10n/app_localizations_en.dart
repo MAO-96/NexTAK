@@ -1630,4 +1630,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String missionLogApply(String name) {
     return 'requested $name';
   }
+
+  @override
+  String get importMapText => 'Import from link or text';
+
+  @override
+  String get importMapTextSubtitle =>
+      'Paste a link to a map source / map package, or the XML itself';
+
+  @override
+  String get importMapTextHint => 'https://… or <customMapSource>…';
+
+  @override
+  String get importMapQr => 'Scan map source QR';
+
+  @override
+  String get importMapQrSubtitle =>
+      'From a teammate\'s NexTAK, or a QR with a link';
+
+  @override
+  String get shareMapSource => 'Share map source';
+
+  @override
+  String get shareMapSourceHint =>
+      'Teammates scan this in Base maps → Scan map source QR.';
+
+  @override
+  String get shareMapSourceTooLong =>
+      'This source is too long for a QR code. Copy the XML and send it instead.';
+
+  @override
+  String get copyXml => 'Copy XML';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get errMapUrlFailed => 'Could not download from this link';
+
+  @override
+  String get errMapUrlTooLarge => 'The file at this link is too large';
 }

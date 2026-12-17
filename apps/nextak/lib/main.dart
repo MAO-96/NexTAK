@@ -14,6 +14,7 @@ import 'home_page.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
 import 'map/map_services.dart';
+import 'map/share_inbox.dart';
 import 'markers/marker_controller.dart';
 import 'mesh/mesh_bridge.dart';
 import 'mesh/mesh_controller.dart';
@@ -163,6 +164,7 @@ Future<void> main() async {
       routingData: routingData,
       updates: updates,
       location: const DeviceLocationSource(),
+      shareInbox: platformShareInbox(),
     ),
   );
 }
@@ -182,6 +184,7 @@ class NexTakApp extends StatefulWidget {
     this.routingData,
     this.updates,
     this.location,
+    this.shareInbox,
   });
 
   final CoreBridge core;
@@ -200,6 +203,7 @@ class NexTakApp extends StatefulWidget {
 
   /// 主畫面的本機定位；null 時不取得定位（測試用）。
   final LocationSource? location;
+  final ShareInbox? shareInbox;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -239,6 +243,7 @@ class _NexTakAppState extends State<NexTakApp> {
           routingData: widget.routingData,
           updates: widget.updates,
           location: widget.location,
+          shareInbox: widget.shareInbox,
         ),
       ),
     );

@@ -3,7 +3,7 @@
 > Android 是主要平台與基準實作。本文件記錄 iOS 與 Windows 相對 Android 的每一項功能缺口或行為差異。
 > 規則：任何造成平台差異的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 
-最後更新：2026-12-17（演練任務模式 ADR-028：WIN-15 擴大到掃描任務目標，iOS 只經 TAK Server（IOS-08）；緊急求救 ADR-027：新增 WIN-16，iOS 只經 TAK Server 且只在前景（IOS-05、IOS-08）；演練倒地與救援 ADR-025：新增 WIN-15，iOS 只經 TAK Server（Mesh 依 IOS-08 不含）；介面語言切換 ADR-017：三平台都有 App 內設定，無新增缺口；Android 13 以上與 iOS 另可在系統設定為 NexTAK 單獨選語言，Android 12 以下與 Windows 沒有這個系統選項，改用 App 內設定或整機語言；導航 ADR-023：IOS-14、WIN-13；背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
+最後更新：2026-12-17（地圖來源分享到 App：Android 可用，新增 IOS-16、WIN-17；演練任務模式 ADR-028：WIN-15 擴大到掃描任務目標，iOS 只經 TAK Server（IOS-08）；緊急求救 ADR-027：新增 WIN-16，iOS 只經 TAK Server 且只在前景（IOS-05、IOS-08）；演練倒地與救援 ADR-025：新增 WIN-15，iOS 只經 TAK Server（Mesh 依 IOS-08 不含）；介面語言切換 ADR-017：三平台都有 App 內設定，無新增缺口；Android 13 以上與 iOS 另可在系統設定為 NexTAK 單獨選語言，Android 12 以下與 Windows 沒有這個系統選項，改用 App 內設定或整機語言；導航 ADR-023：IOS-14、WIN-13；背景連線：Android 以前景服務在背景與鎖屏時維持 TAK Server、Mesh 與位置回報（ADR-022），iOS 仍依 IOS-01、IOS-05 只在前景，新增 WIN-12；Meshtastic 藍牙連線第一版：IOS-08 記入實際排除範圍、WIN-01 更新、新增 WIN-11；App 連線 TAK Server（ROADMAP 0.4）：新增 WIN-10；iOS 無新增缺口，背景連線仍依 IOS-05，Android 目前也只在前景回報位置（SETUP §5.5）；離線地圖與 ATAK 地圖來源匯入 ADR-021：新增 IOS-13、WIN-09；Android 為完整版本；雲端場次、訂閱、手錶、網頁指揮所、即時影像設計 ADR-018–020：新增 IOS-12、WIN-06、WIN-07 與「網頁指揮所」節；介面語言 ADR-017：三平台皆可用，無新增缺口；對講機傳輸設計新增 IOS-11；Mesh 後端三選一設計新增 IOS-09、IOS-10，WIN-01 擴大到三種後端，見 COMMS.md §9；改為 GPL 開源新增 IOS-08；內建 Meshtastic 設計新增 IOS-07、更新 WIN-01，見 MESHTASTIC.md §8；室內模式設計新增 WIN-05；傷患回報設計無新增缺口）
 
 > Phase 0 原型目前只在 Linux 主機跑過單元與 widget 測試；Android、iOS、Windows 三平台已在 CI 建置成功（2026-12-13），尚未在實機執行（見 SETUP.md §1）。
 
@@ -34,6 +34,7 @@
 
 另外：iOS 鎖屏後持續回報位置需「永遠允許」與「精確位置」（見 IOS-05）；雲端場次加入前的「出發前檢查」會提示（CLOUD.md §4）。
 | IOS-15 | App 內更新（ADR-024） | iOS 沒有 App 內檢查、下載、安裝新版；「關於與更新」頁只顯示版本與 Releases 頁網址 | iOS 不允許 App 自行下載安裝程式；只能經 App Store 或 TestFlight 更新 | 輕微 | 預期 | 上架 App Store 或 TestFlight 後由系統更新，不補 |
+| IOS-16 | 分享地圖來源到 App | 沒有「分享到 NexTAK」「以 NexTAK 開啟」；改用「底圖」內的檔案匯入、網址或貼上 XML、掃 QR code | iOS 需另做 Share Extension 與文件類型宣告 | 輕微 | 預期 | 需要時補 Share Extension |
 
 ## Windows
 
@@ -55,6 +56,7 @@
 | WIN-14 | App 內更新（ADR-024） | Windows 沒有 App 內檢查與安裝新版；Release workflow 目前也不發佈 Windows 安裝檔 | 尚未建立 Windows 安裝檔與程式碼簽章（MSIX 或安裝程式） | 輕微 | 預期 | 開始發佈 Windows 版時一併評估 MSIX＋App Installer 自動更新 |
 | WIN-15 | 演練倒地與救援（ADR-025） | 演練頁、裁判判定、倒地畫面與 QR code 可用；多數桌機沒有相機，無法「掃描加入」「掃描救援」與「掃描任務目標」（裁判可在 Windows 建立目標與顯示 QR code）；地圖上看不到隊友倒地標註（WIN-04） | 硬體、同 WIN-04 | 輕微 | 預期（Windows CI 只驗證建置） | Windows 多半當裁判台使用；需要時補「從圖片讀 QR」 |
 | WIN-16 | 緊急求救（ADR-027） | 發出、取消、收到警報的橫幅與清單可用；地圖上看不到警報紅點（WIN-04）；多數桌機沒有震動，收到時只有橫幅 | 硬體、同 WIN-04 | 輕微 | 預期（Windows CI 只驗證建置） | 隨 WIN-04 地圖引擎補上；之後加警報音 |
+| WIN-17 | 分享地圖來源到 App | 沒有檔案關聯與「傳送到」；改用「底圖」內的檔案匯入、網址或貼上 XML（多數桌機沒有相機，無法掃 QR） | 需安裝程式註冊檔案關聯 | 輕微 | 預期 | 改用 MSIX 打包時一併註冊 |
 
 ## 網頁指揮所（ADR-020）
 

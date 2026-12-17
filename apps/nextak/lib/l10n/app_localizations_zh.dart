@@ -1553,6 +1553,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String missionLogApply(String name) {
     return '申請「$name」';
   }
+
+  @override
+  String get importMapText => '從網址或文字匯入';
+
+  @override
+  String get importMapTextSubtitle => '貼上地圖來源或圖資包的網址，或 XML 內容';
+
+  @override
+  String get importMapTextHint => 'https://… 或 <customMapSource>…';
+
+  @override
+  String get importMapQr => '掃描地圖來源 QR code';
+
+  @override
+  String get importMapQrSubtitle => '隊友 NexTAK 分享的，或內含網址的 QR code';
+
+  @override
+  String get shareMapSource => '分享地圖來源';
+
+  @override
+  String get shareMapSourceHint => '隊友在「底圖」→「掃描地圖來源 QR code」掃這個即可加入。';
+
+  @override
+  String get shareMapSourceTooLong => '這個來源太長，放不進 QR code，請複製 XML 傳給隊友。';
+
+  @override
+  String get copyXml => '複製 XML';
+
+  @override
+  String get close => '關閉';
+
+  @override
+  String get errMapUrlFailed => '無法從這個網址下載';
+
+  @override
+  String get errMapUrlTooLarge => '這個網址的檔案太大';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3103,4 +3139,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String missionLogApply(String name) {
     return '申請「$name」';
   }
+
+  @override
+  String get importMapText => '從網址或文字匯入';
+
+  @override
+  String get importMapTextSubtitle => '貼上地圖來源或圖資包的網址，或 XML 內容';
+
+  @override
+  String get importMapTextHint => 'https://… 或 <customMapSource>…';
+
+  @override
+  String get importMapQr => '掃描地圖來源 QR code';
+
+  @override
+  String get importMapQrSubtitle => '隊友 NexTAK 分享的，或內含網址的 QR code';
+
+  @override
+  String get shareMapSource => '分享地圖來源';
+
+  @override
+  String get shareMapSourceHint => '隊友在「底圖」→「掃描地圖來源 QR code」掃這個即可加入。';
+
+  @override
+  String get shareMapSourceTooLong => '這個來源太長，放不進 QR code，請複製 XML 傳給隊友。';
+
+  @override
+  String get copyXml => '複製 XML';
+
+  @override
+  String get close => '關閉';
+
+  @override
+  String get errMapUrlFailed => '無法從這個網址下載';
+
+  @override
+  String get errMapUrlTooLarge => '這個網址的檔案太大';
 }

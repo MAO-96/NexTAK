@@ -460,5 +460,17 @@
   "missionNoClaims": "還沒有人取得目標",
   "missionClaimSent": "已送出，等待裁判確認。",
   "missionPending": "{count} 個目標等待裁判確認",
-  "missionLogApply": "申請「{name}」"
+  "missionLogApply": "申請「{name}」",
+  "importMapText": "從網址或文字匯入",
+  "importMapTextSubtitle": "貼上地圖來源或圖資包的網址，或 XML 內容",
+  "importMapTextHint": "https://… 或 <customMapSource>…",
+  "importMapQr": "掃描地圖來源 QR code",
+  "importMapQrSubtitle": "隊友 NexTAK 分享的，或內含網址的 QR code",
+  "shareMapSource": "分享地圖來源",
+  "shareMapSourceHint": "隊友在「底圖」→「掃描地圖來源 QR code」掃這個即可加入。",
+  "shareMapSourceTooLong": "這個來源太長，放不進 QR code，請複製 XML 傳給隊友。",
+  "copyXml": "複製 XML",
+  "close": "關閉",
+  "errMapUrlFailed": "無法從這個網址下載",
+  "errMapUrlTooLarge": "這個網址的檔案太大"
 }

@@ -23,6 +23,8 @@ String mapErrorMessage(AppLocalizations t, Object error) {
     'MAPDATA_EMPTY_PACKAGE' => t.errMapEmptyPackage,
     'MAP_VECTOR_PACKAGE_UNSUPPORTED' => t.errMapVectorPackage,
     'MAP_UNKNOWN_FILE_TYPE' => t.errMapUnknownFileType,
+    'MAP_URL_FAILED' => t.errMapUrlFailed,
+    'MAP_URL_TOO_LARGE' => t.errMapUrlTooLarge,
     'MAP_OFFLINE_FORBIDDEN' => t.errMapOfflineForbidden,
     'MAP_OFFLINE_LOCAL_FILE' => t.errMapOfflineLocalFile,
     'MAP_OFFLINE_UNAVAILABLE' => t.errMapOfflineUnavailable,

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
 import 'emergency/emergency_controller.dart';
+import 'map/map_errors.dart';
+import 'map/share_inbox.dart';
 import 'emergency/emergency_page.dart';
 import 'exercise/exercise_controller.dart';
 import 'exercise/exercise_page.dart';
@@ -54,6 +56,7 @@ class HomePage extends StatefulWidget {
     this.exercise,
     this.emergency,
     this.location,
+    this.shareInbox,
   });
 
   final CoreBridge core;
@@ -84,6 +87,9 @@ class HomePage extends StatefulWidget {
 
   /// 自己的位置（沒有任何連線時也顯示在地圖上、供「定位」使用）；null 時不取得定位（測試用）。
   final LocationSource? location;
+
+  /// 從其他 App 分享進來的地圖來源；null 時不接收（測試用）。
+  final ShareInbox? shareInbox;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -119,6 +125,33 @@ class _HomePageState extends State<HomePage> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
     }
     unawaited(_startLocation());
+    unawaited(_startShareInbox());
+  }
+
+  StreamSubscription<SharedItem>? _shareSub;
+
+  /// 分享或開啟到 NexTAK 的地圖來源：匯入並切換到新底圖。
+  Future<void> _startShareInbox() async {
+    final inbox = widget.shareInbox;
+    if (inbox == null) return;
+    _shareSub = inbox.items.listen((i) => unawaited(_importShared(i)));
+    final first = await inbox.take();
+    if (first != null) await _importShared(first);
+  }
+
+  Future<void> _importShared(SharedItem item) async {
+    final store = widget.maps.store;
+    String text;
+    try {
+      final added = await importShared(store, item);
+      if (added.isNotEmpty) await store.select(added.first.id);
+      if (!mounted) return;
+      text = AppLocalizations.of(context).importDone(added.length);
+    } catch (e) {
+      if (!mounted) return;
+      text = mapErrorMessage(AppLocalizations.of(context), e);
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _startLocation() async {
@@ -177,6 +210,7 @@ class _HomePageState extends State<HomePage> {
     widget.exercise?.removeListener(_syncUnits);
     widget.emergency?.removeListener(_syncUnits);
     unawaited(_fixSub?.cancel());
+    unawaited(_shareSub?.cancel());
     if (_chat case final CombinedChat c) c.dispose();
     super.dispose();
   }

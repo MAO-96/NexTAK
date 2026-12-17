@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- 地圖來源匯入更方便（ROADMAP 0.5）：「底圖」新增「從網址或文字匯入」（貼上地圖來源或圖資包網址，或 XML 內容）與「掃描地圖來源 QR code」；匯入的 XML 來源可按 QR 圖示顯示 QR code 給隊友掃，或複製 XML；Android 可從其他 App「分享到 NexTAK」或「以 NexTAK 開啟」XML、網址、ZIP、MBTiles、PMTiles，匯入後自動切換到新底圖（PLATFORM-GAPS IOS-16、WIN-17；SETUP §4.2）。SETUP §6 記錄 Google 圖源不內建的原因與高倍率無圖磚的限制、衛星影像候選來源。
 - 演練任務模式（ADR-028，ROADMAP 1.4.1）：裁判在演練中新增目標（名稱、分數，例如找機密資料、抓到目標人物），每個目標產生有裁判簽章的 QR code 供列印；開始任務設定時限、可提前結束；隊員掃描目標取得，掃描後由裁判裝置確認歸屬（申請帶與掃描者綁定的證明，無法冒用），倒地、陣亡、任務時間外不能取得；得分經 TAK Server 與 Mesh 同步。SETUP §5.6；PLATFORM-GAPS WIN-15 更新。Android 實機尚未驗證（AC-34）。
 
 ### Fixed
