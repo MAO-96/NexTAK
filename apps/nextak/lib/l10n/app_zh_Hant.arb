@@ -829,5 +829,9 @@
   "creditUsageRoadData": "離線道路資料下載",
   "creditUsageTerrain": "通視、可視範圍、路線暴露、海拔與降落區檢查的高程",
   "creditsImported": "你匯入的圖源",
-  "creditsLicensesHint": "App 內開源軟體的授權條款"
+  "creditsLicensesHint": "App 內開源軟體的授權條款",
+  "navPointer": "方向箭頭",
+  "navPointerNext": "下一個轉彎",
+  "navPointerNorthUp": "北方朝上（無指南針）",
+  "navPointerLabel": "箭頭指向 {deg} 度"
 }

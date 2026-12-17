@@ -3068,4 +3068,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creditsLicensesHint =>
       'Licenses of the open-source software in the app';
+
+  @override
+  String get navPointer => 'Direction arrow';
+
+  @override
+  String get navPointerNext => 'Next turn';
+
+  @override
+  String get navPointerNorthUp => 'North up (no compass)';
+
+  @override
+  String navPointerLabel(int deg) {
+    return 'Arrow pointing $deg degrees';
+  }
 }

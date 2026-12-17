@@ -614,6 +614,7 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 行動後檢討回放（ROADMAP 1.21）：§5.5 新增 `aar/`（清除本機資料含 `aar/`）；純 Dart，無新相依 | PR #35 |
 | 2026-12-17 | 路線暴露檢查（ROADMAP 1.26）：沿用高程快取，無新相依；FFI `terrain_route_exposure`、`terrain_tiles_for_exposure`（已重新產生綁定） | PR #40 |
 | 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | PR #41 |
+| 2026-12-17 | 導航方向箭頭（ROADMAP 1.31）：Android 新增 `HeadingStream.kt`（旋轉向量感測器，EventChannel `app.nextak/heading`，只在箭頭顯示且 App 在前景時開啟，依位置以 GeomagneticField 加上磁偏角換成真北），不需新權限；`nav/settings.json` 新增 `pointer` | 本 PR |
 | 2026-12-17 | 「設定 → 開源與資料來源」集中所有資料來源標示與開源授權（`lib/settings/credits_page.dart`），導航、通視、離線道路畫面移除各自的標示；地圖只留 (i)；無新相依 | 本 PR |
 | 2026-12-17 | 直升機降落區坡度檢查（ROADMAP 1.29）：沿用高程快取，無新相依；FFI `terrain_tiles_for_hlz`、`terrain_hlz`、`terrain_max_hlz_radius_m`（已重新產生綁定）；版本 0.2.8+2008 | PR #41 |
 | 2026-12-17 | 量測工具擴充（ROADMAP 1.28）：沿用高程快取，無新相依；FFI `terrain_tiles_for_points`、`terrain_elevations`（已重新產生綁定） | PR #41 |

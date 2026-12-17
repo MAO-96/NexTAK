@@ -2941,6 +2941,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creditsLicensesHint => 'App 內開源軟體的授權條款';
+
+  @override
+  String get navPointer => '方向箭頭';
+
+  @override
+  String get navPointerNext => '下一個轉彎';
+
+  @override
+  String get navPointerNorthUp => '北方朝上（無指南針）';
+
+  @override
+  String navPointerLabel(int deg) {
+    return '箭頭指向 $deg 度';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5879,4 +5893,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creditsLicensesHint => 'App 內開源軟體的授權條款';
+
+  @override
+  String get navPointer => '方向箭頭';
+
+  @override
+  String get navPointerNext => '下一個轉彎';
+
+  @override
+  String get navPointerNorthUp => '北方朝上（無指南針）';
+
+  @override
+  String navPointerLabel(int deg) {
+    return '箭頭指向 $deg 度';
+  }
 }

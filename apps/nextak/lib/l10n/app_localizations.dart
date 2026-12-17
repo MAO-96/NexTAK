@@ -5080,6 +5080,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Licenses of the open-source software in the app'**
   String get creditsLicensesHint;
+
+  /// No description provided for @navPointer.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction arrow'**
+  String get navPointer;
+
+  /// No description provided for @navPointerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next turn'**
+  String get navPointerNext;
+
+  /// No description provided for @navPointerNorthUp.
+  ///
+  /// In en, this message translates to:
+  /// **'North up (no compass)'**
+  String get navPointerNorthUp;
+
+  /// No description provided for @navPointerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow pointing {deg} degrees'**
+  String navPointerLabel(int deg);
 }
 
 class _AppLocalizationsDelegate

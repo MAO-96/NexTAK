@@ -226,6 +226,16 @@ class _Navigating extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  key: const Key('nav-pointer-toggle'),
+                  tooltip: t.navPointer,
+                  isSelected: c.settings.pointer,
+                  icon: const Icon(Icons.explore_outlined),
+                  selectedIcon: const Icon(Icons.explore),
+                  onPressed: () => c.updateSettings(
+                    c.settings.copyWith(pointer: !c.settings.pointer),
+                  ),
+                ),
+                IconButton(
                   tooltip: t.navVoice,
                   icon: Icon(
                     c.settings.voice ? Icons.volume_up : Icons.volume_off,

@@ -1,13 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/map/geo.dart';
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:nextak/nav/heading.dart';
 import 'package:nextak/nav/nav_controller.dart';
+import 'package:nextak/nav/nav_pointer.dart';
 import 'package:nextak/nav/nav_settings.dart';
 import 'package:nextak/nav/route_bridge.dart';
 import 'package:nextak/nav/routing_data.dart';
@@ -104,6 +109,58 @@ void main() {
     await c.start();
     await pump();
   }
+
+  test('方向箭頭：設定可存、指向下一個指示的位置', () async {
+    expect(c.settings.pointer, isFalse);
+    expect(
+      NavSettings.fromJson(const NavSettings(pointer: true).toJson()).pointer,
+      isTrue,
+    );
+    await planAndStart();
+    final m = c.nextManeuver!;
+    expect(c.pointerTarget, c.route!.points[m.pointIndex]);
+    expect(pointerAngleDeg(90, null), 90);
+    expect(pointerAngleDeg(10, 350), 20);
+    expect(pointerAngleDeg(350, 10), 340);
+  });
+
+  testWidgets('方向箭頭依手機朝向轉動；沒有指南針時標示北方朝上', (tester) async {
+    await tester.runAsync(planAndStart);
+    final headings = StreamController<double>();
+    Future<void> show(HeadingSource h) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: NavPointer(controller: c, heading: h),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await show(_NoHeading());
+    expect(find.text('North up (no compass)'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await show(_StreamHeading(headings.stream));
+    headings.add(45);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Next turn'), findsOneWidget);
+    List<double> matrix() => tester
+        .widget<Transform>(find.byKey(const Key('nav-pointer-arrow')))
+        .transform
+        .storage
+        .toList();
+    final before = matrix();
+    headings.add(135);
+    await tester.pump();
+    await tester.pump();
+    expect(matrix(), isNot(before), reason: '轉身後箭頭跟著轉');
+    await headings.close();
+  });
 
   test('離線區域涵蓋時用離線算路，預覽後開始導航並分享給隊友', () async {
     await planAndStart();
@@ -243,4 +300,17 @@ void main() {
     expect(s.voice, isFalse);
     expect(s.mode, TravelModeDto.drive);
   });
+}
+
+class _NoHeading implements HeadingSource {
+  @override
+  Stream<double> headings({double? lat, double? lon}) => const Stream.empty();
+}
+
+class _StreamHeading implements HeadingSource {
+  _StreamHeading(this.s);
+  final Stream<double> s;
+
+  @override
+  Stream<double> headings({double? lat, double? lon}) => s;
 }

@@ -66,6 +66,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pumpAndSettle();
+    // 設定頁變長（開源與資料來源），開發者工具在下面，先捲過去。
+    await tester.ensureVisible(find.byKey(const Key('open-devtools')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('open-devtools')));
     await tester.pumpAndSettle();
     expect(find.text('nextak-core fake'), findsOneWidget);

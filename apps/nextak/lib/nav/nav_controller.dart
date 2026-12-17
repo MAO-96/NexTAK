@@ -113,6 +113,16 @@ class NavController extends ChangeNotifier {
     return i < r.maneuvers.length ? r.maneuvers[i] : null;
   }
 
+  /// 方向箭頭指向的點：下一個指示的位置，沒有時為目的地。
+  GeoPointDto? get pointerTarget {
+    final r = _route;
+    final m = nextManeuver;
+    if (r != null && m != null && m.pointIndex < r.points.length) {
+      return r.points[m.pointIndex];
+    }
+    return _destination;
+  }
+
   /// 預計抵達時間。
   DateTime? get eta {
     final r = _route;

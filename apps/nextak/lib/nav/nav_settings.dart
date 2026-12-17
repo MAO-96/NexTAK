@@ -23,6 +23,7 @@ class NavSettings {
     this.source = RoutingSource.auto,
     this.onlineDriveUrl = defaultOnlineDriveUrl,
     this.onlineWalkUrl = defaultOnlineWalkUrl,
+    this.pointer = false,
   });
 
   /// 公益線上路線服務（FOSSGIS，OSRM 相容；條款：每秒最多 1 次、標示來源）。可改成自架的 OSRM。
@@ -47,6 +48,9 @@ class NavSettings {
   final String onlineDriveUrl;
   final String onlineWalkUrl;
 
+  /// 導航中在螢幕角落顯示指向下一個轉彎的方向箭頭（步行看方位用）。
+  final bool pointer;
+
   NavSettings copyWith({
     TravelModeDto? mode,
     int? arriveRadiusM,
@@ -56,6 +60,7 @@ class NavSettings {
     RoutingSource? source,
     String? onlineDriveUrl,
     String? onlineWalkUrl,
+    bool? pointer,
   }) => NavSettings(
     mode: mode ?? this.mode,
     arriveRadiusM: arriveRadiusM ?? this.arriveRadiusM,
@@ -65,6 +70,7 @@ class NavSettings {
     source: source ?? this.source,
     onlineDriveUrl: onlineDriveUrl ?? this.onlineDriveUrl,
     onlineWalkUrl: onlineWalkUrl ?? this.onlineWalkUrl,
+    pointer: pointer ?? this.pointer,
   );
 
   Map<String, Object> toJson() => {
@@ -76,6 +82,7 @@ class NavSettings {
     'source': source.name,
     'onlineDriveUrl': onlineDriveUrl,
     'onlineWalkUrl': onlineWalkUrl,
+    'pointer': pointer,
   };
 
   factory NavSettings.fromJson(Map<String, dynamic> j) {
@@ -92,6 +99,7 @@ class NavSettings {
       source: pick(RoutingSource.values, j['source'], d.source),
       onlineDriveUrl: j['onlineDriveUrl'] as String? ?? d.onlineDriveUrl,
       onlineWalkUrl: j['onlineWalkUrl'] as String? ?? d.onlineWalkUrl,
+      pointer: j['pointer'] as bool? ?? d.pointer,
     );
   }
 }

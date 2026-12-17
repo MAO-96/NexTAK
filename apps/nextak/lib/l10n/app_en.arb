@@ -1499,5 +1499,10 @@
   "creditUsageRoadData": "Offline road data download",
   "creditUsageTerrain": "Elevation for line of sight, viewshed, route exposure, elevation and landing zone checks",
   "creditsImported": "Map sources you imported",
-  "creditsLicensesHint": "Licenses of the open-source software in the app"
+  "creditsLicensesHint": "Licenses of the open-source software in the app",
+  "navPointer": "Direction arrow",
+  "navPointerNext": "Next turn",
+  "navPointerNorthUp": "North up (no compass)",
+  "navPointerLabel": "Arrow pointing {deg} degrees",
+  "@navPointerLabel": {"placeholders": {"deg": {"type": "int"}}}
 }

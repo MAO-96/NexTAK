@@ -8,10 +8,12 @@ import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var shareChannel: MethodChannel? = null
+    private var heading: HeadingStream? = null
 
     /** 啟動 App 的 Intent（Dart 準備好後以 take 取走其中的分享）。 */
     private var launchIntent: Intent? = null
@@ -104,6 +106,9 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // 手機朝向，給導航方向箭頭（lib/nav/heading.dart）。
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/heading")
+            .setStreamHandler(HeadingStream(this).also { heading = it })
         // App 內更新（lib/update/，ADR-024）。
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/updater")
             .setMethodCallHandler { call, result ->
@@ -145,6 +150,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        heading?.stop()
         // Activity 結束（不是設定變更）時 Flutter 引擎也結束，連線跟著中斷，常駐通知要一起收掉。
         if (!isChangingConfigurations) LinkService.stop(applicationContext)
         super.onDestroy()

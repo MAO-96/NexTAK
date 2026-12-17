@@ -42,6 +42,8 @@ import 'tracks/tracks_page.dart';
 import 'map/coords.dart';
 import 'map/measure.dart';
 import 'terrain/hlz_sheet.dart';
+import 'nav/heading.dart';
+import 'nav/nav_pointer.dart';
 import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
 import 'map/range_ring_dialog.dart';
@@ -90,6 +92,7 @@ class HomePage extends StatefulWidget {
     this.location,
     this.shareInbox,
     this.wiper,
+    this.heading = const DeviceHeadingSource(),
     this.displaySettings,
     this.coords,
     this.tracks,
@@ -138,6 +141,9 @@ class HomePage extends StatefulWidget {
 
   /// 清除本機資料（設定頁）；null 時不顯示。
   final DataWiper? wiper;
+
+  /// 手機朝向，給導航方向箭頭；測試時替換。
+  final HeadingSource heading;
 
   /// 過期單位保留時間；null 時設定頁不顯示。
   final DisplaySettings? displaySettings;
@@ -2952,6 +2958,24 @@ class _HomePageState extends State<HomePage> {
                             unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16)),
                       ),
                     ),
+                  ),
+                if (widget.nav case final nav?)
+                  // 步行看方位用的方向箭頭（導航中、使用者開啟時）；放在最下面，開關時不推動狀態列。
+                  ListenableBuilder(
+                    listenable: nav,
+                    builder: (context, _) =>
+                        nav.phase == NavPhase.navigating && nav.settings.pointer
+                        ? Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+                              child: NavPointer(
+                                controller: nav,
+                                heading: widget.heading,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
                   ),
               ],
             ),
