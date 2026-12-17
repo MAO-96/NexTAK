@@ -780,5 +780,15 @@
   "losDownloadBody": "需要從 Terrain Tiles on AWS（Amazon S3）下載 {count} 張高程圖磚，伺服器會因此知道你與目標附近的區域。下載後這個區域可離線分析。",
   "losDownloadOk": "下載",
   "losErrorTooManyTiles": "一次需要的高程資料太多，請選近一點的點。",
-  "losCancelled": "未下載。要分析時再按重新計算。"
+  "losCancelled": "未下載。要分析時再按重新計算。",
+  "viewshedHere": "可視範圍：從這裡",
+  "viewshedTitle": "可視範圍",
+  "viewshedRadius": "半徑",
+  "viewshedObserverHeight": "觀測點離地高度（公尺）",
+  "viewshedRun": "顯示",
+  "viewshedCalculating": "計算可視範圍中…",
+  "viewshedResult": "可視範圍 {radius}：{percent}% 看得到（綠色看得到、紅色看不到）。",
+  "viewshedClear": "清除",
+  "viewshedErrorTooLarge": "半徑太大，可視範圍最大 10 公里。",
+  "viewshedErrorArea": "太靠近地圖邊緣或 180° 經線，無法計算可視範圍。"
 }

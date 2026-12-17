@@ -49,6 +49,7 @@ import 'map/unit_symbols.dart';
 import 'routes/route_plan_controller.dart';
 import 'routes/routes_page.dart';
 import 'terrain/line_of_sight_page.dart';
+import 'terrain/terrain_dialogs.dart';
 import 'terrain/terrain_service.dart';
 import 'aar/aar_page.dart';
 import 'aar/aar_recorder.dart';
@@ -1617,13 +1618,20 @@ class _HomePageState extends State<HomePage> {
               title: Text(t.measureFromHere),
               onTap: () => Navigator.pop(c, 'measure'),
             ),
-            if (widget.terrain != null)
+            if (widget.terrain != null) ...[
               ListTile(
                 key: const Key('los-here'),
                 leading: const Icon(Icons.visibility_outlined),
                 title: Text(t.losHere),
                 onTap: () => Navigator.pop(c, 'los'),
               ),
+              ListTile(
+                key: const Key('viewshed-here'),
+                leading: const Icon(Icons.radar),
+                title: Text(t.viewshedHere),
+                onTap: () => Navigator.pop(c, 'viewshed'),
+              ),
+            ],
             if (widget.geofences != null) ...[
               ListTile(
                 key: const Key('fence-circle-here'),
@@ -1701,6 +1709,8 @@ class _HomePageState extends State<HomePage> {
     switch (choice) {
       case 'los':
         await _openLineOfSight(lat, lon);
+      case 'viewshed':
+        await _runViewshed(lat, lon);
       case 'marker':
         await _addMarker(lat, lon);
       case 'casualty':
@@ -1742,6 +1752,112 @@ class _HomePageState extends State<HomePage> {
           mode: mode,
         );
     }
+  }
+
+  /// 可視範圍（ROADMAP 1.25）：目前顯示的結果與半徑；計算中時 [_viewshedBusy]。
+  ViewshedDto? _viewshed;
+  double _viewshedRadius = 0;
+  bool _viewshedBusy = false;
+  (int, int)? _viewshedProgress;
+  String? _viewshedError;
+
+  Future<void> _runViewshed(double lat, double lon) async {
+    final service = widget.terrain;
+    if (service == null || !mounted || _viewshedBusy) return;
+    final p = await showViewshedDialog(context);
+    if (p == null || !mounted) return;
+    setState(() {
+      _viewshedBusy = true;
+      _viewshedProgress = null;
+      _viewshedError = null;
+    });
+    try {
+      final v = await service.viewshed(
+        (lat, lon),
+        p.radiusM,
+        observerHeightM: p.observerHeightM,
+        targetHeightM: p.targetHeightM,
+        onDownload: (d, n) {
+          if (mounted) setState(() => _viewshedProgress = (d, n));
+        },
+        confirmDownload: (n) async =>
+            mounted && await confirmTerrainDownload(context, n),
+      );
+      if (!mounted) return;
+      setState(() {
+        _viewshed = v;
+        _viewshedRadius = p.radiusM;
+      });
+      await _map?.setOverlay(
+        MapImageOverlay(
+          png: v.png,
+          north: v.north,
+          south: v.south,
+          east: v.east,
+          west: v.west,
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _viewshedError = terrainErrorCode(e));
+    } finally {
+      if (mounted) setState(() => _viewshedBusy = false);
+    }
+  }
+
+  void _clearViewshed() {
+    setState(() {
+      _viewshed = null;
+      _viewshedError = null;
+    });
+    unawaited(_map?.setOverlay(null));
+  }
+
+  Widget? _viewshedPanel(AppLocalizations t) {
+    final String text;
+    if (_viewshedBusy) {
+      text = _viewshedProgress == null
+          ? t.viewshedCalculating
+          : t.losDownloading(_viewshedProgress!.$1, _viewshedProgress!.$2);
+    } else if (_viewshedError case final code?) {
+      text = switch (code) {
+        'TERRAIN_DOWNLOAD' || 'TERRAIN_INVALID' => t.losErrorDownload,
+        'TERRAIN_TOO_MANY_TILES' => t.losErrorTooManyTiles,
+        'TERRAIN_CANCELLED' => t.losCancelled,
+        'TERRAIN_MISSING' => t.losErrorMissing,
+        'TERRAIN_TOO_FAR' => t.viewshedErrorTooLarge,
+        'TERRAIN_UNSUPPORTED_AREA' => t.viewshedErrorArea,
+        _ => t.losErrorUnknown(code),
+      };
+    } else if (_viewshed case final v?) {
+      text = t.viewshedResult(
+        formatDistance(_viewshedRadius),
+        (v.visibleFraction * 100).round(),
+      );
+    } else {
+      return null;
+    }
+    return Material(
+      key: const Key('viewshed-panel'),
+      color: NexTakColors.hud,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: NexTakColors.hudBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(text)),
+            if (!_viewshedBusy)
+              TextButton(
+                key: const Key('viewshed-clear'),
+                onPressed: _clearViewshed,
+                child: Text(t.viewshedClear),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// 從自己的位置到 (lat, lon) 的通視分析。
@@ -2552,6 +2668,19 @@ class _HomePageState extends State<HomePage> {
             Positioned(left: 12, right: 84, bottom: 104, child: panel)
           else if (_measurePanel(t) case final panel?)
             Positioned(left: 12, right: 84, bottom: 104, child: panel),
+          // 可視範圍面板疊在其他面板上方，量測或畫圖時仍看得到進度與「清除」。
+          if (_viewshedPanel(t) case final panel?)
+            Positioned(
+              left: 12,
+              right: 84,
+              bottom:
+                  _shapePanel(t) != null ||
+                      _fencePanel(t) != null ||
+                      _measurePanel(t) != null
+                  ? 160
+                  : 104,
+              child: panel,
+            ),
           if (widget.coords != null && _center != null)
             // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
             Positioned(

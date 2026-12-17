@@ -29,6 +29,10 @@ pub enum MapDataError {
     TerrainMissing,
     #[error("line of sight too long: {0} m")]
     TerrainTooFar(f64),
+    #[error("area needs too much elevation data")]
+    TerrainTooLarge,
+    #[error("area crosses the map edge or the 180th meridian")]
+    TerrainUnsupportedArea,
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
     #[error("database error: {0}")]
@@ -52,6 +56,8 @@ impl MapDataError {
             Self::InvalidTerrain(_) => "TERRAIN_INVALID",
             Self::TerrainMissing => "TERRAIN_MISSING",
             Self::TerrainTooFar(_) => "TERRAIN_TOO_FAR",
+            Self::TerrainTooLarge => "TERRAIN_TOO_MANY_TILES",
+            Self::TerrainUnsupportedArea => "TERRAIN_UNSUPPORTED_AREA",
             Self::Io(_) => "MAPDATA_IO",
             Self::Db(_) => "MAPDATA_DB",
         }

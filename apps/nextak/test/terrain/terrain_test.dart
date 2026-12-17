@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/terrain/line_of_sight_page.dart';
+import 'package:nextak/terrain/terrain_dialogs.dart';
 import 'package:nextak/terrain/terrain_service.dart';
 
 import '../map/fake_map_data.dart';
@@ -37,6 +38,30 @@ class FakeBackend implements TerrainBackend {
 
   @override
   bool tileValid(Uint8List data) => data.isNotEmpty && data[0] == 0x89;
+
+  final areaCalls = <(double, double, double)>[];
+
+  @override
+  List<TileIdDto> tilesForArea((double, double) c, double radiusM) => tiles;
+
+  @override
+  Future<ViewshedDto> viewshed(
+    String path,
+    (double, double) c,
+    double radiusM, {
+    required double observerHeightM,
+    required double targetHeightM,
+  }) async {
+    areaCalls.add((radiusM, observerHeightM, targetHeightM));
+    return ViewshedDto(
+      png: Uint8List(0),
+      north: 25.01,
+      south: 24.99,
+      east: 121.51,
+      west: 121.49,
+      visibleFraction: 0.42,
+    );
+  }
 
   @override
   Future<LineOfSightDto> lineOfSight(
@@ -145,6 +170,64 @@ void main() {
       throwsA(predicate((e) => terrainErrorCode(e!) == 'TERRAIN_CANCELLED')),
     );
     expect(fetched, 0);
+  });
+
+  test('可視範圍：先問過再下載，帶入半徑與高度', () async {
+    final asked = <int>[];
+    final s = TerrainService(
+      rootDir: dir,
+      backend: backend,
+      maps: maps,
+      fetch: (u) async => png,
+    );
+    final v = await s.viewshed(
+      (25, 121.5),
+      2000,
+      observerHeightM: 10,
+      confirmDownload: (n) async {
+        asked.add(n);
+        return true;
+      },
+    );
+    expect(asked, [2]);
+    expect(v.visibleFraction, 0.42);
+    expect(backend.areaCalls.single, (2000.0, 10.0, 2.0));
+    await s.viewshed(
+      (25, 121.5),
+      2000,
+      confirmDownload: (n) async {
+        asked.add(n);
+        return true;
+      },
+    );
+    expect(asked, [2], reason: '已快取不再詢問');
+  });
+
+  testWidgets('可視範圍設定：選半徑與高度', (tester) async {
+    ViewshedParams? got;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => got = await showViewshedDialog(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('viewshed-radius-5000')));
+    await tester.enterText(
+      find.byKey(const Key('viewshed-observer-height')),
+      '15',
+    );
+    await tester.tap(find.byKey(const Key('viewshed-ok')));
+    await tester.pumpAndSettle();
+    expect(got, (radiusM: 5000.0, observerHeightM: 15.0, targetHeightM: 2.0));
   });
 
   testWidgets('通視頁：顯示遮蔽距離與剖面；重算時帶入高度', (tester) async {

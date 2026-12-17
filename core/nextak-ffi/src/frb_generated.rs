@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -815812288;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1665654197;
 
 // Section: executor
 
@@ -3134,6 +3134,35 @@ fn wire__crate__api__terrain__terrain_max_distance_m_impl(
         },
     )
 }
+fn wire__crate__api__terrain__terrain_max_viewshed_radius_m_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "terrain_max_viewshed_radius_m",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::terrain::terrain_max_viewshed_radius_m())?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__terrain__terrain_tile_valid_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3161,6 +3190,44 @@ fn wire__crate__api__terrain__terrain_tile_valid_impl(
                 let output_ok = Ok::<_, ()>(crate::api::terrain::terrain_tile_valid(api_data))?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__terrain__terrain_tiles_for_area_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "terrain_tiles_for_area",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_lat = <f64>::sse_decode(&mut deserializer);
+            let api_lon = <f64>::sse_decode(&mut deserializer);
+            let api_radius_m = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok = crate::api::terrain::terrain_tiles_for_area(
+                        api_lat,
+                        api_lon,
+                        api_radius_m,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
         },
     )
 }
@@ -3198,6 +3265,53 @@ fn wire__crate__api__terrain__terrain_tiles_for_line_impl(
                     std::result::Result::Ok(output_ok)
                 })(),
             )
+        },
+    )
+}
+fn wire__crate__api__terrain__terrain_viewshed_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "terrain_viewshed",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            let api_lat = <f64>::sse_decode(&mut deserializer);
+            let api_lon = <f64>::sse_decode(&mut deserializer);
+            let api_radius_m = <f64>::sse_decode(&mut deserializer);
+            let api_observer_height_m = <f64>::sse_decode(&mut deserializer);
+            let api_target_height_m = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::terrain::terrain_viewshed(
+                            api_path,
+                            api_lat,
+                            api_lon,
+                            api_radius_m,
+                            api_observer_height_m,
+                            api_target_height_m,
+                        )?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
         },
     )
 }
@@ -5180,6 +5294,26 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
+impl SseDecode for crate::api::terrain::ViewshedDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_png = <Vec<u8>>::sse_decode(deserializer);
+        let mut var_north = <f64>::sse_decode(deserializer);
+        let mut var_south = <f64>::sse_decode(deserializer);
+        let mut var_east = <f64>::sse_decode(deserializer);
+        let mut var_west = <f64>::sse_decode(deserializer);
+        let mut var_visibleFraction = <f64>::sse_decode(deserializer);
+        return crate::api::terrain::ViewshedDto {
+            png: var_png,
+            north: var_north,
+            south: var_south,
+            east: var_east,
+            west: var_west,
+            visible_fraction: var_visibleFraction,
+        };
+    }
+}
+
 impl SseDecode for crate::api::casualty::VitalsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -5267,7 +5401,8 @@ fn pde_ffi_dispatcher_primary_impl(
         90 => {
             wire__crate__api__terrain__terrain_line_of_sight_impl(port, ptr, rust_vec_len, data_len)
         }
-        95 => {
+        96 => wire__crate__api__terrain__terrain_viewshed_impl(port, ptr, rust_vec_len, data_len),
+        98 => {
             wire__crate__api__casualty__vitals_dto_default_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -5338,9 +5473,15 @@ fn pde_ffi_dispatcher_sync_impl(
         88 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
         89 => wire__crate__api__tak__tak_send_shape_impl(ptr, rust_vec_len, data_len),
         91 => wire__crate__api__terrain__terrain_max_distance_m_impl(ptr, rust_vec_len, data_len),
-        92 => wire__crate__api__terrain__terrain_tile_valid_impl(ptr, rust_vec_len, data_len),
-        93 => wire__crate__api__terrain__terrain_tiles_for_line_impl(ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__terrain__terrain_zoom_impl(ptr, rust_vec_len, data_len),
+        92 => wire__crate__api__terrain__terrain_max_viewshed_radius_m_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        93 => wire__crate__api__terrain__terrain_tile_valid_impl(ptr, rust_vec_len, data_len),
+        94 => wire__crate__api__terrain__terrain_tiles_for_area_impl(ptr, rust_vec_len, data_len),
+        95 => wire__crate__api__terrain__terrain_tiles_for_line_impl(ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__terrain__terrain_zoom_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -6792,6 +6933,31 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::TreatmentDto>
     for crate::api::casualty::TreatmentDto
 {
     fn into_into_dart(self) -> crate::api::casualty::TreatmentDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::terrain::ViewshedDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.png.into_into_dart().into_dart(),
+            self.north.into_into_dart().into_dart(),
+            self.south.into_into_dart().into_dart(),
+            self.east.into_into_dart().into_dart(),
+            self.west.into_into_dart().into_dart(),
+            self.visible_fraction.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::terrain::ViewshedDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::terrain::ViewshedDto>
+    for crate::api::terrain::ViewshedDto
+{
+    fn into_into_dart(self) -> crate::api::terrain::ViewshedDto {
         self
     }
 }
@@ -8324,6 +8490,18 @@ impl SseEncode for u8 {
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+}
+
+impl SseEncode for crate::api::terrain::ViewshedDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<u8>>::sse_encode(self.png, serializer);
+        <f64>::sse_encode(self.north, serializer);
+        <f64>::sse_encode(self.south, serializer);
+        <f64>::sse_encode(self.east, serializer);
+        <f64>::sse_encode(self.west, serializer);
+        <f64>::sse_encode(self.visible_fraction, serializer);
+    }
 }
 
 impl SseEncode for crate::api::casualty::VitalsDto {

@@ -9,7 +9,7 @@ import 'map.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `err`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`
 
 /// 高程圖磚的縮放層級。
 int terrainZoom() => RustLib.instance.api.crateApiTerrainTerrainZoom();
@@ -50,6 +50,38 @@ Future<LineOfSightDto> terrainLineOfSight({
   lon1: lon1,
   lat2: lat2,
   lon2: lon2,
+  observerHeightM: observerHeightM,
+  targetHeightM: targetHeightM,
+);
+
+/// 可視範圍的最大半徑（公尺）。
+double terrainMaxViewshedRadiusM() =>
+    RustLib.instance.api.crateApiTerrainTerrainMaxViewshedRadiusM();
+
+/// 以 (lat, lon) 為中心、半徑 `radius_m` 的可視範圍需要的高程圖磚。
+List<TileIdDto> terrainTilesForArea({
+  required double lat,
+  required double lon,
+  required double radiusM,
+}) => RustLib.instance.api.crateApiTerrainTerrainTilesForArea(
+  lat: lat,
+  lon: lon,
+  radiusM: radiusM,
+);
+
+/// 用本機高程檔 `path` 計算可視範圍。
+Future<ViewshedDto> terrainViewshed({
+  required String path,
+  required double lat,
+  required double lon,
+  required double radiusM,
+  required double observerHeightM,
+  required double targetHeightM,
+}) => RustLib.instance.api.crateApiTerrainTerrainViewshed(
+  path: path,
+  lat: lat,
+  lon: lon,
+  radiusM: radiusM,
   observerHeightM: observerHeightM,
   targetHeightM: targetHeightM,
 );
@@ -135,4 +167,46 @@ class TerrainProfilePointDto {
           distanceM == other.distanceM &&
           groundM == other.groundM &&
           sightM == other.sightM;
+}
+
+/// 可視範圍結果：疊在地圖上的 PNG 與四邊經緯度。
+class ViewshedDto {
+  final Uint8List png;
+  final double north;
+  final double south;
+  final double east;
+  final double west;
+
+  /// 半徑內看得到的比例（0–1）。
+  final double visibleFraction;
+
+  const ViewshedDto({
+    required this.png,
+    required this.north,
+    required this.south,
+    required this.east,
+    required this.west,
+    required this.visibleFraction,
+  });
+
+  @override
+  int get hashCode =>
+      png.hashCode ^
+      north.hashCode ^
+      south.hashCode ^
+      east.hashCode ^
+      west.hashCode ^
+      visibleFraction.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ViewshedDto &&
+          runtimeType == other.runtimeType &&
+          png == other.png &&
+          north == other.north &&
+          south == other.south &&
+          east == other.east &&
+          west == other.west &&
+          visibleFraction == other.visibleFraction;
 }

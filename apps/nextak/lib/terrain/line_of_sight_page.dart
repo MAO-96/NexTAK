@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/measure.dart' show formatDistance;
+import 'terrain_dialogs.dart';
 import 'terrain_service.dart';
 
 /// 通視分析頁（ROADMAP 1.24）：從觀測點到目標點的地形剖面與是否看得到。
@@ -47,29 +48,8 @@ class _LineOfSightPageState extends State<LineOfSightPage> {
     return v == null || !v.isFinite ? 2 : v.clamp(0, 5000).toDouble();
   }
 
-  Future<bool> _confirmDownload(int count) async {
-    if (!mounted) return false;
-    final t = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(t.losDownloadTitle),
-        content: Text(t.losDownloadBody(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(t.cancel),
-          ),
-          FilledButton(
-            key: const Key('los-download-ok'),
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(t.losDownloadOk),
-          ),
-        ],
-      ),
-    );
-    return ok ?? false;
-  }
+  Future<bool> _confirmDownload(int count) async =>
+      mounted && await confirmTerrainDownload(context, count);
 
   Future<void> _run() async {
     if (_busy) return;

@@ -217,6 +217,14 @@ impl TerrainReader {
         Ok(self.cache[&id].as_ref())
     }
 
+    /// 全域像素（`TERRAIN_ZOOM` 層）的高程；缺圖磚時為 None。
+    fn pixel(&mut self, gx: i64, gy: i64) -> Result<Option<f64>, MapDataError> {
+        let Some((id, x, y)) = tile_of_pixel(gx, gy) else {
+            return Ok(None);
+        };
+        Ok(self.tile(id)?.map(|t| t.at(x, y)))
+    }
+
     /// 某點的地面高程（公尺，雙線性內插）；缺圖磚時為 None。
     pub fn elevation(&mut self, lat: f64, lon: f64) -> Result<Option<f64>, MapDataError> {
         let (px, fx, fy) = neighbours(lat, lon);
@@ -364,6 +372,202 @@ fn downsample(points: &[ProfilePoint], keep: Option<usize>) -> Vec<ProfilePoint>
     idx.sort_unstable();
     idx.dedup();
     idx.into_iter().map(|i| points[i]).collect()
+}
+
+/// 可視範圍的最大半徑（公尺）。
+pub const MAX_VIEWSHED_RADIUS_M: f64 = 10_000.0;
+/// 可視範圍格網的最大半徑（像素）。高緯度像素較小，同樣公尺數需要更多像素，
+/// 超過時回傳 [`MapDataError::TerrainTooLarge`]，避免手機記憶體不足。
+const MAX_VIEWSHED_RADIUS_PX: i64 = 600;
+
+/// 地面像素大小（公尺），`TERRAIN_ZOOM` 層、緯度 `lat`。
+fn pixel_size_m(lat: f64) -> f64 {
+    2.0 * PI * EARTH_RADIUS_M * lat.to_radians().cos() / (f64::from(1u32 << TERRAIN_ZOOM) * 256.0)
+}
+
+/// 全域像素 → 緯度、經度（像素左上角）。
+fn pixel_to_latlon(gx: f64, gy: f64) -> (f64, f64) {
+    let n = f64::from(1u32 << TERRAIN_ZOOM) * TILE_SIZE as f64;
+    let lon = gx / n * 360.0 - 180.0;
+    let lat = (PI * (1.0 - 2.0 * gy / n)).sinh().atan().to_degrees();
+    (lat, lon)
+}
+
+/// 可視範圍格網：以觀測點所在像素為中心、半徑 `r` 像素的正方形。
+struct Grid {
+    cx: i64,
+    cy: i64,
+    r: i64,
+}
+
+fn viewshed_grid(center: (f64, f64), radius_m: f64) -> Result<Grid, MapDataError> {
+    if !(-85.0..=85.0).contains(&center.0) || !(-180.0..=180.0).contains(&center.1) {
+        return Err(MapDataError::InvalidTerrain(
+            "coordinate out of range".into(),
+        ));
+    }
+    if !radius_m.is_finite() || radius_m <= 0.0 {
+        return Err(MapDataError::InvalidTerrain("radius out of range".into()));
+    }
+    if radius_m > MAX_VIEWSHED_RADIUS_M {
+        return Err(MapDataError::TerrainTooFar(radius_m));
+    }
+    let (x, y) = global_pixel(center.0, center.1);
+    let r = (radius_m / pixel_size_m(center.0)).ceil().max(1.0) as i64;
+    if r > MAX_VIEWSHED_RADIUS_PX {
+        return Err(MapDataError::TerrainTooLarge);
+    }
+    let (cx, cy) = (x.floor() as i64, y.floor() as i64);
+    let world = i64::from(1u32 << TERRAIN_ZOOM) * TILE_SIZE as i64;
+    // 格網超出地圖上下緣，或跨過 180° 經線（疊圖無法正確定位）時不支援。
+    if cy - r < 0 || cy + r >= world || cx - r < 0 || cx + r >= world {
+        return Err(MapDataError::TerrainUnsupportedArea);
+    }
+    Ok(Grid { cx, cy, r })
+}
+
+/// 以 `center` 為中心、半徑 `radius_m` 的可視範圍需要的高程圖磚。
+pub fn tiles_for_area(center: (f64, f64), radius_m: f64) -> Result<Vec<TileId>, MapDataError> {
+    let g = viewshed_grid(center, radius_m)?;
+    let t = TILE_SIZE as i64;
+    let mut out = Vec::new();
+    let (y0, y1) = ((g.cy - g.r).div_euclid(t), (g.cy + g.r).div_euclid(t));
+    let (x0, x1) = ((g.cx - g.r).div_euclid(t), (g.cx + g.r).div_euclid(t));
+    for ty in y0..=y1 {
+        for tx in x0..=x1 {
+            if let Some((id, _, _)) = tile_of_pixel(tx * t, ty * t) {
+                if !out.contains(&id) {
+                    out.push(id);
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// 可視範圍結果：一張與高程像素對齊的 RGBA PNG 與其四邊經緯度。
+#[derive(Debug, Clone, PartialEq)]
+pub struct Viewshed {
+    /// 看得到為半透明綠、看不到為半透明紅、半徑外透明。
+    pub png: Vec<u8>,
+    pub north: f64,
+    pub south: f64,
+    pub east: f64,
+    pub west: f64,
+    /// 半徑內看得到的比例（0–1）。
+    pub visible_fraction: f64,
+}
+
+/// 從 `center`（離地 `observer_height_m`）看半徑 `radius_m` 內離地 `target_height_m` 的目標，
+/// 哪些地方看得到。演算法：往方形邊界每一格射線，沿線記錄最大仰角（計入地球曲率與折射）。
+pub fn viewshed(
+    reader: &mut TerrainReader,
+    center: (f64, f64),
+    radius_m: f64,
+    observer_height_m: f64,
+    target_height_m: f64,
+) -> Result<Viewshed, MapDataError> {
+    for h in [observer_height_m, target_height_m] {
+        if !h.is_finite() || !(0.0..=10_000.0).contains(&h) {
+            return Err(MapDataError::InvalidTerrain("height out of range".into()));
+        }
+    }
+    let g = viewshed_grid(center, radius_m)?;
+    let size = (2 * g.r + 1) as usize;
+    let px_m = pixel_size_m(center.0);
+    let r_eff = EARTH_RADIUS_M / (1.0 - REFRACTION_K);
+    // 先讀出整個格網的高程。
+    let mut dem = vec![0f32; size * size];
+    for j in 0..size {
+        for i in 0..size {
+            let (gx, gy) = (g.cx - g.r + i as i64, g.cy - g.r + j as i64);
+            dem[j * size + i] = reader.pixel(gx, gy)?.ok_or(MapDataError::TerrainMissing)? as f32;
+        }
+    }
+    let c = g.r as usize;
+    let h0 = f64::from(dem[c * size + c]) + observer_height_m;
+    // 0 = 尚未判定，1 = 看得到，2 = 看不到。
+    let mut state = vec![0u8; size * size];
+    state[c * size + c] = 1;
+    let r = g.r as f64;
+    let mut perimeter = Vec::new();
+    for k in -g.r..=g.r {
+        perimeter.push((k, -g.r));
+        perimeter.push((k, g.r));
+        perimeter.push((-g.r, k));
+        perimeter.push((g.r, k));
+    }
+    for (ex, ey) in perimeter {
+        let len = ((ex * ex + ey * ey) as f64).sqrt();
+        let steps = (len * 2.0).ceil() as usize;
+        let mut max_slope = f64::NEG_INFINITY;
+        for s in 1..=steps {
+            let t = s as f64 / steps as f64;
+            let (fx, fy) = (ex as f64 * t, ey as f64 * t);
+            let (ix, iy) = (fx.round() as i64, fy.round() as i64);
+            let d_px = (fx * fx + fy * fy).sqrt();
+            if d_px > r {
+                break;
+            }
+            let idx = (iy + g.r) as usize * size + (ix + g.r) as usize;
+            let d = d_px * px_m;
+            let drop = d * d / (2.0 * r_eff);
+            let ground = f64::from(dem[idx]) - drop - h0;
+            let target = (ground + target_height_m) / d;
+            let visible = target >= max_slope;
+            // 同一格被多條射線經過時，任何一條看得到就算看得到。
+            if visible {
+                state[idx] = 1;
+            } else if state[idx] == 0 {
+                state[idx] = 2;
+            }
+            max_slope = max_slope.max(ground / d);
+        }
+    }
+    let mut rgba = vec![0u8; size * size * 4];
+    let (mut inside, mut seen) = (0usize, 0usize);
+    for j in 0..size {
+        for i in 0..size {
+            let (dx, dy) = (i as f64 - r, j as f64 - r);
+            if dx * dx + dy * dy > r * r {
+                continue;
+            }
+            inside += 1;
+            let k = (j * size + i) * 4;
+            let px: [u8; 4] = if state[j * size + i] == 1 {
+                seen += 1;
+                [0, 200, 0, 110]
+            } else {
+                [220, 0, 0, 110]
+            };
+            rgba[k..k + 4].copy_from_slice(&px);
+        }
+    }
+    let mut png_bytes = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut png_bytes, size as u32, size as u32);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        let mut w = enc
+            .write_header()
+            .map_err(|e| MapDataError::InvalidTerrain(e.to_string()))?;
+        w.write_image_data(&rgba)
+            .map_err(|e| MapDataError::InvalidTerrain(e.to_string()))?;
+    }
+    let (north, west) = pixel_to_latlon((g.cx - g.r) as f64, (g.cy - g.r) as f64);
+    let (south, east) = pixel_to_latlon((g.cx + g.r + 1) as f64, (g.cy + g.r + 1) as f64);
+    Ok(Viewshed {
+        png: png_bytes,
+        north,
+        south,
+        east,
+        west,
+        visible_fraction: if inside == 0 {
+            0.0
+        } else {
+            seen as f64 / inside as f64
+        },
+    })
 }
 
 #[cfg(test)]
@@ -517,6 +721,60 @@ mod tests {
                 Err(MapDataError::InvalidTerrain(_))
             ));
         }
+    }
+
+    fn decode_rgba(png_bytes: &[u8]) -> (usize, Vec<u8>) {
+        let dec = png::Decoder::new(std::io::Cursor::new(png_bytes));
+        let mut r = dec.read_info().unwrap();
+        let mut buf = vec![0; r.output_buffer_size().unwrap()];
+        let info = r.next_frame(&mut buf).unwrap();
+        (info.width as usize, buf)
+    }
+
+    #[test]
+    fn viewshed_flat_and_behind_wall() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = (25.0, 121.5);
+        let tiles = tiles_for_area(c, 2000.0).unwrap();
+        let flat = terrain_file(dir.path(), &tiles, |_, _| 50.0);
+        let mut r = TerrainReader::open(&flat).unwrap();
+        let v = viewshed(&mut r, c, 2000.0, 2.0, 2.0).unwrap();
+        assert!(v.visible_fraction > 0.99, "{}", v.visible_fraction);
+        assert!(v.north > c.0 && v.south < c.0 && v.east > c.1 && v.west < c.1);
+        drop(r);
+        std::fs::remove_file(&flat).unwrap();
+
+        // 東邊 500 公尺處一道 100 公尺高的南北向牆：牆後看不到。
+        let wall = terrain_file(dir.path(), &tiles, |_, lon| {
+            if (lon - 121.505).abs() < 0.0006 {
+                150.0
+            } else {
+                50.0
+            }
+        });
+        let mut r = TerrainReader::open(&wall).unwrap();
+        let v = viewshed(&mut r, c, 2000.0, 2.0, 2.0).unwrap();
+        assert!(v.visible_fraction < 0.9 && v.visible_fraction > 0.5);
+        let (w, rgba) = decode_rgba(&v.png);
+        let mid = w / 2;
+        let red_at = |i: usize| rgba[(mid * w + i) * 4] > 100;
+        assert!(!red_at(mid + 3), "牆前看得到");
+        assert!(red_at(w - 5), "牆後看不到");
+        assert!(!red_at(5), "西邊看得到");
+        assert!(matches!(
+            tiles_for_area(c, 20_000.0),
+            Err(MapDataError::TerrainTooFar(_))
+        ));
+        // 高緯度：同樣 10 公里需要太多像素。
+        assert!(matches!(
+            tiles_for_area((80.0, 10.0), 10_000.0),
+            Err(MapDataError::TerrainTooLarge)
+        ));
+        // 跨 180° 經線不支援。
+        assert!(matches!(
+            tiles_for_area((0.0, 179.99), 2000.0),
+            Err(MapDataError::TerrainUnsupportedArea)
+        ));
     }
 
     #[test]

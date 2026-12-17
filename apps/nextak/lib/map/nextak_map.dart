@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
@@ -189,8 +190,28 @@ class MapUnit {
   final UnitFrame? frame;
 }
 
+/// 疊在地圖上的一張圖（例如可視範圍，ROADMAP 1.25），以四邊經緯度定位。
+class MapImageOverlay {
+  const MapImageOverlay({
+    required this.png,
+    required this.north,
+    required this.south,
+    required this.east,
+    required this.west,
+  });
+
+  final Uint8List png;
+  final double north;
+  final double south;
+  final double east;
+  final double west;
+}
+
 /// 與地圖引擎無關的地圖操作介面。
 abstract class NexTakMapController {
+  /// 顯示（或以 null 移除）疊圖；畫在路線與標記下方。
+  Future<void> setOverlay(MapImageOverlay? overlay);
+
   /// 以 [units] 取代目前畫面上的所有單位（依 id 新增、移動、移除）。
   Future<void> setUnits(List<MapUnit> units);
 
@@ -247,6 +268,7 @@ class _MapLibreController implements NexTakMapController {
   int _imageSeq = 0;
 
   /// 最後一次要求畫的單位與路線，樣式重新載入後重畫用。
+  MapImageOverlay? _lastOverlay;
   List<MapUnit> _lastUnits = const [];
   List<MapRoute> _lastRoutes = const [];
 
@@ -287,6 +309,9 @@ class _MapLibreController implements NexTakMapController {
           } catch (_) {}
           try {
             await _applyRoutes(_lastRoutes);
+          } catch (_) {}
+          try {
+            await _applyOverlay(_lastOverlay, styleReloaded: true);
           } catch (_) {}
         })
         .catchError((_) {});
@@ -524,6 +549,50 @@ class _MapLibreController implements NexTakMapController {
       );
 
   Future<void> setStyle(String style) => _c.setStyle(style);
+
+  static const _overlayId = 'nx-overlay';
+
+  @override
+  Future<void> setOverlay(MapImageOverlay? overlay) {
+    _lastOverlay = overlay;
+    return _pending = _pending
+        .then((_) => _applyOverlay(overlay))
+        .catchError((_) {});
+  }
+
+  Future<void> _applyOverlay(
+    MapImageOverlay? o, {
+    bool styleReloaded = false,
+  }) async {
+    if (!styleReloaded) {
+      try {
+        await _c.removeLayer(_overlayId);
+      } catch (_) {}
+      try {
+        await _c.removeSource(_overlayId);
+      } catch (_) {}
+    }
+    if (o == null) return;
+    await _c.addImageSource(
+      _overlayId,
+      o.png,
+      LatLngQuad(
+        topLeft: LatLng(o.north, o.west),
+        topRight: LatLng(o.north, o.east),
+        bottomRight: LatLng(o.south, o.east),
+        bottomLeft: LatLng(o.south, o.west),
+      ),
+    );
+    // 放在路線、圖形與標記下方，避免蓋住。
+    final below = _c.lineManager?.layerIds.firstOrNull;
+    if (below != null) {
+      try {
+        await _c.addImageLayerBelow(_overlayId, _overlayId, below);
+        return;
+      } catch (_) {}
+    }
+    await _c.addImageLayer(_overlayId, _overlayId);
+  }
 
   bool get tilted => (_c.cameraPosition?.tilt ?? 0) > kTiltThreshold;
 

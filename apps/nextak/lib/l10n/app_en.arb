@@ -1440,5 +1440,16 @@
   "@losDownloadBody": {"placeholders": {"count": {"type": "int"}}},
   "losDownloadOk": "Download",
   "losErrorTooManyTiles": "This needs too much elevation data at once. Pick a closer point.",
-  "losCancelled": "Not downloaded. Analyse again when you want to download this area."
+  "losCancelled": "Not downloaded. Analyse again when you want to download this area.",
+  "viewshedHere": "Viewshed from here",
+  "viewshedTitle": "Viewshed",
+  "viewshedRadius": "Radius",
+  "viewshedObserverHeight": "Observer height above ground (m)",
+  "viewshedRun": "Show",
+  "viewshedCalculating": "Calculating viewshed…",
+  "viewshedResult": "Viewshed {radius}: {percent}% visible (green visible, red hidden).",
+  "@viewshedResult": {"placeholders": {"radius": {"type": "String"}, "percent": {"type": "int"}}},
+  "viewshedClear": "Clear",
+  "viewshedErrorTooLarge": "Radius too large. Viewshed works up to 10 km.",
+  "viewshedErrorArea": "Viewshed isn't available this close to the map edge or the 180° meridian."
 }

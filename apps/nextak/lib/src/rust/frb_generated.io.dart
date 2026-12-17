@@ -527,6 +527,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  ViewshedDto dco_decode_viewshed_dto(dynamic raw);
+
+  @protected
   VitalsDto dco_decode_vitals_dto(dynamic raw);
 
   @protected
@@ -1132,6 +1135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  ViewshedDto sse_decode_viewshed_dto(SseDeserializer deserializer);
 
   @protected
   VitalsDto sse_decode_vitals_dto(SseDeserializer deserializer);
@@ -1906,6 +1912,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_viewshed_dto(ViewshedDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_vitals_dto(VitalsDto self, SseSerializer serializer);

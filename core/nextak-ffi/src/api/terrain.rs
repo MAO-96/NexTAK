@@ -110,6 +110,62 @@ pub fn terrain_line_of_sight(
     })
 }
 
+/// 可視範圍結果：疊在地圖上的 PNG 與四邊經緯度。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ViewshedDto {
+    pub png: Vec<u8>,
+    pub north: f64,
+    pub south: f64,
+    pub east: f64,
+    pub west: f64,
+    /// 半徑內看得到的比例（0–1）。
+    pub visible_fraction: f64,
+}
+
+/// 可視範圍的最大半徑（公尺）。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_max_viewshed_radius_m() -> f64 {
+    terrain::MAX_VIEWSHED_RADIUS_M
+}
+
+/// 以 (lat, lon) 為中心、半徑 `radius_m` 的可視範圍需要的高程圖磚。
+#[flutter_rust_bridge::frb(sync)]
+pub fn terrain_tiles_for_area(lat: f64, lon: f64, radius_m: f64) -> anyhow::Result<Vec<TileIdDto>> {
+    Ok(terrain::tiles_for_area((lat, lon), radius_m)
+        .map_err(err)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// 用本機高程檔 `path` 計算可視範圍。
+pub fn terrain_viewshed(
+    path: String,
+    lat: f64,
+    lon: f64,
+    radius_m: f64,
+    observer_height_m: f64,
+    target_height_m: f64,
+) -> anyhow::Result<ViewshedDto> {
+    let mut reader = TerrainReader::open(Path::new(&path)).map_err(err)?;
+    let v = terrain::viewshed(
+        &mut reader,
+        (lat, lon),
+        radius_m,
+        observer_height_m,
+        target_height_m,
+    )
+    .map_err(err)?;
+    Ok(ViewshedDto {
+        png: v.png,
+        north: v.north,
+        south: v.south,
+        east: v.east,
+        west: v.west,
+        visible_fraction: v.visible_fraction,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

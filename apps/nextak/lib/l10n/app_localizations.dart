@@ -4781,6 +4781,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not downloaded. Analyse again when you want to download this area.'**
   String get losCancelled;
+
+  /// No description provided for @viewshedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewshed from here'**
+  String get viewshedHere;
+
+  /// No description provided for @viewshedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewshed'**
+  String get viewshedTitle;
+
+  /// No description provided for @viewshedRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius'**
+  String get viewshedRadius;
+
+  /// No description provided for @viewshedObserverHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Observer height above ground (m)'**
+  String get viewshedObserverHeight;
+
+  /// No description provided for @viewshedRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get viewshedRun;
+
+  /// No description provided for @viewshedCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating viewshed…'**
+  String get viewshedCalculating;
+
+  /// No description provided for @viewshedResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewshed {radius}: {percent}% visible (green visible, red hidden).'**
+  String viewshedResult(String radius, int percent);
+
+  /// No description provided for @viewshedClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get viewshedClear;
+
+  /// No description provided for @viewshedErrorTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius too large. Viewshed works up to 10 km.'**
+  String get viewshedErrorTooLarge;
+
+  /// No description provided for @viewshedErrorArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewshed isn\'t available this close to the map edge or the 180° meridian.'**
+  String get viewshedErrorArea;
 }
 
 class _AppLocalizationsDelegate

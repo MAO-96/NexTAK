@@ -9,14 +9,14 @@ import '../map/offline/raster_downloader.dart' show nextakUserAgent;
 import '../src/rust/api/terrain.dart' as rust;
 
 export '../src/rust/api/terrain.dart'
-    show LineOfSightDto, TerrainProfilePointDto;
+    show LineOfSightDto, TerrainProfilePointDto, ViewshedDto;
 
 /// 高程圖磚來源：Terrain Tiles on AWS（Terrarium 編碼，公開資料集）。
 /// 來源標示見 NOTICE.md；App 在通視頁顯示簡短標示。
 const terrainTileUrl =
     'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
-/// 單次分析最多下載的圖磚數（50 公里約 20 張）。
+/// 單次分析最多下載的圖磚數（通視 50 公里約 20 張；可視範圍半徑 10 公里約 9–16 張）。
 const maxTerrainDownload = 60;
 
 /// 通視分析失敗；`code` 為穩定錯誤碼（`TERRAIN_*`）。
@@ -40,6 +40,14 @@ String terrainErrorCode(Object e) {
 abstract class TerrainBackend {
   List<TileIdDto> tilesForLine((double, double) a, (double, double) b);
   bool tileValid(Uint8List data);
+  List<TileIdDto> tilesForArea((double, double) center, double radiusM);
+  Future<rust.ViewshedDto> viewshed(
+    String path,
+    (double, double) center,
+    double radiusM, {
+    required double observerHeightM,
+    required double targetHeightM,
+  });
   Future<rust.LineOfSightDto> lineOfSight(
     String path,
     (double, double) a,
@@ -58,6 +66,26 @@ class RustTerrainBackend implements TerrainBackend {
 
   @override
   bool tileValid(Uint8List data) => rust.terrainTileValid(data: data);
+
+  @override
+  List<TileIdDto> tilesForArea((double, double) c, double radiusM) =>
+      rust.terrainTilesForArea(lat: c.$1, lon: c.$2, radiusM: radiusM);
+
+  @override
+  Future<rust.ViewshedDto> viewshed(
+    String path,
+    (double, double) c,
+    double radiusM, {
+    required double observerHeightM,
+    required double targetHeightM,
+  }) => rust.terrainViewshed(
+    path: path,
+    lat: c.$1,
+    lon: c.$2,
+    radiusM: radiusM,
+    observerHeightM: observerHeightM,
+    targetHeightM: targetHeightM,
+  );
 
   @override
   Future<rust.LineOfSightDto> lineOfSight(
@@ -123,9 +151,58 @@ class TerrainService {
         throw e;
       });
 
-  /// `a` 觀測點、`b` 目標點。`onDownload(已下載, 需要)` 回報下載進度。
-  /// 需要下載時先呼叫 `confirmDownload(張數)`：下載會讓圖源伺服器知道這兩處附近的區域，
-  /// 使用者拒絕時丟出 `TERRAIN_CANCELLED`。
+  /// 確保 `tiles` 都在本機快取；需要下載時先呼叫 `confirmDownload(張數)`：
+  /// 下載會讓圖源伺服器知道這附近的區域，使用者拒絕時丟出 `TERRAIN_CANCELLED`。
+  Future<void> _ensureTiles(
+    List<TileIdDto> tiles, {
+    void Function(int done, int total)? onDownload,
+    Future<bool> Function(int count)? confirmDownload,
+  }) async {
+    await _ensureFile();
+    final missing = await maps.mbtilesMissingTiles(path, tiles);
+    if (missing.isEmpty) return;
+    if (missing.length > maxTerrainDownload) {
+      // 高緯度圖磚較小，50 公里內也可能超過上限。
+      throw const TerrainException('TERRAIN_TOO_MANY_TILES');
+    }
+    if (confirmDownload != null && !await confirmDownload(missing.length)) {
+      throw const TerrainException('TERRAIN_CANCELLED');
+    }
+    onDownload?.call(0, missing.length);
+    final got = <TileDataDto>[];
+    var done = 0;
+    // 最多 4 條平行下載；中途失敗時已下載的仍存起來，下次不必重下。
+    try {
+      for (var i = 0; i < missing.length; i += 4) {
+        final batch = missing.skip(i).take(4);
+        await Future.wait(
+          batch.map((id) async {
+            final url = Uri.parse(
+              terrainTileUrl
+                  .replaceFirst('{z}', '${id.z}')
+                  .replaceFirst('{x}', '${id.x}')
+                  .replaceFirst('{y}', '${id.y}'),
+            );
+            final Uint8List data;
+            try {
+              data = await _fetch(url);
+            } catch (e) {
+              throw TerrainException('TERRAIN_DOWNLOAD', '$e');
+            }
+            if (!backend.tileValid(data)) {
+              throw const TerrainException('TERRAIN_INVALID');
+            }
+            got.add(TileDataDto(id: id, data: data));
+            onDownload?.call(++done, missing.length);
+          }),
+        );
+      }
+    } finally {
+      if (got.isNotEmpty) await maps.mbtilesPutTiles(path, got);
+    }
+  }
+
+  /// 通視：`a` 觀測點、`b` 目標點。`onDownload(已下載, 需要)` 回報下載進度。
   Future<rust.LineOfSightDto> analyze(
     (double, double) a,
     (double, double) b, {
@@ -134,56 +211,38 @@ class TerrainService {
     void Function(int done, int total)? onDownload,
     Future<bool> Function(int count)? confirmDownload,
   }) async {
-    final tiles = backend.tilesForLine(a, b);
-    await _ensureFile();
-    final missing = await maps.mbtilesMissingTiles(path, tiles);
-    if (missing.length > maxTerrainDownload) {
-      // 高緯度圖磚較小，50 公里內也可能超過上限。
-      throw const TerrainException('TERRAIN_TOO_MANY_TILES');
-    }
-    if (missing.isNotEmpty &&
-        confirmDownload != null &&
-        !await confirmDownload(missing.length)) {
-      throw const TerrainException('TERRAIN_CANCELLED');
-    }
-    if (missing.isNotEmpty) {
-      onDownload?.call(0, missing.length);
-      final got = <TileDataDto>[];
-      var done = 0;
-      // 最多 4 條平行下載；中途失敗時已下載的仍存起來，下次不必重下。
-      try {
-        for (var i = 0; i < missing.length; i += 4) {
-          final batch = missing.skip(i).take(4);
-          await Future.wait(
-            batch.map((id) async {
-              final url = Uri.parse(
-                terrainTileUrl
-                    .replaceFirst('{z}', '${id.z}')
-                    .replaceFirst('{x}', '${id.x}')
-                    .replaceFirst('{y}', '${id.y}'),
-              );
-              final Uint8List data;
-              try {
-                data = await _fetch(url);
-              } catch (e) {
-                throw TerrainException('TERRAIN_DOWNLOAD', '$e');
-              }
-              if (!backend.tileValid(data)) {
-                throw const TerrainException('TERRAIN_INVALID');
-              }
-              got.add(TileDataDto(id: id, data: data));
-              onDownload?.call(++done, missing.length);
-            }),
-          );
-        }
-      } finally {
-        if (got.isNotEmpty) await maps.mbtilesPutTiles(path, got);
-      }
-    }
+    await _ensureTiles(
+      backend.tilesForLine(a, b),
+      onDownload: onDownload,
+      confirmDownload: confirmDownload,
+    );
     return backend.lineOfSight(
       path,
       a,
       b,
+      observerHeightM: observerHeightM,
+      targetHeightM: targetHeightM,
+    );
+  }
+
+  /// 可視範圍（ROADMAP 1.25）：從 `center` 看半徑 `radiusM` 內哪裡看得到。
+  Future<rust.ViewshedDto> viewshed(
+    (double, double) center,
+    double radiusM, {
+    double observerHeightM = 2,
+    double targetHeightM = 2,
+    void Function(int done, int total)? onDownload,
+    Future<bool> Function(int count)? confirmDownload,
+  }) async {
+    await _ensureTiles(
+      backend.tilesForArea(center, radiusM),
+      onDownload: onDownload,
+      confirmDownload: confirmDownload,
+    );
+    return backend.viewshed(
+      path,
+      center,
+      radiusM,
       observerHeightM: observerHeightM,
       targetHeightM: targetHeightM,
     );

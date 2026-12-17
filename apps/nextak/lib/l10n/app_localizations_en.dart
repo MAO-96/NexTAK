@@ -2888,4 +2888,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get losCancelled =>
       'Not downloaded. Analyse again when you want to download this area.';
+
+  @override
+  String get viewshedHere => 'Viewshed from here';
+
+  @override
+  String get viewshedTitle => 'Viewshed';
+
+  @override
+  String get viewshedRadius => 'Radius';
+
+  @override
+  String get viewshedObserverHeight => 'Observer height above ground (m)';
+
+  @override
+  String get viewshedRun => 'Show';
+
+  @override
+  String get viewshedCalculating => 'Calculating viewshed…';
+
+  @override
+  String viewshedResult(String radius, int percent) {
+    return 'Viewshed $radius: $percent% visible (green visible, red hidden).';
+  }
+
+  @override
+  String get viewshedClear => 'Clear';
+
+  @override
+  String get viewshedErrorTooLarge =>
+      'Radius too large. Viewshed works up to 10 km.';
+
+  @override
+  String get viewshedErrorArea =>
+      'Viewshed isn\'t available this close to the map edge or the 180° meridian.';
 }

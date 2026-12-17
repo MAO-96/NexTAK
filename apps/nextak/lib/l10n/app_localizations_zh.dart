@@ -2770,6 +2770,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get losCancelled => '未下載。要分析時再按重新計算。';
+
+  @override
+  String get viewshedHere => '可視範圍：從這裡';
+
+  @override
+  String get viewshedTitle => '可視範圍';
+
+  @override
+  String get viewshedRadius => '半徑';
+
+  @override
+  String get viewshedObserverHeight => '觀測點離地高度（公尺）';
+
+  @override
+  String get viewshedRun => '顯示';
+
+  @override
+  String get viewshedCalculating => '計算可視範圍中…';
+
+  @override
+  String viewshedResult(String radius, int percent) {
+    return '可視範圍 $radius：$percent% 看得到（綠色看得到、紅色看不到）。';
+  }
+
+  @override
+  String get viewshedClear => '清除';
+
+  @override
+  String get viewshedErrorTooLarge => '半徑太大，可視範圍最大 10 公里。';
+
+  @override
+  String get viewshedErrorArea => '太靠近地圖邊緣或 180° 經線，無法計算可視範圍。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5537,4 +5569,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get losCancelled => '未下載。要分析時再按重新計算。';
+
+  @override
+  String get viewshedHere => '可視範圍：從這裡';
+
+  @override
+  String get viewshedTitle => '可視範圍';
+
+  @override
+  String get viewshedRadius => '半徑';
+
+  @override
+  String get viewshedObserverHeight => '觀測點離地高度（公尺）';
+
+  @override
+  String get viewshedRun => '顯示';
+
+  @override
+  String get viewshedCalculating => '計算可視範圍中…';
+
+  @override
+  String viewshedResult(String radius, int percent) {
+    return '可視範圍 $radius：$percent% 看得到（綠色看得到、紅色看不到）。';
+  }
+
+  @override
+  String get viewshedClear => '清除';
+
+  @override
+  String get viewshedErrorTooLarge => '半徑太大，可視範圍最大 10 公里。';
+
+  @override
+  String get viewshedErrorArea => '太靠近地圖邊緣或 180° 經線，無法計算可視範圍。';
 }
