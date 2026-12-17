@@ -1,6 +1,6 @@
 # 傷患回報：MIST 與 9-Line MEDEVAC 快速填寫表（設計規格）
 
-- 狀態：設計（ADR-012 Proposed），尚無程式碼
+- 狀態：第一版已實作（2026-12-17，ROADMAP 1.2.1–1.2.3）：Rust `nextak-model::casualty`、App `lib/casualty/`。與本規格的差異：受傷部位先以按鈕選擇（人形圖待做）；`UPD` 送完整內容（不只送有變的行），收件端以送出者＋序號（MIST）或送出者＋請求時間（9-Line）取代；送達確認、地圖醫療圖示、MEDEVAC CoT 尚未做
 - 提出：Mao，2026-12-14
 - 相關：PRD §3.12、ARCHITECTURE §4.6、TAK-COMPATIBILITY #17–#19、TEST-PLAN AC-16、ROADMAP 1.2／2.x
 
@@ -134,6 +134,13 @@ MIST 2/2 A L|M GSW|I LTHIGH GSW BLEED;RFARM FX|S V RR28 HR130 RAD-|T TQ LTHIGH 1
 - 超過時的處理順序：先省略備註 → 再省略生命徵象數值（保留 AVPU）→ 仍超過則拆成兩則 `MIST 2/2a`、`2/2b`。不靜默截斷。
 - 9-Line 在 Mesh 永遠一則；MIST 每位傷患一則，依後送等級高到低依序送。
 - 精簡格式同時是**機器格式**：NexTAK 收到後解析回結構化資料（文法見 §4.5），一般 Meshtastic 使用者仍看得懂原文。
+
+### 4.4.1 實作補充（2026-12-17）
+
+- 生命徵象：多行為 `S AVPU V; BR LAB; RR 28; HR 130; RAD-`，精簡為 `S V BR-LAB RR28 HR130 RAD-`（`BR` 呼吸狀態：`OK`／`LAB`／`NONE`）。
+- 備註：最後一欄 `RMK <文字>`；自由文字中的換行、`|`、`;` 改為空白。
+- 機轉的自由文字接在縮寫後（`M FALL ROOF COLLAPSE`）；處置的自由文字是獨立一項（`T TXA; SPLINT ARM`）。
+- 9-Line 第 4 行多項裝備連寫（`4 BD`），第 9 行戰時多項連寫（`9 NC`）。
 
 ### 4.5 文法與解析
 

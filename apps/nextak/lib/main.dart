@@ -15,6 +15,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/locale.dart';
 import 'map/map_services.dart';
 import 'map/share_inbox.dart';
+import 'casualty/casualty_controller.dart';
 import 'markers/marker_controller.dart';
 import 'markers/photo_source.dart';
 import 'mesh/mesh_bridge.dart';
@@ -118,6 +119,14 @@ Future<void> main() async {
     rootDir: Directory('${support.path}/${AppDataDirs.geofences}'),
   );
   await geofences.init();
+  // 傷患回報（ADR-012）：MIST、9-Line 經 TAK 聊天（多行）與 Mesh（精簡格式）。
+  final casualties = CasualtyController(
+    rootDir: Directory('${support.path}/${AppDataDirs.casualty}'),
+    bridge: const RustCasualtyBridge(),
+    tak: tak,
+    mesh: mesh,
+  );
+  await casualties.init();
   // 緊急求救（ADR-027）：與 ATAK 相同的警報 CoT，經 TAK Server 與 Mesh 傳送；收到時震動。
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
@@ -195,6 +204,7 @@ Future<void> main() async {
       displaySettings: displaySettings,
       tracks: tracks,
       geofences: geofences,
+      casualties: casualties,
       workDir: await getTemporaryDirectory(),
       photos: DevicePhotoSource(),
       coords: const RustCoordBridge(),
@@ -238,6 +248,7 @@ class NexTakApp extends StatefulWidget {
     this.geofences,
     this.workDir,
     this.photos,
+    this.casualties,
   });
 
   final CoreBridge core;
@@ -278,6 +289,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 相機與相簿（拍照標記）；null 時不顯示（測試用）。
   final PhotoSource? photos;
+
+  /// 傷患回報；null 時不顯示（測試用）。
+  final CasualtyController? casualties;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -325,6 +339,7 @@ class _NexTakAppState extends State<NexTakApp> {
           geofences: widget.geofences,
           workDir: widget.workDir,
           photos: widget.photos,
+          casualties: widget.casualties,
         ),
       ),
     );

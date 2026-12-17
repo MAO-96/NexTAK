@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nextak/casualty/casualty_controller.dart';
 import 'package:nextak/exercise/exercise_controller.dart';
 import 'package:nextak/map/coords.dart';
 import 'package:nextak/map/map_data_bridge.dart';
@@ -14,6 +15,8 @@ import 'package:nextak/nav/route_bridge.dart';
 import 'package:nextak/src/rust/api/core.dart';
 import 'package:nextak/src/rust/frb_generated.dart';
 import 'package:nextak/tak/tak_bridge.dart';
+
+import 'casualty/fakes.dart';
 
 /// 以真正的 Rust 核心（主機版）驗證 Dart ↔ Rust 綁定。
 /// 先在 core/ 執行 `cargo build --release -p nextak_ffi`，否則本測試略過。
@@ -379,6 +382,136 @@ void main() {
       bridge.read('${dir.path}/missing.zip', 1, ''),
       throwsA(anything),
     );
+    dir.deleteSync(recursive: true);
+  }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
+
+  test('傷患回報：TAK 送多行、Mesh 送精簡；收到時解析、拆兩則合併、撤回、存檔重開', () async {
+    final dir = Directory.systemTemp.createTempSync('nextak-casualty');
+    final tak = FakeHub();
+    final mesh = FakeHub();
+    CasualtyController make() => CasualtyController(
+      rootDir: dir,
+      bridge: const RustCasualtyBridge(),
+      tak: tak,
+      mesh: mesh,
+      // 2026-01-01T06:30Z，台灣時間。
+      clock: () => DateTime.utc(2026, 1, 1, 6, 30),
+      localOffset: () => const Duration(hours: 8),
+    );
+    final c = make();
+    await c.init();
+    final a = await c.add(lat: 25, lon: 121);
+    expect(await c.sendMist(a.id), CasualtySendResult.incomplete);
+    await c.save(
+      a.id,
+      MistDto(
+        seq: 0,
+        total: 0,
+        precedence: PrecedenceDto.urgent,
+        transport: TransportDto.litter,
+        mechanisms: const ['GSW'],
+        injuries: const [
+          InjuryDto(
+            site: SiteDto(side: SideDto.left, region: 'THIGH'),
+            kinds: ['GSW', 'BLEED'],
+          ),
+        ],
+        vitals: const VitalsDto(),
+        treatments: [
+          TreatmentDto(
+            code: 'TQ',
+            site: const SiteDto(side: SideDto.left, region: 'THIGH'),
+            time: c.nowTime(),
+          ),
+        ],
+        remarks: '',
+        update: false,
+      ),
+    );
+    expect(await c.sendMist(a.id), CasualtySendResult.sent);
+    expect(
+      tak.sent.single,
+      'MIST 1/1 A L\nM GSW\nI L THIGH GSW BLEED\nT TQ L THIGH 1430H',
+    );
+    expect(
+      mesh.sent.single,
+      'MIST 1/1 A L|M GSW|I LTHIGH GSW BLEED|T TQ LTHIGH 1430H',
+    );
+    // 再送一次是更新。
+    await c.sendMist(a.id);
+    expect(tak.sent.last, startsWith('MIST 1/1 A L UPD'));
+
+    final draft = c.draftNineLine(location: '51R UH 1234 5678');
+    expect(draft.byPrecedence.toList(), [1, 0, 0, 0, 0]);
+    expect((draft.litter, draft.ambulatory), (1, 0));
+    expect(
+      await c.sendNineLine(draft, firstFive: true),
+      CasualtySendResult.sent,
+    );
+    expect(
+      tak.sent.last,
+      '9L MEDEVAC 1430H\n1 51R UH 1234 5678\n2 -\n3 A1\n4 -\n5 L1\n6 -\n7 -\n8 -\n9 -',
+    );
+    expect(mesh.sent.last, startsWith('9L 1430H|1 51RUH12345678|'));
+    // 送過完整內容後，「先送 1–5 行」不會清掉 6–9 行。
+    final full = c.draftNineLine();
+    expect(full.time, draft.time);
+    await c.sendNineLine(
+      NineLineDto(
+        time: full.time,
+        update: false,
+        location: full.location,
+        byPrecedence: full.byPrecedence,
+        equipment: 'A',
+        litter: full.litter,
+        ambulatory: full.ambulatory,
+        security: 'N',
+        marking: 'C',
+        nationality: full.nationality,
+      ),
+    );
+    expect(tak.sent.last, contains('\n6 N\n7 C\n8 A1'));
+    await c.sendNineLine(c.draftNineLine(), firstFive: true);
+    expect(tak.sent.last, startsWith('9L MEDEVAC 1430H UPD'));
+    expect(tak.sent.last, contains('\n6 N\n7 C\n8 A1'));
+
+    // 收到別人的回報（自己送出的不算）。
+    tak.receive('MIST 1/2 C A\nM FALL\nI R FOOT FX');
+    mesh.receive(
+      '9L 0900Z|1 51RUH12345678|2 - DUSTOFF|3 C1|4 A|5 A1|6 N|7 C|8 A1|9 -',
+    );
+    mesh.receive('MIST 2/2a B L|M BLAST|I CHEST PEN', from: 'P2');
+    mesh.receive('MIST 2/2b B L|S U RAD-|T NDC', from: 'P2');
+    mesh.receive('hello');
+    expect(c.received, hasLength(3));
+    // 同一份 MIST 經 Mesh 精簡版也收到：保留 TAK 完整版。
+    tak.receive('MIST 5/5 A L\nS AVPU V; RR 28\nRMK long remarks', from: 'P3');
+    mesh.receive('MIST 5/5 A L|S V', from: 'P3');
+    final p3 = c.received.firstWhere((r) => r.senderUid == 'P3');
+    expect(p3.mist!.vitals.rr, 28);
+    expect(p3.compact, isFalse);
+    expect(c.received, hasLength(4));
+    final merged = c.received.firstWhere((r) => r.senderUid == 'P2').mist!;
+    expect(merged.injuries.single.site.region, 'CHEST');
+    expect(merged.treatments.single.code, 'NDC');
+    expect(merged.vitals.avpu, AvpuDto.unresponsive);
+    mesh.receive('9L CANCEL 0900Z');
+    expect(c.received, hasLength(3));
+
+    // 重開：傷患與 9-Line 仍在。
+    final again = make();
+    await again.init();
+    expect(again.casualties.single.mist.injuries.single.kinds, [
+      'GSW',
+      'BLEED',
+    ]);
+    expect(again.casualties.single.sentMs, isNotNull);
+    expect(again.request?.location, '51R UH 1234 5678');
+    expect(await again.cancelNineLine(), CasualtySendResult.sent);
+    expect(tak.sent.last, '9L CANCEL 1430H');
+    expect(again.request, isNull);
+    c.dispose();
+    again.dispose();
     dir.deleteSync(recursive: true);
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
 }

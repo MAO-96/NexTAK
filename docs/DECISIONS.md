@@ -133,7 +133,7 @@ Accepted 決策只能由產品負責人（Mao）確認。AI 代理只能新增 P
 - 影響：PRD §3.11、ARCHITECTURE §4.5、ROADMAP Phase 1（1.1 室內模式）、TEST-PLAN AC-15、PLATFORM-GAPS WIN-05。
 ## ADR-012：傷患回報（MIST、9-Line）以自有模型為主、標準文字為共通輸出
 
-- 狀態：Proposed（功能方向由 Mao 於 2026-12-14 提出；技術做法待確認）
+- 狀態：Accepted（功能方向由 Mao 於 2026-12-14 提出；2026-12-17 依 Mao「自行安排並持續開發」實作第一版，見 CASUALTY-REPORT.md 狀態列）
 - 背景：現場填 9-Line 與 MIST 費時易錯。Mao 看到以圖示點選受傷部位與傷情、送出格式化標準文字的做法，希望 NexTAK 也有。收件人可能是 NexTAK、ATAK，或只用 Meshtastic 的人；Mesh 單封包約 200 位元組。
 - 提議：
   - Casualty（含 MIST）與 EvacRequest（9-Line）是 NexTAK 自有模型，放在 Rust 核心，事件溯源（ADR-007）。

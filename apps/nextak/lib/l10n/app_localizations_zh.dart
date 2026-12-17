@@ -1960,6 +1960,423 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get markerPhotoRemoveConfirm => '要移除這個標記的照片嗎？標記會保留。';
+
+  @override
+  String get casualty => '傷患回報';
+
+  @override
+  String get casualtyMine => '我的傷患';
+
+  @override
+  String get casualtyReceived => '收到的';
+
+  @override
+  String get casualtyNew => '新增傷患';
+
+  @override
+  String get casualtyAddHere => '在此新增傷患';
+
+  @override
+  String get casualtyEmpty => '沒有傷患。按 + 新增，只有後送等級與搬運方式必填。';
+
+  @override
+  String get casualtyReceivedEmpty =>
+      '還沒收到傷患回報。TAK 聊天或 Mesh 收到的 MIST、9-Line 會顯示在這裡。';
+
+  @override
+  String casualtyNumber(int n) {
+    return '傷患 $n';
+  }
+
+  @override
+  String get casualtyNotSent => '未送出';
+
+  @override
+  String casualtySentAt(String time) {
+    return '已送出 $time';
+  }
+
+  @override
+  String get casualtySend => '送出';
+
+  @override
+  String get casualtySent => '已經 TAK 聊天與 Mesh（已連線的）送出';
+
+  @override
+  String get casualtyNoLink => '沒有連上 TAK Server 或 Mesh 電台，已存在手機上。';
+
+  @override
+  String get casualtyIncomplete => '請先選後送等級與搬運方式。';
+
+  @override
+  String get casualtyTooLong => '內容太長，Mesh 放不下。請減少傷勢或處置項目。';
+
+  @override
+  String get casualtyDeleteConfirm => '要刪除這位傷患嗎？不會通知其他人。';
+
+  @override
+  String get casualtyPrecedenceTitle => '後送等級';
+
+  @override
+  String get casualtyTransportTitle => '搬運方式';
+
+  @override
+  String get casualtyMechanismTitle => 'M 受傷機轉';
+
+  @override
+  String get casualtyInjuriesTitle => 'I 傷勢';
+
+  @override
+  String get casualtySignsTitle => 'S 生命徵象';
+
+  @override
+  String get casualtyTreatmentTitle => 'T 處置';
+
+  @override
+  String get casualtyRemarks => '備註';
+
+  @override
+  String get casualtyAddInjury => '新增傷勢';
+
+  @override
+  String get casualtyEditInjury => '傷勢';
+
+  @override
+  String get casualtySide => '左右';
+
+  @override
+  String get casualtyLeft => '左';
+
+  @override
+  String get casualtyRight => '右';
+
+  @override
+  String get casualtyRegionTitle => '部位';
+
+  @override
+  String get casualtyInjuryKindTitle => '傷情';
+
+  @override
+  String get casualtyOther => '其他';
+
+  @override
+  String get casualtyOtherHint => '英文短文字';
+
+  @override
+  String get casualtyAvpuTitle => '意識（AVPU）';
+
+  @override
+  String get casualtyBreathingTitle => '呼吸';
+
+  @override
+  String get casualtyRadialTitle => '橈動脈';
+
+  @override
+  String get casualtyRadialYes => '摸得到';
+
+  @override
+  String get casualtyRadialNo => '摸不到';
+
+  @override
+  String get casualtyRr => '呼吸次數／分';
+
+  @override
+  String get casualtyHr => '脈搏／分';
+
+  @override
+  String get casualtyTqSite => '止血帶位置';
+
+  @override
+  String casualtyTqTime(String time) {
+    return '上止血帶 $time';
+  }
+
+  @override
+  String get casualtyNone => '無';
+
+  @override
+  String casualtyFrom(String callsign) {
+    return '來自 $callsign';
+  }
+
+  @override
+  String get casualtyRaw => '原文';
+
+  @override
+  String casualtyMist(int seq, int total) {
+    return 'MIST $seq/$total';
+  }
+
+  @override
+  String get nineLine => '9-Line 後送請求';
+
+  @override
+  String get nineLineSendFirst => '先送 1–5 行';
+
+  @override
+  String get nineLineCancel => '撤回請求';
+
+  @override
+  String get nineLineCancelConfirm => '要送出撤回這份 9-Line 嗎？';
+
+  @override
+  String get nineLineCancelled => '已送出撤回';
+
+  @override
+  String nineLineCreated(String time) {
+    return '請求時間 $time';
+  }
+
+  @override
+  String nineLineLine(int n) {
+    return '第 $n 行';
+  }
+
+  @override
+  String get nineLine1 => '接運點位置（MGRS）';
+
+  @override
+  String get nineLine1Here => '用我的位置';
+
+  @override
+  String get nineLine2Freq => '頻率';
+
+  @override
+  String get nineLine2Call => '呼號';
+
+  @override
+  String get nineLine3 => '各等級人數';
+
+  @override
+  String get nineLine4 => '特殊裝備';
+
+  @override
+  String get nineLine5 => '擔架／行走';
+
+  @override
+  String get nineLine6War => '接運點安全';
+
+  @override
+  String get nineLine6Peace => '傷型';
+
+  @override
+  String get nineLine7 => '接運點標示';
+
+  @override
+  String get nineLine8 => '傷患身分類別';
+
+  @override
+  String get nineLine9War => '核生化汙染';
+
+  @override
+  String get nineLine9Peace => '地形與障礙';
+
+  @override
+  String get nineLineCounted => '依傷患清單計算';
+
+  @override
+  String get casualtySettings => '傷患回報設定';
+
+  @override
+  String get casualtyZulu => '傳出時間用 Zulu（UTC）';
+
+  @override
+  String get casualtyZuluHint => '關閉時用本機時區字母（例如 UTC+8 為 H）；非整點時區一律用 Z。';
+
+  @override
+  String get casualtyPeacetime => '平時版 9-Line';
+
+  @override
+  String get casualtyPeacetimeHint => '第 6、9 行改為傷型與地形文字，不是接運點安全與核生化。';
+
+  @override
+  String get casualtyDefaultFreq => '預設頻率（第 2 行）';
+
+  @override
+  String get casualtyDefaultCall => '預設呼號（第 2 行）';
+
+  @override
+  String casualtyPrecedence(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'urgent': '緊急',
+      'urgentSurgical': '緊急手術',
+      'priority': '優先',
+      'routine': '例行',
+      'convenience': '方便',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTransport(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'litter': '擔架',
+      'ambulatory': '可行走',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyMechanism(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GSW': '槍傷',
+      'BLAST': '爆炸',
+      'FRAG': '破片',
+      'MVC': '車禍',
+      'FALL': '墜落',
+      'BURN': '燒燙',
+      'BLUNT': '鈍挫',
+      'STAB': '刺傷',
+      'CRUSH': '擠壓',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyRegion(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'HEAD': '頭',
+      'FACE': '臉',
+      'NECK': '頸',
+      'CHEST': '胸',
+      'ABD': '腹',
+      'PELV': '骨盆',
+      'UARM': '上臂',
+      'FARM': '前臂',
+      'HAND': '手',
+      'THIGH': '大腿',
+      'LEG': '小腿',
+      'FOOT': '足',
+      'UBACK': '上背',
+      'LBACK': '下背',
+      'BUTT': '臀',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyInjury(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'BLEED': '出血',
+      'GSW': '槍傷',
+      'AMP': '截肢',
+      'FX': '骨折',
+      'BURN': '燒燙',
+      'LAC': '撕裂',
+      'PEN': '穿刺',
+      'CONT': '挫傷',
+      'PAIN': '疼痛',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTreatment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'TQ': '止血帶',
+      'PD': '加壓包紮',
+      'HEMO': '止血敷料',
+      'NPA': '鼻咽呼吸道',
+      'CS': '胸封',
+      'NDC': '針刺減壓',
+      'IVIO': '靜脈／骨內',
+      'TXA': 'TXA',
+      'PAINMED': '止痛',
+      'ABX': '抗生素',
+      'HYPO': '保暖',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyAvpu(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'alert': '清醒',
+      'voice': '對聲音有反應',
+      'pain': '對痛有反應',
+      'unresponsive': '無反應',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyBreathing(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'normal': '正常',
+      'labored': '困難',
+      'absent': '無',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineEquipment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '無',
+      'B': '吊掛',
+      'C': '破拆',
+      'D': '呼吸器',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineSecurity(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '無敵情',
+      'P': '可能有敵',
+      'E': '有敵，需謹慎',
+      'X': '需武裝護送',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineMarking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '布板',
+      'B': '煙火信號',
+      'C': '煙',
+      'D': '無',
+      'E': '其他',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineNationality(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '我方軍人',
+      'B': '我方平民',
+      'C': '他方軍人',
+      'D': '他方平民',
+      'E': '戰俘或被拘留者',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineCbrn(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '核',
+      'B': '生',
+      'C': '化',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3917,4 +4334,421 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get markerPhotoRemoveConfirm => '要移除這個標記的照片嗎？標記會保留。';
+
+  @override
+  String get casualty => '傷患回報';
+
+  @override
+  String get casualtyMine => '我的傷患';
+
+  @override
+  String get casualtyReceived => '收到的';
+
+  @override
+  String get casualtyNew => '新增傷患';
+
+  @override
+  String get casualtyAddHere => '在此新增傷患';
+
+  @override
+  String get casualtyEmpty => '沒有傷患。按 + 新增，只有後送等級與搬運方式必填。';
+
+  @override
+  String get casualtyReceivedEmpty =>
+      '還沒收到傷患回報。TAK 聊天或 Mesh 收到的 MIST、9-Line 會顯示在這裡。';
+
+  @override
+  String casualtyNumber(int n) {
+    return '傷患 $n';
+  }
+
+  @override
+  String get casualtyNotSent => '未送出';
+
+  @override
+  String casualtySentAt(String time) {
+    return '已送出 $time';
+  }
+
+  @override
+  String get casualtySend => '送出';
+
+  @override
+  String get casualtySent => '已經 TAK 聊天與 Mesh（已連線的）送出';
+
+  @override
+  String get casualtyNoLink => '沒有連上 TAK Server 或 Mesh 電台，已存在手機上。';
+
+  @override
+  String get casualtyIncomplete => '請先選後送等級與搬運方式。';
+
+  @override
+  String get casualtyTooLong => '內容太長，Mesh 放不下。請減少傷勢或處置項目。';
+
+  @override
+  String get casualtyDeleteConfirm => '要刪除這位傷患嗎？不會通知其他人。';
+
+  @override
+  String get casualtyPrecedenceTitle => '後送等級';
+
+  @override
+  String get casualtyTransportTitle => '搬運方式';
+
+  @override
+  String get casualtyMechanismTitle => 'M 受傷機轉';
+
+  @override
+  String get casualtyInjuriesTitle => 'I 傷勢';
+
+  @override
+  String get casualtySignsTitle => 'S 生命徵象';
+
+  @override
+  String get casualtyTreatmentTitle => 'T 處置';
+
+  @override
+  String get casualtyRemarks => '備註';
+
+  @override
+  String get casualtyAddInjury => '新增傷勢';
+
+  @override
+  String get casualtyEditInjury => '傷勢';
+
+  @override
+  String get casualtySide => '左右';
+
+  @override
+  String get casualtyLeft => '左';
+
+  @override
+  String get casualtyRight => '右';
+
+  @override
+  String get casualtyRegionTitle => '部位';
+
+  @override
+  String get casualtyInjuryKindTitle => '傷情';
+
+  @override
+  String get casualtyOther => '其他';
+
+  @override
+  String get casualtyOtherHint => '英文短文字';
+
+  @override
+  String get casualtyAvpuTitle => '意識（AVPU）';
+
+  @override
+  String get casualtyBreathingTitle => '呼吸';
+
+  @override
+  String get casualtyRadialTitle => '橈動脈';
+
+  @override
+  String get casualtyRadialYes => '摸得到';
+
+  @override
+  String get casualtyRadialNo => '摸不到';
+
+  @override
+  String get casualtyRr => '呼吸次數／分';
+
+  @override
+  String get casualtyHr => '脈搏／分';
+
+  @override
+  String get casualtyTqSite => '止血帶位置';
+
+  @override
+  String casualtyTqTime(String time) {
+    return '上止血帶 $time';
+  }
+
+  @override
+  String get casualtyNone => '無';
+
+  @override
+  String casualtyFrom(String callsign) {
+    return '來自 $callsign';
+  }
+
+  @override
+  String get casualtyRaw => '原文';
+
+  @override
+  String casualtyMist(int seq, int total) {
+    return 'MIST $seq/$total';
+  }
+
+  @override
+  String get nineLine => '9-Line 後送請求';
+
+  @override
+  String get nineLineSendFirst => '先送 1–5 行';
+
+  @override
+  String get nineLineCancel => '撤回請求';
+
+  @override
+  String get nineLineCancelConfirm => '要送出撤回這份 9-Line 嗎？';
+
+  @override
+  String get nineLineCancelled => '已送出撤回';
+
+  @override
+  String nineLineCreated(String time) {
+    return '請求時間 $time';
+  }
+
+  @override
+  String nineLineLine(int n) {
+    return '第 $n 行';
+  }
+
+  @override
+  String get nineLine1 => '接運點位置（MGRS）';
+
+  @override
+  String get nineLine1Here => '用我的位置';
+
+  @override
+  String get nineLine2Freq => '頻率';
+
+  @override
+  String get nineLine2Call => '呼號';
+
+  @override
+  String get nineLine3 => '各等級人數';
+
+  @override
+  String get nineLine4 => '特殊裝備';
+
+  @override
+  String get nineLine5 => '擔架／行走';
+
+  @override
+  String get nineLine6War => '接運點安全';
+
+  @override
+  String get nineLine6Peace => '傷型';
+
+  @override
+  String get nineLine7 => '接運點標示';
+
+  @override
+  String get nineLine8 => '傷患身分類別';
+
+  @override
+  String get nineLine9War => '核生化汙染';
+
+  @override
+  String get nineLine9Peace => '地形與障礙';
+
+  @override
+  String get nineLineCounted => '依傷患清單計算';
+
+  @override
+  String get casualtySettings => '傷患回報設定';
+
+  @override
+  String get casualtyZulu => '傳出時間用 Zulu（UTC）';
+
+  @override
+  String get casualtyZuluHint => '關閉時用本機時區字母（例如 UTC+8 為 H）；非整點時區一律用 Z。';
+
+  @override
+  String get casualtyPeacetime => '平時版 9-Line';
+
+  @override
+  String get casualtyPeacetimeHint => '第 6、9 行改為傷型與地形文字，不是接運點安全與核生化。';
+
+  @override
+  String get casualtyDefaultFreq => '預設頻率（第 2 行）';
+
+  @override
+  String get casualtyDefaultCall => '預設呼號（第 2 行）';
+
+  @override
+  String casualtyPrecedence(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'urgent': '緊急',
+      'urgentSurgical': '緊急手術',
+      'priority': '優先',
+      'routine': '例行',
+      'convenience': '方便',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTransport(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'litter': '擔架',
+      'ambulatory': '可行走',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyMechanism(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GSW': '槍傷',
+      'BLAST': '爆炸',
+      'FRAG': '破片',
+      'MVC': '車禍',
+      'FALL': '墜落',
+      'BURN': '燒燙',
+      'BLUNT': '鈍挫',
+      'STAB': '刺傷',
+      'CRUSH': '擠壓',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyRegion(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'HEAD': '頭',
+      'FACE': '臉',
+      'NECK': '頸',
+      'CHEST': '胸',
+      'ABD': '腹',
+      'PELV': '骨盆',
+      'UARM': '上臂',
+      'FARM': '前臂',
+      'HAND': '手',
+      'THIGH': '大腿',
+      'LEG': '小腿',
+      'FOOT': '足',
+      'UBACK': '上背',
+      'LBACK': '下背',
+      'BUTT': '臀',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyInjury(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'BLEED': '出血',
+      'GSW': '槍傷',
+      'AMP': '截肢',
+      'FX': '骨折',
+      'BURN': '燒燙',
+      'LAC': '撕裂',
+      'PEN': '穿刺',
+      'CONT': '挫傷',
+      'PAIN': '疼痛',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTreatment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'TQ': '止血帶',
+      'PD': '加壓包紮',
+      'HEMO': '止血敷料',
+      'NPA': '鼻咽呼吸道',
+      'CS': '胸封',
+      'NDC': '針刺減壓',
+      'IVIO': '靜脈／骨內',
+      'TXA': 'TXA',
+      'PAINMED': '止痛',
+      'ABX': '抗生素',
+      'HYPO': '保暖',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyAvpu(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'alert': '清醒',
+      'voice': '對聲音有反應',
+      'pain': '對痛有反應',
+      'unresponsive': '無反應',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyBreathing(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'normal': '正常',
+      'labored': '困難',
+      'absent': '無',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineEquipment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '無',
+      'B': '吊掛',
+      'C': '破拆',
+      'D': '呼吸器',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineSecurity(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '無敵情',
+      'P': '可能有敵',
+      'E': '有敵，需謹慎',
+      'X': '需武裝護送',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineMarking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '布板',
+      'B': '煙火信號',
+      'C': '煙',
+      'D': '無',
+      'E': '其他',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineNationality(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': '我方軍人',
+      'B': '我方平民',
+      'C': '他方軍人',
+      'D': '他方平民',
+      'E': '戰俘或被拘留者',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineCbrn(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': '核',
+      'B': '生',
+      'C': '化',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
 }

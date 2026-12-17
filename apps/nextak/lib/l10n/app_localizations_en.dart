@@ -2060,4 +2060,430 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get markerPhotoRemoveConfirm =>
       'Remove this photo from the marker? The marker stays.';
+
+  @override
+  String get casualty => 'Casualty report';
+
+  @override
+  String get casualtyMine => 'My casualties';
+
+  @override
+  String get casualtyReceived => 'Received';
+
+  @override
+  String get casualtyNew => 'Add casualty';
+
+  @override
+  String get casualtyAddHere => 'Add casualty here';
+
+  @override
+  String get casualtyEmpty =>
+      'No casualties. Tap + to add one; only the evacuation category and litter/ambulatory are required.';
+
+  @override
+  String get casualtyReceivedEmpty =>
+      'No casualty reports received. MIST and 9-Line messages from TAK chat or Mesh appear here.';
+
+  @override
+  String casualtyNumber(int n) {
+    return 'Casualty $n';
+  }
+
+  @override
+  String get casualtyNotSent => 'Not sent';
+
+  @override
+  String casualtySentAt(String time) {
+    return 'Sent $time';
+  }
+
+  @override
+  String get casualtySend => 'Send';
+
+  @override
+  String get casualtySent =>
+      'Sent over TAK chat and Mesh (whichever is connected)';
+
+  @override
+  String get casualtyNoLink =>
+      'Not connected to a TAK Server or Mesh radio. Saved on this phone.';
+
+  @override
+  String get casualtyIncomplete =>
+      'Choose the evacuation category and litter/ambulatory first.';
+
+  @override
+  String get casualtyTooLong =>
+      'Too long for one Mesh message. Remove some injuries or treatments.';
+
+  @override
+  String get casualtyDeleteConfirm =>
+      'Delete this casualty? This does not notify anyone.';
+
+  @override
+  String get casualtyPrecedenceTitle => 'Evacuation category';
+
+  @override
+  String get casualtyTransportTitle => 'Litter or ambulatory';
+
+  @override
+  String get casualtyMechanismTitle => 'M · Mechanism';
+
+  @override
+  String get casualtyInjuriesTitle => 'I · Injuries';
+
+  @override
+  String get casualtySignsTitle => 'S · Signs';
+
+  @override
+  String get casualtyTreatmentTitle => 'T · Treatment';
+
+  @override
+  String get casualtyRemarks => 'Remarks';
+
+  @override
+  String get casualtyAddInjury => 'Add injury';
+
+  @override
+  String get casualtyEditInjury => 'Injury';
+
+  @override
+  String get casualtySide => 'Side';
+
+  @override
+  String get casualtyLeft => 'Left';
+
+  @override
+  String get casualtyRight => 'Right';
+
+  @override
+  String get casualtyRegionTitle => 'Body region';
+
+  @override
+  String get casualtyInjuryKindTitle => 'Wound';
+
+  @override
+  String get casualtyOther => 'Other';
+
+  @override
+  String get casualtyOtherHint => 'Short text in English';
+
+  @override
+  String get casualtyAvpuTitle => 'Consciousness (AVPU)';
+
+  @override
+  String get casualtyBreathingTitle => 'Breathing';
+
+  @override
+  String get casualtyRadialTitle => 'Radial pulse';
+
+  @override
+  String get casualtyRadialYes => 'Present';
+
+  @override
+  String get casualtyRadialNo => 'Absent';
+
+  @override
+  String get casualtyRr => 'Resp. rate /min';
+
+  @override
+  String get casualtyHr => 'Pulse /min';
+
+  @override
+  String get casualtyTqSite => 'Tourniquet site';
+
+  @override
+  String casualtyTqTime(String time) {
+    return 'Applied $time';
+  }
+
+  @override
+  String get casualtyNone => 'None';
+
+  @override
+  String casualtyFrom(String callsign) {
+    return 'From $callsign';
+  }
+
+  @override
+  String get casualtyRaw => 'Original text';
+
+  @override
+  String casualtyMist(int seq, int total) {
+    return 'MIST $seq/$total';
+  }
+
+  @override
+  String get nineLine => '9-Line MEDEVAC';
+
+  @override
+  String get nineLineSendFirst => 'Send lines 1–5';
+
+  @override
+  String get nineLineCancel => 'Cancel request';
+
+  @override
+  String get nineLineCancelConfirm =>
+      'Send a cancel for this 9-Line to everyone?';
+
+  @override
+  String get nineLineCancelled => 'Cancel sent';
+
+  @override
+  String nineLineCreated(String time) {
+    return 'Request time $time';
+  }
+
+  @override
+  String nineLineLine(int n) {
+    return 'Line $n';
+  }
+
+  @override
+  String get nineLine1 => 'Pickup location (MGRS)';
+
+  @override
+  String get nineLine1Here => 'Use my position';
+
+  @override
+  String get nineLine2Freq => 'Frequency';
+
+  @override
+  String get nineLine2Call => 'Call sign';
+
+  @override
+  String get nineLine3 => 'Patients by category';
+
+  @override
+  String get nineLine4 => 'Special equipment';
+
+  @override
+  String get nineLine5 => 'Litter / ambulatory';
+
+  @override
+  String get nineLine6War => 'Security at pickup';
+
+  @override
+  String get nineLine6Peace => 'Number and type of wound';
+
+  @override
+  String get nineLine7 => 'Pickup marking';
+
+  @override
+  String get nineLine8 => 'Patient nationality and status';
+
+  @override
+  String get nineLine9War => 'CBRN contamination';
+
+  @override
+  String get nineLine9Peace => 'Terrain and obstacles';
+
+  @override
+  String get nineLineCounted => 'From your casualty list';
+
+  @override
+  String get casualtySettings => 'Casualty report settings';
+
+  @override
+  String get casualtyZulu => 'Send times in Zulu (UTC)';
+
+  @override
+  String get casualtyZuluHint =>
+      'Off: local time zone letter (for example H for UTC+8). Zones that are not whole hours always use Z.';
+
+  @override
+  String get casualtyPeacetime => 'Peacetime 9-Line';
+
+  @override
+  String get casualtyPeacetimeHint =>
+      'Lines 6 and 9 become wound type and terrain text instead of security and CBRN.';
+
+  @override
+  String get casualtyDefaultFreq => 'Default frequency (line 2)';
+
+  @override
+  String get casualtyDefaultCall => 'Default call sign (line 2)';
+
+  @override
+  String casualtyPrecedence(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'urgent': 'Urgent',
+      'urgentSurgical': 'Urgent surgical',
+      'priority': 'Priority',
+      'routine': 'Routine',
+      'convenience': 'Convenience',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTransport(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'litter': 'Litter',
+      'ambulatory': 'Ambulatory',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyMechanism(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GSW': 'Gunshot',
+      'BLAST': 'Blast',
+      'FRAG': 'Fragment',
+      'MVC': 'Vehicle crash',
+      'FALL': 'Fall',
+      'BURN': 'Burn',
+      'BLUNT': 'Blunt',
+      'STAB': 'Stab',
+      'CRUSH': 'Crush',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyRegion(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'HEAD': 'Head',
+      'FACE': 'Face',
+      'NECK': 'Neck',
+      'CHEST': 'Chest',
+      'ABD': 'Abdomen',
+      'PELV': 'Pelvis',
+      'UARM': 'Upper arm',
+      'FARM': 'Forearm',
+      'HAND': 'Hand',
+      'THIGH': 'Thigh',
+      'LEG': 'Lower leg',
+      'FOOT': 'Foot',
+      'UBACK': 'Upper back',
+      'LBACK': 'Lower back',
+      'BUTT': 'Buttock',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyInjury(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'BLEED': 'Bleeding',
+      'GSW': 'Gunshot',
+      'AMP': 'Amputation',
+      'FX': 'Fracture',
+      'BURN': 'Burn',
+      'LAC': 'Laceration',
+      'PEN': 'Penetrating',
+      'CONT': 'Contusion',
+      'PAIN': 'Pain',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyTreatment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'TQ': 'Tourniquet',
+      'PD': 'Pressure dressing',
+      'HEMO': 'Hemostatic',
+      'NPA': 'NPA airway',
+      'CS': 'Chest seal',
+      'NDC': 'Needle decompression',
+      'IVIO': 'IV / IO',
+      'TXA': 'TXA',
+      'PAINMED': 'Pain medication',
+      'ABX': 'Antibiotics',
+      'HYPO': 'Hypothermia prevention',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyAvpu(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'alert': 'Alert',
+      'voice': 'Voice',
+      'pain': 'Pain',
+      'unresponsive': 'Unresponsive',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String casualtyBreathing(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'normal': 'Normal',
+      'labored': 'Labored',
+      'absent': 'None',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineEquipment(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': 'None',
+      'B': 'Hoist',
+      'C': 'Extraction',
+      'D': 'Ventilator',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineSecurity(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': 'No enemy',
+      'P': 'Possible enemy',
+      'E': 'Enemy, approach with caution',
+      'X': 'Armed escort required',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineMarking(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': 'Panels',
+      'B': 'Pyrotechnic',
+      'C': 'Smoke',
+      'D': 'None',
+      'E': 'Other',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineNationality(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'A': 'Our military',
+      'B': 'Our civilian',
+      'C': 'Other military',
+      'D': 'Other civilian',
+      'E': 'EPW / detainee',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String nineLineCbrn(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'N': 'Nuclear',
+      'B': 'Biological',
+      'C': 'Chemical',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
 }

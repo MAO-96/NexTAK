@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1923833896;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1940026844;
 
 // Section: executor
 
@@ -47,6 +47,298 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__casualty__casualty_cancel_text_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_cancel_text",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_time = <crate::api::casualty::MilTimeDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok = crate::api::casualty::casualty_cancel_text(api_time)?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_merge_parts_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_merge_parts",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_a = <crate::api::casualty::MistDto>::sse_decode(&mut deserializer);
+            let api_b = <crate::api::casualty::MistDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok = crate::api::casualty::casualty_merge_parts(api_a, api_b)?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_mist_compact_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_mist_compact",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_mist = <crate::api::casualty::MistDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok = crate::api::casualty::casualty_mist_compact(api_mist)?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_mist_text_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_mist_text",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_mist = <crate::api::casualty::MistDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok = crate::api::casualty::casualty_mist_text(api_mist)?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_nine_line_compact_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_nine_line_compact",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_nine_line = <crate::api::casualty::NineLineDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok =
+                        crate::api::casualty::casualty_nine_line_compact(api_nine_line)?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_nine_line_text_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_nine_line_text",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_nine_line = <crate::api::casualty::NineLineDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                (move || {
+                    let output_ok = crate::api::casualty::casualty_nine_line_text(api_nine_line)?;
+                    std::result::Result::Ok(output_ok)
+                })(),
+            )
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_parse_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_parse",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::casualty::casualty_parse(api_text))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_time_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_time",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_utc_ms = <i64>::sse_decode(&mut deserializer);
+            let api_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::casualty::casualty_time(
+                    api_utc_ms,
+                    api_offset_minutes,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__casualty__casualty_time_resolve_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "casualty_time_resolve",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_time = <crate::api::casualty::MilTimeDto>::sse_decode(&mut deserializer);
+            let api_received_ms = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::casualty::casualty_time_resolve(
+                    api_time,
+                    api_received_ms,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__coords__coord_format_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2495,6 +2787,38 @@ fn wire__crate__api__tak__tak_send_route_impl(
         },
     )
 }
+fn wire__crate__api__casualty__vitals_dto_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "vitals_dto_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::casualty::VitalsDto::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -2549,6 +2873,20 @@ impl SseDecode for crate::api::datapackage::AttachmentFileDto {
     }
 }
 
+impl SseDecode for crate::api::casualty::AvpuDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::casualty::AvpuDto::Alert,
+            1 => crate::api::casualty::AvpuDto::Voice,
+            2 => crate::api::casualty::AvpuDto::Pain,
+            3 => crate::api::casualty::AvpuDto::Unresponsive,
+            _ => unreachable!("Invalid variant for AvpuDto: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2568,6 +2906,34 @@ impl SseDecode for crate::api::map::BoundsDto {
             south: var_south,
             east: var_east,
             north: var_north,
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::BreathingDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::casualty::BreathingDto::Normal,
+            1 => crate::api::casualty::BreathingDto::Labored,
+            2 => crate::api::casualty::BreathingDto::Absent,
+            _ => unreachable!("Invalid variant for BreathingDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::CasualtyReportDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mist = <Option<crate::api::casualty::MistDto>>::sse_decode(deserializer);
+        let mut var_nineLine =
+            <Option<crate::api::casualty::NineLineDto>>::sse_decode(deserializer);
+        let mut var_cancel = <Option<crate::api::casualty::MilTimeDto>>::sse_decode(deserializer);
+        return crate::api::casualty::CasualtyReportDto {
+            mist: var_mist,
+            nine_line: var_nineLine,
+            cancel: var_cancel,
         };
     }
 }
@@ -2786,6 +3152,18 @@ impl SseDecode for i64 {
     }
 }
 
+impl SseDecode for crate::api::casualty::InjuryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_site = <crate::api::casualty::SiteDto>::sse_decode(deserializer);
+        let mut var_kinds = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::casualty::InjuryDto {
+            site: var_site,
+            kinds: var_kinds,
+        };
+    }
+}
+
 impl SseDecode for Vec<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2833,6 +3211,18 @@ impl SseDecode for Vec<crate::api::route::GeoPointDto> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::route::GeoPointDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::casualty::InjuryDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::casualty::InjuryDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -2922,6 +3312,18 @@ impl SseDecode for Vec<f64> {
     }
 }
 
+impl SseDecode for Vec<u16> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<u16>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2979,6 +3381,20 @@ impl SseDecode for Vec<crate::api::map::TileIdDto> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::map::TileIdDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::casualty::TreatmentDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::casualty::TreatmentDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -3246,6 +3662,51 @@ impl SseDecode for crate::api::mesh::MeshSelfDto {
     }
 }
 
+impl SseDecode for crate::api::casualty::MilTimeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_minutes = <u16>::sse_decode(deserializer);
+        let mut var_zone = <String>::sse_decode(deserializer);
+        return crate::api::casualty::MilTimeDto {
+            minutes: var_minutes,
+            zone: var_zone,
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::MistDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_seq = <u16>::sse_decode(deserializer);
+        let mut var_total = <u16>::sse_decode(deserializer);
+        let mut var_precedence =
+            <Option<crate::api::casualty::PrecedenceDto>>::sse_decode(deserializer);
+        let mut var_transport =
+            <Option<crate::api::casualty::TransportDto>>::sse_decode(deserializer);
+        let mut var_mechanisms = <Vec<String>>::sse_decode(deserializer);
+        let mut var_injuries = <Vec<crate::api::casualty::InjuryDto>>::sse_decode(deserializer);
+        let mut var_vitals = <crate::api::casualty::VitalsDto>::sse_decode(deserializer);
+        let mut var_treatments =
+            <Vec<crate::api::casualty::TreatmentDto>>::sse_decode(deserializer);
+        let mut var_remarks = <String>::sse_decode(deserializer);
+        let mut var_update = <bool>::sse_decode(deserializer);
+        let mut var_part_ = <Option<String>>::sse_decode(deserializer);
+        return crate::api::casualty::MistDto {
+            seq: var_seq,
+            total: var_total,
+            precedence: var_precedence,
+            transport: var_transport,
+            mechanisms: var_mechanisms,
+            injuries: var_injuries,
+            vitals: var_vitals,
+            treatments: var_treatments,
+            remarks: var_remarks,
+            update: var_update,
+            part: var_part_,
+        };
+    }
+}
+
 impl SseDecode for crate::api::route::ModifierDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3291,6 +3752,40 @@ impl SseDecode for crate::api::route::NavProgressDto {
     }
 }
 
+impl SseDecode for crate::api::casualty::NineLineDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_time = <crate::api::casualty::MilTimeDto>::sse_decode(deserializer);
+        let mut var_update = <bool>::sse_decode(deserializer);
+        let mut var_location = <Option<String>>::sse_decode(deserializer);
+        let mut var_frequency = <Option<String>>::sse_decode(deserializer);
+        let mut var_callsign = <Option<String>>::sse_decode(deserializer);
+        let mut var_byPrecedence = <Vec<u16>>::sse_decode(deserializer);
+        let mut var_equipment = <String>::sse_decode(deserializer);
+        let mut var_litter = <u16>::sse_decode(deserializer);
+        let mut var_ambulatory = <u16>::sse_decode(deserializer);
+        let mut var_security = <Option<String>>::sse_decode(deserializer);
+        let mut var_marking = <Option<String>>::sse_decode(deserializer);
+        let mut var_nationality = <Vec<u16>>::sse_decode(deserializer);
+        let mut var_line9 = <Option<String>>::sse_decode(deserializer);
+        return crate::api::casualty::NineLineDto {
+            time: var_time,
+            update: var_update,
+            location: var_location,
+            frequency: var_frequency,
+            callsign: var_callsign,
+            by_precedence: var_byPrecedence,
+            equipment: var_equipment,
+            litter: var_litter,
+            ambulatory: var_ambulatory,
+            security: var_security,
+            marking: var_marking,
+            nationality: var_nationality,
+            line9: var_line9,
+        };
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3302,11 +3797,59 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<crate::api::casualty::AvpuDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::AvpuDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<bool>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::map::BoundsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::map::BoundsDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::BreathingDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::BreathingDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::CasualtyReportDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::CasualtyReportDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -3418,6 +3961,28 @@ impl SseDecode for Option<crate::api::mesh::MeshRadioDto> {
     }
 }
 
+impl SseDecode for Option<crate::api::casualty::MilTimeDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::MilTimeDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::MistDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::MistDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::route::NavProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3431,11 +3996,37 @@ impl SseDecode for Option<crate::api::route::NavProgressDto> {
     }
 }
 
+impl SseDecode for Option<crate::api::casualty::NineLineDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::NineLineDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::core::PositionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::PositionDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::PrecedenceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::PrecedenceDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -3460,6 +4051,41 @@ impl SseDecode for Option<crate::api::route::SharedRouteDto> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::route::SharedRouteDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::SideDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::SideDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::SiteDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::SiteDto>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::casualty::TransportDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::casualty::TransportDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -3532,6 +4158,21 @@ impl SseDecode for crate::api::core::PositionDto {
             accuracy_m: var_accuracyM,
             timestamp_ms: var_timestampMs,
             stale_ms: var_staleMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::PrecedenceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::casualty::PrecedenceDto::Urgent,
+            1 => crate::api::casualty::PrecedenceDto::UrgentSurgical,
+            2 => crate::api::casualty::PrecedenceDto::Priority,
+            3 => crate::api::casualty::PrecedenceDto::Routine,
+            4 => crate::api::casualty::PrecedenceDto::Convenience,
+            _ => unreachable!("Invalid variant for PrecedenceDto: {}", inner),
         };
     }
 }
@@ -3640,6 +4281,30 @@ impl SseDecode for crate::api::route::SharedRouteDto {
             remaining_m: var_remainingM,
             timestamp_ms: var_timestampMs,
             stale_ms: var_staleMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::SideDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::casualty::SideDto::Left,
+            1 => crate::api::casualty::SideDto::Right,
+            _ => unreachable!("Invalid variant for SideDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::SiteDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_side = <Option<crate::api::casualty::SideDto>>::sse_decode(deserializer);
+        let mut var_region = <String>::sse_decode(deserializer);
+        return crate::api::casualty::SiteDto {
+            side: var_side,
+            region: var_region,
         };
     }
 }
@@ -3845,6 +4510,18 @@ impl SseDecode for crate::api::map::TileSourceDto {
     }
 }
 
+impl SseDecode for crate::api::casualty::TransportDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::casualty::TransportDto::Litter,
+            1 => crate::api::casualty::TransportDto::Ambulatory,
+            _ => unreachable!("Invalid variant for TransportDto: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for crate::api::route::TravelModeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3853,6 +4530,20 @@ impl SseDecode for crate::api::route::TravelModeDto {
             0 => crate::api::route::TravelModeDto::Drive,
             1 => crate::api::route::TravelModeDto::Walk,
             _ => unreachable!("Invalid variant for TravelModeDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::casualty::TreatmentDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_code = <String>::sse_decode(deserializer);
+        let mut var_site = <Option<crate::api::casualty::SiteDto>>::sse_decode(deserializer);
+        let mut var_time = <Option<crate::api::casualty::MilTimeDto>>::sse_decode(deserializer);
+        return crate::api::casualty::TreatmentDto {
+            code: var_code,
+            site: var_site,
+            time: var_time,
         };
     }
 }
@@ -3890,6 +4581,25 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
+impl SseDecode for crate::api::casualty::VitalsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_avpu = <Option<crate::api::casualty::AvpuDto>>::sse_decode(deserializer);
+        let mut var_breathing =
+            <Option<crate::api::casualty::BreathingDto>>::sse_decode(deserializer);
+        let mut var_rr = <Option<u16>>::sse_decode(deserializer);
+        let mut var_radial = <Option<bool>>::sse_decode(deserializer);
+        let mut var_hr = <Option<u16>>::sse_decode(deserializer);
+        return crate::api::casualty::VitalsDto {
+            avpu: var_avpu,
+            breathing: var_breathing,
+            rr: var_rr,
+            radial: var_radial,
+            hr: var_hr,
+        };
+    }
+}
+
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -3899,60 +4609,63 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        4 => {
+        13 => {
             wire__crate__api__datapackage__datapackage_build_impl(port, ptr, rust_vec_len, data_len)
         }
-        5 => {
+        14 => {
             wire__crate__api__datapackage__datapackage_read_impl(port, ptr, rust_vec_len, data_len)
         }
-        13 => wire__crate__api__map__extract_map_package_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__map__mbtiles_create_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__map__mbtiles_missing_tiles_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__map__mbtiles_put_tiles_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__map__mbtiles_stats_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__mesh__mesh_chat_packets_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__mesh__mesh_delete_marker_packets_impl(
+        22 => wire__crate__api__map__extract_map_package_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__map__mbtiles_create_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__map__mbtiles_missing_tiles_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__map__mbtiles_put_tiles_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__map__mbtiles_stats_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__mesh__mesh_chat_packets_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__mesh__mesh_delete_marker_packets_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__mesh__mesh_delete_route_packets_impl(
+        32 => wire__crate__api__mesh__mesh_delete_route_packets_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => {
+        33 => {
             wire__crate__api__mesh__mesh_emergency_packets_impl(port, ptr, rust_vec_len, data_len)
         }
-        25 => wire__crate__api__mesh__mesh_exercise_packets_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__mesh__mesh_handle_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__mesh__mesh_join_packets_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__mesh__mesh_marker_packets_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__datapackage__photo_gps_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
-        51 => {
+        34 => wire__crate__api__mesh__mesh_exercise_packets_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__mesh__mesh_handle_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__mesh__mesh_join_packets_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__mesh__mesh_marker_packets_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__mesh__mesh_owner_packets_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__mesh__mesh_position_packets_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__mesh__mesh_region_packets_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__mesh__mesh_role_packets_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__mesh__mesh_route_packets_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__datapackage__photo_gps_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__map__read_mbtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__map__read_pmtiles_info_impl(port, ptr, rust_vec_len, data_len),
+        60 => {
             wire__crate__api__route__route_compute_offline_impl(port, ptr, rust_vec_len, data_len)
         }
-        52 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
-        58 => {
+        61 => wire__crate__api__route__route_graph_info_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__route__route_import_pbf_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__route__route_parse_online_impl(port, ptr, rust_vec_len, data_len),
+        67 => {
             wire__crate__api__route__route_regions_covering_impl(port, ptr, rust_vec_len, data_len)
         }
-        60 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__tak__tak_connect_impl(port, ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__tak__tak_disconnect_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__tak__tak_inspect_ca_impl(port, ptr, rust_vec_len, data_len),
+        74 => wire__crate__api__tak__tak_inspect_identity_impl(port, ptr, rust_vec_len, data_len),
+        75 => wire__crate__api__tak__tak_read_package_impl(port, ptr, rust_vec_len, data_len),
+        82 => {
+            wire__crate__api__casualty__vitals_dto_default_impl(port, ptr, rust_vec_len, data_len)
+        }
         _ => unreachable!(),
     }
 }
@@ -3965,44 +4678,55 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__coords__coord_format_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__coords__coord_parse_impl(ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__core__decode_position_cot_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__core__encode_position_cot_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__exercise__exercise_claim_proof_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__exercise__exercise_event_valid_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__exercise__exercise_referee_keygen_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__exercise__exercise_sign_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__exercise__exercise_verify_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__mesh__mesh_channel_url_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__mesh__mesh_close_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__mesh__mesh_heartbeat_impl(ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__mesh__mesh_nodes_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
+        1 => wire__crate__api__casualty__casualty_cancel_text_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__casualty__casualty_merge_parts_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__casualty__casualty_mist_compact_impl(ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__casualty__casualty_mist_text_impl(ptr, rust_vec_len, data_len),
+        5 => {
+            wire__crate__api__casualty__casualty_nine_line_compact_impl(ptr, rust_vec_len, data_len)
+        }
+        6 => wire__crate__api__casualty__casualty_nine_line_text_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__casualty__casualty_parse_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__casualty__casualty_time_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__casualty__casualty_time_resolve_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__coords__coord_format_impl(ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__coords__coord_parse_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__core__decode_position_cot_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__core__encode_position_cot_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__exercise__exercise_claim_proof_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__exercise__exercise_event_valid_impl(ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__exercise__exercise_referee_keygen_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__exercise__exercise_sign_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__exercise__exercise_verify_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__mesh__mesh_channel_url_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__mesh__mesh_close_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__mesh__mesh_heartbeat_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__mesh__mesh_nodes_impl(ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__mesh__mesh_open_impl(ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__mesh__mesh_parse_channel_url_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__mesh__mesh_radio_impl(ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__mesh__mesh_regions_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__mesh__mesh_restart_impl(ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__mesh__mesh_set_self_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__mesh__mesh_supported_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__route__nav_start_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__route__nav_stop_impl(ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__route__nav_update_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__map__parse_atak_map_source_impl(ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__route__route_check_bounds_impl(ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__route__route_graph_release_impl(ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__route__route_import_cancel_impl(ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__route__route_online_request_path_impl(ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__route__route_simplify_impl(ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__tak__tak_delete_marker_impl(ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__tak__tak_delete_route_impl(ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__tak__tak_send_chat_impl(ptr, rust_vec_len, data_len),
+        77 => wire__crate__api__tak__tak_send_emergency_impl(ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__tak__tak_send_exercise_impl(ptr, rust_vec_len, data_len),
+        79 => wire__crate__api__tak__tak_send_marker_impl(ptr, rust_vec_len, data_len),
+        80 => wire__crate__api__tak__tak_send_position_impl(ptr, rust_vec_len, data_len),
+        81 => wire__crate__api__tak__tak_send_route_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4031,6 +4755,26 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::datapackage::AttachmentFileDt
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::AvpuDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Alert => 0.into_dart(),
+            Self::Voice => 1.into_dart(),
+            Self::Pain => 2.into_dart(),
+            Self::Unresponsive => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::casualty::AvpuDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::AvpuDto>
+    for crate::api::casualty::AvpuDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::AvpuDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::map::BoundsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -4045,6 +4789,50 @@ impl flutter_rust_bridge::IntoDart for crate::api::map::BoundsDto {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::map::BoundsDto {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::map::BoundsDto> for crate::api::map::BoundsDto {
     fn into_into_dart(self) -> crate::api::map::BoundsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::BreathingDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Normal => 0.into_dart(),
+            Self::Labored => 1.into_dart(),
+            Self::Absent => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::BreathingDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::BreathingDto>
+    for crate::api::casualty::BreathingDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::BreathingDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::CasualtyReportDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.mist.into_into_dart().into_dart(),
+            self.nine_line.into_into_dart().into_dart(),
+            self.cancel.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::CasualtyReportDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::CasualtyReportDto>
+    for crate::api::casualty::CasualtyReportDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::CasualtyReportDto {
         self
     }
 }
@@ -4290,6 +5078,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::route::GeoPointDto>
     for crate::api::route::GeoPointDto
 {
     fn into_into_dart(self) -> crate::api::route::GeoPointDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::InjuryDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.site.into_into_dart().into_dart(),
+            self.kinds.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::InjuryDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::InjuryDto>
+    for crate::api::casualty::InjuryDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::InjuryDto {
         self
     }
 }
@@ -4607,6 +5416,54 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mesh::MeshSelfDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::MilTimeDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.minutes.into_into_dart().into_dart(),
+            self.zone.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::MilTimeDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::MilTimeDto>
+    for crate::api::casualty::MilTimeDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::MilTimeDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::MistDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.seq.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+            self.precedence.into_into_dart().into_dart(),
+            self.transport.into_into_dart().into_dart(),
+            self.mechanisms.into_into_dart().into_dart(),
+            self.injuries.into_into_dart().into_dart(),
+            self.vitals.into_into_dart().into_dart(),
+            self.treatments.into_into_dart().into_dart(),
+            self.remarks.into_into_dart().into_dart(),
+            self.update.into_into_dart().into_dart(),
+            self.part.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::casualty::MistDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::MistDto>
+    for crate::api::casualty::MistDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::MistDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::route::ModifierDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -4663,6 +5520,38 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::route::NavProgressDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::NineLineDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.time.into_into_dart().into_dart(),
+            self.update.into_into_dart().into_dart(),
+            self.location.into_into_dart().into_dart(),
+            self.frequency.into_into_dart().into_dart(),
+            self.callsign.into_into_dart().into_dart(),
+            self.by_precedence.into_into_dart().into_dart(),
+            self.equipment.into_into_dart().into_dart(),
+            self.litter.into_into_dart().into_dart(),
+            self.ambulatory.into_into_dart().into_dart(),
+            self.security.into_into_dart().into_dart(),
+            self.marking.into_into_dart().into_dart(),
+            self.nationality.into_into_dart().into_dart(),
+            self.line9.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::NineLineDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::NineLineDto>
+    for crate::api::casualty::NineLineDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::NineLineDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::PositionDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -4683,6 +5572,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PositionDto>
     for crate::api::core::PositionDto
 {
     fn into_into_dart(self) -> crate::api::core::PositionDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::PrecedenceDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Urgent => 0.into_dart(),
+            Self::UrgentSurgical => 1.into_dart(),
+            Self::Priority => 2.into_dart(),
+            Self::Routine => 3.into_dart(),
+            Self::Convenience => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::PrecedenceDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::PrecedenceDto>
+    for crate::api::casualty::PrecedenceDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::PrecedenceDto {
         self
     }
 }
@@ -4824,6 +5737,42 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::route::SharedRouteDto>
     for crate::api::route::SharedRouteDto
 {
     fn into_into_dart(self) -> crate::api::route::SharedRouteDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::SideDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Left => 0.into_dart(),
+            Self::Right => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::casualty::SideDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::SideDto>
+    for crate::api::casualty::SideDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::SideDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::SiteDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.side.into_into_dart().into_dart(),
+            self.region.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::casualty::SiteDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::SiteDto>
+    for crate::api::casualty::SiteDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::SiteDto {
         self
     }
 }
@@ -5054,6 +6003,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::map::TileSourceDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::TransportDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Litter => 0.into_dart(),
+            Self::Ambulatory => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::TransportDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::TransportDto>
+    for crate::api::casualty::TransportDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::TransportDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::route::TravelModeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -5071,6 +6041,52 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::route::TravelModeDto>
     for crate::api::route::TravelModeDto
 {
     fn into_into_dart(self) -> crate::api::route::TravelModeDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::TreatmentDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.code.into_into_dart().into_dart(),
+            self.site.into_into_dart().into_dart(),
+            self.time.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::TreatmentDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::TreatmentDto>
+    for crate::api::casualty::TreatmentDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::TreatmentDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::casualty::VitalsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.avpu.into_into_dart().into_dart(),
+            self.breathing.into_into_dart().into_dart(),
+            self.rr.into_into_dart().into_dart(),
+            self.radial.into_into_dart().into_dart(),
+            self.hr.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::casualty::VitalsDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::casualty::VitalsDto>
+    for crate::api::casualty::VitalsDto
+{
+    fn into_into_dart(self) -> crate::api::casualty::VitalsDto {
         self
     }
 }
@@ -5118,6 +6134,24 @@ impl SseEncode for crate::api::datapackage::AttachmentFileDto {
     }
 }
 
+impl SseEncode for crate::api::casualty::AvpuDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::casualty::AvpuDto::Alert => 0,
+                crate::api::casualty::AvpuDto::Voice => 1,
+                crate::api::casualty::AvpuDto::Pain => 2,
+                crate::api::casualty::AvpuDto::Unresponsive => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5132,6 +6166,32 @@ impl SseEncode for crate::api::map::BoundsDto {
         <f64>::sse_encode(self.south, serializer);
         <f64>::sse_encode(self.east, serializer);
         <f64>::sse_encode(self.north, serializer);
+    }
+}
+
+impl SseEncode for crate::api::casualty::BreathingDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::casualty::BreathingDto::Normal => 0,
+                crate::api::casualty::BreathingDto::Labored => 1,
+                crate::api::casualty::BreathingDto::Absent => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::casualty::CasualtyReportDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::casualty::MistDto>>::sse_encode(self.mist, serializer);
+        <Option<crate::api::casualty::NineLineDto>>::sse_encode(self.nine_line, serializer);
+        <Option<crate::api::casualty::MilTimeDto>>::sse_encode(self.cancel, serializer);
     }
 }
 
@@ -5315,6 +6375,14 @@ impl SseEncode for i64 {
     }
 }
 
+impl SseEncode for crate::api::casualty::InjuryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::casualty::SiteDto>::sse_encode(self.site, serializer);
+        <Vec<String>>::sse_encode(self.kinds, serializer);
+    }
+}
+
 impl SseEncode for Vec<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5351,6 +6419,16 @@ impl SseEncode for Vec<crate::api::route::GeoPointDto> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::route::GeoPointDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::casualty::InjuryDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::casualty::InjuryDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -5425,6 +6503,16 @@ impl SseEncode for Vec<f64> {
     }
 }
 
+impl SseEncode for Vec<u16> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <u16>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5471,6 +6559,16 @@ impl SseEncode for Vec<crate::api::map::TileIdDto> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::map::TileIdDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::casualty::TreatmentDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::casualty::TreatmentDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -5670,6 +6768,31 @@ impl SseEncode for crate::api::mesh::MeshSelfDto {
     }
 }
 
+impl SseEncode for crate::api::casualty::MilTimeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u16>::sse_encode(self.minutes, serializer);
+        <String>::sse_encode(self.zone, serializer);
+    }
+}
+
+impl SseEncode for crate::api::casualty::MistDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u16>::sse_encode(self.seq, serializer);
+        <u16>::sse_encode(self.total, serializer);
+        <Option<crate::api::casualty::PrecedenceDto>>::sse_encode(self.precedence, serializer);
+        <Option<crate::api::casualty::TransportDto>>::sse_encode(self.transport, serializer);
+        <Vec<String>>::sse_encode(self.mechanisms, serializer);
+        <Vec<crate::api::casualty::InjuryDto>>::sse_encode(self.injuries, serializer);
+        <crate::api::casualty::VitalsDto>::sse_encode(self.vitals, serializer);
+        <Vec<crate::api::casualty::TreatmentDto>>::sse_encode(self.treatments, serializer);
+        <String>::sse_encode(self.remarks, serializer);
+        <bool>::sse_encode(self.update, serializer);
+        <Option<String>>::sse_encode(self.part, serializer);
+    }
+}
+
 impl SseEncode for crate::api::route::ModifierDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5708,6 +6831,25 @@ impl SseEncode for crate::api::route::NavProgressDto {
     }
 }
 
+impl SseEncode for crate::api::casualty::NineLineDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::casualty::MilTimeDto>::sse_encode(self.time, serializer);
+        <bool>::sse_encode(self.update, serializer);
+        <Option<String>>::sse_encode(self.location, serializer);
+        <Option<String>>::sse_encode(self.frequency, serializer);
+        <Option<String>>::sse_encode(self.callsign, serializer);
+        <Vec<u16>>::sse_encode(self.by_precedence, serializer);
+        <String>::sse_encode(self.equipment, serializer);
+        <u16>::sse_encode(self.litter, serializer);
+        <u16>::sse_encode(self.ambulatory, serializer);
+        <Option<String>>::sse_encode(self.security, serializer);
+        <Option<String>>::sse_encode(self.marking, serializer);
+        <Vec<u16>>::sse_encode(self.nationality, serializer);
+        <Option<String>>::sse_encode(self.line9, serializer);
+    }
+}
+
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5718,12 +6860,52 @@ impl SseEncode for Option<String> {
     }
 }
 
+impl SseEncode for Option<crate::api::casualty::AvpuDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::AvpuDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <bool>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::map::BoundsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::map::BoundsDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::BreathingDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::BreathingDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::CasualtyReportDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::CasualtyReportDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -5818,6 +7000,26 @@ impl SseEncode for Option<crate::api::mesh::MeshRadioDto> {
     }
 }
 
+impl SseEncode for Option<crate::api::casualty::MilTimeDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::MilTimeDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::MistDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::MistDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::route::NavProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5828,12 +7030,32 @@ impl SseEncode for Option<crate::api::route::NavProgressDto> {
     }
 }
 
+impl SseEncode for Option<crate::api::casualty::NineLineDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::NineLineDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::core::PositionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::PositionDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::PrecedenceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::PrecedenceDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -5854,6 +7076,36 @@ impl SseEncode for Option<crate::api::route::SharedRouteDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::route::SharedRouteDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::SideDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::SideDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::SiteDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::SiteDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::casualty::TransportDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::casualty::TransportDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -5909,6 +7161,25 @@ impl SseEncode for crate::api::core::PositionDto {
         <Option<f64>>::sse_encode(self.accuracy_m, serializer);
         <i64>::sse_encode(self.timestamp_ms, serializer);
         <i64>::sse_encode(self.stale_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::casualty::PrecedenceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::casualty::PrecedenceDto::Urgent => 0,
+                crate::api::casualty::PrecedenceDto::UrgentSurgical => 1,
+                crate::api::casualty::PrecedenceDto::Priority => 2,
+                crate::api::casualty::PrecedenceDto::Routine => 3,
+                crate::api::casualty::PrecedenceDto::Convenience => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -5975,6 +7246,30 @@ impl SseEncode for crate::api::route::SharedRouteDto {
         <Option<f64>>::sse_encode(self.remaining_m, serializer);
         <i64>::sse_encode(self.timestamp_ms, serializer);
         <i64>::sse_encode(self.stale_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::casualty::SideDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::casualty::SideDto::Left => 0,
+                crate::api::casualty::SideDto::Right => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::casualty::SiteDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::casualty::SideDto>>::sse_encode(self.side, serializer);
+        <String>::sse_encode(self.region, serializer);
     }
 }
 
@@ -6117,6 +7412,22 @@ impl SseEncode for crate::api::map::TileSourceDto {
     }
 }
 
+impl SseEncode for crate::api::casualty::TransportDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::casualty::TransportDto::Litter => 0,
+                crate::api::casualty::TransportDto::Ambulatory => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for crate::api::route::TravelModeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6130,6 +7441,15 @@ impl SseEncode for crate::api::route::TravelModeDto {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::casualty::TreatmentDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.code, serializer);
+        <Option<crate::api::casualty::SiteDto>>::sse_encode(self.site, serializer);
+        <Option<crate::api::casualty::MilTimeDto>>::sse_encode(self.time, serializer);
     }
 }
 
@@ -6164,6 +7484,17 @@ impl SseEncode for u8 {
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+}
+
+impl SseEncode for crate::api::casualty::VitalsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::casualty::AvpuDto>>::sse_encode(self.avpu, serializer);
+        <Option<crate::api::casualty::BreathingDto>>::sse_encode(self.breathing, serializer);
+        <Option<u16>>::sse_encode(self.rr, serializer);
+        <Option<bool>>::sse_encode(self.radial, serializer);
+        <Option<u16>>::sse_encode(self.hr, serializer);
+    }
 }
 
 #[cfg(not(target_family = "wasm"))]

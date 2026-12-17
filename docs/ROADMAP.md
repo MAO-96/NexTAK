@@ -69,12 +69,12 @@ App 骨架（三平台）、共用資料模型（事件溯源）、本機資料�
 | 1.1.4 | 向量平面圖 | GeoJSON 與 IMDF 匯入；App 內畫房間、門、樓梯 | AC-15 | Backlog |
 | 1.1.5 | 樓層互通 | `__nextak` 樓層 detail 編解碼與測試；兩台 NexTAK 互相看到標記的樓層；ATAK 端行為記錄（TAK-COMPATIBILITY #16） | AC-05、AC-15 | Backlog（依賴 Phase 0.4 TAK 連線與 #15 實測） |
 | 1.1.6 | 離線與分享 | 斷網可用；Data Package 匯出匯入；KMZ 疊圖匯出 | AC-02、AC-15 | Backlog |
-| 1.2 | 傷患回報：MIST 與 9-Line 快速填寫表（ADR-012） | 見下方分項；Android 通過 AC-16 | AC-16 | Backlog（設計完成：PRD §3.12、CASUALTY-REPORT.md） |
-| 1.2.1 | 模型與文字格式 | Casualty、EvacRequest 進核心並事件溯源；縮寫字典；多行與精簡文字的產生與解析，以 CASUALTY-REPORT.md §4 範例做單元測試；精簡格式 ≤ 200 位元組 | AC-16 | Backlog |
-| 1.2.2 | 填寫 UI | 人形圖點選、圖示選擇、止血帶自動計時、9-Line 自動帶入、先送 1–5 行 | AC-16 | Backlog |
-| 1.2.3 | TAK 文字路徑 | 以 GeoChat 送出並在 ATAK 正確顯示；ATAK 回傳文字可被解析 | AC-05、AC-16 | Backlog（依賴 Phase 0.4） |
+| 1.2 | 傷患回報：MIST 與 9-Line 快速填寫表（ADR-012） | 見下方分項；Android 通過 AC-16 | AC-16 | Testing（2026-12-17 1.2.1–1.2.3 程式完成、主機測試通過；1.2.4、1.2.5 部分待做） |
+| 1.2.1 | 模型與文字格式 | Casualty、EvacRequest 進核心並事件溯源；縮寫字典；多行與精簡文字的產生與解析，以 CASUALTY-REPORT.md §4 範例做單元測試；精簡格式 ≤ 200 位元組 | AC-16 | Testing（2026-12-17：`nextak-model::casualty`，§4 範例逐字對照；本機存檔用標準文字，未做事件溯源（隨 ADR-007 一起）） |
+| 1.2.2 | 填寫 UI | 人形圖點選、圖示選擇、止血帶自動計時、9-Line 自動帶入、先送 1–5 行 | AC-16 | Testing（2026-12-17：部位以按鈕選擇（正面、背面、左右），人形圖待做；其餘完成） |
+| 1.2.3 | TAK 文字路徑 | 以 GeoChat 送出並在 ATAK 正確顯示；ATAK 回傳文字可被解析 | AC-05、AC-16 | Testing（2026-12-17：TAK Server 送多行、Mesh 送精簡格式（經 Mesh 聊天），收到的 MIST、9-Line、撤回自動解析；待 ATAK 實機） |
 | 1.2.4 | ATAK MEDEVAC CoT | 錄製 ATAK MEDEVAC 封包（去識別化放 `tests/fixtures/`）；雙向映射與回歸測試；TAK-COMPATIBILITY #17、#18 實測 | AC-05、AC-16 | Backlog |
-| 1.2.5 | 接收與追蹤 | 地圖醫療圖示、傷患清單、送達確認、更新與撤回、演習中建立者記錄所屬 Exercise（不影響輸出文字） | AC-16 | Backlog |
+| 1.2.5 | 接收與追蹤 | 地圖醫療圖示、傷患清單、送達確認、更新與撤回、演習中建立者記錄所屬 Exercise（不影響輸出文字） | AC-16 | 部分（2026-12-17：收到的回報清單、更新（`UPD` 送完整內容，收件端以同一序號或請求時間取代）、撤回完成；地圖醫療圖示、送達確認、Exercise 記錄待做） |
 | 1.3 | 導航與分享行程（ADR-023） | 開車與步行逐步導航、語音；離線路網（自選範圍下載）與線上路線；路線分享給隊友（TAK Server、Mesh），ATAK 看得到路線與 ETA；抵達自動從隊友地圖移除 | AC-29 | Testing（2026-12-15 程式完成、主機測試通過，Mao 同意提前實作；待 Android 實機與 ATAK 實測。未做：地址搜尋、轉彎限制、途經點） |
 | 1.4 | 演練「倒地與救援」（ADR-025） | 裁判建立演練（救援時間、陣亡時間全場統一）、掃 QR 加入；自己或裁判標記倒地，倒地畫面顯示救援 QR code，隊友掃描後恢復；陣亡只有裁判能恢復；裁判判定簽章；經 TAK Server 與 Mesh 傳送 | AC-31 | Testing（2026-12-17 程式完成、主機測試通過，Mao 提出後依其指示排入；待 Android 實機。未做：與完整演習管理、AAR 整合） |
 | 1.4.1 | 演練任務模式（ADR-028） | 裁判建立目標（名稱、分數）產生簽章 QR code 印出；開始任務設定時限、可提前結束；隊員掃描取得、最先取得者得分、倒地與逾時不能取得；得分經 TAK Server 與 Mesh 同步 | AC-34 | Testing（2026-12-17 程式完成、主機測試通過，Mao 提出；待 Android 實機。未做：隊伍得分、App 內直接列印） |

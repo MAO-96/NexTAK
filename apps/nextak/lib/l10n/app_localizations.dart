@@ -3599,6 +3599,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this photo from the marker? The marker stays.'**
   String get markerPhotoRemoveConfirm;
+
+  /// No description provided for @casualty.
+  ///
+  /// In en, this message translates to:
+  /// **'Casualty report'**
+  String get casualty;
+
+  /// No description provided for @casualtyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My casualties'**
+  String get casualtyMine;
+
+  /// No description provided for @casualtyReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get casualtyReceived;
+
+  /// No description provided for @casualtyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add casualty'**
+  String get casualtyNew;
+
+  /// No description provided for @casualtyAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add casualty here'**
+  String get casualtyAddHere;
+
+  /// No description provided for @casualtyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No casualties. Tap + to add one; only the evacuation category and litter/ambulatory are required.'**
+  String get casualtyEmpty;
+
+  /// No description provided for @casualtyReceivedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No casualty reports received. MIST and 9-Line messages from TAK chat or Mesh appear here.'**
+  String get casualtyReceivedEmpty;
+
+  /// No description provided for @casualtyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Casualty {n}'**
+  String casualtyNumber(int n);
+
+  /// No description provided for @casualtyNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get casualtyNotSent;
+
+  /// No description provided for @casualtySentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {time}'**
+  String casualtySentAt(String time);
+
+  /// No description provided for @casualtySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get casualtySend;
+
+  /// No description provided for @casualtySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent over TAK chat and Mesh (whichever is connected)'**
+  String get casualtySent;
+
+  /// No description provided for @casualtyNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to a TAK Server or Mesh radio. Saved on this phone.'**
+  String get casualtyNoLink;
+
+  /// No description provided for @casualtyIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the evacuation category and litter/ambulatory first.'**
+  String get casualtyIncomplete;
+
+  /// No description provided for @casualtyTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for one Mesh message. Remove some injuries or treatments.'**
+  String get casualtyTooLong;
+
+  /// No description provided for @casualtyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this casualty? This does not notify anyone.'**
+  String get casualtyDeleteConfirm;
+
+  /// No description provided for @casualtyPrecedenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evacuation category'**
+  String get casualtyPrecedenceTitle;
+
+  /// No description provided for @casualtyTransportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Litter or ambulatory'**
+  String get casualtyTransportTitle;
+
+  /// No description provided for @casualtyMechanismTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'M · Mechanism'**
+  String get casualtyMechanismTitle;
+
+  /// No description provided for @casualtyInjuriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I · Injuries'**
+  String get casualtyInjuriesTitle;
+
+  /// No description provided for @casualtySignsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'S · Signs'**
+  String get casualtySignsTitle;
+
+  /// No description provided for @casualtyTreatmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'T · Treatment'**
+  String get casualtyTreatmentTitle;
+
+  /// No description provided for @casualtyRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get casualtyRemarks;
+
+  /// No description provided for @casualtyAddInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Add injury'**
+  String get casualtyAddInjury;
+
+  /// No description provided for @casualtyEditInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'Injury'**
+  String get casualtyEditInjury;
+
+  /// No description provided for @casualtySide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get casualtySide;
+
+  /// No description provided for @casualtyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get casualtyLeft;
+
+  /// No description provided for @casualtyRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get casualtyRight;
+
+  /// No description provided for @casualtyRegionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body region'**
+  String get casualtyRegionTitle;
+
+  /// No description provided for @casualtyInjuryKindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wound'**
+  String get casualtyInjuryKindTitle;
+
+  /// No description provided for @casualtyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get casualtyOther;
+
+  /// No description provided for @casualtyOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short text in English'**
+  String get casualtyOtherHint;
+
+  /// No description provided for @casualtyAvpuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consciousness (AVPU)'**
+  String get casualtyAvpuTitle;
+
+  /// No description provided for @casualtyBreathingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get casualtyBreathingTitle;
+
+  /// No description provided for @casualtyRadialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Radial pulse'**
+  String get casualtyRadialTitle;
+
+  /// No description provided for @casualtyRadialYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get casualtyRadialYes;
+
+  /// No description provided for @casualtyRadialNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get casualtyRadialNo;
+
+  /// No description provided for @casualtyRr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resp. rate /min'**
+  String get casualtyRr;
+
+  /// No description provided for @casualtyHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse /min'**
+  String get casualtyHr;
+
+  /// No description provided for @casualtyTqSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Tourniquet site'**
+  String get casualtyTqSite;
+
+  /// No description provided for @casualtyTqTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {time}'**
+  String casualtyTqTime(String time);
+
+  /// No description provided for @casualtyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get casualtyNone;
+
+  /// No description provided for @casualtyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {callsign}'**
+  String casualtyFrom(String callsign);
+
+  /// No description provided for @casualtyRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Original text'**
+  String get casualtyRaw;
+
+  /// No description provided for @casualtyMist.
+  ///
+  /// In en, this message translates to:
+  /// **'MIST {seq}/{total}'**
+  String casualtyMist(int seq, int total);
+
+  /// No description provided for @nineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'9-Line MEDEVAC'**
+  String get nineLine;
+
+  /// No description provided for @nineLineSendFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Send lines 1–5'**
+  String get nineLineSendFirst;
+
+  /// No description provided for @nineLineCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get nineLineCancel;
+
+  /// No description provided for @nineLineCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a cancel for this 9-Line to everyone?'**
+  String get nineLineCancelConfirm;
+
+  /// No description provided for @nineLineCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sent'**
+  String get nineLineCancelled;
+
+  /// No description provided for @nineLineCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Request time {time}'**
+  String nineLineCreated(String time);
+
+  /// No description provided for @nineLineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {n}'**
+  String nineLineLine(int n);
+
+  /// No description provided for @nineLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup location (MGRS)'**
+  String get nineLine1;
+
+  /// No description provided for @nineLine1Here.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my position'**
+  String get nineLine1Here;
+
+  /// No description provided for @nineLine2Freq.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get nineLine2Freq;
+
+  /// No description provided for @nineLine2Call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call sign'**
+  String get nineLine2Call;
+
+  /// No description provided for @nineLine3.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients by category'**
+  String get nineLine3;
+
+  /// No description provided for @nineLine4.
+  ///
+  /// In en, this message translates to:
+  /// **'Special equipment'**
+  String get nineLine4;
+
+  /// No description provided for @nineLine5.
+  ///
+  /// In en, this message translates to:
+  /// **'Litter / ambulatory'**
+  String get nineLine5;
+
+  /// No description provided for @nineLine6War.
+  ///
+  /// In en, this message translates to:
+  /// **'Security at pickup'**
+  String get nineLine6War;
+
+  /// No description provided for @nineLine6Peace.
+  ///
+  /// In en, this message translates to:
+  /// **'Number and type of wound'**
+  String get nineLine6Peace;
+
+  /// No description provided for @nineLine7.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup marking'**
+  String get nineLine7;
+
+  /// No description provided for @nineLine8.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient nationality and status'**
+  String get nineLine8;
+
+  /// No description provided for @nineLine9War.
+  ///
+  /// In en, this message translates to:
+  /// **'CBRN contamination'**
+  String get nineLine9War;
+
+  /// No description provided for @nineLine9Peace.
+  ///
+  /// In en, this message translates to:
+  /// **'Terrain and obstacles'**
+  String get nineLine9Peace;
+
+  /// No description provided for @nineLineCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'From your casualty list'**
+  String get nineLineCounted;
+
+  /// No description provided for @casualtySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Casualty report settings'**
+  String get casualtySettings;
+
+  /// No description provided for @casualtyZulu.
+  ///
+  /// In en, this message translates to:
+  /// **'Send times in Zulu (UTC)'**
+  String get casualtyZulu;
+
+  /// No description provided for @casualtyZuluHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: local time zone letter (for example H for UTC+8). Zones that are not whole hours always use Z.'**
+  String get casualtyZuluHint;
+
+  /// No description provided for @casualtyPeacetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Peacetime 9-Line'**
+  String get casualtyPeacetime;
+
+  /// No description provided for @casualtyPeacetimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines 6 and 9 become wound type and terrain text instead of security and CBRN.'**
+  String get casualtyPeacetimeHint;
+
+  /// No description provided for @casualtyDefaultFreq.
+  ///
+  /// In en, this message translates to:
+  /// **'Default frequency (line 2)'**
+  String get casualtyDefaultFreq;
+
+  /// No description provided for @casualtyDefaultCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Default call sign (line 2)'**
+  String get casualtyDefaultCall;
+
+  /// No description provided for @casualtyPrecedence.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, urgent{Urgent} urgentSurgical{Urgent surgical} priority{Priority} routine{Routine} convenience{Convenience} other{{code}}}'**
+  String casualtyPrecedence(String code);
+
+  /// No description provided for @casualtyTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, litter{Litter} ambulatory{Ambulatory} other{{code}}}'**
+  String casualtyTransport(String code);
+
+  /// No description provided for @casualtyMechanism.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, GSW{Gunshot} BLAST{Blast} FRAG{Fragment} MVC{Vehicle crash} FALL{Fall} BURN{Burn} BLUNT{Blunt} STAB{Stab} CRUSH{Crush} other{{code}}}'**
+  String casualtyMechanism(String code);
+
+  /// No description provided for @casualtyRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, HEAD{Head} FACE{Face} NECK{Neck} CHEST{Chest} ABD{Abdomen} PELV{Pelvis} UARM{Upper arm} FARM{Forearm} HAND{Hand} THIGH{Thigh} LEG{Lower leg} FOOT{Foot} UBACK{Upper back} LBACK{Lower back} BUTT{Buttock} other{{code}}}'**
+  String casualtyRegion(String code);
+
+  /// No description provided for @casualtyInjury.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, BLEED{Bleeding} GSW{Gunshot} AMP{Amputation} FX{Fracture} BURN{Burn} LAC{Laceration} PEN{Penetrating} CONT{Contusion} PAIN{Pain} other{{code}}}'**
+  String casualtyInjury(String code);
+
+  /// No description provided for @casualtyTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, TQ{Tourniquet} PD{Pressure dressing} HEMO{Hemostatic} NPA{NPA airway} CS{Chest seal} NDC{Needle decompression} IVIO{IV / IO} TXA{TXA} PAINMED{Pain medication} ABX{Antibiotics} HYPO{Hypothermia prevention} other{{code}}}'**
+  String casualtyTreatment(String code);
+
+  /// No description provided for @casualtyAvpu.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, alert{Alert} voice{Voice} pain{Pain} unresponsive{Unresponsive} other{{code}}}'**
+  String casualtyAvpu(String code);
+
+  /// No description provided for @casualtyBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, normal{Normal} labored{Labored} absent{None} other{{code}}}'**
+  String casualtyBreathing(String code);
+
+  /// No description provided for @nineLineEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, A{None} B{Hoist} C{Extraction} D{Ventilator} other{{code}}}'**
+  String nineLineEquipment(String code);
+
+  /// No description provided for @nineLineSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, N{No enemy} P{Possible enemy} E{Enemy, approach with caution} X{Armed escort required} other{{code}}}'**
+  String nineLineSecurity(String code);
+
+  /// No description provided for @nineLineMarking.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, A{Panels} B{Pyrotechnic} C{Smoke} D{None} E{Other} other{{code}}}'**
+  String nineLineMarking(String code);
+
+  /// No description provided for @nineLineNationality.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, A{Our military} B{Our civilian} C{Other military} D{Other civilian} E{EPW / detainee} other{{code}}}'**
+  String nineLineNationality(String code);
+
+  /// No description provided for @nineLineCbrn.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, N{Nuclear} B{Biological} C{Chemical} other{{code}}}'**
+  String nineLineCbrn(String code);
 }
 
 class _AppLocalizationsDelegate

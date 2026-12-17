@@ -1,3 +1,4 @@
+pub mod casualty;
 pub mod coords;
 pub mod core;
 pub mod datapackage;

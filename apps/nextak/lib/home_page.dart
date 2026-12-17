@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'casualty/casualty_controller.dart';
+import 'casualty/casualty_labels.dart';
+import 'casualty/casualty_page.dart';
 import 'chat/chat_hub.dart';
 import 'core/core_bridge.dart';
 import 'emergency/emergency_controller.dart';
@@ -76,6 +79,7 @@ class HomePage extends StatefulWidget {
     this.geofences,
     this.workDir,
     this.photos,
+    this.casualties,
   });
 
   final CoreBridge core;
@@ -130,6 +134,9 @@ class HomePage extends StatefulWidget {
 
   /// 相機與相簿（拍照標記）；null 時不顯示（測試用）。
   final PhotoSource? photos;
+
+  /// 傷患回報；null 時不顯示（測試用）。
+  final CasualtyController? casualties;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -1065,6 +1072,13 @@ class _HomePageState extends State<HomePage> {
                 onTap: () => Navigator.pop(c, 'fence-polygon'),
               ),
             ],
+            if (widget.casualties != null)
+              ListTile(
+                key: const Key('casualty-here'),
+                leading: const Icon(Icons.personal_injury_outlined),
+                title: Text(t.casualtyAddHere),
+                onTap: () => Navigator.pop(c, 'casualty'),
+              ),
             if (markers != null)
               ListTile(
                 key: const Key('add-marker'),
@@ -1093,6 +1107,10 @@ class _HomePageState extends State<HomePage> {
     switch (choice) {
       case 'marker':
         await _addMarker(lat, lon);
+      case 'casualty':
+        if (widget.casualties case final cc? when mounted) {
+          await CasualtyPage.addAndEdit(context, cc, position: (lat, lon));
+        }
       case 'fence-circle':
         await _createFence([(lat, lon)], 100);
       case 'fence-polygon':
@@ -1166,6 +1184,22 @@ class _HomePageState extends State<HomePage> {
           controller: widget.maps.offline,
           currentBounds: () async => _map?.visibleBounds(),
         ),
+      ),
+    );
+  }
+
+  Future<void> _openCasualties(CasualtyController cc) async {
+    final fix = _fix;
+    final at = fix == null ? await _map?.center() : (fix.lat, fix.lon);
+    if (!mounted) return;
+    final mgrs = fix == null
+        ? null
+        : widget.coords?.format(fix.lat, fix.lon, CoordFormatDto.mgrs);
+    _open(
+      CasualtyPage(
+        controller: cc,
+        position: at,
+        myMgrs: mgrs == null ? null : mgrs10m(mgrs),
       ),
     );
   }
@@ -1580,6 +1614,14 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
+            ),
+          if (widget.casualties case final cc?)
+            ToolTile(
+              key: const Key('open-casualty'),
+              icon: Icons.personal_injury_outlined,
+              label: t.casualty,
+              dot: cc.received.isNotEmpty,
+              onTap: () => go(() => unawaited(_openCasualties(cc))),
             ),
           if (widget.markers != null && widget.photos != null)
             ToolTile(
