@@ -99,6 +99,34 @@ impl From<MapMarkerDto> for MapMarker {
     }
 }
 
+impl From<MarkerAffiliation> for MarkerAffiliationDto {
+    fn from(a: MarkerAffiliation) -> Self {
+        match a {
+            MarkerAffiliation::Friendly => MarkerAffiliationDto::Friendly,
+            MarkerAffiliation::Hostile => MarkerAffiliationDto::Hostile,
+            MarkerAffiliation::Neutral => MarkerAffiliationDto::Neutral,
+            MarkerAffiliation::Unknown => MarkerAffiliationDto::Unknown,
+        }
+    }
+}
+
+impl From<MapMarker> for MapMarkerDto {
+    fn from(m: MapMarker) -> Self {
+        MapMarkerDto {
+            uid: m.uid,
+            name: m.name,
+            affiliation: m.affiliation.into(),
+            lat: m.lat,
+            lon: m.lon,
+            remarks: m.remarks,
+            creator_uid: m.creator_uid,
+            creator_callsign: m.creator_callsign,
+            timestamp_ms: m.timestamp_ms,
+            stale_ms: m.stale_ms,
+        }
+    }
+}
+
 /// 核心版本字串，用來確認 Flutter 與 Rust 已正確連結。
 #[flutter_rust_bridge::frb(sync)]
 pub fn core_version() -> String {

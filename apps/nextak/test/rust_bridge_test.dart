@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nextak/exercise/exercise_controller.dart';
 import 'package:nextak/map/coords.dart';
 import 'package:nextak/map/map_data_bridge.dart';
+import 'package:nextak/markers/data_package_page.dart';
 import 'package:nextak/mesh/mesh_bridge.dart';
 import 'package:nextak/nav/route_bridge.dart';
 import 'package:nextak/src/rust/api/core.dart';
@@ -345,6 +346,38 @@ void main() {
     await expectLater(
       const RustMeshBridge().routePackets(shared),
       throwsA(predicate((e) => meshErrorCode(e!) == 'MESH_NOT_READY')),
+    );
+    dir.deleteSync(recursive: true);
+  }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);
+
+  test('資料包：打包標記後讀回', () async {
+    final dir = Directory.systemTemp.createTempSync('nextak-dp');
+    final path = '${dir.path}/p.zip';
+    const bridge = RustDataPackageBridge();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await bridge.build(path, 'P-1', 'Ops', [
+      MapMarkerDto(
+        uid: 'NEXTAK-MRK-0011223344556677',
+        name: 'OP1',
+        affiliation: MarkerAffiliationDto.hostile,
+        lat: 25.03,
+        lon: 121.56,
+        remarks: 'bridge',
+        creatorUid: 'NEXTAK-0000000000000001',
+        creatorCallsign: 'ALPHA',
+        timestampMs: now,
+        staleMs: now + 60000,
+      ),
+    ]);
+    final p = await bridge.read(path, 3600000);
+    expect(p.name, 'Ops');
+    expect(p.markers.single.name, 'OP1');
+    expect(p.markers.single.affiliation, MarkerAffiliationDto.hostile);
+    expect(p.markers.single.remarks, 'bridge');
+    expect(p.skipped, 0);
+    await expectLater(
+      bridge.read('${dir.path}/missing.zip', 1),
+      throwsA(anything),
     );
     dir.deleteSync(recursive: true);
   }, skip: lib == null ? '尚未建置主機版 Rust 核心' : false);

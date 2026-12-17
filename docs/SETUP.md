@@ -573,4 +573,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 清除本機資料（ROADMAP 1.6）：新增 §5.8；Android MethodChannel `app.nextak/wipe`（`clearApplicationUserData`）；功能資料夾名稱集中於 `AppDataDirs` | 本 PR |
 | 2026-12-17 | 過時單位淡化（ROADMAP 1.8）：§5.5 資料存放新增 `ui/display.json`（過期單位保留時間、座標格式）；座標格式與前往座標（ROADMAP 1.9）：nextak-model `coords` 模組、FFI `coord_format`／`coord_parse`，無新相依 | 本 PR |
 | 2026-12-17 | 移動軌跡（ROADMAP 1.7）：§5.5 資料存放新增 `tracks/`；GPX 匯出用既有 file_picker 的儲存對話框，無新相依 | 本 PR |
-| 2026-12-17 | 距離方位線與追蹤線（ROADMAP 1.10）、電子圍籬（ROADMAP 1.11）：§5.5 資料存放新增 `geofences/`；無新相依 | 本 PR |
+| 2026-12-17 | 距離方位線與追蹤線（ROADMAP 1.10）、電子圍籬（ROADMAP 1.11）：§5.5 資料存放新增 `geofences/`；無新相依 | PR #23 |
+| 2026-12-17 | 資料包匯出與匯入（ROADMAP 1.12）：nextak-tak 新增 `datapackage` 模組（用既有 zip 相依）、FFI `datapackage_build`／`datapackage_read`；打包暫存在 App 暫存資料夾、存檔用既有 file_picker；無新相依 | 本 PR |

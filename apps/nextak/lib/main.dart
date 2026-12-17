@@ -194,6 +194,7 @@ Future<void> main() async {
       displaySettings: displaySettings,
       tracks: tracks,
       geofences: geofences,
+      workDir: await getTemporaryDirectory(),
       coords: const RustCoordBridge(),
       wiper: LocalDataWiper(
         supportDir: support,
@@ -233,6 +234,7 @@ class NexTakApp extends StatefulWidget {
     this.coords,
     this.tracks,
     this.geofences,
+    this.workDir,
   });
 
   final CoreBridge core;
@@ -267,6 +269,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 電子圍籬；null 時不顯示。
   final GeofenceController? geofences;
+
+  /// 暫存檔資料夾（打包資料包等）；null 時不顯示需要它的功能（測試用）。
+  final Directory? workDir;
 
   @override
   State<NexTakApp> createState() => _NexTakAppState();
@@ -312,6 +317,7 @@ class _NexTakAppState extends State<NexTakApp> {
           coords: widget.coords,
           tracks: widget.tracks,
           geofences: widget.geofences,
+          workDir: widget.workDir,
         ),
       ),
     );

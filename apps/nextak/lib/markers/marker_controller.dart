@@ -102,12 +102,41 @@ class MarkerController extends ChangeNotifier {
     final up = s.canShare;
     final was = _wasUp[s] ?? false;
     _wasUp[s] = up;
-    if (up && !was) {
-      final now = _now();
-      for (final m in _markers.values) {
-        s.share(_refreshed(m, now));
-      }
+    if (up && !was) unawaited(_resendOwn(s));
+  }
+
+  /// 沒有建立者資訊的匯入標記用的建立者 uid。
+  static const importedCreator = 'NEXTAK-IMPORTED';
+
+  /// 是否為自己建立的標記。別人建立、從資料包匯入的標記只存在本機：
+  /// 不補送、修改不分享、刪除不要求隊友移除。
+  Future<bool> _isOwn(MapMarkerDto m) async =>
+      m.creatorUid.isEmpty || m.creatorUid == (await identity()).uid;
+
+  /// 重新連上時補送自己建立的標記（從資料包匯入的別人標記不自動送出）。
+  Future<void> _resendOwn(MarkerSharer s) async {
+    final now = _now();
+    for (final m in _markers.values.toList()) {
+      if (await _isOwn(m)) s.share(_refreshed(m, now));
     }
+  }
+
+  /// 匯入資料包裡的標記（ROADMAP 1.12）：存在本機、顯示在地圖上，不自動送給隊友；
+  /// 同一個 uid 已存在時以較新的為準。回傳新增或更新的數量。
+  Future<int> importMarkers(List<MapMarkerDto> list) async {
+    var n = 0;
+    for (final raw in list) {
+      // 沒有建立者的標記也標成「匯入」，以免被當成自己的而轉送給隊友。
+      final m = raw.creatorUid.isEmpty
+          ? _copy(raw, creatorUid: importedCreator)
+          : raw;
+      final old = _markers[m.uid];
+      if (old != null && old.timestampMs >= m.timestampMs) continue;
+      _markers[m.uid] = m;
+      n++;
+    }
+    if (n > 0) await _changed();
+    return n;
   }
 
   int _now() => _clock().toUtc().millisecondsSinceEpoch;
@@ -162,9 +191,10 @@ class MarkerController extends ChangeNotifier {
   }) async {
     final old = _markers[uid];
     if (old == null) return;
+    final own = await _isOwn(old);
     final now = _now();
     // 屬性改變時 CoT 類型跟著變：先請對方刪掉舊的，避免同 uid 不同類型殘留。
-    if (affiliation != null && affiliation != old.affiliation) {
+    if (own && affiliation != null && affiliation != old.affiliation) {
       _remove(old);
     }
     final m = _copy(
@@ -179,7 +209,7 @@ class MarkerController extends ChangeNotifier {
     );
     _markers[uid] = m;
     await _changed();
-    _share(m);
+    if (own) _share(m);
   }
 
   /// 刪除標記，並請所有已連線的隊友移除。
@@ -187,7 +217,8 @@ class MarkerController extends ChangeNotifier {
     final m = _markers.remove(uid);
     if (m == null) return;
     await _changed();
-    _remove(m);
+    // 別人建立、從資料包匯入的標記只在本機刪除，不要求隊友移除。
+    if (await _isOwn(m)) _remove(m);
   }
 
   void _share(MapMarkerDto m) {
@@ -223,6 +254,7 @@ class MarkerController extends ChangeNotifier {
     double? lon,
     int? timestampMs,
     int? staleMs,
+    String? creatorUid,
   }) => MapMarkerDto(
     uid: m.uid,
     name: name ?? m.name,
@@ -230,7 +262,7 @@ class MarkerController extends ChangeNotifier {
     lat: lat ?? m.lat,
     lon: lon ?? m.lon,
     remarks: remarks ?? m.remarks,
-    creatorUid: m.creatorUid,
+    creatorUid: creatorUid ?? m.creatorUid,
     creatorCallsign: m.creatorCallsign,
     timestampMs: timestampMs ?? m.timestampMs,
     staleMs: staleMs ?? m.staleMs,

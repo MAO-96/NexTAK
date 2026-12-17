@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ import 'map/basemap_sheet.dart';
 import 'map/map_services.dart';
 import 'map/nextak_map.dart';
 import 'map/offline/offline_page.dart';
+import 'markers/data_package_page.dart';
 import 'markers/marker_controller.dart';
 import 'markers/marker_editor.dart';
 import 'mesh/mesh_controller.dart';
@@ -70,6 +72,7 @@ class HomePage extends StatefulWidget {
     this.coords,
     this.tracks,
     this.geofences,
+    this.workDir,
   });
 
   final CoreBridge core;
@@ -118,6 +121,9 @@ class HomePage extends StatefulWidget {
 
   /// 電子圍籬（ROADMAP 1.11）；null 時不顯示。
   final GeofenceController? geofences;
+
+  /// 暫存檔資料夾（打包資料包）；null 時不顯示資料包（測試用）。
+  final Directory? workDir;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -653,15 +659,17 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
+      // 匯入的別人標記若也即時收到，只畫即時那一份。
       for (final m in [...?widget.markers?.markers])
-        MapUnit(
-          id: '$_ownMarkerPrefix${m.uid}',
-          lat: m.lat,
-          lon: m.lon,
-          label: m.name,
-          kind: MapUnitKind.marker,
-          color: markerColorHex(markerCotType(m.affiliation)),
-        ),
+        if (!units.containsKey(m.uid))
+          MapUnit(
+            id: '$_ownMarkerPrefix${m.uid}',
+            lat: m.lat,
+            lon: m.lon,
+            label: m.name,
+            kind: MapUnitKind.marker,
+            color: markerColorHex(markerCotType(m.affiliation)),
+          ),
       for (final a in [...?widget.emergency?.incoming])
         if (EmergencyController.hasPosition(a))
           MapUnit(
@@ -1428,6 +1436,14 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
+            ),
+          if ((widget.markers, widget.workDir) case (final mk?, final dir?))
+            ToolTile(
+              key: const Key('open-datapackage'),
+              icon: Icons.archive_outlined,
+              label: t.dataPackage,
+              onTap: () =>
+                  go(() => _open(DataPackagePage(markers: mk, workDir: dir))),
             ),
           ToolTile(
             key: const Key('open-offline'),

@@ -1880,6 +1880,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get edit => '編輯';
+
+  @override
+  String get dataPackage => '資料包';
+
+  @override
+  String get dataPackageHint => '把標記打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
+
+  @override
+  String get dataPackageImport => '匯入資料包';
+
+  @override
+  String get dataPackageName => '資料包名稱';
+
+  @override
+  String get dataPackageNoMarkers => '還沒有標記。長按地圖可新增。';
+
+  @override
+  String get dataPackageExport => '匯出所選';
+
+  @override
+  String dataPackageExported(int count) {
+    return '已匯出 $count 個標記';
+  }
+
+  @override
+  String get dataPackageExportFailed => '無法建立資料包';
+
+  @override
+  String dataPackageNothing(int skipped) {
+    return '資料包裡沒有可用的標記（$skipped 項不支援）';
+  }
+
+  @override
+  String dataPackageImportConfirm(int markers, int skipped) {
+    return '要匯入 $markers 個標記嗎？$skipped 項不支援，會略過。';
+  }
+
+  @override
+  String get importAction => '匯入';
+
+  @override
+  String dataPackageImported(int count) {
+    return '已匯入 $count 個標記';
+  }
+
+  @override
+  String get dataPackageImportFailed => '不是可讀取的資料包';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3757,4 +3804,51 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get edit => '編輯';
+
+  @override
+  String get dataPackage => '資料包';
+
+  @override
+  String get dataPackageHint => '把標記打包成 TAK 相容的 ZIP，交給 ATAK 或隊友；也可以匯入收到的資料包。';
+
+  @override
+  String get dataPackageImport => '匯入資料包';
+
+  @override
+  String get dataPackageName => '資料包名稱';
+
+  @override
+  String get dataPackageNoMarkers => '還沒有標記。長按地圖可新增。';
+
+  @override
+  String get dataPackageExport => '匯出所選';
+
+  @override
+  String dataPackageExported(int count) {
+    return '已匯出 $count 個標記';
+  }
+
+  @override
+  String get dataPackageExportFailed => '無法建立資料包';
+
+  @override
+  String dataPackageNothing(int skipped) {
+    return '資料包裡沒有可用的標記（$skipped 項不支援）';
+  }
+
+  @override
+  String dataPackageImportConfirm(int markers, int skipped) {
+    return '要匯入 $markers 個標記嗎？$skipped 項不支援，會略過。';
+  }
+
+  @override
+  String get importAction => '匯入';
+
+  @override
+  String dataPackageImported(int count) {
+    return '已匯入 $count 個標記';
+  }
+
+  @override
+  String get dataPackageImportFailed => '不是可讀取的資料包';
 }

@@ -1,5 +1,6 @@
 pub mod coords;
 pub mod core;
+pub mod datapackage;
 pub mod emergency;
 pub mod exercise;
 pub mod map;

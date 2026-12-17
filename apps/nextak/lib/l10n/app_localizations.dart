@@ -3455,6 +3455,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get edit;
+
+  /// No description provided for @dataPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Data package'**
+  String get dataPackage;
+
+  /// No description provided for @dataPackageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundle markers into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.'**
+  String get dataPackageHint;
+
+  /// No description provided for @dataPackageImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data package'**
+  String get dataPackageImport;
+
+  /// No description provided for @dataPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Package name'**
+  String get dataPackageName;
+
+  /// No description provided for @dataPackageNoMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers yet. Long-press the map to add one.'**
+  String get dataPackageNoMarkers;
+
+  /// No description provided for @dataPackageExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export selected'**
+  String get dataPackageExport;
+
+  /// No description provided for @dataPackageExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} markers'**
+  String dataPackageExported(int count);
+
+  /// No description provided for @dataPackageExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the data package'**
+  String get dataPackageExportFailed;
+
+  /// No description provided for @dataPackageNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers found in this package ({skipped} items not supported)'**
+  String dataPackageNothing(int skipped);
+
+  /// No description provided for @dataPackageImportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {markers} markers? {skipped} items are not supported and will be skipped.'**
+  String dataPackageImportConfirm(int markers, int skipped);
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction;
+
+  /// No description provided for @dataPackageImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} markers'**
+  String dataPackageImported(int count);
+
+  /// No description provided for @dataPackageImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a readable data package'**
+  String get dataPackageImportFailed;
 }
 
 class _AppLocalizationsDelegate

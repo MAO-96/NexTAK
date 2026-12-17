@@ -1975,4 +1975,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get edit => 'Edit';
+
+  @override
+  String get dataPackage => 'Data package';
+
+  @override
+  String get dataPackageHint =>
+      'Bundle markers into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.';
+
+  @override
+  String get dataPackageImport => 'Import data package';
+
+  @override
+  String get dataPackageName => 'Package name';
+
+  @override
+  String get dataPackageNoMarkers =>
+      'No markers yet. Long-press the map to add one.';
+
+  @override
+  String get dataPackageExport => 'Export selected';
+
+  @override
+  String dataPackageExported(int count) {
+    return 'Exported $count markers';
+  }
+
+  @override
+  String get dataPackageExportFailed => 'Could not create the data package';
+
+  @override
+  String dataPackageNothing(int skipped) {
+    return 'No markers found in this package ($skipped items not supported)';
+  }
+
+  @override
+  String dataPackageImportConfirm(int markers, int skipped) {
+    return 'Import $markers markers? $skipped items are not supported and will be skipped.';
+  }
+
+  @override
+  String get importAction => 'Import';
+
+  @override
+  String dataPackageImported(int count) {
+    return 'Imported $count markers';
+  }
+
+  @override
+  String get dataPackageImportFailed => 'Not a readable data package';
 }

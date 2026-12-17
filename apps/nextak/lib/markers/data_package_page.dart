@@ -1,0 +1,267 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../src/rust/api/datapackage.dart' as rust;
+import '../src/rust/api/datapackage.dart' show DataPackageDto;
+import 'marker_controller.dart';
+
+export '../src/rust/api/datapackage.dart' show DataPackageDto;
+
+/// 資料包的打包與讀取（實作在 nextak-tak::datapackage）。測試可換成假的。
+abstract class DataPackageBridge {
+  Future<void> build(
+    String path,
+    String packageUid,
+    String name,
+    List<MapMarkerDto> markers,
+  );
+  Future<DataPackageDto> read(String path, int markerLifetimeMs);
+}
+
+class RustDataPackageBridge implements DataPackageBridge {
+  const RustDataPackageBridge();
+
+  @override
+  Future<void> build(
+    String path,
+    String packageUid,
+    String name,
+    List<MapMarkerDto> markers,
+  ) => rust.datapackageBuild(
+    path: path,
+    packageUid: packageUid,
+    name: name,
+    markers: markers,
+  );
+
+  @override
+  Future<DataPackageDto> read(String path, int markerLifetimeMs) =>
+      rust.datapackageRead(path: path, markerLifetimeMs: markerLifetimeMs);
+}
+
+/// 存檔與選檔（測試可換成假的）。
+abstract class DataPackageFiles {
+  /// 讓使用者選位置儲存；回傳是否已儲存。
+  Future<bool> save(String fileName, Uint8List bytes);
+
+  /// 讓使用者選一個 ZIP；回傳可讀的路徑（取消為 null）。
+  Future<String?> pick();
+}
+
+class PickerDataPackageFiles implements DataPackageFiles {
+  const PickerDataPackageFiles();
+
+  @override
+  Future<bool> save(String fileName, Uint8List bytes) async =>
+      await FilePicker.saveFile(
+        fileName: fileName,
+        bytes: bytes,
+        mimeType: 'application/zip',
+      ) !=
+      null;
+
+  @override
+  Future<String?> pick() async {
+    final r = await FilePicker.pickFiles(type: FileType.any);
+    return r.firstOrNull?.path;
+  }
+}
+
+/// 任務資料包（ROADMAP 1.12）：選標記打包成 TAK 相容的 ZIP（可給 ATAK 匯入或傳給隊友），
+/// 以及匯入別人的資料包。
+class DataPackagePage extends StatefulWidget {
+  const DataPackagePage({
+    super.key,
+    required this.markers,
+    required this.workDir,
+    this.bridge = const RustDataPackageBridge(),
+    this.files = const PickerDataPackageFiles(),
+  });
+
+  final MarkerController markers;
+
+  /// 打包時的暫存資料夾（App 快取）。
+  final Directory workDir;
+  final DataPackageBridge bridge;
+  final DataPackageFiles files;
+
+  @override
+  State<DataPackagePage> createState() => _DataPackagePageState();
+}
+
+class _DataPackagePageState extends State<DataPackagePage> {
+  late final _name = TextEditingController(
+    text: 'NexTAK ${_stamp(DateTime.now())}',
+  );
+  final Set<String> _selected = {};
+  bool _busy = false;
+
+  static String _two(int v) => v.toString().padLeft(2, '0');
+  static String _stamp(DateTime t) =>
+      '${t.year}${_two(t.month)}${_two(t.day)}-${_two(t.hour)}${_two(t.minute)}';
+
+  @override
+  void initState() {
+    super.initState();
+    _selected.addAll(widget.markers.markers.map((m) => m.uid));
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _toast(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _export() async {
+    final t = AppLocalizations.of(context);
+    final list = widget.markers.markers
+        .where((m) => _selected.contains(m.uid))
+        .toList();
+    if (list.isEmpty) return;
+    setState(() => _busy = true);
+    final name = _name.text.trim().isEmpty ? 'NexTAK' : _name.text.trim();
+    final now = DateTime.now();
+    final file = File(
+      '${widget.workDir.path}/datapackage-${now.microsecondsSinceEpoch}.zip',
+    );
+    try {
+      await widget.workDir.create(recursive: true);
+      await widget.bridge.build(
+        file.path,
+        'NEXTAK-DP-${now.microsecondsSinceEpoch}',
+        name,
+        list,
+      );
+      final safe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final saved = await widget.files.save(
+        '$safe.zip',
+        await file.readAsBytes(),
+      );
+      if (saved && mounted) _toast(t.dataPackageExported(list.length));
+    } catch (_) {
+      if (mounted) _toast(t.dataPackageExportFailed);
+    } finally {
+      if (await file.exists()) await file.delete();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _import() async {
+    final t = AppLocalizations.of(context);
+    final path = await widget.files.pick();
+    if (path == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final p = await widget.bridge.read(
+        path,
+        MarkerController.lifetime.inMilliseconds,
+      );
+      if (!mounted) return;
+      if (p.markers.isEmpty) {
+        _toast(t.dataPackageNothing(p.skipped));
+        return;
+      }
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(p.name.isEmpty ? t.dataPackage : p.name),
+          content: Text(
+            t.dataPackageImportConfirm(p.markers.length, p.skipped),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              key: const Key('datapackage-import-confirm'),
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(t.importAction),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      final n = await widget.markers.importMarkers(p.markers);
+      if (mounted) _toast(t.dataPackageImported(n));
+    } catch (_) {
+      if (mounted) _toast(t.dataPackageImportFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final markers = widget.markers.markers;
+    return Scaffold(
+      appBar: AppBar(title: Text(t.dataPackage)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(t.dataPackageHint),
+            ),
+            ListTile(
+              leading: const Icon(Icons.file_open_outlined),
+              title: Text(t.dataPackageImport),
+              onTap: _busy ? null : () => unawaited(_import()),
+              key: const Key('datapackage-import'),
+            ),
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                key: const Key('datapackage-name'),
+                controller: _name,
+                decoration: InputDecoration(labelText: t.dataPackageName),
+              ),
+            ),
+            if (markers.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(t.dataPackageNoMarkers),
+              ),
+            for (final m in markers)
+              CheckboxListTile(
+                key: Key('datapackage-marker-${m.uid}'),
+                value: _selected.contains(m.uid),
+                title: Text(m.name),
+                subtitle: m.remarks.isEmpty ? null : Text(m.remarks),
+                onChanged: (v) => setState(() {
+                  if (v == true) {
+                    _selected.add(m.uid);
+                  } else {
+                    _selected.remove(m.uid);
+                  }
+                }),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: FilledButton.icon(
+                key: const Key('datapackage-export'),
+                onPressed:
+                    _busy || !markers.any((m) => _selected.contains(m.uid))
+                    ? null
+                    : () => unawaited(_export()),
+                icon: const Icon(Icons.archive_outlined),
+                label: Text(t.dataPackageExport),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

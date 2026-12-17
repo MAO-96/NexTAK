@@ -1166,5 +1166,22 @@
   "fenceExited": "{who} left {fence}",
   "@fenceExited": {"placeholders": {"who": {"type": "String"}, "fence": {"type": "String"}}},
   "save": "Save",
-  "edit": "Edit"
+  "edit": "Edit",
+  "dataPackage": "Data package",
+  "dataPackageHint": "Bundle markers into a TAK-compatible ZIP to hand to ATAK or teammates, or import one you received.",
+  "dataPackageImport": "Import data package",
+  "dataPackageName": "Package name",
+  "dataPackageNoMarkers": "No markers yet. Long-press the map to add one.",
+  "dataPackageExport": "Export selected",
+  "dataPackageExported": "Exported {count} markers",
+  "@dataPackageExported": {"placeholders": {"count": {"type": "int"}}},
+  "dataPackageExportFailed": "Could not create the data package",
+  "dataPackageNothing": "No markers found in this package ({skipped} items not supported)",
+  "@dataPackageNothing": {"placeholders": {"skipped": {"type": "int"}}},
+  "dataPackageImportConfirm": "Import {markers} markers? {skipped} items are not supported and will be skipped.",
+  "@dataPackageImportConfirm": {"placeholders": {"markers": {"type": "int"}, "skipped": {"type": "int"}}},
+  "importAction": "Import",
+  "dataPackageImported": "Imported {count} markers",
+  "@dataPackageImported": {"placeholders": {"count": {"type": "int"}}},
+  "dataPackageImportFailed": "Not a readable data package"
 }

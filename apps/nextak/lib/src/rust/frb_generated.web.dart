@@ -8,6 +8,7 @@
 
 import 'api/coords.dart';
 import 'api/core.dart';
+import 'api/datapackage.dart';
 import 'api/emergency.dart';
 import 'api/exercise.dart';
 import 'api/map.dart';
@@ -127,6 +128,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoordFormatDto dco_decode_coord_format_dto(dynamic raw);
 
   @protected
+  DataPackageDto dco_decode_data_package_dto(dynamic raw);
+
+  @protected
   EmergencyAlertDto dco_decode_emergency_alert_dto(dynamic raw);
 
   @protected
@@ -170,6 +174,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ManeuverDto> dco_decode_list_maneuver_dto(dynamic raw);
+
+  @protected
+  List<MapMarkerDto> dco_decode_list_map_marker_dto(dynamic raw);
 
   @protected
   List<MeshChannelDto> dco_decode_list_mesh_channel_dto(dynamic raw);
@@ -495,6 +502,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CoordFormatDto sse_decode_coord_format_dto(SseDeserializer deserializer);
 
   @protected
+  DataPackageDto sse_decode_data_package_dto(SseDeserializer deserializer);
+
+  @protected
   EmergencyAlertDto sse_decode_emergency_alert_dto(
     SseDeserializer deserializer,
   );
@@ -548,6 +558,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ManeuverDto> sse_decode_list_maneuver_dto(SseDeserializer deserializer);
+
+  @protected
+  List<MapMarkerDto> sse_decode_list_map_marker_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<MeshChannelDto> sse_decode_list_mesh_channel_dto(
@@ -942,6 +957,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_data_package_dto(
+    DataPackageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_emergency_alert_dto(
     EmergencyAlertDto self,
     SseSerializer serializer,
@@ -1010,6 +1031,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_maneuver_dto(
     List<ManeuverDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_map_marker_dto(
+    List<MapMarkerDto> self,
     SseSerializer serializer,
   );
 
