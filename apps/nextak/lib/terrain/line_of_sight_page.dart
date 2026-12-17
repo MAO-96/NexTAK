@@ -212,8 +212,6 @@ class _LineOfSightPageState extends State<LineOfSightPage> {
           ],
           const SizedBox(height: 16),
           Text(t.losNote, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 4),
-          Text(t.losAttribution, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );

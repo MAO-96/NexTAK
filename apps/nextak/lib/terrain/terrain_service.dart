@@ -18,7 +18,7 @@ export '../src/rust/api/terrain.dart'
         ViewshedDto;
 
 /// 高程圖磚來源：Terrain Tiles on AWS（Terrarium 編碼，公開資料集）。
-/// 來源標示見 NOTICE.md；App 在通視頁顯示簡短標示。
+/// 來源標示見 NOTICE.md；App 內列在「設定 → 開源與資料來源」。
 const terrainTileUrl =
     'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 

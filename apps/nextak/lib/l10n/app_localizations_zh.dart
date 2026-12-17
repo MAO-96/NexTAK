@@ -686,7 +686,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSourceOffline => '離線道路資料';
 
   @override
-  String get navSourceOnline => '線上路線 · © OpenStreetMap 貢獻者 · FOSSGIS 路線服務';
+  String get navSourceOnline => '線上路線';
 
   @override
   String get navSharing => '已分享給隊友';
@@ -861,7 +861,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routingDownloadNote =>
-      '道路資料 © OpenStreetMap 貢獻者（ODbL），由 Geofabrik 提供。手機會下載包含畫面的整個區域（例如整個國家，數百 MB），只留下畫面內的道路，其餘刪除。建議使用 Wi-Fi。';
+      '手機會下載包含畫面的整個區域（例如整個國家，數百 MB），只留下畫面內的道路，其餘刪除。建議使用 Wi-Fi。';
 
   @override
   String routingDeleteConfirm(String name) {
@@ -2734,10 +2734,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get losNote => '高程約 30 公尺解析度，部分含樹木與建物，結果僅供參考。下載過的區域可離線分析。';
 
   @override
-  String get losAttribution =>
-      '高程資料：Terrain Tiles on AWS（USGS SRTM／3DEP、GMTED2010、ETOPO1、Copernicus EU-DEM 等）。';
-
-  @override
   String get losErrorDownload => '無法下載高程資料。請先在有網路時分析一次這個區域。';
 
   @override
@@ -2915,6 +2911,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hlzMark => '標記為降落區';
+
+  @override
+  String get creditsTitle => '開源與資料來源';
+
+  @override
+  String get creditsSubtitle => '地圖、道路、高程資料來源與授權';
+
+  @override
+  String get creditsIntro => 'NexTAK 是開源軟體，使用下列資料來源。地圖上的小 ⓘ 會顯示目前地圖的來源。';
+
+  @override
+  String get creditUsageOsm => '地圖資料、道路與地名';
+
+  @override
+  String get creditUsageBasemap => '內建地圖與離線地圖下載';
+
+  @override
+  String get creditUsageRouting => '沒有離線道路資料時的線上路線';
+
+  @override
+  String get creditUsageRoadData => '離線道路資料下載';
+
+  @override
+  String get creditUsageTerrain => '通視、可視範圍、路線暴露、海拔與降落區檢查的高程';
+
+  @override
+  String get creditsImported => '你匯入的圖源';
+
+  @override
+  String get creditsLicensesHint => 'App 內開源軟體的授權條款';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3598,7 +3624,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get navSourceOffline => '離線道路資料';
 
   @override
-  String get navSourceOnline => '線上路線 · © OpenStreetMap 貢獻者 · FOSSGIS 路線服務';
+  String get navSourceOnline => '線上路線';
 
   @override
   String get navSharing => '已分享給隊友';
@@ -3773,7 +3799,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get routingDownloadNote =>
-      '道路資料 © OpenStreetMap 貢獻者（ODbL），由 Geofabrik 提供。手機會下載包含畫面的整個區域（例如整個國家，數百 MB），只留下畫面內的道路，其餘刪除。建議使用 Wi-Fi。';
+      '手機會下載包含畫面的整個區域（例如整個國家，數百 MB），只留下畫面內的道路，其餘刪除。建議使用 Wi-Fi。';
 
   @override
   String routingDeleteConfirm(String name) {
@@ -5646,10 +5672,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get losNote => '高程約 30 公尺解析度，部分含樹木與建物，結果僅供參考。下載過的區域可離線分析。';
 
   @override
-  String get losAttribution =>
-      '高程資料：Terrain Tiles on AWS（USGS SRTM／3DEP、GMTED2010、ETOPO1、Copernicus EU-DEM 等）。';
-
-  @override
   String get losErrorDownload => '無法下載高程資料。請先在有網路時分析一次這個區域。';
 
   @override
@@ -5827,4 +5849,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get hlzMark => '標記為降落區';
+
+  @override
+  String get creditsTitle => '開源與資料來源';
+
+  @override
+  String get creditsSubtitle => '地圖、道路、高程資料來源與授權';
+
+  @override
+  String get creditsIntro => 'NexTAK 是開源軟體，使用下列資料來源。地圖上的小 ⓘ 會顯示目前地圖的來源。';
+
+  @override
+  String get creditUsageOsm => '地圖資料、道路與地名';
+
+  @override
+  String get creditUsageBasemap => '內建地圖與離線地圖下載';
+
+  @override
+  String get creditUsageRouting => '沒有離線道路資料時的線上路線';
+
+  @override
+  String get creditUsageRoadData => '離線道路資料下載';
+
+  @override
+  String get creditUsageTerrain => '通視、可視範圍、路線暴露、海拔與降落區檢查的高程';
+
+  @override
+  String get creditsImported => '你匯入的圖源';
+
+  @override
+  String get creditsLicensesHint => 'App 內開源軟體的授權條款';
 }

@@ -6,6 +6,7 @@ import 'package:nextak/core/cot_errors.dart';
 import 'package:nextak/l10n/app_localizations.dart';
 import 'package:nextak/l10n/locale.dart';
 import 'package:nextak/main.dart';
+import 'package:nextak/settings/credits_page.dart';
 
 import '../home_page_test.dart' show FakeCore, fakeMaps;
 
@@ -73,5 +74,26 @@ void main() {
     await tester.pumpAndSettle();
     final zh = lookupAppLocalizations(supportedAppLocales[1]);
     expect(find.text(zh.navMore), findsOneWidget);
+  });
+
+  testWidgets('開源與資料來源集中一頁：內建來源與匯入圖源標示（去重）', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CreditsPage(
+          importedAttributions: ['© Example Topo', ' © Example Topo ', ''],
+        ),
+      ),
+    );
+    expect(find.text('OpenStreetMap'), findsOneWidget);
+    expect(find.text('Terrain Tiles on AWS'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('open-licenses')),
+      200,
+    );
+    expect(find.text('© Example Topo'), findsOneWidget);
+    expect(find.byKey(const Key('open-licenses')), findsOneWidget);
   });
 }

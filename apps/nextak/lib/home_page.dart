@@ -2576,6 +2576,10 @@ class _HomePageState extends State<HomePage> {
       mapCenter: () async => _map?.center(),
       wiper: widget.wiper,
       displaySettings: widget.displaySettings,
+      importedAttributions: [
+        for (final b in widget.maps.store.items)
+          if (!b.builtIn && b.attribution != null) b.attribution!,
+      ],
       links: [
         if (widget.tak != null)
           SettingsLink(

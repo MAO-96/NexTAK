@@ -1305,7 +1305,7 @@ abstract class AppLocalizations {
   /// No description provided for @navSourceOnline.
   ///
   /// In en, this message translates to:
-  /// **'Online route · © OpenStreetMap contributors · FOSSGIS routing service'**
+  /// **'Online route'**
   String get navSourceOnline;
 
   /// No description provided for @navSharing.
@@ -1605,7 +1605,7 @@ abstract class AppLocalizations {
   /// No description provided for @routingDownloadNote.
   ///
   /// In en, this message translates to:
-  /// **'Road data © OpenStreetMap contributors (ODbL), from Geofabrik. The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view\'s roads and deletes the rest. Use Wi-Fi.'**
+  /// **'The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view\'s roads and deletes the rest. Use Wi-Fi.'**
   String get routingDownloadNote;
 
   /// No description provided for @routingDeleteConfirm.
@@ -4716,12 +4716,6 @@ abstract class AppLocalizations {
   /// **'Elevation is about 30 m resolution and partly includes trees and buildings. Use the result as a guide only. Downloaded areas work offline.'**
   String get losNote;
 
-  /// No description provided for @losAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'Elevation: Terrain Tiles on AWS (USGS SRTM / 3DEP, GMTED2010, ETOPO1, Copernicus EU-DEM and others).'**
-  String get losAttribution;
-
   /// No description provided for @losErrorDownload.
   ///
   /// In en, this message translates to:
@@ -5026,6 +5020,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark as landing zone'**
   String get hlzMark;
+
+  /// No description provided for @creditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source & data sources'**
+  String get creditsTitle;
+
+  /// No description provided for @creditsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map, road and elevation data credits, licenses'**
+  String get creditsSubtitle;
+
+  /// No description provided for @creditsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'NexTAK is open source and uses these data sources. The small ⓘ on the map shows the current map\'s credit.'**
+  String get creditsIntro;
+
+  /// No description provided for @creditUsageOsm.
+  ///
+  /// In en, this message translates to:
+  /// **'Map data, roads and place names'**
+  String get creditUsageOsm;
+
+  /// No description provided for @creditUsageBasemap.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in map and offline map download'**
+  String get creditUsageBasemap;
+
+  /// No description provided for @creditUsageRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Online routes when there is no offline road data'**
+  String get creditUsageRouting;
+
+  /// No description provided for @creditUsageRoadData.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline road data download'**
+  String get creditUsageRoadData;
+
+  /// No description provided for @creditUsageTerrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation for line of sight, viewshed, route exposure, elevation and landing zone checks'**
+  String get creditUsageTerrain;
+
+  /// No description provided for @creditsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Map sources you imported'**
+  String get creditsImported;
+
+  /// No description provided for @creditsLicensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses of the open-source software in the app'**
+  String get creditsLicensesHint;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import '../update/update_page.dart';
 import '../ui/theme.dart';
 import '../map/coords.dart';
 import '../ui/display_settings.dart';
+import 'credits_page.dart';
 import 'dev_tools_page.dart';
 import 'wipe.dart';
 import 'wipe_page.dart';
@@ -43,7 +44,11 @@ class SettingsPage extends StatelessWidget {
     this.maps = const [],
     this.wiper,
     this.displaySettings,
+    this.importedAttributions = const [],
   });
+
+  /// 匯入圖源自帶的標示文字，顯示在「開源與資料來源」。
+  final List<String> importedAttributions;
 
   final LocaleController locale;
 
@@ -162,6 +167,22 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
             ],
+            const Divider(),
+            ListTile(
+              key: const Key('open-credits'),
+              leading: const Icon(Icons.copyright_outlined),
+              title: Text(t.creditsTitle),
+              subtitle: Text(t.creditsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CreditsPage(
+                    importedAttributions: importedAttributions,
+                    version: updates?.currentVersion?.toString(),
+                  ),
+                ),
+              ),
+            ),
             if (wiper case final w?) ...[
               const Divider(),
               ListTile(

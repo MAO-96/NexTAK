@@ -725,8 +725,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSourceOffline => 'Offline road data';
 
   @override
-  String get navSourceOnline =>
-      'Online route · © OpenStreetMap contributors · FOSSGIS routing service';
+  String get navSourceOnline => 'Online route';
 
   @override
   String get navSharing => 'Shared with team';
@@ -906,7 +905,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routingDownloadNote =>
-      'Road data © OpenStreetMap contributors (ODbL), from Geofabrik. The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view\'s roads and deletes the rest. Use Wi-Fi.';
+      'The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view\'s roads and deletes the rest. Use Wi-Fi.';
 
   @override
   String routingDeleteConfirm(String name) {
@@ -2849,10 +2848,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Elevation is about 30 m resolution and partly includes trees and buildings. Use the result as a guide only. Downloaded areas work offline.';
 
   @override
-  String get losAttribution =>
-      'Elevation: Terrain Tiles on AWS (USGS SRTM / 3DEP, GMTED2010, ETOPO1, Copernicus EU-DEM and others).';
-
-  @override
   String get losErrorDownload =>
       'Couldn\'t download elevation data. Connect to the internet once for this area, then try again.';
 
@@ -3038,4 +3033,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hlzMark => 'Mark as landing zone';
+
+  @override
+  String get creditsTitle => 'Open source & data sources';
+
+  @override
+  String get creditsSubtitle =>
+      'Map, road and elevation data credits, licenses';
+
+  @override
+  String get creditsIntro =>
+      'NexTAK is open source and uses these data sources. The small ⓘ on the map shows the current map\'s credit.';
+
+  @override
+  String get creditUsageOsm => 'Map data, roads and place names';
+
+  @override
+  String get creditUsageBasemap => 'Built-in map and offline map download';
+
+  @override
+  String get creditUsageRouting =>
+      'Online routes when there is no offline road data';
+
+  @override
+  String get creditUsageRoadData => 'Offline road data download';
+
+  @override
+  String get creditUsageTerrain =>
+      'Elevation for line of sight, viewshed, route exposure, elevation and landing zone checks';
+
+  @override
+  String get creditsImported => 'Map sources you imported';
+
+  @override
+  String get creditsLicensesHint =>
+      'Licenses of the open-source software in the app';
 }

@@ -450,7 +450,7 @@
     }
   },
   "navSourceOffline": "Offline road data",
-  "navSourceOnline": "Online route · © OpenStreetMap contributors · FOSSGIS routing service",
+  "navSourceOnline": "Online route",
   "navSharing": "Shared with team",
   "navShareToggle": "Share route and ETA with team",
   "navShareHint": "Sent over TAK Server and Mesh; ATAK users see it as a route.",
@@ -602,7 +602,7 @@
     }
   },
   "routingNoAreas": "No offline road data yet.",
-  "routingDownloadNote": "Road data © OpenStreetMap contributors (ODbL), from Geofabrik. The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view's roads and deletes the rest. Use Wi-Fi.",
+  "routingDownloadNote": "The phone downloads the whole region that contains the view (for example, a whole country, a few hundred MB), keeps only the view's roads and deletes the rest. Use Wi-Fi.",
   "routingDeleteConfirm": "Delete road data \"{name}\"?",
   "@routingDeleteConfirm": {
     "placeholders": {
@@ -1428,7 +1428,6 @@
   "losSummary": "Distance {distance}. Ground: you {observer} m, target {target} m. Lowest clearance {clearance} m.",
   "@losSummary": {"placeholders": {"distance": {"type": "String"}, "observer": {"type": "int"}, "target": {"type": "int"}, "clearance": {"type": "int"}}},
   "losNote": "Elevation is about 30 m resolution and partly includes trees and buildings. Use the result as a guide only. Downloaded areas work offline.",
-  "losAttribution": "Elevation: Terrain Tiles on AWS (USGS SRTM / 3DEP, GMTED2010, ETOPO1, Copernicus EU-DEM and others).",
   "losErrorDownload": "Couldn't download elevation data. Connect to the internet once for this area, then try again.",
   "losErrorTooFar": "Too far. Line of sight works up to 50 km.",
   "losErrorMissing": "Elevation data for this area is missing.",
@@ -1490,5 +1489,15 @@
   "@hlzSummary": {"placeholders": {"max": {"type": "String"}, "mean": {"type": "String"}, "relief": {"type": "int"}, "elevation": {"type": "int"}}},
   "hlzNote": "Elevation data has about {spacing} m resolution and cannot see trees, wires, rocks or buildings. Check the site before landing.",
   "@hlzNote": {"placeholders": {"spacing": {"type": "int"}}},
-  "hlzMark": "Mark as landing zone"
+  "hlzMark": "Mark as landing zone",
+  "creditsTitle": "Open source & data sources",
+  "creditsSubtitle": "Map, road and elevation data credits, licenses",
+  "creditsIntro": "NexTAK is open source and uses these data sources. The small ⓘ on the map shows the current map's credit.",
+  "creditUsageOsm": "Map data, roads and place names",
+  "creditUsageBasemap": "Built-in map and offline map download",
+  "creditUsageRouting": "Online routes when there is no offline road data",
+  "creditUsageRoadData": "Offline road data download",
+  "creditUsageTerrain": "Elevation for line of sight, viewshed, route exposure, elevation and landing zone checks",
+  "creditsImported": "Map sources you imported",
+  "creditsLicensesHint": "Licenses of the open-source software in the app"
 }

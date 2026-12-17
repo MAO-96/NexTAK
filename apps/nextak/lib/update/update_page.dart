@@ -162,15 +162,6 @@ class AboutUpdatePage extends StatelessWidget {
                 leading: const Icon(Icons.code),
                 title: SelectableText(t.updSource(releasesPageUrl)),
               ),
-              ListTile(
-                leading: const Icon(Icons.gavel),
-                title: Text(t.updLicenses),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: t.appTitle,
-                  applicationVersion: version,
-                ),
-              ),
             ],
           );
         },
