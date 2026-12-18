@@ -80,6 +80,19 @@ class DisplaySettings extends ChangeNotifier {
     await _save();
   }
 
+  /// 地圖上可隱藏的圖層（ROADMAP 1.36）；自己、求救、導航目的地永遠顯示。
+  Set<MapLayer> _hidden = {};
+  Set<MapLayer> get hiddenLayers => Set.unmodifiable(_hidden);
+  bool layerVisible(MapLayer l) => !_hidden.contains(l);
+
+  Future<void> setLayerVisible(MapLayer l, bool visible) async {
+    if (visible == layerVisible(l)) return;
+    _hidden = {..._hidden};
+    visible ? _hidden.remove(l) : _hidden.add(l);
+    notifyListeners();
+    await _save();
+  }
+
   File? get _file =>
       rootDir == null ? null : File('${rootDir!.path}/display.json');
 
@@ -105,6 +118,13 @@ class DisplaySettings extends ChangeNotifier {
       final po = j['panelOpacity'];
       if (po is num && po.isFinite) {
         _panelOpacity = po.toDouble().clamp(minPanelOpacity, 1.0).toDouble();
+      }
+      final hl = j['hiddenLayers'];
+      if (hl is List) {
+        _hidden = {
+          for (final l in MapLayer.values)
+            if (hl.contains(l.name)) l,
+        };
       }
       final cf = j['coordFormat'];
       for (final c in CoordFormatDto.values) {
@@ -141,6 +161,7 @@ class DisplaySettings extends ChangeNotifier {
       'nightMode': _nightMode,
       'toolbar': _toolbar,
       'panelOpacity': _panelOpacity,
+      'hiddenLayers': [for (final l in _hidden) l.name],
     });
     return _saving = _saving
         .then((_) async {
@@ -153,4 +174,19 @@ class DisplaySettings extends ChangeNotifier {
           // 寫入失敗時保留記憶體中的設定，下次變更再寫。
         });
   }
+}
+
+/// 地圖圖層分類（ROADMAP 1.36）。
+enum MapLayer {
+  /// 隊友位置。
+  teammates,
+
+  /// 標記（自己與收到的）。
+  markers,
+
+  /// 圖形、電子圍籬、範圍環。
+  drawings,
+
+  /// 隊友分享的路線、規劃路線、移動軌跡。
+  routes,
 }

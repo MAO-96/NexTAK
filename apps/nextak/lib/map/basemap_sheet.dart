@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/display_settings.dart';
 import '../l10n/app_localizations.dart';
 import 'basemap.dart';
 import 'basemap_store.dart';
@@ -48,16 +49,27 @@ String exportFileName(Basemap b) {
 }
 
 /// 底圖選擇：列出內建、匯入、離線下載的底圖，可匯入 ATAK 地圖來源與圖資包。
+String mapLayerLabel(AppLocalizations t, MapLayer l) => switch (l) {
+  MapLayer.teammates => t.layerTeammates,
+  MapLayer.markers => t.layerMarkers,
+  MapLayer.drawings => t.layerDrawings,
+  MapLayer.routes => t.layerRoutes,
+};
+
 class BasemapSheet extends StatelessWidget {
   const BasemapSheet({
     super.key,
     required this.store,
+    this.display,
     this.saver = saveMapFileWithPicker,
     this.scanner = _cameraScan,
     this.qrView = _barcodeView,
   });
 
   final BasemapStore store;
+
+  /// 有值時在上方顯示圖層開關。
+  final DisplaySettings? display;
 
   /// 匯出離線地圖檔（ROADMAP 1.27：分給隊友）。
   final MapFileSaver saver;
@@ -80,13 +92,16 @@ class BasemapSheet extends StatelessWidget {
   /// QR code 能放的文字上限（位元組，留一些餘裕）。
   static const maxQrBytes = 2000;
 
-  static Future<void> show(BuildContext context, BasemapStore store) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => BasemapSheet(store: store),
-      );
+  static Future<void> show(
+    BuildContext context,
+    BasemapStore store, {
+    DisplaySettings? display,
+  }) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => BasemapSheet(store: store, display: display),
+  );
 
   Future<void> _importText(BuildContext context, String text) async {
     final t = AppLocalizations.of(context);
@@ -257,8 +272,9 @@ class BasemapSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final display = this.display;
     return ListenableBuilder(
-      listenable: store,
+      listenable: Listenable.merge([store, ?display]),
       builder: (context, _) {
         final selected = store.selected.id;
         return SafeArea(
@@ -269,6 +285,32 @@ class BasemapSheet extends StatelessWidget {
             child: ListView(
               shrinkWrap: true,
               children: [
+                // 顯示或隱藏地圖上的東西（ROADMAP 1.36）。
+                if (display != null) ...[
+                  ListTile(
+                    title: Text(
+                      t.mapLayers,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final l in MapLayer.values)
+                          FilterChip(
+                            key: Key('layer-${l.name}'),
+                            label: Text(mapLayerLabel(t, l)),
+                            selected: display.layerVisible(l),
+                            onSelected: (v) => display.setLayerVisible(l, v),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Divider(),
+                ],
                 ListTile(
                   title: Text(
                     t.basemaps,

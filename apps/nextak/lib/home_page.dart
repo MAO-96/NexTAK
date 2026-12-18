@@ -1455,64 +1455,104 @@ class _HomePageState extends State<HomePage> {
     final nav = widget.nav;
     final dest = nav?.active == true ? nav?.destination : null;
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    map.setUnits([
-      if (fix != null)
-        MapUnit(
-          id: '__self',
-          lat: fix.lat,
-          lon: fix.lon,
-          label: tak?.settings?.callsign ?? '',
-          kind: MapUnitKind.self,
-        ),
-      for (final u in units.values)
-        MapUnit(
-          id: u.uid,
-          lat: u.lat,
-          lon: u.lon,
-          label: _withCasualty(u.uid, u.callsign),
-          kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
-          color: u.isContact ? teamColorHex(u.team) : markerColorHex(u.cotType),
-          frame: u.isContact ? null : unitFrameForCot(u.cotType),
-          opacity: unitOpacity(
-            unitFreshness(
-              nowMs: now,
-              receivedMs: u.receivedMs,
-              staleMs: u.staleMs,
-              agingAfter: u.agingAfter,
+    map.setUnits(
+      _visibleUnits([
+        if (fix != null)
+          MapUnit(
+            id: '__self',
+            lat: fix.lat,
+            lon: fix.lon,
+            label: tak?.settings?.callsign ?? '',
+            kind: MapUnitKind.self,
+          ),
+        for (final u in units.values)
+          MapUnit(
+            id: u.uid,
+            lat: u.lat,
+            lon: u.lon,
+            label: _withCasualty(u.uid, u.callsign),
+            kind: u.isContact ? MapUnitKind.contact : MapUnitKind.marker,
+            color: u.isContact
+                ? teamColorHex(u.team)
+                : markerColorHex(u.cotType),
+            frame: u.isContact ? null : unitFrameForCot(u.cotType),
+            opacity: unitOpacity(
+              unitFreshness(
+                nowMs: now,
+                receivedMs: u.receivedMs,
+                staleMs: u.staleMs,
+                agingAfter: u.agingAfter,
+              ),
             ),
           ),
-        ),
-      // 匯入的別人標記若也即時收到，只畫即時那一份。
-      for (final m in [...?widget.markers?.markers])
-        if (!units.containsKey(m.uid))
+        // 匯入的別人標記若也即時收到，只畫即時那一份。
+        for (final m in [...?widget.markers?.markers])
+          if (!units.containsKey(m.uid))
+            MapUnit(
+              id: '$_ownMarkerPrefix${m.uid}',
+              lat: m.lat,
+              lon: m.lon,
+              label: m.name,
+              kind: MapUnitKind.marker,
+              color: markerColorHex(markerCotType(m.affiliation)),
+              frame: unitFrameForCot(markerCotType(m.affiliation)),
+            ),
+        for (final a in [...?widget.emergency?.incoming])
+          if (EmergencyController.hasPosition(a))
+            MapUnit(
+              id: '$_emergencyPrefix${a.uid}',
+              lat: a.lat,
+              lon: a.lon,
+              label: 'SOS ${a.callsign}',
+              kind: MapUnitKind.emergency,
+            ),
+        if (dest != null)
           MapUnit(
-            id: '$_ownMarkerPrefix${m.uid}',
-            lat: m.lat,
-            lon: m.lon,
-            label: m.name,
-            kind: MapUnitKind.marker,
-            color: markerColorHex(markerCotType(m.affiliation)),
-            frame: unitFrameForCot(markerCotType(m.affiliation)),
+            id: '__destination',
+            lat: dest.lat,
+            lon: dest.lon,
+            label: '',
+            kind: MapUnitKind.destination,
           ),
-      for (final a in [...?widget.emergency?.incoming])
-        if (EmergencyController.hasPosition(a))
-          MapUnit(
-            id: '$_emergencyPrefix${a.uid}',
-            lat: a.lat,
-            lon: a.lon,
-            label: 'SOS ${a.callsign}',
-            kind: MapUnitKind.emergency,
-          ),
-      if (dest != null)
-        MapUnit(
-          id: '__destination',
-          lat: dest.lat,
-          lon: dest.lon,
-          label: '',
-          kind: MapUnitKind.destination,
-        ),
-    ]);
+      ]),
+    );
     _syncRoutes();
+  }
+
+  /// 依圖層開關（ROADMAP 1.36）過濾；自己、求救、目的地永遠顯示。
+  List<MapUnit> _visibleUnits(List<MapUnit> units) {
+    final ds = widget.displaySettings;
+    if (ds == null || ds.hiddenLayers.isEmpty) return units;
+    return [
+      for (final u in units)
+        if (switch (u.kind) {
+          MapUnitKind.contact => ds.layerVisible(MapLayer.teammates),
+          MapUnitKind.marker => ds.layerVisible(MapLayer.markers),
+          _ => true,
+        })
+          u,
+    ];
+  }
+
+  /// 自己的導航路線、量測、追蹤線、暴露路段永遠顯示。
+  List<MapRoute> _visibleRoutes(List<MapRoute> routes) {
+    final ds = widget.displaySettings;
+    if (ds == null || ds.hiddenLayers.isEmpty) return routes;
+    return [
+      for (final r in routes)
+        // 正在畫的草稿一律顯示，否則關掉圖層時會變成盲畫。
+        if (r.id.endsWith(':draft') ||
+            switch (r.kind) {
+              MapRouteKind.shape ||
+              MapRouteKind.fence ||
+              MapRouteKind.ring => ds.layerVisible(MapLayer.drawings),
+              MapRouteKind.team ||
+              MapRouteKind.plan ||
+              MapRouteKind.track => ds.layerVisible(MapLayer.routes),
+              _ => true,
+            })
+          r,
+    ];
   }
 
   /// TAK Server 與 Mesh 收到的單位；同一 uid 兩邊都有時取較新收到的。
@@ -1867,121 +1907,129 @@ class _HomePageState extends State<HomePage> {
     if (map == null) return;
     final own = widget.nav?.route;
     final units = _mergedUnits();
-    map.setRoutes([
-      if (own != null)
-        MapRoute(
-          id: '__own',
-          points: [for (final p in own.points) (p.lat, p.lon)],
-          kind: MapRouteKind.own,
-        ),
-      for (final r in _teamRoutes.values)
-        MapRoute(
-          id: r.uid,
-          points: [for (final p in r.points) (p.lat, p.lon)],
-          kind: MapRouteKind.team,
-        ),
-      if ((_measure.from, _center) case (final f?, final c?))
-        MapRoute(id: 'rb:live', points: [f, c], kind: MapRouteKind.measure),
-      for (final l in _measure.pinned)
-        MapRoute(id: l.id, points: [l.from, l.to], kind: MapRouteKind.measure),
-      if ((_fix, _houndTarget()) case (final f?, final target?))
-        MapRoute(
-          id: 'hound',
-          points: [(f.lat, f.lon), target],
-          kind: MapRouteKind.hound,
-        ),
-      for (final g in [...?widget.geofences?.fences])
-        if (g.enabled)
+    map.setRoutes(
+      _visibleRoutes([
+        if (own != null)
           MapRoute(
-            id: 'fence:${g.id}',
-            points: g.outline(),
+            id: '__own',
+            points: [for (final p in own.points) (p.lat, p.lon)],
+            kind: MapRouteKind.own,
+          ),
+        for (final r in _teamRoutes.values)
+          MapRoute(
+            id: r.uid,
+            points: [for (final p in r.points) (p.lat, p.lon)],
+            kind: MapRouteKind.team,
+          ),
+        if ((_measure.from, _center) case (final f?, final c?))
+          MapRoute(id: 'rb:live', points: [f, c], kind: MapRouteKind.measure),
+        for (final l in _measure.pinned)
+          MapRoute(
+            id: l.id,
+            points: [l.from, l.to],
+            kind: MapRouteKind.measure,
+          ),
+        if ((_fix, _houndTarget()) case (final f?, final target?))
+          MapRoute(
+            id: 'hound',
+            points: [(f.lat, f.lon), target],
+            kind: MapRouteKind.hound,
+          ),
+        for (final g in [...?widget.geofences?.fences])
+          if (g.enabled)
+            MapRoute(
+              id: 'fence:${g.id}',
+              points: g.outline(),
+              kind: MapRouteKind.fence,
+            ),
+        if (widget.shapes case final sc?) ...[
+          for (final s in sc.visible)
+            MapRoute(
+              id: 'shape:${s.uid}',
+              points: sc.geometry.outline(s),
+              kind: MapRouteKind.shape,
+              color: argbHex(s.strokeArgb),
+              fillColor: s.fillArgb == null || s.kind == ShapeKindDto.polyline
+                  ? null
+                  : argbHex(s.fillArgb!),
+              fillOpacity: s.fillArgb == null
+                  ? 0
+                  : ((s.fillArgb! >> 24) & 0xFF) / 255,
+            ),
+          if (_shapeDraft case final d?)
+            MapRoute(
+              id: 'shape:draft',
+              points: d.kind == ShapeKindDto.circle
+                  ? (_shapeDraftRadius() >= 1
+                        ? sc.geometry.outline(
+                            MapShapeDto(
+                              uid: 'draft',
+                              name: '',
+                              kind: ShapeKindDto.circle,
+                              points: [
+                                GeoPointDto(
+                                  lat: d.points.first.$1,
+                                  lon: d.points.first.$2,
+                                ),
+                              ],
+                              radiusM: _shapeDraftRadius(),
+                              strokeArgb: 0xFFFFEB3B,
+                              strokeWeight: 3,
+                              remarks: '',
+                              creatorUid: '',
+                              creatorCallsign: '',
+                              timestampMs: 0,
+                              staleMs: 0,
+                            ),
+                          )
+                        : const [])
+                  : [
+                      ..._shapeDraftPoints(),
+                      if (d.kind != ShapeKindDto.polyline &&
+                          _shapeDraftPoints().length > 2)
+                        _shapeDraftPoints().first,
+                    ],
+              kind: _draftIsRoute ? MapRouteKind.plan : MapRouteKind.shape,
+            ),
+        ],
+        if (widget.routePlans case final rp?)
+          for (final r in rp.routes)
+            MapRoute(
+              id: '${RoutePlanController.linePrefix}${r.uid}',
+              points: [for (final p in r.points) (p.lat, p.lon)],
+              kind: MapRouteKind.plan,
+            ),
+        if (widget.rangeRings case final rr?)
+          for (final r in rr.rings)
+            for (final l in r.lines(
+              _fix == null ? null : (_fix!.lat, _fix!.lon),
+            ))
+              MapRoute(id: l.id, points: l.points, kind: MapRouteKind.ring),
+        if (_exposure case final s?)
+          for (final (i, line) in exposedStretches(s).indexed)
+            MapRoute(
+              id: '__exposure:$i',
+              points: line,
+              kind: MapRouteKind.exposure,
+            ),
+        if (_fenceDraft case final d?)
+          MapRoute(
+            id: 'fence:draft',
+            points: [...d, ?_center],
             kind: MapRouteKind.fence,
           ),
-      if (widget.shapes case final sc?) ...[
-        for (final s in sc.visible)
-          MapRoute(
-            id: 'shape:${s.uid}',
-            points: sc.geometry.outline(s),
-            kind: MapRouteKind.shape,
-            color: argbHex(s.strokeArgb),
-            fillColor: s.fillArgb == null || s.kind == ShapeKindDto.polyline
-                ? null
-                : argbHex(s.fillArgb!),
-            fillOpacity: s.fillArgb == null
-                ? 0
-                : ((s.fillArgb! >> 24) & 0xFF) / 255,
-          ),
-        if (_shapeDraft case final d?)
-          MapRoute(
-            id: 'shape:draft',
-            points: d.kind == ShapeKindDto.circle
-                ? (_shapeDraftRadius() >= 1
-                      ? sc.geometry.outline(
-                          MapShapeDto(
-                            uid: 'draft',
-                            name: '',
-                            kind: ShapeKindDto.circle,
-                            points: [
-                              GeoPointDto(
-                                lat: d.points.first.$1,
-                                lon: d.points.first.$2,
-                              ),
-                            ],
-                            radiusM: _shapeDraftRadius(),
-                            strokeArgb: 0xFFFFEB3B,
-                            strokeWeight: 3,
-                            remarks: '',
-                            creatorUid: '',
-                            creatorCallsign: '',
-                            timestampMs: 0,
-                            staleMs: 0,
-                          ),
-                        )
-                      : const [])
-                : [
-                    ..._shapeDraftPoints(),
-                    if (d.kind != ShapeKindDto.polyline &&
-                        _shapeDraftPoints().length > 2)
-                      _shapeDraftPoints().first,
-                  ],
-            kind: _draftIsRoute ? MapRouteKind.plan : MapRouteKind.shape,
-          ),
-      ],
-      if (widget.routePlans case final rp?)
-        for (final r in rp.routes)
-          MapRoute(
-            id: '${RoutePlanController.linePrefix}${r.uid}',
-            points: [for (final p in r.points) (p.lat, p.lon)],
-            kind: MapRouteKind.plan,
-          ),
-      if (widget.rangeRings case final rr?)
-        for (final r in rr.rings)
-          for (final l in r.lines(_fix == null ? null : (_fix!.lat, _fix!.lon)))
-            MapRoute(id: l.id, points: l.points, kind: MapRouteKind.ring),
-      if (_exposure case final s?)
-        for (final (i, line) in exposedStretches(s).indexed)
-          MapRoute(
-            id: '__exposure:$i',
-            points: line,
-            kind: MapRouteKind.exposure,
-          ),
-      if (_fenceDraft case final d?)
-        MapRoute(
-          id: 'fence:draft',
-          points: [...d, ?_center],
-          kind: MapRouteKind.fence,
-        ),
-      if (widget.tracks case final tr? when tr.visible)
-        for (final t in tr.tracks)
-          MapRoute(
-            id: 'track:${t.uid}',
-            points: [for (final p in t.points) (p.lat, p.lon)],
-            kind: MapRouteKind.track,
-            color: t.uid == TrackController.selfId
-                ? null
-                : teamColorHex(units[t.uid]?.team),
-          ),
-    ]);
+        if (widget.tracks case final tr? when tr.visible)
+          for (final t in tr.tracks)
+            MapRoute(
+              id: 'track:${t.uid}',
+              points: [for (final p in t.points) (p.lat, p.lon)],
+              kind: MapRouteKind.track,
+              color: t.uid == TrackController.selfId
+                  ? null
+                  : teamColorHex(units[t.uid]?.team),
+            ),
+      ]),
+    );
   }
 
   void _onNav() {
@@ -3861,13 +3909,25 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                MapButton(
-                  key: const Key('open-basemaps'),
-                  icon: Icons.layers_outlined,
-                  label: t.mapBtnLayers,
-                  tooltip: t.basemaps,
-                  onPressed: () =>
-                      BasemapSheet.show(context, widget.maps.store),
+                ListenableBuilder(
+                  listenable: widget.displaySettings ?? _noListen,
+                  builder: (context, _) => MapButton(
+                    key: const Key('open-basemaps'),
+                    icon: Icons.layers_outlined,
+                    label: t.mapBtnLayers,
+                    tooltip: t.basemaps,
+                    // 有隱藏的圖層時按鈕變色，提醒地圖上不是全部。
+                    color:
+                        (widget.displaySettings?.hiddenLayers.isNotEmpty ??
+                            false)
+                        ? NexTakColors.warn
+                        : null,
+                    onPressed: () => BasemapSheet.show(
+                      context,
+                      widget.maps.store,
+                      display: widget.displaySettings,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 MapButton(

@@ -886,5 +886,10 @@
   "radialWalk": "步行前往",
   "lpGroupMark": "標記與繪圖",
   "lpGroupMeasure": "量測與地形",
-  "lpGroupNav": "導航"
+  "lpGroupNav": "導航",
+  "mapLayers": "地圖上顯示",
+  "layerTeammates": "隊友",
+  "layerMarkers": "標記",
+  "layerDrawings": "圖形與圍籬",
+  "layerRoutes": "路線與軌跡"
 }

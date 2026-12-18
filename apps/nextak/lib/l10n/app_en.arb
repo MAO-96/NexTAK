@@ -1600,5 +1600,15 @@
   "lpGroupMeasure": "Measure & terrain",
   "@lpGroupMeasure": {"description": "Long-press sheet section"},
   "lpGroupNav": "Navigate",
-  "@lpGroupNav": {"description": "Long-press sheet section"}
+  "@lpGroupNav": {"description": "Long-press sheet section"},
+  "mapLayers": "Show on map",
+  "@mapLayers": {"description": "Layer toggles title in the layers sheet"},
+  "layerTeammates": "Teammates",
+  "@layerTeammates": {"description": "Layer toggle"},
+  "layerMarkers": "Markers",
+  "@layerMarkers": {"description": "Layer toggle"},
+  "layerDrawings": "Drawings & fences",
+  "@layerDrawings": {"description": "Layer toggle"},
+  "layerRoutes": "Routes & tracks",
+  "@layerRoutes": {"description": "Layer toggle"}
 }

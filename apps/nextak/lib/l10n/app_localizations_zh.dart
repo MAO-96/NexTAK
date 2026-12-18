@@ -3118,6 +3118,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lpGroupNav => '導航';
+
+  @override
+  String get mapLayers => '地圖上顯示';
+
+  @override
+  String get layerTeammates => '隊友';
+
+  @override
+  String get layerMarkers => '標記';
+
+  @override
+  String get layerDrawings => '圖形與圍籬';
+
+  @override
+  String get layerRoutes => '路線與軌跡';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6233,4 +6248,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get lpGroupNav => '導航';
+
+  @override
+  String get mapLayers => '地圖上顯示';
+
+  @override
+  String get layerTeammates => '隊友';
+
+  @override
+  String get layerMarkers => '標記';
+
+  @override
+  String get layerDrawings => '圖形與圍籬';
+
+  @override
+  String get layerRoutes => '路線與軌跡';
 }

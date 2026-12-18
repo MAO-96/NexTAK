@@ -3256,4 +3256,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lpGroupNav => 'Navigate';
+
+  @override
+  String get mapLayers => 'Show on map';
+
+  @override
+  String get layerTeammates => 'Teammates';
+
+  @override
+  String get layerMarkers => 'Markers';
+
+  @override
+  String get layerDrawings => 'Drawings & fences';
+
+  @override
+  String get layerRoutes => 'Routes & tracks';
 }

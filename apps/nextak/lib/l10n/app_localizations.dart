@@ -5422,6 +5422,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Navigate'**
   String get lpGroupNav;
+
+  /// Layer toggles title in the layers sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get mapLayers;
+
+  /// Layer toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates'**
+  String get layerTeammates;
+
+  /// Layer toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get layerMarkers;
+
+  /// Layer toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings & fences'**
+  String get layerDrawings;
+
+  /// Layer toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Routes & tracks'**
+  String get layerRoutes;
 }
 
 class _AppLocalizationsDelegate
