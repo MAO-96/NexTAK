@@ -18,6 +18,8 @@ env:
 jobs:
   rust:
     name: Rust 核心（fmt、clippy、test）
+    # 合併到 main 是快轉到已在 PR 驗證過的同一個 commit，不重跑（節省 Actions 用量）。
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -34,6 +36,8 @@ jobs:
 
   flutter:
     name: Flutter（analyze、test，含 Rust 綁定）
+    # 合併到 main 是快轉到已在 PR 驗證過的同一個 commit，不重跑（節省 Actions 用量）。
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -58,6 +62,8 @@ jobs:
 
   android:
     name: Android APK（主要平台）
+    # 合併到 main 是快轉到已在 PR 驗證過的同一個 commit，不重跑（節省 Actions 用量）。
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       # Rust 為每個 ABI 產生除錯版函式庫，體積大；先移除 runner 上用不到的 SDK 釋出磁碟空間。
@@ -89,6 +95,8 @@ jobs:
 
   windows:
     name: Windows（建置驗證）
+    # 合併到 main 是快轉到已在 PR 驗證過的同一個 commit，不重跑（節省 Actions 用量）。
+    if: github.event_name != 'push'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
