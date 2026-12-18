@@ -877,5 +877,14 @@
   "rosterEmpty": "還沒有隊友。連上 TAK Server 或 Mesh 電台後就會出現。",
   "unitDirectMessage": "私訊",
   "unitNavigateTo": "導航過去",
-  "rosterCount": "{n} 位隊友"
+  "rosterCount": "{n} 位隊友",
+  "radialMarker": "標記",
+  "radialShape": "繪圖",
+  "radialRings": "範圍環",
+  "radialMeasure": "量測",
+  "radialLos": "通視",
+  "radialWalk": "步行前往",
+  "lpGroupMark": "標記與繪圖",
+  "lpGroupMeasure": "量測與地形",
+  "lpGroupNav": "導航"
 }

@@ -3091,6 +3091,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String rosterCount(int n) {
     return '$n 位隊友';
   }
+
+  @override
+  String get radialMarker => '標記';
+
+  @override
+  String get radialShape => '繪圖';
+
+  @override
+  String get radialRings => '範圍環';
+
+  @override
+  String get radialMeasure => '量測';
+
+  @override
+  String get radialLos => '通視';
+
+  @override
+  String get radialWalk => '步行前往';
+
+  @override
+  String get lpGroupMark => '標記與繪圖';
+
+  @override
+  String get lpGroupMeasure => '量測與地形';
+
+  @override
+  String get lpGroupNav => '導航';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6179,4 +6206,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String rosterCount(int n) {
     return '$n 位隊友';
   }
+
+  @override
+  String get radialMarker => '標記';
+
+  @override
+  String get radialShape => '繪圖';
+
+  @override
+  String get radialRings => '範圍環';
+
+  @override
+  String get radialMeasure => '量測';
+
+  @override
+  String get radialLos => '通視';
+
+  @override
+  String get radialWalk => '步行前往';
+
+  @override
+  String get lpGroupMark => '標記與繪圖';
+
+  @override
+  String get lpGroupMeasure => '量測與地形';
+
+  @override
+  String get lpGroupNav => '導航';
 }

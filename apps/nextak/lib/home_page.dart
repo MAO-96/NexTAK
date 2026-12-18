@@ -73,6 +73,7 @@ import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
 import 'tak/team.dart';
 import 'ui/hud.dart';
+import 'ui/radial_menu.dart';
 import 'ui/side_panel.dart';
 import 'ui/toolbar.dart';
 import 'ui/theme.dart';
@@ -1318,8 +1319,10 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _onMapPointerDown(PointerDownEvent e) =>
-      _pointerDown[e.pointer] = e.position;
+  void _onMapPointerDown(PointerDownEvent e) {
+    _pointerDown[e.pointer] = e.position;
+    _pointerLocal[e.pointer] = e.localPosition;
+  }
 
   void _onMapPointerMove(PointerMoveEvent e) {
     final start = _pointerDown[e.pointer];
@@ -1332,7 +1335,10 @@ class _HomePageState extends State<HomePage> {
     if ((e.position - start).distance > 24) _setFollow(FollowMode.free);
   }
 
-  void _onMapPointerUp(PointerEvent e) => _pointerDown.remove(e.pointer);
+  void _onMapPointerUp(PointerEvent e) {
+    _pointerDown.remove(e.pointer);
+    _pointerLocal.remove(e.pointer);
+  }
 
   /// 畫面上方的方位；朝向模式用最新朝向，其他用地圖回報的視角。
   double get _mapBearing =>
@@ -2006,137 +2012,272 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// 長按地圖：放標記，或導航到這裡。
+  /// 按在地圖上的手指（地圖座標），圓形快捷選單用。
+  final Map<int, Offset> _pointerLocal = {};
+
+  /// 開著的圓形快捷選單：畫面位置與地圖位置（ROADMAP 1.35）。
+  ({Offset at, double lat, double lon})? _radial;
+
+  /// 長按可做的事（ROADMAP 1.35）：分段列在完整清單；[quick] 的前幾項放在圓形選單。
+  List<
+    ({String id, Key key, IconData icon, String label, int group, bool quick})
+  >
+  _longPressActions(AppLocalizations t) {
+    final nav = widget.nav;
+    return [
+      // 0：標記與繪圖
+      if (widget.markers != null)
+        (
+          id: 'marker',
+          key: const Key('add-marker'),
+          icon: Icons.add_location_alt,
+          label: t.markerAddHere,
+          group: 0,
+          quick: true,
+        ),
+      if (widget.casualties != null)
+        (
+          id: 'casualty',
+          key: const Key('casualty-here'),
+          icon: Icons.personal_injury_outlined,
+          label: t.casualtyAddHere,
+          group: 0,
+          quick: false,
+        ),
+      if (widget.shapes != null)
+        (
+          id: 'shape',
+          key: const Key('shape-here'),
+          icon: Icons.draw_outlined,
+          label: t.shapeDrawHere,
+          group: 0,
+          quick: true,
+        ),
+      if (widget.routePlans != null)
+        (
+          id: 'route-plan',
+          key: const Key('route-plan-here'),
+          icon: Icons.route_outlined,
+          label: t.routePlanHere,
+          group: 0,
+          quick: false,
+        ),
+      if (widget.rangeRings != null)
+        (
+          id: 'rings',
+          key: const Key('rings-here'),
+          icon: Icons.track_changes,
+          label: t.rangeRingsHere,
+          group: 0,
+          quick: true,
+        ),
+      if (widget.rangeRings?.rings.isNotEmpty ?? false)
+        (
+          id: 'rings-clear',
+          key: const Key('rings-clear'),
+          icon: Icons.layers_clear_outlined,
+          label: t.rangeRingsClear,
+          group: 0,
+          quick: false,
+        ),
+      if (widget.geofences != null) ...[
+        (
+          id: 'fence-circle',
+          key: const Key('fence-circle-here'),
+          icon: Icons.radio_button_unchecked,
+          label: t.fenceCircleHere,
+          group: 0,
+          quick: false,
+        ),
+        (
+          id: 'fence-polygon',
+          key: const Key('fence-polygon-here'),
+          icon: Icons.pentagon_outlined,
+          label: t.fencePolygonHere,
+          group: 0,
+          quick: false,
+        ),
+      ],
+      // 1：量測與地形
+      (
+        id: 'measure',
+        key: const Key('measure-from-here'),
+        icon: Icons.straighten,
+        label: t.measureFromHere,
+        group: 1,
+        quick: true,
+      ),
+      if (widget.terrain != null) ...[
+        (
+          id: 'los',
+          key: const Key('los-here'),
+          icon: Icons.visibility_outlined,
+          label: t.losHere,
+          group: 1,
+          quick: true,
+        ),
+        (
+          id: 'elevation',
+          key: const Key('elevation-here'),
+          icon: Icons.terrain_outlined,
+          label: t.elevationHere,
+          group: 1,
+          quick: false,
+        ),
+        (
+          id: 'viewshed',
+          key: const Key('viewshed-here'),
+          icon: Icons.radar,
+          label: t.viewshedHere,
+          group: 1,
+          quick: false,
+        ),
+        (
+          id: 'hlz',
+          key: const Key('hlz-here'),
+          icon: Icons.flight_land,
+          label: t.hlzHere,
+          group: 1,
+          quick: false,
+        ),
+        if (widget.routePlans?.routes.isNotEmpty ?? false)
+          (
+            id: 'exposure',
+            key: const Key('exposure-here'),
+            icon: Icons.remove_red_eye_outlined,
+            label: t.exposureHere,
+            group: 1,
+            quick: false,
+          ),
+      ],
+      // 2：導航
+      if (nav != null) ...[
+        (
+          id: 'nav-walk',
+          key: const Key('nav-here-walk'),
+          icon: Icons.directions_walk,
+          label: t.navHereWalk,
+          group: 2,
+          quick: true,
+        ),
+        (
+          id: 'nav-drive',
+          key: const Key('nav-here-drive'),
+          icon: Icons.directions_car,
+          label: t.navHereDrive,
+          group: 2,
+          quick: false,
+        ),
+      ],
+    ];
+  }
+
+  /// 長按地圖：手指旁出現圓形快捷選單；拿不到手指位置時直接開完整清單。
   Future<void> _onLongPress(double lat, double lon) async {
     // 長按地圖開始量測、畫圖等就地操作時，先收起面板，免得蓋住操作面板與地圖按鈕。
     _closePanel();
-    final nav = widget.nav;
-    final markers = widget.markers;
+    // 只有一根手指按著時才知道長按在哪裡；其他情況（多指、滑鼠）開完整清單。
+    final at = _pointerLocal.length == 1 ? _pointerLocal.values.first : null;
+    if (at == null) {
+      await _showLongPressSheet(lat, lon);
+      return;
+    }
+    setState(() => _radial = (at: at, lat: lat, lon: lon));
+  }
+
+  Widget _radialMenu(AppLocalizations t) {
+    final r = _radial!;
+    final quick = [
+      for (final a in _longPressActions(t))
+        if (a.quick)
+          RadialItem(
+            id: a.id,
+            icon: a.icon,
+            label: _radialLabel(t, a.id, a.label),
+          ),
+    ].take(6).toList();
+    return RadialMenu(
+      at: r.at,
+      items: quick,
+      moreLabel: t.navMore,
+      title: _coordText((r.lat, r.lon)),
+      onDismiss: () => setState(() => _radial = null),
+      onMore: () {
+        setState(() => _radial = null);
+        unawaited(_showLongPressSheet(r.lat, r.lon));
+      },
+      onSelect: (id) {
+        setState(() => _radial = null);
+        unawaited(_runLongPress(id, r.lat, r.lon));
+      },
+    );
+  }
+
+  /// 圓形選單空間小，用短字。
+  String _radialLabel(AppLocalizations t, String id, String full) =>
+      switch (id) {
+        'marker' => t.radialMarker,
+        'shape' => t.radialShape,
+        'rings' => t.radialRings,
+        'measure' => t.radialMeasure,
+        'los' => t.radialLos,
+        'nav-walk' => t.radialWalk,
+        _ => full,
+      };
+
+  /// 長按的完整清單：分段、可捲動（項目多時不會超出畫面）。
+  Future<void> _showLongPressSheet(double lat, double lon) async {
     final t = AppLocalizations.of(context);
-    final choice = await showModalBottomSheet<Object>(
+    final actions = _longPressActions(t);
+    final groups = [t.lpGroupMark, t.lpGroupMeasure, t.lpGroupNav];
+    final choice = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(
-                _coordText((lat, lon)) ??
-                    '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
-              ),
-            ),
-            ListTile(
-              key: const Key('measure-from-here'),
-              leading: const Icon(Icons.straighten),
-              title: Text(t.measureFromHere),
-              onTap: () => Navigator.pop(c, 'measure'),
-            ),
-            if (widget.terrain != null) ...[
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(c).height * 0.75,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
               ListTile(
-                key: const Key('los-here'),
-                leading: const Icon(Icons.visibility_outlined),
-                title: Text(t.losHere),
-                onTap: () => Navigator.pop(c, 'los'),
-              ),
-              ListTile(
-                key: const Key('elevation-here'),
-                leading: const Icon(Icons.terrain_outlined),
-                title: Text(t.elevationHere),
-                onTap: () => Navigator.pop(c, 'elevation'),
-              ),
-              ListTile(
-                key: const Key('hlz-here'),
-                leading: const Icon(Icons.flight_land),
-                title: Text(t.hlzHere),
-                onTap: () => Navigator.pop(c, 'hlz'),
-              ),
-              ListTile(
-                key: const Key('viewshed-here'),
-                leading: const Icon(Icons.radar),
-                title: Text(t.viewshedHere),
-                onTap: () => Navigator.pop(c, 'viewshed'),
-              ),
-              if (widget.routePlans?.routes.isNotEmpty ?? false)
-                ListTile(
-                  key: const Key('exposure-here'),
-                  leading: const Icon(Icons.remove_red_eye_outlined),
-                  title: Text(t.exposureHere),
-                  onTap: () => Navigator.pop(c, 'exposure'),
+                title: Text(
+                  _coordText((lat, lon)) ??
+                      '${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}',
                 ),
+              ),
+              for (final (g, name) in groups.indexed)
+                if (actions.any((a) => a.group == g)) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Text(
+                      name,
+                      key: Key('lp-group-$g'),
+                      style: Theme.of(c).textTheme.titleSmall
+                          ?.copyWith(color: Theme.of(c).colorScheme.primary),
+                    ),
+                  ),
+                  for (final a in actions)
+                    if (a.group == g)
+                      ListTile(
+                        key: a.key,
+                        leading: Icon(a.icon),
+                        title: Text(a.label),
+                        onTap: () => Navigator.pop(c, a.id),
+                      ),
+                ],
             ],
-            if (widget.geofences != null) ...[
-              ListTile(
-                key: const Key('fence-circle-here'),
-                leading: const Icon(Icons.radio_button_unchecked),
-                title: Text(t.fenceCircleHere),
-                onTap: () => Navigator.pop(c, 'fence-circle'),
-              ),
-              ListTile(
-                key: const Key('fence-polygon-here'),
-                leading: const Icon(Icons.pentagon_outlined),
-                title: Text(t.fencePolygonHere),
-                onTap: () => Navigator.pop(c, 'fence-polygon'),
-              ),
-            ],
-            if (widget.rangeRings != null)
-              ListTile(
-                key: const Key('rings-here'),
-                leading: const Icon(Icons.track_changes),
-                title: Text(t.rangeRingsHere),
-                onTap: () => Navigator.pop(c, 'rings'),
-              ),
-            if (widget.rangeRings?.rings.isNotEmpty ?? false)
-              ListTile(
-                key: const Key('rings-clear'),
-                leading: const Icon(Icons.layers_clear_outlined),
-                title: Text(t.rangeRingsClear),
-                onTap: () => Navigator.pop(c, 'rings-clear'),
-              ),
-            if (widget.routePlans != null)
-              ListTile(
-                key: const Key('route-plan-here'),
-                leading: const Icon(Icons.route_outlined),
-                title: Text(t.routePlanHere),
-                onTap: () => Navigator.pop(c, 'route-plan'),
-              ),
-            if (widget.shapes != null)
-              ListTile(
-                key: const Key('shape-here'),
-                leading: const Icon(Icons.draw_outlined),
-                title: Text(t.shapeDrawHere),
-                onTap: () => Navigator.pop(c, 'shape'),
-              ),
-            if (widget.casualties != null)
-              ListTile(
-                key: const Key('casualty-here'),
-                leading: const Icon(Icons.personal_injury_outlined),
-                title: Text(t.casualtyAddHere),
-                onTap: () => Navigator.pop(c, 'casualty'),
-              ),
-            if (markers != null)
-              ListTile(
-                key: const Key('add-marker'),
-                leading: const Icon(Icons.add_location_alt),
-                title: Text(t.markerAddHere),
-                onTap: () => Navigator.pop(c, 'marker'),
-              ),
-            if (nav != null) ...[
-              ListTile(
-                key: const Key('nav-here-drive'),
-                leading: const Icon(Icons.directions_car),
-                title: Text(t.navHereDrive),
-                onTap: () => Navigator.pop(c, TravelModeDto.drive),
-              ),
-              ListTile(
-                key: const Key('nav-here-walk'),
-                leading: const Icon(Icons.directions_walk),
-                title: Text(t.navHereWalk),
-                onTap: () => Navigator.pop(c, TravelModeDto.walk),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
+    if (choice != null) await _runLongPress(choice, lat, lon);
+  }
+
+  Future<void> _runLongPress(String choice, double lat, double lon) async {
+    if (!mounted) return;
+    final nav = widget.nav;
     switch (choice) {
       case 'los':
         await _openLineOfSight(lat, lon);
@@ -2183,10 +2324,15 @@ class _HomePageState extends State<HomePage> {
         _measure.startMeasure(lat, lon);
         // 準星還沒有位置時先記下，讓線馬上出現。
         await _updateCenter();
-      case final TravelModeDto mode:
+      case 'nav-walk':
         await nav?.planTo(
           GeoPointDto(lat: lat, lon: lon),
-          mode: mode,
+          mode: TravelModeDto.walk,
+        );
+      case 'nav-drive':
+        await nav?.planTo(
+          GeoPointDto(lat: lat, lon: lon),
+          mode: TravelModeDto.drive,
         );
     }
   }
@@ -2588,14 +2734,21 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _open(Widget page) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  void _open(Widget page) {
+    _dismissRadial();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  void _dismissRadial() {
+    if (_radial != null) setState(() => _radial = null);
+  }
 
   /// 目前開著的半屏面板（ROADMAP 0.14）：id 與面板內第一頁。
   ({String id, WidgetBuilder root})? _panel;
   var _panelNav = GlobalKey<NavigatorState>();
 
   void _openPanel(String id, WidgetBuilder root) {
+    _dismissRadial();
     // 同一個面板再按一次就關掉（像 ATAK 的工具列）。
     if (_panel?.id == id) {
       _closePanel();
@@ -3792,6 +3945,7 @@ class _HomePageState extends State<HomePage> {
                     : null,
               ),
             ),
+          if (_radial != null) Positioned.fill(child: _radialMenu(t)),
         ],
       ),
       bottomNavigationBar: landscape
@@ -3800,9 +3954,23 @@ class _HomePageState extends State<HomePage> {
               listenable: toolListen,
               builder: (context, _) {
                 final pinned = splitTools(_tools(t), _toolbarIds).pinned;
-                return BottomDock(
+                final dock = BottomDock(
                   items: [for (final x in pinned) _dockItem(x)],
                   more: _moreItem(t),
+                );
+                // 圓形選單開著時底部列也蓋上遮罩，點一下關閉選單。
+                if (_radial == null) return dock;
+                return Stack(
+                  children: [
+                    dock,
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _dismissRadial,
+                        child: const ColoredBox(color: Color(0x33000000)),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -3812,9 +3980,13 @@ class _HomePageState extends State<HomePage> {
       value: SystemUiOverlayStyle.light,
       // 返回鍵：面板內有上一頁先回上一頁，否則關掉面板。
       child: PopScope(
-        canPop: _panel == null,
+        canPop: _panel == null && _radial == null,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
+          if (_radial != null) {
+            setState(() => _radial = null);
+            return;
+          }
           final nav = _panelNav.currentState;
           if (nav != null && nav.canPop()) {
             nav.pop();

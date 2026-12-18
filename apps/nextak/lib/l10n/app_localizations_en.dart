@@ -3229,4 +3229,31 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get radialMarker => 'Mark';
+
+  @override
+  String get radialShape => 'Draw';
+
+  @override
+  String get radialRings => 'Rings';
+
+  @override
+  String get radialMeasure => 'Measure';
+
+  @override
+  String get radialLos => 'Line of sight';
+
+  @override
+  String get radialWalk => 'Walk here';
+
+  @override
+  String get lpGroupMark => 'Mark & draw';
+
+  @override
+  String get lpGroupMeasure => 'Measure & terrain';
+
+  @override
+  String get lpGroupNav => 'Navigate';
 }

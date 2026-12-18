@@ -5368,6 +5368,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{1 teammate} other{{n} teammates}}'**
   String rosterCount(int n);
+
+  /// Radial menu short label: add marker
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get radialMarker;
+
+  /// Radial menu short label: draw shape
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get radialShape;
+
+  /// Radial menu short label: range rings
+  ///
+  /// In en, this message translates to:
+  /// **'Rings'**
+  String get radialRings;
+
+  /// Radial menu short label: measure
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get radialMeasure;
+
+  /// Radial menu short label: line of sight
+  ///
+  /// In en, this message translates to:
+  /// **'Line of sight'**
+  String get radialLos;
+
+  /// Radial menu short label: walking navigation
+  ///
+  /// In en, this message translates to:
+  /// **'Walk here'**
+  String get radialWalk;
+
+  /// Long-press sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Mark & draw'**
+  String get lpGroupMark;
+
+  /// Long-press sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Measure & terrain'**
+  String get lpGroupMeasure;
+
+  /// Long-press sheet section
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get lpGroupNav;
 }
 
 class _AppLocalizationsDelegate
