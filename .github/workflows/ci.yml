@@ -68,6 +68,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          # 快取 Gradle 相依：Maven Central 偶爾回 429（太多請求），快取命中就不必再下載。
+          cache: gradle
       - run: rustup update stable && rustup default stable
       - uses: subosito/flutter-action@v2
         with:

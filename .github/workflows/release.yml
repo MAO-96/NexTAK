@@ -78,6 +78,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          # 快取 Gradle 相依：Maven Central 偶爾回 429（太多請求），快取命中就不必再下載。
+          cache: gradle
       - if: steps.ver.outputs.skip == 'false'
         run: rustup update stable && rustup default stable
       - uses: subosito/flutter-action@v2
@@ -96,8 +98,16 @@ jobs:
         run: |
           flutter pub get
           # 只建 arm64（主流 Android 實機）；App 依裝置 ABI 挑選檔名 nextak-<版本>-<abi>.apk。
-          flutter build apk --release --target-platform android-arm64 \
-            --build-name "${{ steps.ver.outputs.name }}" --build-number "${{ steps.ver.outputs.code }}"
+          # Maven Central 偶爾限流（HTTP 429）：失敗時等一下再試，最多三次。
+          for i in 1 2 3; do
+            if flutter build apk --release --target-platform android-arm64 \
+              --build-name "${{ steps.ver.outputs.name }}" --build-number "${{ steps.ver.outputs.code }}"; then
+              break
+            fi
+            if [ "$i" = 3 ]; then exit 1; fi
+            echo "::warning::建置失敗（第 $i 次），90 秒後重試"
+            sleep 90
+          done
 
       - name: 驗證簽章並計算校驗值
         if: steps.ver.outputs.skip == 'false'
