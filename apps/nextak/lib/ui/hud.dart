@@ -11,10 +11,14 @@ class MapButton extends StatelessWidget {
     required this.onPressed,
     this.color,
     this.label,
+    this.iconAngle = 0,
   });
 
   final IconData icon;
   final String tooltip;
+
+  /// 圖示旋轉（弧度，順時針），指北針用。
+  final double iconAngle;
 
   /// 圖示下方的短字（圖層、3D、定位），不用猜圖示意思。
   final String? label;
@@ -40,7 +44,10 @@ class MapButton extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 26, color: color),
+                Transform.rotate(
+                  angle: iconAngle,
+                  child: Icon(icon, size: 26, color: color),
+                ),
                 if (label case final l?)
                   Text(
                     l,

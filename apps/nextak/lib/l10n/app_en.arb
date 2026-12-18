@@ -1536,5 +1536,19 @@
   "toolGroupOps": "Ops & exercise",
   "@toolGroupOps": {"description": "More menu section title"},
   "toolGroupSystem": "System",
-  "@toolGroupSystem": {"description": "More menu section title"}
+  "@toolGroupSystem": {"description": "More menu section title"},
+  "mapBtnFollow": "Follow",
+  "@mapBtnFollow": {"description": "Short label under the locate button while following my position"},
+  "mapBtnHeading": "Heading",
+  "@mapBtnHeading": {"description": "Short label under the locate button while the map rotates with my heading"},
+  "mapBtnNorth": "N",
+  "@mapBtnNorth": {"description": "Short label under the compass button"},
+  "followTip": "Following my position (tap again to rotate the map with my heading)",
+  "@followTip": {"description": "Tooltip of the locate button in follow mode"},
+  "headingTip": "Map turns with my heading (tap to return to north up)",
+  "@headingTip": {"description": "Tooltip of the locate button in heading-up mode"},
+  "northUpTip": "Turn the map back to north up",
+  "@northUpTip": {"description": "Tooltip of the compass button"},
+  "headingUnavailable": "This phone has no compass sensor; the map stays north up and follows your position.",
+  "@headingUnavailable": {"description": "Snackbar when heading-up mode cannot start"}
 }

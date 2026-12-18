@@ -3020,6 +3020,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolGroupSystem => '系統';
+
+  @override
+  String get mapBtnFollow => '跟隨';
+
+  @override
+  String get mapBtnHeading => '朝向';
+
+  @override
+  String get mapBtnNorth => '北';
+
+  @override
+  String get followTip => '地圖跟著我的位置（再按一下改成依手機朝向旋轉）';
+
+  @override
+  String get headingTip => '地圖依手機朝向旋轉（再按一下回到北朝上）';
+
+  @override
+  String get northUpTip => '把地圖轉回北朝上';
+
+  @override
+  String get headingUnavailable => '這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6037,4 +6058,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get toolGroupSystem => '系統';
+
+  @override
+  String get mapBtnFollow => '跟隨';
+
+  @override
+  String get mapBtnHeading => '朝向';
+
+  @override
+  String get mapBtnNorth => '北';
+
+  @override
+  String get followTip => '地圖跟著我的位置（再按一下改成依手機朝向旋轉）';
+
+  @override
+  String get headingTip => '地圖依手機朝向旋轉（再按一下回到北朝上）';
+
+  @override
+  String get northUpTip => '把地圖轉回北朝上';
+
+  @override
+  String get headingUnavailable => '這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。';
 }

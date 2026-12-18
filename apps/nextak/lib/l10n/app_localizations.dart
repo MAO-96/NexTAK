@@ -5230,6 +5230,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get toolGroupSystem;
+
+  /// Short label under the locate button while following my position
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get mapBtnFollow;
+
+  /// Short label under the locate button while the map rotates with my heading
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get mapBtnHeading;
+
+  /// Short label under the compass button
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get mapBtnNorth;
+
+  /// Tooltip of the locate button in follow mode
+  ///
+  /// In en, this message translates to:
+  /// **'Following my position (tap again to rotate the map with my heading)'**
+  String get followTip;
+
+  /// Tooltip of the locate button in heading-up mode
+  ///
+  /// In en, this message translates to:
+  /// **'Map turns with my heading (tap to return to north up)'**
+  String get headingTip;
+
+  /// Tooltip of the compass button
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the map back to north up'**
+  String get northUpTip;
+
+  /// Snackbar when heading-up mode cannot start
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no compass sensor; the map stays north up and follows your position.'**
+  String get headingUnavailable;
 }
 
 class _AppLocalizationsDelegate

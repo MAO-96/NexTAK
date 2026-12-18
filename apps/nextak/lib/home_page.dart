@@ -46,8 +46,10 @@ import 'nav/heading.dart';
 import 'nav/nav_pointer.dart';
 import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
+import 'map/map_follow.dart';
 import 'map/range_ring_dialog.dart';
 import 'map/range_rings.dart';
+import 'map/scale_bar.dart';
 import 'map/unit_symbols.dart';
 import 'routes/route_plan_controller.dart';
 import 'routes/routes_page.dart';
@@ -354,7 +356,14 @@ class _HomePageState extends State<HomePage> {
     widget.rangeRings?.addListener(_syncRoutes);
     widget.routePlans?.addListener(_syncRoutes);
     _lifecycle = AppLifecycleListener(
-      onHide: () => unawaited(widget.tracks?.flush()),
+      // 背景時不開指南針（省電）；回到前景再接上。
+      onShow: () {
+        if (_follow == FollowMode.heading) _startHeading();
+      },
+      onHide: () {
+        _stopHeading();
+        unawaited(widget.tracks?.flush());
+      },
       onDetach: () => unawaited(widget.tracks?.flush()),
     );
     // 久未更新的隊友逐步淡化（ROADMAP 1.8）：沒有新事件時也定期重畫。
@@ -953,7 +962,7 @@ class _HomePageState extends State<HomePage> {
     switch (a) {
       case RoutePlanAction.show:
         final p = r.points.first;
-        await _map?.moveTo(p.lat, p.lon, zoom: 14);
+        await _showOnMap(p.lat, p.lon, zoom: 14);
       case RoutePlanAction.share:
         final n = await rp.share(r.uid);
         if (mounted) {
@@ -1071,7 +1080,7 @@ class _HomePageState extends State<HomePage> {
       focusInput: focusInput,
     );
     if (target == null || !mounted) return;
-    await _map?.moveTo(target.$1, target.$2, zoom: 16);
+    await _showOnMap(target.$1, target.$2, zoom: 16);
     if (!mounted) return;
     final t = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1095,6 +1104,24 @@ class _HomePageState extends State<HomePage> {
     await _map?.toggle3d();
   }
 
+  /// 地圖跟隨模式（ROADMAP 1.32）：定位鈕依序切換自由、跟隨、朝向；拖曳地圖回到自由。
+  FollowMode _follow = FollowMode.free;
+
+  /// 最近一次地圖停止時的視角（比例尺、指北針用）。
+  MapCamera? _camera;
+
+  /// 朝向模式下最新的手機朝向（真北方位角）。
+  double? _heading;
+  double? _appliedHeading;
+  DateTime _headingAt = DateTime.fromMillisecondsSinceEpoch(0);
+  StreamSubscription<double>? _headingSub;
+
+  /// 上次跟隨移動到的位置，位置沒變就不重複移動地圖。
+  (double, double)? _followedAt;
+
+  /// 拖曳偵測：手指按下的位置，移動超過一段距離就離開跟隨。
+  final Map<int, Offset> _pointerDown = {};
+
   Future<void> _locateMe() async {
     final f = _fix;
     if (f == null) {
@@ -1105,7 +1132,133 @@ class _HomePageState extends State<HomePage> {
       );
       return;
     }
-    await _map?.moveTo(f.lat, f.lon, zoom: 16);
+    final next = nextFollowMode(_follow, hasHeading: widget.heading.available);
+    if (_follow == FollowMode.free) {
+      await _map?.moveTo(f.lat, f.lon, zoom: 16);
+      _followedAt = (f.lat, f.lon);
+    }
+    _setFollow(next);
+  }
+
+  /// 顯示某個地點（搜尋結果、圖形、警報等）：先離開跟隨，否則下次定位又拉回自己。
+  Future<void> _showOnMap(double lat, double lon, {double? zoom}) async {
+    _setFollow(FollowMode.free);
+    await _map?.moveTo(lat, lon, zoom: zoom);
+  }
+
+  void _setFollow(FollowMode m) {
+    if (m == _follow || !mounted) return;
+    final wasHeading = _follow == FollowMode.heading;
+    setState(() => _follow = m);
+    if (m == FollowMode.heading) {
+      _startHeading();
+    } else {
+      _stopHeading();
+      if (wasHeading) {
+        _heading = null;
+        unawaited(_map?.resetNorth());
+      }
+    }
+  }
+
+  void _startHeading() {
+    if (_headingSub != null) return;
+    final f = _fix;
+    _headingSub = widget.heading
+        .headings(lat: f?.lat, lon: f?.lon)
+        .listen(
+          _onHeading,
+          // 這支手機沒有可用的方向感測器：串流直接結束，退回跟隨並說明。
+          onDone: _headingEnded,
+          onError: (_) => _headingEnded(),
+        );
+  }
+
+  void _headingEnded() {
+    _headingSub = null;
+    if (!mounted || _follow != FollowMode.heading) return;
+    _setFollow(FollowMode.follow);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).headingUnavailable)),
+    );
+  }
+
+  void _stopHeading() {
+    unawaited(_headingSub?.cancel());
+    _headingSub = null;
+    _appliedHeading = null;
+  }
+
+  void _onHeading(double h) {
+    if (!mounted || _follow != FollowMode.heading) return;
+    final now = DateTime.now();
+    final last = _appliedHeading;
+    // 每 120 ms 最多轉一次、小於 2° 不轉，地圖不會抖。
+    if (last != null &&
+        (angleDiff(h, last) < 2 ||
+            now.difference(_headingAt) < const Duration(milliseconds: 120))) {
+      return;
+    }
+    _headingAt = now;
+    _appliedHeading = h;
+    setState(() => _heading = h);
+    // 導航中位置由導航負責（吸附在路線上），這裡只轉方向，避免兩邊拉扯。
+    if (widget.nav?.active ?? false) {
+      unawaited(_map?.setBearing(h));
+      return;
+    }
+    final f = _fix;
+    if (f == null) return;
+    _followedAt = (f.lat, f.lon);
+    unawaited(_map?.follow(f.lat, f.lon, bearing: h, animate: false));
+  }
+
+  /// 位置更新時，跟隨或朝向模式把地圖移到自己（導航中由導航負責跟隨）。
+  void _followFix() {
+    if (_follow == FollowMode.free || _map == null) return;
+    if (widget.nav?.active ?? false) return;
+    final f = _fix;
+    if (f == null) return;
+    final prev = _followedAt;
+    if (prev != null && distanceMeters(prev.$1, prev.$2, f.lat, f.lon) < 1) {
+      return;
+    }
+    _followedAt = (f.lat, f.lon);
+    unawaited(
+      _map!.follow(
+        f.lat,
+        f.lon,
+        bearing: _follow == FollowMode.heading ? _heading : null,
+      ),
+    );
+  }
+
+  void _onMapPointerDown(PointerDownEvent e) =>
+      _pointerDown[e.pointer] = e.position;
+
+  void _onMapPointerMove(PointerMoveEvent e) {
+    final start = _pointerDown[e.pointer];
+    // 只有單指拖曳才離開跟隨；兩指縮放、旋轉保留跟隨。
+    if (start == null ||
+        _follow == FollowMode.free ||
+        _pointerDown.length != 1) {
+      return;
+    }
+    if ((e.position - start).distance > 24) _setFollow(FollowMode.free);
+  }
+
+  void _onMapPointerUp(PointerEvent e) => _pointerDown.remove(e.pointer);
+
+  /// 畫面上方的方位；朝向模式用最新朝向，其他用地圖回報的視角。
+  double get _mapBearing =>
+      _follow == FollowMode.heading ? (_heading ?? 0) : (_camera?.bearing ?? 0);
+
+  Future<void> _northUp() async {
+    if (_follow == FollowMode.heading) {
+      _setFollow(FollowMode.follow);
+    } else {
+      await _map?.resetNorth();
+    }
   }
 
   /// 啟動時檢查新版；有新版才跳提示，離線或失敗不打擾。
@@ -1135,6 +1288,7 @@ class _HomePageState extends State<HomePage> {
       ..removeListener(_onMeasure)
       ..dispose();
     _lifecycle?.dispose();
+    _stopHeading();
     _tracksTimer?.cancel();
     _fadeTimer?.cancel();
     unawaited(_fixSub?.cancel());
@@ -1150,6 +1304,7 @@ class _HomePageState extends State<HomePage> {
 
   /// 把 TAK Server 與 Mesh 收到的單位、自己的位置畫到地圖上（同一 uid 以較新的來源為準）。
   void _syncUnits() {
+    _followFix();
     final tak = widget.tak;
     final fix = _fix;
     final units = _mergedUnits();
@@ -1300,7 +1455,7 @@ class _HomePageState extends State<HomePage> {
         controller: em,
         onShowOnMap: (a) {
           Navigator.of(context).pop();
-          unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16));
+          unawaited(_showOnMap(a.lat, a.lon, zoom: 16));
         },
       ),
     );
@@ -2409,7 +2564,7 @@ class _HomePageState extends State<HomePage> {
       remarks: e.remarks,
     );
     final saved = await _savePhoto(m.uid, path);
-    unawaited(_map?.moveTo(at.$1, at.$2));
+    unawaited(_showOnMap(at.$1, at.$2));
     if (!mounted || !saved) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -2770,7 +2925,7 @@ class _HomePageState extends State<HomePage> {
             GeofencePage(
               controller: gf,
               onShow: (f) => unawaited(
-                _map?.moveTo(f.points.first.$1, f.points.first.$2, zoom: 15),
+                _showOnMap(f.points.first.$1, f.points.first.$2, zoom: 15),
               ),
             ),
           ),
@@ -2786,7 +2941,7 @@ class _HomePageState extends State<HomePage> {
             ShapesPage(
               controller: sc,
               onShow: (s) => unawaited(
-                _map?.moveTo(s.points.first.lat, s.points.first.lon, zoom: 15),
+                _showOnMap(s.points.first.lat, s.points.first.lon, zoom: 15),
               ),
             ),
           ),
@@ -3141,26 +3296,36 @@ class _HomePageState extends State<HomePage> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: ListenableBuilder(
-              listenable: widget.maps.store,
-              builder: (context, _) => NexTakMap(
-                style: widget.maps.store.selected.styleString(),
-                onReady: (c) {
-                  _map = c;
-                  final f = _fix;
-                  if (f != null && !_centered) {
-                    _centered = true;
-                    unawaited(c.moveTo(f.lat, f.lon, zoom: 15));
-                  }
-                  _syncUnits();
-                },
-                onUnitTap: _onUnitTap,
-                onLongPress: _onLongPress,
-                onIdle: () => unawaited(_updateCenter()),
-                onTiltChanged: (v) {
-                  if (mounted && v != _tilted) setState(() => _tilted = v);
-                },
-                onRouteTap: _onRouteTap,
+            // 拖曳地圖時離開跟隨模式（不攔截手勢，只觀察）。
+            child: Listener(
+              onPointerDown: _onMapPointerDown,
+              onPointerMove: _onMapPointerMove,
+              onPointerUp: _onMapPointerUp,
+              onPointerCancel: _onMapPointerUp,
+              child: ListenableBuilder(
+                listenable: widget.maps.store,
+                builder: (context, _) => NexTakMap(
+                  style: widget.maps.store.selected.styleString(),
+                  onReady: (c) {
+                    _map = c;
+                    final f = _fix;
+                    if (f != null && !_centered) {
+                      _centered = true;
+                      unawaited(c.moveTo(f.lat, f.lon, zoom: 15));
+                    }
+                    _syncUnits();
+                  },
+                  onUnitTap: _onUnitTap,
+                  onLongPress: _onLongPress,
+                  onIdle: () => unawaited(_updateCenter()),
+                  onTiltChanged: (v) {
+                    if (mounted && v != _tilted) setState(() => _tilted = v);
+                  },
+                  onCamera: (c) {
+                    if (mounted) setState(() => _camera = c);
+                  },
+                  onRouteTap: _onRouteTap,
+                ),
               ),
             ),
           ),
@@ -3223,7 +3388,7 @@ class _HomePageState extends State<HomePage> {
                           child: EmergencyBanner(
                             controller: em,
                             onTap: (a) =>
-                                unawaited(_map?.moveTo(a.lat, a.lon, zoom: 16)),
+                                unawaited(_showOnMap(a.lat, a.lon, zoom: 16)),
                           ),
                         ),
                       ),
@@ -3280,37 +3445,54 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-          if (widget.coords != null && _center != null)
+          if (_camera != null || (widget.coords != null && _center != null))
             // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
             Positioned(
               left: 12 + pad.left,
               bottom: 56 + bottomInset,
-              child: ListenableBuilder(
-                listenable: widget.displaySettings ?? _noListen,
-                builder: (context, _) => Material(
-                  color: NexTakColors.hud,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: NexTakColors.hudBorder),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: const Key('center-coord'),
-                    onTap: () => unawaited(_openCoords()),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Text(
-                        _coordText(_center!) ?? '',
-                        style: const TextStyle(
-                          fontFeatures: [FontFeature.tabularFigures()],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_camera case final c?)
+                    ScaleBar(
+                      key: const Key('scale-bar'),
+                      lat: c.lat,
+                      zoom: c.zoom,
+                    ),
+                  if (_camera != null &&
+                      widget.coords != null &&
+                      _center != null)
+                    const SizedBox(height: 6),
+                  if (widget.coords != null && _center != null)
+                    ListenableBuilder(
+                      listenable: widget.displaySettings ?? _noListen,
+                      builder: (context, _) => Material(
+                        color: NexTakColors.hud,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: NexTakColors.hudBorder),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          key: const Key('center-coord'),
+                          onTap: () => unawaited(_openCoords()),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: Text(
+                              _coordText(_center!) ?? '',
+                              style: const TextStyle(
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                ],
               ),
             ),
           Positioned(
@@ -3321,6 +3503,20 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // 地圖轉過方向（或朝向模式）才出現指北針，按一下轉回北朝上。
+                if (_follow == FollowMode.heading ||
+                    angleDiff(_mapBearing, 0) > 1) ...[
+                  MapButton(
+                    key: const Key('north-up'),
+                    icon: Icons.navigation,
+                    iconAngle: -_mapBearing * math.pi / 180,
+                    label: t.mapBtnNorth,
+                    tooltip: t.northUpTip,
+                    color: NexTakColors.danger,
+                    onPressed: () => unawaited(_northUp()),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 MapButton(
                   key: const Key('open-basemaps'),
                   icon: Icons.layers_outlined,
@@ -3341,10 +3537,23 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 12),
                 MapButton(
                   key: const Key('locate-me'),
-                  icon: Icons.my_location,
-                  label: t.mapBtnLocate,
-                  tooltip: t.locateMe,
-                  onPressed: _locateMe,
+                  icon: switch (_follow) {
+                    FollowMode.free => Icons.location_searching,
+                    FollowMode.follow => Icons.my_location,
+                    FollowMode.heading => Icons.explore,
+                  },
+                  label: switch (_follow) {
+                    FollowMode.free => t.mapBtnLocate,
+                    FollowMode.follow => t.mapBtnFollow,
+                    FollowMode.heading => t.mapBtnHeading,
+                  },
+                  tooltip: switch (_follow) {
+                    FollowMode.free => t.locateMe,
+                    FollowMode.follow => t.followTip,
+                    FollowMode.heading => t.headingTip,
+                  },
+                  color: _follow == FollowMode.free ? null : NexTakColors.ok,
+                  onPressed: () => unawaited(_locateMe()),
                 ),
               ],
             ),

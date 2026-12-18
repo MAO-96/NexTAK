@@ -304,10 +304,16 @@ void main() {
 
 class _NoHeading implements HeadingSource {
   @override
+  bool get available => false;
+
+  @override
   Stream<double> headings({double? lat, double? lon}) => const Stream.empty();
 }
 
 class _StreamHeading implements HeadingSource {
+  @override
+  bool get available => true;
+
   _StreamHeading(this.s);
   final Stream<double> s;
 

@@ -26,6 +26,7 @@ class NexTakMap extends StatefulWidget {
     this.onRouteTap,
     this.onTiltChanged,
     this.onIdle,
+    this.onCamera,
   });
 
   /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
@@ -46,6 +47,9 @@ class NexTakMap extends StatefulWidget {
 
   /// 畫面停止移動後呼叫（更新準星座標等）。
   final VoidCallback? onIdle;
+
+  /// 畫面停止移動後回報視角（比例尺、指北針用，ROADMAP 1.32）。
+  final ValueChanged<MapCamera>? onCamera;
 
   @override
   State<NexTakMap> createState() => _NexTakMapState();
@@ -74,6 +78,8 @@ class _NexTakMapState extends State<NexTakMap> {
       ),
       // 追蹤視角，center()、3D 切換與傾斜狀態才會是目前畫面而不是啟動時的位置。
       trackCameraPosition: true,
+      // 指北針由 App 自己畫（右下按鈕列），避免原生指北針蓋住右上工具列。
+      compassEnabled: false,
       // 圖形填色在最下層：不蓋住隊友圓點、標記與線，也不搶它們的點選。
       annotationOrder: const [
         AnnotationType.fill,
@@ -83,7 +89,10 @@ class _NexTakMapState extends State<NexTakMap> {
       ],
       onCameraIdle: () {
         final c = _controller;
-        if (c != null) widget.onTiltChanged?.call(c.tilted);
+        if (c != null) {
+          widget.onTiltChanged?.call(c.tilted);
+          if (c.camera case final cam?) widget.onCamera?.call(cam);
+        }
         widget.onIdle?.call();
       },
       // 換底圖時 MapLibre 會清掉所有圖示、圓點與線，樣式載入後重畫。
@@ -101,6 +110,25 @@ class _NexTakMapState extends State<NexTakMap> {
       },
     );
   }
+}
+
+/// 目前視角（與地圖引擎無關）。
+class MapCamera {
+  const MapCamera({
+    required this.lat,
+    required this.lon,
+    required this.zoom,
+    this.bearing = 0,
+    this.tilt = 0,
+  });
+
+  final double lat;
+  final double lon;
+  final double zoom;
+
+  /// 畫面上方對應的真方位（0–360°，順時針）。
+  final double bearing;
+  final double tilt;
 }
 
 /// 地圖上的單位種類。
@@ -233,6 +261,16 @@ abstract class NexTakMapController {
   /// 切換平面／傾斜（3D）視角；回傳切換後是否為 3D。
   /// OpenFreeMap 底圖在 3D 視角下顯示建物高度（OSM 建物資料，離線區域也有）。
   Future<bool> toggle3d();
+
+  /// 跟隨模式：把畫面中心移到 (lat, lon)，保留縮放與傾斜；[bearing] 有值時
+  /// 一併旋轉地圖（朝向模式）。[animate] 為 false 時立即移動（朝向連續更新用）。
+  Future<void> follow(double lat, double lon, {double? bearing, bool animate});
+
+  /// 轉回北朝上。
+  Future<void> resetNorth();
+
+  /// 只旋轉地圖（不移動中心），導航中的朝向模式用。
+  Future<void> setBearing(double bearing);
 }
 
 /// 3D 視角的傾斜角度與最小縮放（建物從 zoom 14 起才有高度）。
@@ -600,6 +638,54 @@ class _MapLibreController implements NexTakMapController {
   }
 
   bool get tilted => (_c.cameraPosition?.tilt ?? 0) > kTiltThreshold;
+
+  MapCamera? get camera {
+    final c = _c.cameraPosition;
+    if (c == null) return null;
+    return MapCamera(
+      lat: c.target.latitude,
+      lon: c.target.longitude,
+      zoom: c.zoom,
+      bearing: c.bearing,
+      tilt: c.tilt,
+    );
+  }
+
+  @override
+  Future<void> follow(
+    double lat,
+    double lon, {
+    double? bearing,
+    bool animate = true,
+  }) async {
+    final cam = _c.cameraPosition;
+    final update = CameraUpdate.newCameraPosition(
+      CameraPosition(
+        target: LatLng(lat, lon),
+        zoom: cam?.zoom ?? MapConfig.initialZoom,
+        bearing: bearing ?? cam?.bearing ?? 0,
+        tilt: cam?.tilt ?? 0,
+      ),
+    );
+    if (animate) {
+      await _c.animateCamera(
+        update,
+        duration: const Duration(milliseconds: 400),
+      );
+    } else {
+      await _c.moveCamera(update);
+    }
+  }
+
+  @override
+  Future<void> setBearing(double bearing) async {
+    await _c.moveCamera(CameraUpdate.bearingTo(bearing));
+  }
+
+  @override
+  Future<void> resetNorth() async {
+    await _c.animateCamera(CameraUpdate.bearingTo(0));
+  }
 
   @override
   Future<bool> toggle3d() async {

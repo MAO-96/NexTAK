@@ -28,6 +28,7 @@ import 'mesh/mesh_bridge.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_link.dart';
 import 'mesh/mesh_settings.dart';
+import 'nav/heading.dart';
 import 'nav/nav_controller.dart';
 import 'nav/nav_settings.dart';
 import 'nav/route_bridge.dart';
@@ -304,6 +305,7 @@ class NexTakApp extends StatefulWidget {
     this.routingData,
     this.updates,
     this.location,
+    this.heading = const DeviceHeadingSource(),
     this.shareInbox,
     this.wiper,
     this.displaySettings,
@@ -336,6 +338,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 主畫面的本機定位；null 時不取得定位（測試用）。
   final LocationSource? location;
+
+  /// 手機朝向（導航箭頭、地圖朝向模式）；測試時替換。
+  final HeadingSource heading;
   final ShareInbox? shareInbox;
 
   /// 清除本機資料（設定頁）；null 時不顯示。
@@ -410,6 +415,7 @@ class _NexTakAppState extends State<NexTakApp> {
           routingData: widget.routingData,
           updates: widget.updates,
           location: widget.location,
+          heading: widget.heading,
           shareInbox: widget.shareInbox,
           wiper: widget.wiper,
           displaySettings: widget.displaySettings,

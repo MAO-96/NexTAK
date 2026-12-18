@@ -37,6 +37,7 @@
 | IOS-17 | 清除本機資料 | 沒有系統整機清除，改為逐一刪除；選「保留地圖」時地圖引擎的離線區域資料庫（位於 Application Support 下的 App 資料夾）也會被刪除，只保留匯入的圖資與道路資料；清除後 App 以結束程序方式關閉 | 平台差異；地圖引擎離線資料庫路徑不同 | 輕微 | 預期 | 上架 App Store 前改為清除後顯示「請關閉 App」畫面 |
 | IOS-19 | 匯出離線地圖檔（ROADMAP 1.27） | 超過 64 MB 的 MBTiles／PMTiles 無法從 App 匯出（小檔可以）；大檔請在電腦上直接傳給隊友 | 檔案選擇套件在 iOS 沒有串流寫入，只能整檔讀進記憶體 | 輕微 | 預期 | 套件支援串流寫入後移除上限 |
 | IOS-20 | 導航方向箭頭（ROADMAP 1.31） | 沒有手機朝向資料，箭頭以北方為上並標示「北方朝上」 | 尚未接 iOS 指南針（CoreLocation heading） | 輕微 | 預期 | 需要時以 CLLocationManager heading 補上 |
+| IOS-21 | 地圖朝向模式（ROADMAP 1.32） | 沒有手機朝向資料，定位鈕只在「自由」與「跟隨」間切換；跟隨與比例尺可用 | 同 IOS-20 | 輕微 | 預期 | 與 IOS-20 一起以 CLLocationManager heading 補上 |
 | IOS-18 | 背景系統通知（ROADMAP 1.17） | iOS 版不發系統通知；App 只在前景運作（IOS-05），警報、圍籬與聊天只在 App 內顯示 | 尚未接 iOS 通知（UNUserNotificationCenter）與背景模式 | 輕微 | 預期 | 隨 IOS-05 開啟背景模式時一起補 |
 | IOS-16 | 分享地圖來源到 App | 沒有「分享到 NexTAK」「以 NexTAK 開啟」；改用「底圖」內的檔案匯入、網址或貼上 XML、掃 QR code | iOS 需另做 Share Extension 與文件類型宣告 | 輕微 | 預期 | 需要時補 Share Extension |
 

@@ -3147,4 +3147,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolGroupSystem => 'System';
+
+  @override
+  String get mapBtnFollow => 'Follow';
+
+  @override
+  String get mapBtnHeading => 'Heading';
+
+  @override
+  String get mapBtnNorth => 'N';
+
+  @override
+  String get followTip =>
+      'Following my position (tap again to rotate the map with my heading)';
+
+  @override
+  String get headingTip =>
+      'Map turns with my heading (tap to return to north up)';
+
+  @override
+  String get northUpTip => 'Turn the map back to north up';
+
+  @override
+  String get headingUnavailable =>
+      'This phone has no compass sensor; the map stays north up and follows your position.';
 }

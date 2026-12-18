@@ -854,5 +854,12 @@
   "toolGroupComms": "通訊",
   "toolGroupMap": "地圖與標記",
   "toolGroupOps": "任務與演練",
-  "toolGroupSystem": "系統"
+  "toolGroupSystem": "系統",
+  "mapBtnFollow": "跟隨",
+  "mapBtnHeading": "朝向",
+  "mapBtnNorth": "北",
+  "followTip": "地圖跟著我的位置（再按一下改成依手機朝向旋轉）",
+  "headingTip": "地圖依手機朝向旋轉（再按一下回到北朝上）",
+  "northUpTip": "把地圖轉回北朝上",
+  "headingUnavailable": "這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。"
 }
