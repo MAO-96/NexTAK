@@ -68,6 +68,7 @@ import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
+import 'team/roster_page.dart';
 import 'tak/tak_controller.dart';
 import 'tak/tak_server_page.dart';
 import 'tak/team.dart';
@@ -1575,23 +1576,112 @@ class _HomePageState extends State<HomePage> {
             teamRoleLabel(t, unit.role ?? defaultRole),
           )
         : unit.remarks;
-    final age = unit == null ? null : _ageText(t, unit);
-    final pos = unit != null
-        ? (unit.lat, unit.lon)
-        : (_fix == null ? null : (_fix!.lat, _fix!.lon));
+    if (unit != null) {
+      unawaited(_showUnitSheet(unit, extra));
+      return;
+    }
+    final pos = _fix == null ? null : (_fix!.lat, _fix!.lon);
     final coord = pos == null ? null : _coordText(pos);
-    final lines = [label, ?extra, ?coord, ?age];
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(lines.join('\n')),
-        action: unit == null
-            ? null
-            : SnackBarAction(
-                label: t.houndStart,
-                onPressed: () => _measure.startHound(unit.uid, label),
+    final lines = [label, ?extra, ?coord];
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(lines.join('\n'))));
+  }
+
+  /// 隊友或收到的單位（ROADMAP 1.34）：資訊與快捷動作（私訊、導航、追蹤線）。
+  Future<void> _showUnitSheet(TakUnit unit, String? extra) async {
+    final t = AppLocalizations.of(context);
+    final fix = _fix;
+    final where = fix == null
+        ? null
+        : '${formatDistance(distanceMeters(fix.lat, fix.lon, unit.lat, unit.lon))}'
+              ' ${formatBearing(bearingDegrees(fix.lat, fix.lon, unit.lat, unit.lon))}';
+    final chat = _chat;
+    final canNav = widget.nav != null && widget.routingData != null;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('unit-sheet'),
+              leading: CircleAvatar(
+                radius: 14,
+                backgroundColor: switch (teamColorHex(unit.team)) {
+                  final h? => Color(
+                    int.parse(h.substring(1), radix: 16) | 0xFF000000,
+                  ),
+                  null => Theme.of(c).colorScheme.surfaceContainerHighest,
+                },
               ),
+              title: Text(unit.callsign),
+              subtitle: Text(
+                [
+                  ?extra,
+                  ?_coordText((unit.lat, unit.lon)),
+                  ?where,
+                  ?_ageText(t, unit),
+                ].join('\n'),
+              ),
+            ),
+            const Divider(height: 1),
+            if (chat != null && unit.isContact)
+              ListTile(
+                key: const Key('unit-dm'),
+                leading: const Icon(Icons.chat_bubble_outline),
+                title: Text(t.unitDirectMessage),
+                onTap: () => Navigator.pop(c, 'dm'),
+              ),
+            if (canNav)
+              ListTile(
+                key: const Key('unit-nav'),
+                leading: const Icon(Icons.directions),
+                title: Text(t.unitNavigateTo),
+                onTap: () => Navigator.pop(c, 'nav'),
+              ),
+            ListTile(
+              key: const Key('unit-hound'),
+              leading: const Icon(Icons.track_changes),
+              title: Text(t.houndStart),
+              onTap: () => Navigator.pop(c, 'hound'),
+            ),
+          ],
+        ),
       ),
     );
+    if (!mounted) return;
+    switch (action) {
+      case 'dm' when chat != null:
+        _open(
+          ConversationPage(
+            controller: chat,
+            conversation: unit.uid,
+            title: unit.callsign,
+          ),
+        );
+      case 'nav':
+        await _chooseNavMode(unit.lat, unit.lon);
+      case 'hound':
+        _measure.startHound(unit.uid, unit.callsign);
+    }
+  }
+
+  /// 隊友名單（ROADMAP 1.34）：選一位後地圖移過去並開啟動作選單。
+  Future<void> _openRoster() async {
+    final uid = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => RosterPage(
+          listenable: Listenable.merge([?widget.tak, ?widget.mesh]),
+          units: () => _mergedUnits().values,
+          from: () => _fix == null ? null : (_fix!.lat, _fix!.lon),
+        ),
+      ),
+    );
+    if (uid == null || !mounted) return;
+    final u = _mergedUnits()[uid];
+    if (u == null) return;
+    await _showOnMap(u.lat, u.lon, zoom: 16);
+    if (mounted) _onUnitTap(uid);
   }
 
   /// 「3 分鐘前更新」或「已過期（5 分鐘前）」；剛更新時不顯示。
@@ -3062,6 +3152,15 @@ class _HomePageState extends State<HomePage> {
               mapStyle: widget.maps.store.selected.styleString(),
             ),
           ),
+        ),
+      if (widget.tak != null || widget.mesh != null)
+        ToolDef(
+          id: 'roster',
+          group: ToolGroup.comms,
+          key: const Key('open-roster'),
+          icon: Icons.groups_outlined,
+          label: t.roster,
+          onTap: () => unawaited(_openRoster()),
         ),
       if (_chat case final chat?)
         ToolDef(

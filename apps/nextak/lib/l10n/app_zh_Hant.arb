@@ -872,5 +872,10 @@
   "searchKindMarker": "標記",
   "searchKindShape": "圖形",
   "searchKindRoute": "路線",
-  "searchKindFence": "電子圍籬"
+  "searchKindFence": "電子圍籬",
+  "roster": "隊友名單",
+  "rosterEmpty": "還沒有隊友。連上 TAK Server 或 Mesh 電台後就會出現。",
+  "unitDirectMessage": "私訊",
+  "unitNavigateTo": "導航過去",
+  "rosterCount": "{n} 位隊友"
 }

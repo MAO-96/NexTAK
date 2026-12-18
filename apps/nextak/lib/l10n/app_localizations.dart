@@ -5338,6 +5338,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Geofence'**
   String get searchKindFence;
+
+  /// Tool and page title: list of teammates
+  ///
+  /// In en, this message translates to:
+  /// **'Team list'**
+  String get roster;
+
+  /// Roster with no teammates
+  ///
+  /// In en, this message translates to:
+  /// **'No teammates yet. Connect to a TAK Server or Mesh radio to see your team.'**
+  String get rosterEmpty;
+
+  /// Unit sheet action
+  ///
+  /// In en, this message translates to:
+  /// **'Direct message'**
+  String get unitDirectMessage;
+
+  /// Unit sheet action
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate here'**
+  String get unitNavigateTo;
+
+  /// Roster header
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 teammate} other{{n} teammates}}'**
+  String rosterCount(int n);
 }
 
 class _AppLocalizationsDelegate

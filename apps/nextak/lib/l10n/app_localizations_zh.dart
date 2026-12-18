@@ -3074,6 +3074,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchKindFence => '電子圍籬';
+
+  @override
+  String get roster => '隊友名單';
+
+  @override
+  String get rosterEmpty => '還沒有隊友。連上 TAK Server 或 Mesh 電台後就會出現。';
+
+  @override
+  String get unitDirectMessage => '私訊';
+
+  @override
+  String get unitNavigateTo => '導航過去';
+
+  @override
+  String rosterCount(int n) {
+    return '$n 位隊友';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6145,4 +6162,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get searchKindFence => '電子圍籬';
+
+  @override
+  String get roster => '隊友名單';
+
+  @override
+  String get rosterEmpty => '還沒有隊友。連上 TAK Server 或 Mesh 電台後就會出現。';
+
+  @override
+  String get unitDirectMessage => '私訊';
+
+  @override
+  String get unitNavigateTo => '導航過去';
+
+  @override
+  String rosterCount(int n) {
+    return '$n 位隊友';
+  }
 }

@@ -3205,4 +3205,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchKindFence => 'Geofence';
+
+  @override
+  String get roster => 'Team list';
+
+  @override
+  String get rosterEmpty =>
+      'No teammates yet. Connect to a TAK Server or Mesh radio to see your team.';
+
+  @override
+  String get unitDirectMessage => 'Direct message';
+
+  @override
+  String get unitNavigateTo => 'Navigate here';
+
+  @override
+  String rosterCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n teammates',
+      one: '1 teammate',
+    );
+    return '$_temp0';
+  }
 }

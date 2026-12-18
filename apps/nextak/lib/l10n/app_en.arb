@@ -1572,5 +1572,15 @@
   "searchKindRoute": "Route",
   "@searchKindRoute": {"description": "Search result kind"},
   "searchKindFence": "Geofence",
-  "@searchKindFence": {"description": "Search result kind"}
+  "@searchKindFence": {"description": "Search result kind"},
+  "roster": "Team list",
+  "@roster": {"description": "Tool and page title: list of teammates"},
+  "rosterEmpty": "No teammates yet. Connect to a TAK Server or Mesh radio to see your team.",
+  "@rosterEmpty": {"description": "Roster with no teammates"},
+  "unitDirectMessage": "Direct message",
+  "@unitDirectMessage": {"description": "Unit sheet action"},
+  "unitNavigateTo": "Navigate here",
+  "@unitNavigateTo": {"description": "Unit sheet action"},
+  "rosterCount": "{n, plural, =1{1 teammate} other{{n} teammates}}",
+  "@rosterCount": {"description": "Roster header", "placeholders": {"n": {"type": "int"}}}
 }
