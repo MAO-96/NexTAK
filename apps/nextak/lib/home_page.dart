@@ -61,6 +61,7 @@ import 'aar/aar_recorder.dart';
 import 'rollcall/roll_call.dart';
 import 'rollcall/roll_call_page.dart';
 import 'ui/night_mode.dart';
+import 'search/search.dart';
 import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
@@ -1138,6 +1139,89 @@ class _HomePageState extends State<HomePage> {
       _followedAt = (f.lat, f.lon);
     }
     _setFollow(next);
+  }
+
+  /// 全域搜尋（ROADMAP 1.33）：隊友、標記、圖形、路線、圍籬與座標。
+  Future<void> _openSearch() async {
+    // 與地圖一致：同一 uid 有即時單位時以即時位置為準，不列存檔的舊位置。
+    final units = _mergedUnits();
+    final markers = widget.markers?.markers ?? const [];
+    final shared = {
+      for (final r in [...?widget.mesh?.routes, ...?widget.tak?.routes])
+        r.uid: r,
+    };
+    final items = <SearchItem>[
+      for (final u in units.values)
+        SearchItem(
+          u.isContact ? SearchKind.contact : SearchKind.marker,
+          u.uid,
+          u.callsign,
+          u.lat,
+          u.lon,
+        ),
+      for (final m in markers)
+        if (!units.containsKey(m.uid))
+          SearchItem(
+            SearchKind.marker,
+            m.uid,
+            m.name,
+            m.lat,
+            m.lon,
+            detail: m.creatorCallsign,
+          ),
+      for (final sh in widget.shapes?.visible ?? const <MapShapeDto>[])
+        if (sh.points.isNotEmpty)
+          SearchItem(
+            SearchKind.shape,
+            sh.uid,
+            sh.name,
+            sh.points.first.lat,
+            sh.points.first.lon,
+            detail: sh.creatorCallsign,
+          ),
+      for (final r in widget.routePlans?.routes ?? const <PlannedRoute>[])
+        if (r.points.isNotEmpty)
+          SearchItem(
+            SearchKind.route,
+            r.uid,
+            r.name,
+            r.points.first.lat,
+            r.points.first.lon,
+            detail: r.ownerCallsign,
+          ),
+      // 隊友分享的路線（TAK、Mesh）。
+      for (final r in shared.values)
+        if (r.points.isNotEmpty)
+          SearchItem(
+            SearchKind.route,
+            r.uid,
+            r.name,
+            r.points.first.lat,
+            r.points.first.lon,
+            detail: r.ownerCallsign,
+          ),
+      for (final f in widget.geofences?.fences ?? const <Geofence>[])
+        if (f.points.isNotEmpty)
+          SearchItem(
+            SearchKind.fence,
+            f.id,
+            f.name,
+            f.points.first.$1,
+            f.points.first.$2,
+          ),
+    ];
+    final fix = _fix;
+    final hit = await Navigator.of(context).push<SearchHit>(
+      MaterialPageRoute(
+        builder: (_) => SearchPage(
+          items: items,
+          coords: widget.coords,
+          from: fix == null ? null : (fix.lat, fix.lon),
+        ),
+      ),
+    );
+    if (hit == null || !mounted) return;
+    await _showOnMap(hit.lat, hit.lon, zoom: 16);
   }
 
   /// 顯示某個地點（搜尋結果、圖形、警報等）：先離開跟隨，否則下次定位又拉回自己。
@@ -2891,6 +2975,14 @@ class _HomePageState extends State<HomePage> {
           onTap: () =>
               _open(ExercisePage(controller: ex, names: _contactNames)),
         ),
+      ToolDef(
+        id: 'search',
+        group: ToolGroup.map,
+        key: const Key('open-search'),
+        icon: Icons.search,
+        label: t.search,
+        onTap: () => unawaited(_openSearch()),
+      ),
       if (widget.coords != null)
         ToolDef(
           id: 'goto',

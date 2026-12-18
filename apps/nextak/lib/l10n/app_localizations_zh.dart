@@ -3041,6 +3041,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get headingUnavailable => '這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。';
+
+  @override
+  String get search => '搜尋';
+
+  @override
+  String get searchHint => '名稱、呼號或座標';
+
+  @override
+  String get searchClear => '清除';
+
+  @override
+  String get searchEmpty => '找不到符合的項目';
+
+  @override
+  String get searchNothing => '地圖上還沒有東西。可以直接輸入座標跳過去。';
+
+  @override
+  String get searchKindCoordinate => '座標';
+
+  @override
+  String get searchKindContact => '隊友';
+
+  @override
+  String get searchKindMarker => '標記';
+
+  @override
+  String get searchKindShape => '圖形';
+
+  @override
+  String get searchKindRoute => '路線';
+
+  @override
+  String get searchKindFence => '電子圍籬';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6079,4 +6112,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get headingUnavailable => '這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。';
+
+  @override
+  String get search => '搜尋';
+
+  @override
+  String get searchHint => '名稱、呼號或座標';
+
+  @override
+  String get searchClear => '清除';
+
+  @override
+  String get searchEmpty => '找不到符合的項目';
+
+  @override
+  String get searchNothing => '地圖上還沒有東西。可以直接輸入座標跳過去。';
+
+  @override
+  String get searchKindCoordinate => '座標';
+
+  @override
+  String get searchKindContact => '隊友';
+
+  @override
+  String get searchKindMarker => '標記';
+
+  @override
+  String get searchKindShape => '圖形';
+
+  @override
+  String get searchKindRoute => '路線';
+
+  @override
+  String get searchKindFence => '電子圍籬';
 }

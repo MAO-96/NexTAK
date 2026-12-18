@@ -861,5 +861,16 @@
   "followTip": "地圖跟著我的位置（再按一下改成依手機朝向旋轉）",
   "headingTip": "地圖依手機朝向旋轉（再按一下回到北朝上）",
   "northUpTip": "把地圖轉回北朝上",
-  "headingUnavailable": "這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。"
+  "headingUnavailable": "這支手機沒有方向感測器，地圖維持北朝上並跟著你的位置。",
+  "search": "搜尋",
+  "searchHint": "名稱、呼號或座標",
+  "searchClear": "清除",
+  "searchEmpty": "找不到符合的項目",
+  "searchNothing": "地圖上還沒有東西。可以直接輸入座標跳過去。",
+  "searchKindCoordinate": "座標",
+  "searchKindContact": "隊友",
+  "searchKindMarker": "標記",
+  "searchKindShape": "圖形",
+  "searchKindRoute": "路線",
+  "searchKindFence": "電子圍籬"
 }

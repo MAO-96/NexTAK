@@ -616,7 +616,8 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 路線暴露檢查（ROADMAP 1.26）：沿用高程快取，無新相依；FFI `terrain_route_exposure`、`terrain_tiles_for_exposure`（已重新產生綁定） | PR #40 |
 | 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | PR #41 |
 | 2026-12-17 | 橫向版面、自訂工具列與半屏面板（ADR-029）：`ui/display.json` 新增 `toolbar`、`panelOpacity`；工具入口位置改為使用者自訂（預設同 ADR-026）；無新相依 | PR #43 |
-| 2026-12-18 | 地圖跟隨、朝向與比例尺（ROADMAP 1.32）：沿用導航箭頭的 `app.nextak/heading`（`HeadingSource.available` 決定能否進朝向模式），關閉 MapLibre 原生指北針（`compassEnabled: false`），無新相依、無新權限 | 本 PR |
+| 2026-12-18 | 全域搜尋（ROADMAP 1.33）：`lib/search/`，純 Dart，無新相依 | 本 PR |
+| 2026-12-18 | 地圖跟隨、朝向與比例尺（ROADMAP 1.32）：沿用導航箭頭的 `app.nextak/heading`（`HeadingSource.available` 決定能否進朝向模式），關閉 MapLibre 原生指北針（`compassEnabled: false`），無新相依、無新權限 | PR #44 |
 | 2026-12-17 | App 圖示改為自有設計（`tools/app-icon/build.py` 產生，Android 改用自適應圖示 `mipmap-anydpi-v26/ic_launcher.xml`）；介面標示：狀態列連線文字、地圖按鈕短字、「更多」分段；版本 0.2.9+2009 | PR #43 |
 | 2026-12-17 | 導航方向箭頭（ROADMAP 1.31）：Android 新增 `HeadingStream.kt`（旋轉向量感測器，EventChannel `app.nextak/heading`，只在箭頭顯示且 App 在前景時開啟，依位置以 GeomagneticField 加上磁偏角換成真北），不需新權限；`nav/settings.json` 新增 `pointer` | PR #42 |
 | 2026-12-17 | 「設定 → 開源與資料來源」集中所有資料來源標示與開源授權（`lib/settings/credits_page.dart`），導航、通視、離線道路畫面移除各自的標示；地圖只留 (i)；無新相依 | PR #42 |

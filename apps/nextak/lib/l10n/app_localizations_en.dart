@@ -3171,4 +3171,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get headingUnavailable =>
       'This phone has no compass sensor; the map stays north up and follows your position.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Name, callsign or coordinates';
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get searchEmpty => 'No matches';
+
+  @override
+  String get searchNothing =>
+      'Nothing on the map yet. Type coordinates to jump there.';
+
+  @override
+  String get searchKindCoordinate => 'Coordinates';
+
+  @override
+  String get searchKindContact => 'Teammate';
+
+  @override
+  String get searchKindMarker => 'Marker';
+
+  @override
+  String get searchKindShape => 'Drawing';
+
+  @override
+  String get searchKindRoute => 'Route';
+
+  @override
+  String get searchKindFence => 'Geofence';
 }

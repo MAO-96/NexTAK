@@ -5272,6 +5272,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone has no compass sensor; the map stays north up and follows your position.'**
   String get headingUnavailable;
+
+  /// Tool name: global search
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// Search field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Name, callsign or coordinates'**
+  String get searchHint;
+
+  /// Tooltip of the clear button in search
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// Search found nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get searchEmpty;
+
+  /// Search with empty query and no items
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the map yet. Type coordinates to jump there.'**
+  String get searchNothing;
+
+  /// Search result kind
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get searchKindCoordinate;
+
+  /// Search result kind
+  ///
+  /// In en, this message translates to:
+  /// **'Teammate'**
+  String get searchKindContact;
+
+  /// Search result kind
+  ///
+  /// In en, this message translates to:
+  /// **'Marker'**
+  String get searchKindMarker;
+
+  /// Search result kind
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing'**
+  String get searchKindShape;
+
+  /// Search result kind
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get searchKindRoute;
+
+  /// Search result kind
+  ///
+  /// In en, this message translates to:
+  /// **'Geofence'**
+  String get searchKindFence;
 }
 
 class _AppLocalizationsDelegate
