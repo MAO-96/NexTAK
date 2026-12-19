@@ -5452,6 +5452,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Routes & tracks'**
   String get layerRoutes;
+
+  /// Hint shown while selecting an offline download area
+  ///
+  /// In en, this message translates to:
+  /// **'Move and zoom the map, drag the corners to set the area to download'**
+  String get areaSelectHint;
+
+  /// Button to continue after selecting the download area
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get areaSelectNext;
+
+  /// Tooltip: navigate back along own track
+  ///
+  /// In en, this message translates to:
+  /// **'Go back along this track'**
+  String get backtrack;
+
+  /// Name of the route created for going back along the track
+  ///
+  /// In en, this message translates to:
+  /// **'Return {time}'**
+  String backtrackName(String time);
+
+  /// Caption under the route guide arrow
+  ///
+  /// In en, this message translates to:
+  /// **'CP {n}/{total} · {name}'**
+  String routeGuideCaption(int n, int total, String name);
 }
 
 class _AppLocalizationsDelegate

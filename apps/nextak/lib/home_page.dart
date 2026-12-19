@@ -47,6 +47,8 @@ import 'nav/nav_pointer.dart';
 import 'geofence/geofence_controller.dart';
 import 'geofence/geofence_page.dart';
 import 'map/map_follow.dart';
+import 'map/offline/area_selector.dart';
+import 'map/offline/download_sheet.dart';
 import 'map/range_ring_dialog.dart';
 import 'map/range_rings.dart';
 import 'map/scale_bar.dart';
@@ -216,9 +218,13 @@ class _HomePageState extends State<HomePage> {
     final text = hit.end
         ? '$name: END reached'
         : '$name: CP${hit.index} reached';
-    final sent = _chat?.sendChat(text) ?? false;
-    // 沒有連線時排隊，連上後補送。
-    if (!sent) _pendingCpReports.add(text);
+    final report = widget.routePlans?.reportCheckpoints ?? true;
+    var sent = false;
+    if (report) {
+      sent = _chat?.sendChat(text) ?? false;
+      // 沒有連線時排隊，連上後補送。
+      if (!sent) _pendingCpReports.add(text);
+    }
     final t = AppLocalizations.of(context);
     unawaited(HapticFeedback.vibrate());
     ScaffoldMessenger.of(context).showSnackBar(
@@ -438,6 +444,7 @@ class _HomePageState extends State<HomePage> {
     if (await loc.ensureAccess() != LocationAccess.granted || !mounted) return;
     _fixSub = loc.fixes().listen((f) {
       _ownFix = f;
+      _ownFixChanged.value++;
       widget.emergency?.notePosition(f.lat, f.lon);
       if (!_centered && _map != null) {
         _centered = true;
@@ -446,6 +453,9 @@ class _HomePageState extends State<HomePage> {
       _syncUnits();
     });
   }
+
+  /// 本機定位更新時通知（方向箭頭等不靠整頁重畫的元件用）。
+  final _ownFixChanged = ValueNotifier<int>(0);
 
   /// 目前最新的自己位置：連線中的來源優先，再來是本機定位。
   LocationFix? get _fix {
@@ -1143,6 +1153,29 @@ class _HomePageState extends State<HomePage> {
     _setFollow(next);
   }
 
+  /// 沿軌跡返回（ROADMAP 1.38）：把自己的軌跡反過來存成規劃路線並開始跟隨，
+  /// 方向箭頭指向下一個檢查點；不送聊天回報。
+  Future<void> _backtrack(Track track) async {
+    final rp = widget.routePlans;
+    if (rp == null || track.points.length < 2) return;
+    final t = AppLocalizations.of(context);
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final r = await rp.add(
+      name: t.backtrackName('${two(now.hour)}:${two(now.minute)}'),
+      mode: TravelModeDto.walk,
+      points: [
+        for (final p in track.points.reversed)
+          GeoPointDto(lat: p.lat, lon: p.lon),
+      ],
+    );
+    if (!mounted) return;
+    rp.follow(r.uid, report: false);
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    final first = r.points.first;
+    await _showOnMap(first.lat, first.lon, zoom: 16);
+  }
+
   /// 全域搜尋（ROADMAP 1.33）：隊友、標記、圖形、路線、圍籬與座標。
   Future<void> _openSearch() async {
     // 與地圖一致：同一 uid 有即時單位時以即時位置為準，不列存檔的舊位置。
@@ -1379,6 +1412,7 @@ class _HomePageState extends State<HomePage> {
       ..removeListener(_onMeasure)
       ..dispose();
     _lifecycle?.dispose();
+    _ownFixChanged.dispose();
     _stopHeading();
     _tracksTimer?.cancel();
     _fadeTimer?.cancel();
@@ -2222,6 +2256,7 @@ class _HomePageState extends State<HomePage> {
 
   /// 長按地圖：手指旁出現圓形快捷選單；拿不到手指位置時直接開完整清單。
   Future<void> _onLongPress(double lat, double lon) async {
+    if (_areaSelect) return;
     // 長按地圖開始量測、畫圖等就地操作時，先收起面板，免得蓋住操作面板與地圖按鈕。
     _closePanel();
     // 只有一根手指按著時才知道長按在哪裡；其他情況（多指、滑鼠）開完整清單。
@@ -2820,14 +2855,50 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _openOffline() {
+    _dismissRadial();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => OfflinePage(
           controller: widget.maps.offline,
           currentBounds: () async => _map?.visibleBounds(),
+          // 有地圖時回到地圖框選範圍；沒有地圖（不支援的平台）時用目前範圍。
+          onSelectArea: _map == null ? null : _startAreaSelect,
         ),
       ),
     );
+  }
+
+  /// 正在地圖上框選離線下載範圍（ROADMAP 1.37）。
+  bool _areaSelect = false;
+
+  Future<void> _startAreaSelect() async {
+    _closePanel();
+    _setFollow(FollowMode.free);
+    // 框選以北朝上、平面視角換算經緯度。
+    if (_tilted) await _map?.toggle3d();
+    await _map?.resetNorth();
+    if (mounted) setState(() => _areaSelect = true);
+  }
+
+  Future<void> _finishAreaSelect(Rect fraction) async {
+    // 換算假設北朝上、平面視角；萬一地圖被轉動或傾斜，先轉回來讓使用者再確認一次。
+    if (_camera case final c? when c.bearing.abs() > 0.5 || c.tilt > 0.5) {
+      if (_tilted) await _map?.toggle3d();
+      await _map?.resetNorth();
+      return;
+    }
+    final view = await _map?.visibleBounds();
+    if (!mounted) return;
+    setState(() => _areaSelect = false);
+    if (view == null) return;
+    await DownloadSheet.show(
+      context,
+      controller: widget.maps.offline,
+      basemap: widget.maps.store.selected,
+      bounds: boundsFromFraction(view, fraction),
+    );
+    // 回到離線地圖頁看下載進度。
+    if (mounted) _openOffline();
   }
 
   Future<void> _openCasualties(CasualtyController cc) async {
@@ -3294,6 +3365,9 @@ class _HomePageState extends State<HomePage> {
             TracksPage(
               controller: tr,
               selfName: widget.tak?.settings?.callsign ?? '',
+              onBacktrack: widget.routePlans == null
+                  ? null
+                  : (track) => unawaited(_backtrack(track)),
             ),
           ),
         ),
@@ -3713,6 +3787,7 @@ class _HomePageState extends State<HomePage> {
                   onTiltChanged: (v) {
                     if (mounted && v != _tilted) setState(() => _tilted = v);
                   },
+                  rotateAndTilt: !_areaSelect,
                   onCamera: (c) {
                     if (mounted) setState(() => _camera = c);
                   },
@@ -3808,6 +3883,50 @@ class _HomePageState extends State<HomePage> {
                               )
                             : const SizedBox.shrink(),
                       ),
+                    if (widget.routePlans case final rp?)
+                      // 沿路線前進（含沿軌跡返回）：指向下一個檢查點（ROADMAP 1.38）。
+                      ListenableBuilder(
+                        listenable: Listenable.merge([rp, ?widget.nav]),
+                        builder: (context, _) =>
+                            rp.followingUid == null ||
+                                (widget.nav?.active ?? false)
+                            ? const SizedBox.shrink()
+                            : Align(
+                                alignment: Alignment.centerRight,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    8,
+                                    12,
+                                    0,
+                                  ),
+                                  child: DirectionPointer(
+                                    keyPrefix: 'route-pointer',
+                                    listenable: Listenable.merge([
+                                      rp,
+                                      _ownFixChanged,
+                                      ?widget.tak,
+                                      ?widget.mesh,
+                                    ]),
+                                    heading: widget.heading,
+                                    from: () => switch (_fix) {
+                                      final f? => (f.lat, f.lon),
+                                      null => null,
+                                    },
+                                    target: () => rp.nextTarget,
+                                    caption: () => t.routeGuideCaption(
+                                      rp.nextCheckpoint,
+                                      rp.checkpointCount,
+                                      switch (rp.followingUid) {
+                                        final uid? => rp.byUid(uid)?.name ?? '',
+                                        null => '',
+                                      },
+                                    ),
+                                    onClose: () => rp.follow(null),
+                                  ),
+                                ),
+                              ),
+                      ),
                   ],
                 ),
               ),
@@ -3887,82 +4006,84 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-          Positioned(
-            right:
-                (landscape && _panel != null ? panelWidth + 24 : 12) +
-                pad.right,
-            bottom: 16 + bottomInset,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 地圖轉過方向（或朝向模式）才出現指北針，按一下轉回北朝上。
-                if (_follow == FollowMode.heading ||
-                    angleDiff(_mapBearing, 0) > 1) ...[
-                  MapButton(
-                    key: const Key('north-up'),
-                    icon: Icons.navigation,
-                    iconAngle: -_mapBearing * math.pi / 180,
-                    label: t.mapBtnNorth,
-                    tooltip: t.northUpTip,
-                    color: NexTakColors.danger,
-                    onPressed: () => unawaited(_northUp()),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                ListenableBuilder(
-                  listenable: widget.displaySettings ?? _noListen,
-                  builder: (context, _) => MapButton(
-                    key: const Key('open-basemaps'),
-                    icon: Icons.layers_outlined,
-                    label: t.mapBtnLayers,
-                    tooltip: t.basemaps,
-                    // 有隱藏的圖層時按鈕變色，提醒地圖上不是全部。
-                    color:
-                        (widget.displaySettings?.hiddenLayers.isNotEmpty ??
-                            false)
-                        ? NexTakColors.warn
-                        : null,
-                    onPressed: () => BasemapSheet.show(
-                      context,
-                      widget.maps.store,
-                      display: widget.displaySettings,
+          // 框選範圍時隱藏地圖按鈕與工具列，免得轉動或傾斜地圖讓範圍對不上。
+          if (!_areaSelect)
+            Positioned(
+              right:
+                  (landscape && _panel != null ? panelWidth + 24 : 12) +
+                  pad.right,
+              bottom: 16 + bottomInset,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 地圖轉過方向（或朝向模式）才出現指北針，按一下轉回北朝上。
+                  if (_follow == FollowMode.heading ||
+                      angleDiff(_mapBearing, 0) > 1) ...[
+                    MapButton(
+                      key: const Key('north-up'),
+                      icon: Icons.navigation,
+                      iconAngle: -_mapBearing * math.pi / 180,
+                      label: t.mapBtnNorth,
+                      tooltip: t.northUpTip,
+                      color: NexTakColors.danger,
+                      onPressed: () => unawaited(_northUp()),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  ListenableBuilder(
+                    listenable: widget.displaySettings ?? _noListen,
+                    builder: (context, _) => MapButton(
+                      key: const Key('open-basemaps'),
+                      icon: Icons.layers_outlined,
+                      label: t.mapBtnLayers,
+                      tooltip: t.basemaps,
+                      // 有隱藏的圖層時按鈕變色，提醒地圖上不是全部。
+                      color:
+                          (widget.displaySettings?.hiddenLayers.isNotEmpty ??
+                              false)
+                          ? NexTakColors.warn
+                          : null,
+                      onPressed: () => BasemapSheet.show(
+                        context,
+                        widget.maps.store,
+                        display: widget.displaySettings,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                MapButton(
-                  key: const Key('toggle-3d'),
-                  icon: Icons.view_in_ar,
-                  label: _tilted ? '2D' : '3D',
-                  tooltip: _tilted ? t.view2d : t.view3d,
-                  color: _tilted ? NexTakColors.ok : null,
-                  onPressed: () => unawaited(_toggle3d()),
-                ),
-                const SizedBox(height: 12),
-                MapButton(
-                  key: const Key('locate-me'),
-                  icon: switch (_follow) {
-                    FollowMode.free => Icons.location_searching,
-                    FollowMode.follow => Icons.my_location,
-                    FollowMode.heading => Icons.explore,
-                  },
-                  label: switch (_follow) {
-                    FollowMode.free => t.mapBtnLocate,
-                    FollowMode.follow => t.mapBtnFollow,
-                    FollowMode.heading => t.mapBtnHeading,
-                  },
-                  tooltip: switch (_follow) {
-                    FollowMode.free => t.locateMe,
-                    FollowMode.follow => t.followTip,
-                    FollowMode.heading => t.headingTip,
-                  },
-                  color: _follow == FollowMode.free ? null : NexTakColors.ok,
-                  onPressed: () => unawaited(_locateMe()),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  MapButton(
+                    key: const Key('toggle-3d'),
+                    icon: Icons.view_in_ar,
+                    label: _tilted ? '2D' : '3D',
+                    tooltip: _tilted ? t.view2d : t.view3d,
+                    color: _tilted ? NexTakColors.ok : null,
+                    onPressed: () => unawaited(_toggle3d()),
+                  ),
+                  const SizedBox(height: 12),
+                  MapButton(
+                    key: const Key('locate-me'),
+                    icon: switch (_follow) {
+                      FollowMode.free => Icons.location_searching,
+                      FollowMode.follow => Icons.my_location,
+                      FollowMode.heading => Icons.explore,
+                    },
+                    label: switch (_follow) {
+                      FollowMode.free => t.mapBtnLocate,
+                      FollowMode.follow => t.mapBtnFollow,
+                      FollowMode.heading => t.mapBtnHeading,
+                    },
+                    tooltip: switch (_follow) {
+                      FollowMode.free => t.locateMe,
+                      FollowMode.follow => t.followTip,
+                      FollowMode.heading => t.headingTip,
+                    },
+                    color: _follow == FollowMode.free ? null : NexTakColors.ok,
+                    onPressed: () => unawaited(_locateMe()),
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (landscape)
+          if (landscape && !_areaSelect)
             Positioned(
               top: pad.top + 8,
               right: 12 + pad.right,
@@ -4006,9 +4127,16 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           if (_radial != null) Positioned.fill(child: _radialMenu(t)),
+          if (_areaSelect)
+            Positioned.fill(
+              child: AreaSelector(
+                onCancel: () => setState(() => _areaSelect = false),
+                onNext: (f) => unawaited(_finishAreaSelect(f)),
+              ),
+            ),
         ],
       ),
-      bottomNavigationBar: landscape
+      bottomNavigationBar: landscape || _areaSelect
           ? null
           : ListenableBuilder(
               listenable: toolListen,
@@ -4040,11 +4168,14 @@ class _HomePageState extends State<HomePage> {
       value: SystemUiOverlayStyle.light,
       // 返回鍵：面板內有上一頁先回上一頁，否則關掉面板。
       child: PopScope(
-        canPop: _panel == null && _radial == null,
+        canPop: _panel == null && _radial == null && !_areaSelect,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          if (_radial != null) {
-            setState(() => _radial = null);
+          if (_radial != null || _areaSelect) {
+            setState(() {
+              _radial = null;
+              _areaSelect = false;
+            });
             return;
           }
           final nav = _panelNav.currentState;

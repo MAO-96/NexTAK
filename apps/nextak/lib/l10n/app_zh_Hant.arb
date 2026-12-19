@@ -891,5 +891,10 @@
   "layerTeammates": "隊友",
   "layerMarkers": "標記",
   "layerDrawings": "圖形與圍籬",
-  "layerRoutes": "路線與軌跡"
+  "layerRoutes": "路線與軌跡",
+  "areaSelectHint": "拖曳、縮放地圖並拉動四角，框出要下載的範圍",
+  "areaSelectNext": "下一步",
+  "backtrack": "沿軌跡返回",
+  "backtrackName": "返回 {time}",
+  "routeGuideCaption": "檢查點 {n}/{total} · {name}"
 }

@@ -3133,6 +3133,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get layerRoutes => '路線與軌跡';
+
+  @override
+  String get areaSelectHint => '拖曳、縮放地圖並拉動四角，框出要下載的範圍';
+
+  @override
+  String get areaSelectNext => '下一步';
+
+  @override
+  String get backtrack => '沿軌跡返回';
+
+  @override
+  String backtrackName(String time) {
+    return '返回 $time';
+  }
+
+  @override
+  String routeGuideCaption(int n, int total, String name) {
+    return '檢查點 $n/$total · $name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6263,4 +6282,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get layerRoutes => '路線與軌跡';
+
+  @override
+  String get areaSelectHint => '拖曳、縮放地圖並拉動四角，框出要下載的範圍';
+
+  @override
+  String get areaSelectNext => '下一步';
+
+  @override
+  String get backtrack => '沿軌跡返回';
+
+  @override
+  String backtrackName(String time) {
+    return '返回 $time';
+  }
+
+  @override
+  String routeGuideCaption(int n, int total, String name) {
+    return '檢查點 $n/$total · $name';
+  }
 }

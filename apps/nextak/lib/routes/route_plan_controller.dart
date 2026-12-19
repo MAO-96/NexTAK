@@ -451,9 +451,27 @@ class RoutePlanController extends ChangeNotifier {
     }
   }
 
-  /// 開始或停止跟隨（[uid] 為 null 停止）。
-  void follow(String? uid) {
+  /// 跟隨時到達檢查點是否送聊天回報（沿軌跡返回不回報）。
+  bool _report = true;
+  bool get reportCheckpoints => _report;
+
+  /// 檢查點總數（跟隨中）。
+  int get checkpointCount => _checkpoints.length;
+
+  /// 跟隨中的下一個檢查點位置（方向箭頭用）；沒有跟隨時為 null。
+  (double, double)? get nextTarget {
+    final uid = _followUid;
     final r = uid == null ? null : byUid(uid);
+    if (r == null || _next >= _checkpoints.length) return null;
+    final k = _checkpoints[_next];
+    if (k >= r.points.length) return null;
+    return (r.points[k].lat, r.points[k].lon);
+  }
+
+  /// 開始或停止跟隨（[uid] 為 null 停止）。[report] 為 false 時到達檢查點不回報。
+  void follow(String? uid, {bool report = true}) {
+    final r = uid == null ? null : byUid(uid);
+    _report = report;
     _followUid = r?.uid;
     _checkpoints = r == null ? const [] : checkpointsOf(r.points);
     _next = 0;

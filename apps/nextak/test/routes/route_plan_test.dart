@@ -226,4 +226,26 @@ void main() {
     expect(cps.length, lessThan(15));
     expect(cps.last, 100);
   });
+
+  test('跟隨時提供下一個檢查點位置；可關閉回報', () async {
+    final c = make(const []);
+    final far = [
+      const GeoPointDto(lat: 25, lon: 121),
+      const GeoPointDto(lat: 25.002, lon: 121),
+      const GeoPointDto(lat: 25.004, lon: 121),
+    ];
+    final r = await c.add(name: 'R', mode: TravelModeDto.walk, points: far);
+    expect(c.nextTarget, isNull);
+    c.follow(r.uid, report: false);
+    expect(c.reportCheckpoints, isFalse);
+    expect(c.checkpointCount, 2);
+    expect(c.nextTarget, (25.002, 121.0));
+    c.onPosition(25.002, 121);
+    c.onPosition(25.00201, 121);
+    expect(c.nextTarget, (25.004, 121.0));
+    c.follow(r.uid);
+    expect(c.reportCheckpoints, isTrue);
+    c.follow(null);
+    expect(c.nextTarget, isNull);
+  });
 }

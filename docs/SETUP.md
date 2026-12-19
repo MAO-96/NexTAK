@@ -621,6 +621,7 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 匯出離線地圖檔與無人機正射圖流程（ROADMAP 1.27）：新增 §6.2 筆電轉檔步驟（GDAL，不放進 App）；無新相依 | PR #41 |
 | 2026-12-17 | 橫向版面、自訂工具列與半屏面板（ADR-029）：`ui/display.json` 新增 `toolbar`、`panelOpacity`；工具入口位置改為使用者自訂（預設同 ADR-026）；無新相依 | PR #43 |
 | 2026-12-18 | CI：推送 `main` 時只跑 iOS 建置，其他 job 只在 PR 與手動執行時跑（節省 Actions 用量，Mao 2026-12-18） | 本 PR |
+| 2026-12-19 | 框選離線下載範圍（ROADMAP 1.37）、路線檢查點指引與沿軌跡返回（ROADMAP 1.38）：無新相依、無設定變更；Windows 依 WIN-04 沒有地圖，兩者都不適用 | 本 PR |
 | 2026-12-18 | CI 與 Release 的 `actions/setup-java` 加上 `cache: gradle`；Release 建置 APK 失敗時等 90 秒重試，最多三次（Maven Central 偶爾回 HTTP 429，v0.2.8、v0.2.10 都因此失敗過一次） | PR #47 |
 | 2026-12-18 | 地圖圖層開關（ROADMAP 1.36）：`ui/display.json` 新增 `hiddenLayers`（teammates／markers／drawings／routes），無新相依；版本 0.2.10+2010 | PR #46 |
 | 2026-12-18 | 長按圓形快捷選單（ROADMAP 1.35）：`lib/ui/radial_menu.dart`，純 Dart，無新相依 | PR #45 |

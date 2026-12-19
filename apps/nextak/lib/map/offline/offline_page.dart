@@ -16,12 +16,16 @@ class OfflinePage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.currentBounds,
+    this.onSelectArea,
   });
 
   final OfflineController controller;
 
   /// 目前地圖畫面範圍；地圖尚未就緒時為 null。
   final Future<GeoBounds?> Function() currentBounds;
+
+  /// 有值時「下載區域」回到地圖框選範圍（ROADMAP 1.37）：關閉本頁後呼叫。
+  final VoidCallback? onSelectArea;
 
   @override
   State<OfflinePage> createState() => _OfflinePageState();
@@ -50,6 +54,11 @@ class _OfflinePageState extends State<OfflinePage> {
   }
 
   Future<void> _newDownload() async {
+    if (widget.onSelectArea case final select?) {
+      Navigator.of(context).pop();
+      select();
+      return;
+    }
     final bounds = await widget.currentBounds();
     if (bounds == null || !mounted) return;
     await DownloadSheet.show(

@@ -140,4 +140,22 @@ void main() {
     await tester.pump();
     expect(find.text('Alpha'), findsNothing);
   });
+
+  testWidgets('自己的軌跡有「沿軌跡返回」', (tester) async {
+    final c = TrackController();
+    c.addOwn(24.0, 120.0);
+    c.addOwn(24.001, 120.0);
+    Track? back;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TracksPage(controller: c, onBacktrack: (t) => back = t),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('track-backtrack')));
+    expect(back?.uid, TrackController.selfId);
+    // 讓存檔計時器跑完。
+    await tester.pump(const Duration(minutes: 2));
+  });
 }

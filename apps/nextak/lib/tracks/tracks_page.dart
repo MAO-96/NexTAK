@@ -27,7 +27,11 @@ class TracksPage extends StatelessWidget {
     required this.controller,
     this.saver = saveGpxWithPicker,
     this.selfName = '',
+    this.onBacktrack,
   });
+
+  /// 沿自己的軌跡返回（ROADMAP 1.38）；null 時不顯示。
+  final ValueChanged<Track>? onBacktrack;
 
   final TrackController controller;
   final GpxSaver saver;
@@ -133,6 +137,14 @@ class TracksPage extends StatelessWidget {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if ((onBacktrack, tr.uid == TrackController.selfId)
+                            case (final back?, true))
+                          IconButton(
+                            key: const Key('track-backtrack'),
+                            icon: const Icon(Icons.u_turn_left),
+                            tooltip: t.backtrack,
+                            onPressed: () => back(tr),
+                          ),
                         IconButton(
                           key: Key('track-export-${tr.uid}'),
                           icon: const Icon(Icons.file_download_outlined),

@@ -17,7 +17,7 @@ double pointerAngleDeg(double targetBearing, double? heading) =>
 
 /// 導航方向箭頭（步行看方位用）：放在螢幕角落，指向下一個轉彎（沒有時指向目的地），
 /// 顯示距離。Android 依手機朝向轉動；沒有指南針時以北方為上並標示。
-class NavPointer extends StatefulWidget {
+class NavPointer extends StatelessWidget {
   const NavPointer({
     super.key,
     required this.controller,
@@ -28,10 +28,55 @@ class NavPointer extends StatefulWidget {
   final HeadingSource heading;
 
   @override
-  State<NavPointer> createState() => _NavPointerState();
+  Widget build(BuildContext context) => DirectionPointer(
+    keyPrefix: 'nav-pointer',
+    listenable: controller,
+    heading: heading,
+    from: () => switch (controller.fix) {
+      final f? => (f.lat, f.lon),
+      null => null,
+    },
+    target: () => switch (controller.pointerTarget) {
+      final p? => (p.lat, p.lon),
+      null => null,
+    },
+  );
 }
 
-class _NavPointerState extends State<NavPointer> with WidgetsBindingObserver {
+/// 指向某個目標的方向箭頭（導航、沿路線前進共用）：依手機朝向轉動，顯示距離。
+class DirectionPointer extends StatefulWidget {
+  const DirectionPointer({
+    super.key,
+    required this.keyPrefix,
+    required this.listenable,
+    required this.from,
+    required this.target,
+    this.heading = const DeviceHeadingSource(),
+    this.caption,
+    this.onClose,
+  });
+
+  /// 元件 Key 前綴（外框 `<prefix>`、箭頭 `<prefix>-arrow`）。
+  final String keyPrefix;
+
+  /// 位置或目標改變時重畫。
+  final Listenable listenable;
+  final (double, double)? Function() from;
+  final (double, double)? Function() target;
+  final HeadingSource heading;
+
+  /// 距離下方的說明；null 時顯示「下一個轉彎」或「北方朝上」。
+  final String? Function()? caption;
+
+  /// 有值時右上角顯示關閉鈕。
+  final VoidCallback? onClose;
+
+  @override
+  State<DirectionPointer> createState() => _DirectionPointerState();
+}
+
+class _DirectionPointerState extends State<DirectionPointer>
+    with WidgetsBindingObserver {
   StreamSubscription<double>? _sub;
   double? _heading;
 
@@ -55,9 +100,9 @@ class _NavPointerState extends State<NavPointer> with WidgetsBindingObserver {
   }
 
   void _listen() {
-    final fix = widget.controller.fix;
+    final from = widget.from();
     _sub = widget.heading
-        .headings(lat: fix?.lat, lon: fix?.lon)
+        .headings(lat: from?.$1, lon: from?.$2)
         .listen(
           (h) {
             if (mounted) setState(() => _heading = h);
@@ -79,54 +124,81 @@ class _NavPointerState extends State<NavPointer> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: widget.controller,
+      listenable: widget.listenable,
       builder: (context, _) {
-        final c = widget.controller;
-        final fix = c.fix;
-        final target = c.pointerTarget;
-        if (fix == null || target == null) return const SizedBox.shrink();
-        final bearing = bearingDegrees(
-          fix.lat,
-          fix.lon,
-          target.lat,
-          target.lon,
-        );
-        final dist = distanceMeters(fix.lat, fix.lon, target.lat, target.lon);
+        final from = widget.from();
+        final target = widget.target();
+        if (from == null || target == null) return const SizedBox.shrink();
+        final bearing = bearingDegrees(from.$1, from.$2, target.$1, target.$2);
+        final dist = distanceMeters(from.$1, from.$2, target.$1, target.$2);
         final angle = pointerAngleDeg(bearing, _heading);
+        final custom = widget.caption?.call();
+        // 沒有朝向感測器時箭頭以北朝上為準，一定要讓使用者知道。
+        final caption = custom == null
+            ? (_heading == null ? t.navPointerNorthUp : t.navPointerNext)
+            : (_heading == null ? '$custom\n${t.navPointerNorthUp}' : custom);
         return Material(
-          key: const Key('nav-pointer'),
+          key: Key(widget.keyPrefix),
           color: NexTakColors.hud,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: NexTakColors.hudBorder),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  label: t.navPointerLabel(angle.round()),
-                  child: Transform.rotate(
-                    key: const Key('nav-pointer-arrow'),
-                    angle: angle * math.pi / 180,
-                    child: const Icon(
-                      Icons.navigation,
-                      size: 56,
-                      color: NexTakColors.accent,
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  8,
+                  8,
+                  widget.onClose == null ? 8 : 28,
+                  8,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      label: t.navPointerLabel(angle.round()),
+                      child: Transform.rotate(
+                        key: Key('${widget.keyPrefix}-arrow'),
+                        angle: angle * math.pi / 180,
+                        child: const Icon(
+                          Icons.navigation,
+                          size: 56,
+                          color: NexTakColors.accent,
+                        ),
+                      ),
                     ),
+                    Text(
+                      distanceText(t, dist),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 140),
+                      child: Text(
+                        caption,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.onClose case final close?)
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: IconButton(
+                    key: Key('${widget.keyPrefix}-close'),
+                    tooltip: t.panelClose,
+                    iconSize: 18,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close),
+                    onPressed: close,
                   ),
                 ),
-                Text(
-                  distanceText(t, dist),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  _heading == null ? t.navPointerNorthUp : t.navPointerNext,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+            ],
           ),
         );
       },

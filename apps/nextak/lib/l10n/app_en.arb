@@ -1610,5 +1610,15 @@
   "layerDrawings": "Drawings & fences",
   "@layerDrawings": {"description": "Layer toggle"},
   "layerRoutes": "Routes & tracks",
-  "@layerRoutes": {"description": "Layer toggle"}
+  "@layerRoutes": {"description": "Layer toggle"},
+  "areaSelectHint": "Move and zoom the map, drag the corners to set the area to download",
+  "@areaSelectHint": {"description": "Hint shown while selecting an offline download area"},
+  "areaSelectNext": "Next",
+  "@areaSelectNext": {"description": "Button to continue after selecting the download area"},
+  "backtrack": "Go back along this track",
+  "@backtrack": {"description": "Tooltip: navigate back along own track"},
+  "backtrackName": "Return {time}",
+  "@backtrackName": {"description": "Name of the route created for going back along the track", "placeholders": {"time": {"type": "String"}}},
+  "routeGuideCaption": "CP {n}/{total} · {name}",
+  "@routeGuideCaption": {"description": "Caption under the route guide arrow", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "name": {"type": "String"}}}
 }

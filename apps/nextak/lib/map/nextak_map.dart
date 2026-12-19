@@ -27,6 +27,7 @@ class NexTakMap extends StatefulWidget {
     this.onTiltChanged,
     this.onIdle,
     this.onCamera,
+    this.rotateAndTilt = true,
   });
 
   /// MapLibre 樣式網址或樣式 JSON（由 Basemap.styleString 產生）。
@@ -50,6 +51,9 @@ class NexTakMap extends StatefulWidget {
 
   /// 畫面停止移動後回報視角（比例尺、指北針用，ROADMAP 1.32）。
   final ValueChanged<MapCamera>? onCamera;
+
+  /// 允許兩指旋轉與傾斜；選下載範圍時關掉，畫面框才對得上經緯度範圍。
+  final bool rotateAndTilt;
 
   @override
   State<NexTakMap> createState() => _NexTakMapState();
@@ -80,6 +84,8 @@ class _NexTakMapState extends State<NexTakMap> {
       trackCameraPosition: true,
       // 指北針由 App 自己畫（右下按鈕列），避免原生指北針蓋住右上工具列。
       compassEnabled: false,
+      rotateGesturesEnabled: widget.rotateAndTilt,
+      tiltGesturesEnabled: widget.rotateAndTilt,
       // 圖形填色在最下層：不蓋住隊友圓點、標記與線，也不搶它們的點選。
       annotationOrder: const [
         AnnotationType.fill,

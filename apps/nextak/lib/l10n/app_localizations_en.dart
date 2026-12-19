@@ -3271,4 +3271,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layerRoutes => 'Routes & tracks';
+
+  @override
+  String get areaSelectHint =>
+      'Move and zoom the map, drag the corners to set the area to download';
+
+  @override
+  String get areaSelectNext => 'Next';
+
+  @override
+  String get backtrack => 'Go back along this track';
+
+  @override
+  String backtrackName(String time) {
+    return 'Return $time';
+  }
+
+  @override
+  String routeGuideCaption(int n, int total, String name) {
+    return 'CP $n/$total · $name';
+  }
 }
