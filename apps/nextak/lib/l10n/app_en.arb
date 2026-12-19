@@ -1620,5 +1620,19 @@
   "backtrackName": "Return {time}",
   "@backtrackName": {"description": "Name of the route created for going back along the track", "placeholders": {"time": {"type": "String"}}},
   "routeGuideCaption": "CP {n}/{total} · {name}",
-  "@routeGuideCaption": {"description": "Caption under the route guide arrow", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "name": {"type": "String"}}}
+  "@routeGuideCaption": {"description": "Caption under the route guide arrow", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "name": {"type": "String"}}},
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "noGpsFix": "NO GPS",
+  "noGpsFixTip": "No location yet. Tap to locate me.",
+  "speedKmh": "{v} km/h",
+  "@speedKmh": {"placeholders": {"v": {"type": "String"}}},
+  "altitudeM": "{v} m",
+  "@altitudeM": {"placeholders": {"v": {"type": "String"}}},
+  "accuracyM": "±{v} m",
+  "@accuracyM": {"placeholders": {"v": {"type": "String"}}},
+  "headingTrue": "{v}°T",
+  "@headingTrue": {"placeholders": {"v": {"type": "String"}}},
+  "toolbarAtBottom": "Toolbar at the bottom (portrait)",
+  "toolbarAtBottomHint": "Off: top right like ATAK. On: bottom row for one-handed use."
 }

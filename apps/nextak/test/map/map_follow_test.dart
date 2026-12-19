@@ -23,6 +23,7 @@ class _Heading implements HeadingSource {
 }
 
 void main() {
+  _atakLayoutTests();
   test('定位鈕順序：自由 → 跟隨 → 朝向 → 跟隨；沒有指南針時停在跟隨', () {
     expect(
       nextFollowMode(FollowMode.free, hasHeading: true),
@@ -85,7 +86,8 @@ void main() {
       matching: find.text(s),
     );
     expect(label('Me'), findsOneWidget);
-    expect(find.byKey(const Key('north-up')), findsNothing);
+    // 指北針永遠在左上（ATAK 位置）。
+    expect(find.byKey(const Key('north-up')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('locate-me')));
     await tester.pumpAndSettle();
@@ -97,13 +99,12 @@ void main() {
     expect(heading.controller.hasListener, isTrue);
     heading.controller.add(90);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('north-up')), findsOneWidget);
+    expect(find.byKey(const Key('self-heading')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('north-up')));
     await tester.pumpAndSettle();
     expect(label('Follow'), findsOneWidget);
     expect(heading.controller.hasListener, isFalse);
-    expect(find.byKey(const Key('north-up')), findsNothing);
   });
 
   testWidgets('方向感測器串流直接結束：退回跟隨並提示', (tester) async {
@@ -166,6 +167,48 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+}
+
+void _atakLayoutTests() {
+  testWidgets('ATAK 式版面：左上指北針、左側定位與縮放、底部自身資訊列', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    final loc = FakeLocation();
+    await tester.pumpWidget(
+      NexTakApp(
+        core: FakeCore(),
+        maps: fakeMaps(),
+        location: loc,
+        heading: _Heading(false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('top-toolbar')), findsOneWidget);
+    expect(find.byKey(const Key('zoom-in')), findsOneWidget);
+    expect(find.byKey(const Key('zoom-out')), findsOneWidget);
+    final compass = tester.getCenter(find.byKey(const Key('north-up')));
+    final locate = tester.getCenter(find.byKey(const Key('locate-me')));
+    expect(compass.dx, lessThan(100));
+    expect(locate.dx, lessThan(100));
+    expect(find.text('NO GPS'), findsOneWidget);
+
+    loc.fixesController.add(
+      const LocationFix(
+        lat: 25.03,
+        lon: 121.56,
+        altitudeM: 12,
+        accuracyM: 5,
+        speedMps: 2,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('NO GPS'), findsNothing);
+    expect(find.text('25.03000, 121.56000'), findsOneWidget);
+    expect(find.text('12 m'), findsOneWidget);
+    expect(find.text('7 km/h'), findsOneWidget);
+    expect(find.text('±5 m'), findsOneWidget);
   });
 }
 

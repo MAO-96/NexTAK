@@ -80,6 +80,18 @@ class DisplaySettings extends ChangeNotifier {
     await _save();
   }
 
+  /// 直式時工具列放在下方（單手拇指好按）；預設在上方右側，與 ATAK 相同（ROADMAP 0.17）。
+  /// 橫式一律在上方右側。
+  bool _toolbarAtBottom = false;
+  bool get toolbarAtBottom => _toolbarAtBottom;
+
+  Future<void> setToolbarAtBottom(bool v) async {
+    if (v == _toolbarAtBottom) return;
+    _toolbarAtBottom = v;
+    notifyListeners();
+    await _save();
+  }
+
   /// 地圖上可隱藏的圖層（ROADMAP 1.36）；自己、求救、導航目的地永遠顯示。
   Set<MapLayer> _hidden = {};
   Set<MapLayer> get hiddenLayers => Set.unmodifiable(_hidden);
@@ -115,6 +127,7 @@ class DisplaySettings extends ChangeNotifier {
             .toSet()
             .toList();
       }
+      _toolbarAtBottom = j['toolbarAtBottom'] == true;
       final po = j['panelOpacity'];
       if (po is num && po.isFinite) {
         _panelOpacity = po.toDouble().clamp(minPanelOpacity, 1.0).toDouble();
@@ -161,6 +174,7 @@ class DisplaySettings extends ChangeNotifier {
       'nightMode': _nightMode,
       'toolbar': _toolbar,
       'panelOpacity': _panelOpacity,
+      'toolbarAtBottom': _toolbarAtBottom,
       'hiddenLayers': [for (final l in _hidden) l.name],
     });
     return _saving = _saving

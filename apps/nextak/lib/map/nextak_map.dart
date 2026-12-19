@@ -275,6 +275,9 @@ abstract class NexTakMapController {
   /// 轉回北朝上。
   Future<void> resetNorth();
 
+  /// 放大（正）或縮小（負）[delta] 級，縮放鈕用。
+  Future<void> zoomBy(double delta);
+
   /// 只旋轉地圖（不移動中心），導航中的朝向模式用。
   Future<void> setBearing(double bearing);
 }
@@ -598,6 +601,14 @@ class _MapLibreController implements NexTakMapController {
       );
 
   Future<void> setStyle(String style) => _c.setStyle(style);
+
+  @override
+  Future<void> zoomBy(double delta) async {
+    await _c.animateCamera(
+      CameraUpdate.zoomBy(delta),
+      duration: const Duration(milliseconds: 200),
+    );
+  }
 
   static const _overlayId = 'nx-overlay';
 

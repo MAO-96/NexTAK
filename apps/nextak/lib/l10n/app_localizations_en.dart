@@ -3291,4 +3291,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String routeGuideCaption(int n, int total, String name) {
     return 'CP $n/$total · $name';
   }
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get noGpsFix => 'NO GPS';
+
+  @override
+  String get noGpsFixTip => 'No location yet. Tap to locate me.';
+
+  @override
+  String speedKmh(String v) {
+    return '$v km/h';
+  }
+
+  @override
+  String altitudeM(String v) {
+    return '$v m';
+  }
+
+  @override
+  String accuracyM(String v) {
+    return '±$v m';
+  }
+
+  @override
+  String headingTrue(String v) {
+    return '$v°T';
+  }
+
+  @override
+  String get toolbarAtBottom => 'Toolbar at the bottom (portrait)';
+
+  @override
+  String get toolbarAtBottomHint =>
+      'Off: top right like ATAK. On: bottom row for one-handed use.';
 }

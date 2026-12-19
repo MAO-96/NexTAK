@@ -5482,6 +5482,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CP {n}/{total} · {name}'**
   String routeGuideCaption(int n, int total, String name);
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @noGpsFix.
+  ///
+  /// In en, this message translates to:
+  /// **'NO GPS'**
+  String get noGpsFix;
+
+  /// No description provided for @noGpsFixTip.
+  ///
+  /// In en, this message translates to:
+  /// **'No location yet. Tap to locate me.'**
+  String get noGpsFixTip;
+
+  /// No description provided for @speedKmh.
+  ///
+  /// In en, this message translates to:
+  /// **'{v} km/h'**
+  String speedKmh(String v);
+
+  /// No description provided for @altitudeM.
+  ///
+  /// In en, this message translates to:
+  /// **'{v} m'**
+  String altitudeM(String v);
+
+  /// No description provided for @accuracyM.
+  ///
+  /// In en, this message translates to:
+  /// **'±{v} m'**
+  String accuracyM(String v);
+
+  /// No description provided for @headingTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'{v}°T'**
+  String headingTrue(String v);
+
+  /// No description provided for @toolbarAtBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Toolbar at the bottom (portrait)'**
+  String get toolbarAtBottom;
+
+  /// No description provided for @toolbarAtBottomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: top right like ATAK. On: bottom row for one-handed use.'**
+  String get toolbarAtBottomHint;
 }
 
 class _AppLocalizationsDelegate

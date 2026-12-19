@@ -3152,6 +3152,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String routeGuideCaption(int n, int total, String name) {
     return '檢查點 $n/$total · $name';
   }
+
+  @override
+  String get zoomIn => '放大';
+
+  @override
+  String get zoomOut => '縮小';
+
+  @override
+  String get noGpsFix => '無 GPS 定位';
+
+  @override
+  String get noGpsFixTip => '尚未取得位置，點此定位';
+
+  @override
+  String speedKmh(String v) {
+    return '$v km/h';
+  }
+
+  @override
+  String altitudeM(String v) {
+    return '$v m';
+  }
+
+  @override
+  String accuracyM(String v) {
+    return '±$v m';
+  }
+
+  @override
+  String headingTrue(String v) {
+    return '$v°T';
+  }
+
+  @override
+  String get toolbarAtBottom => '直式時工具列放在下方';
+
+  @override
+  String get toolbarAtBottomHint => '關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6301,4 +6339,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String routeGuideCaption(int n, int total, String name) {
     return '檢查點 $n/$total · $name';
   }
+
+  @override
+  String get zoomIn => '放大';
+
+  @override
+  String get zoomOut => '縮小';
+
+  @override
+  String get noGpsFix => '無 GPS 定位';
+
+  @override
+  String get noGpsFixTip => '尚未取得位置，點此定位';
+
+  @override
+  String speedKmh(String v) {
+    return '$v km/h';
+  }
+
+  @override
+  String altitudeM(String v) {
+    return '$v m';
+  }
+
+  @override
+  String accuracyM(String v) {
+    return '±$v m';
+  }
+
+  @override
+  String headingTrue(String v) {
+    return '$v°T';
+  }
+
+  @override
+  String get toolbarAtBottom => '直式時工具列放在下方';
+
+  @override
+  String get toolbarAtBottomHint => '關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。';
 }

@@ -9,12 +9,16 @@ class LocationFix {
     required this.lon,
     this.altitudeM,
     this.accuracyM,
+    this.speedMps,
   });
 
   final double lat;
   final double lon;
   final double? altitudeM;
   final double? accuracyM;
+
+  /// 地面速度（公尺／秒）；裝置不提供時為 null。
+  final double? speedMps;
 }
 
 /// 定位權限結果。
@@ -58,6 +62,7 @@ class DeviceLocationSource implements LocationSource {
           // geolocator 的高度在多數平台是 WGS84 橢球高。
           altitudeM: p.altitude == 0 ? null : p.altitude,
           accuracyM: p.accuracy > 0 ? p.accuracy : null,
+          speedMps: p.speed >= 0 && p.speed.isFinite ? p.speed : null,
         ),
       );
 }

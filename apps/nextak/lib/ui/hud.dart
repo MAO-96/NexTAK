@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -368,16 +370,20 @@ class TopToolbar extends StatelessWidget {
     required this.items,
     required this.more,
     this.selected,
+    this.cellWidth = 68,
   });
 
   final List<DockItem> items;
   final DockItem more;
   final Key? selected;
 
+  /// 每格寬度；直式手機較窄時縮小（[toolbarCellWidth]）。
+  final double cellWidth;
+
   @override
   Widget build(BuildContext context) {
     Widget cell(DockItem d) => SizedBox(
-      width: 68,
+      width: cellWidth,
       height: 62,
       child: Material(
         color: d.key == selected
@@ -605,4 +611,327 @@ class _ReticlePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ReticlePainter oldDelegate) => false;
+}
+
+/// 上方工具列每格寬度：工具（含「更多」）共 [cells] 格，可用寬度 [available]，
+/// 介於 44（只容圖示與很短的字）與 68 之間。
+double toolbarCellWidth(double available, int cells) =>
+    ((available - 8) / cells).clamp(44.0, 68.0).toDouble();
+
+/// 左上角的指北針（ATAK 位置）：指針永遠指向北方，地圖轉動時跟著轉。
+/// [rotated] 為真時（地圖不是北朝上，或朝向模式）外框與 N 用強調色，按下轉回北朝上。
+class CompassButton extends StatelessWidget {
+  const CompassButton({
+    super.key,
+    required this.bearing,
+    required this.rotated,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  /// 地圖方位（度，順時針）。
+  final double bearing;
+  final bool rotated;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: NexTakColors.hud,
+        shape: CircleBorder(
+          side: BorderSide(
+            color: rotated ? NexTakColors.danger : NexTakColors.hudBorder,
+            width: rotated ? 1.4 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onPressed();
+          },
+          child: SizedBox.square(
+            dimension: kNexTakTouch,
+            child: Transform.rotate(
+              angle: -bearing * math.pi / 180,
+              child: const CustomPaint(painter: _CompassPainter()),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompassPainter extends CustomPainter {
+  const _CompassPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    // 外圈刻度：每 30° 一短線，北方較長。
+    final tick = Paint()
+      ..color = NexTakColors.textDim
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      final d = Offset(math.sin(a), -math.cos(a));
+      canvas.drawLine(c + d * (r - 7), c + d * (r - 4), tick);
+    }
+    // 指針：北半紅、南半米白。
+    final w = r * 0.22;
+    final len = r * 0.62;
+    final north = Path()
+      ..moveTo(c.dx, c.dy - len)
+      ..lineTo(c.dx + w, c.dy)
+      ..lineTo(c.dx - w, c.dy)
+      ..close();
+    final south = Path()
+      ..moveTo(c.dx, c.dy + len)
+      ..lineTo(c.dx + w, c.dy)
+      ..lineTo(c.dx - w, c.dy)
+      ..close();
+    canvas.drawPath(north, Paint()..color = NexTakColors.danger);
+    canvas.drawPath(south, Paint()..color = NexTakColors.text);
+    canvas.drawCircle(c, 2, Paint()..color = NexTakColors.hud);
+  }
+
+  @override
+  bool shouldRepaint(_CompassPainter oldDelegate) => false;
+}
+
+/// 縮放鈕（＋／－，ATAK 左側直式膠囊）：戴手套時比雙指縮放可靠。
+class ZoomPill extends StatelessWidget {
+  const ZoomPill({
+    super.key,
+    required this.onZoomIn,
+    required this.onZoomOut,
+    required this.zoomInTip,
+    required this.zoomOutTip,
+  });
+
+  final VoidCallback onZoomIn;
+  final VoidCallback onZoomOut;
+  final String zoomInTip;
+  final String zoomOutTip;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget btn(Key key, IconData icon, String tip, VoidCallback f) => Tooltip(
+      message: tip,
+      child: InkWell(
+        key: key,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          f();
+        },
+        child: SizedBox.square(
+          dimension: kNexTakTouch,
+          child: Icon(icon, size: 26, color: NexTakColors.text),
+        ),
+      ),
+    );
+    return Material(
+      color: NexTakColors.hud,
+      shape: const StadiumBorder(
+        side: BorderSide(color: NexTakColors.hudBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn(const Key('zoom-in'), Icons.add, zoomInTip, onZoomIn),
+          const SizedBox(
+            width: kNexTakTouch - 20,
+            child: Divider(height: 1, color: NexTakColors.hudBorder),
+          ),
+          btn(const Key('zoom-out'), Icons.remove, zoomOutTip, onZoomOut),
+        ],
+      ),
+    );
+  }
+}
+
+/// 一筆自身讀數（高度、方位、速度、精度）。
+class InfoReadout {
+  const InfoReadout(this.key, this.text);
+
+  final Key key;
+  final String text;
+}
+
+/// 底部自身資訊列（ATAK 位置）：左邊呼號、隊伍色與連線狀態（點開連線面板），
+/// 中間自己的座標（沒有定位時紅字提示），右邊高度、方位、速度、精度。
+/// 窄螢幕（直式）分兩行。
+class SelfInfoBar extends StatelessWidget {
+  const SelfInfoBar({
+    super.key,
+    required this.callsign,
+    required this.teamColor,
+    required this.chips,
+    required this.onStatusTap,
+    required this.position,
+    required this.noFixText,
+    required this.onPositionTap,
+    required this.readouts,
+  });
+
+  final String callsign;
+  final Color? teamColor;
+  final List<Widget> chips;
+  final VoidCallback? onStatusTap;
+
+  /// 自己座標的文字；null 表示沒有定位。
+  final String? position;
+  final String noFixText;
+  final VoidCallback onPositionTap;
+  final List<InfoReadout> readouts;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final status = InkWell(
+      key: const Key('status-bar'),
+      onTap: onStatusTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (teamColor != null) ...[
+              Container(
+                width: 4,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: teamColor,
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: Colors.white38, width: 0.8),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            if (callsign.isNotEmpty) ...[
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Text(
+                  callsign,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            for (final (i, c) in chips.indexed) ...[
+              if (i > 0) const SizedBox(width: 10),
+              c,
+            ],
+          ],
+        ),
+      ),
+    );
+    final pos = InkWell(
+      key: const Key('self-position'),
+      onTap: onPositionTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Text(
+          position ?? noFixText,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: text.labelLarge?.copyWith(
+            letterSpacing: 0.8,
+            color: position == null ? NexTakColors.danger : NexTakColors.text,
+          ),
+        ),
+      ),
+    );
+    final reads = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final r in readouts)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              r.text,
+              key: r.key,
+              style: text.labelMedium?.copyWith(color: NexTakColors.textDim),
+            ),
+          ),
+        const SizedBox(width: 4),
+      ],
+    );
+    Widget sep() =>
+        Container(width: 1, height: 18, color: NexTakColors.hairline);
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: NexTakColors.base,
+        border: Border(top: BorderSide(color: NexTakColors.hairline)),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        // 橫拿時避開左右的瀏海與挖孔。
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              if (box.maxWidth >= 640) {
+                return Row(
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: status,
+                      ),
+                    ),
+                    sep(),
+                    Expanded(child: pos),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        reverse: true,
+                        child: reads,
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(child: status),
+                      const Spacer(),
+                    ],
+                  ),
+                  const Divider(height: 1),
+                  Row(
+                    children: [
+                      Expanded(child: pos),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          reverse: true,
+                          child: reads,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -96,6 +96,15 @@ class ToolbarEditPage extends StatelessWidget {
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
+                child: SwitchListTile(
+                  key: const Key('toolbar-at-bottom'),
+                  title: Text(t.toolbarAtBottom),
+                  subtitle: Text(t.toolbarAtBottomHint),
+                  value: settings.toolbarAtBottom,
+                  onChanged: settings.setToolbarAtBottom,
+                ),
+              ),
+              SliverToBoxAdapter(
                 child: ListTile(
                   title: Text(
                     t.toolbarPinned(

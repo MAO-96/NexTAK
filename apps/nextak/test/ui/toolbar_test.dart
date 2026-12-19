@@ -44,8 +44,9 @@ void main() {
       NexTakApp(core: FakeCore(), maps: fakeMaps(), displaySettings: ds),
     );
     await tester.pumpAndSettle();
+    // 預設工具列在右上（ATAK 位置，ROADMAP 0.17）。
     Finder inDock(String key) => find.descendant(
-      of: find.byType(BottomDock),
+      of: find.byKey(const Key('top-toolbar')),
       matching: find.byKey(Key(key)),
     );
     expect(inDock('open-offline'), findsNothing);
@@ -68,6 +69,15 @@ void main() {
     await tester.tap(find.byKey(const Key('toolbar-unpin-offline')));
     await tester.pumpAndSettle();
     expect(ds.toolbar, isNot(contains('offline')));
+
+    // 直式可改放底部（單手），橫式仍在右上。
+    await tester.tap(find.byKey(const Key('toolbar-at-bottom')));
+    await tester.pumpAndSettle();
+    expect(ds.toolbarAtBottom, isTrue);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomDock), findsOneWidget);
+    expect(find.byKey(const Key('top-toolbar')), findsNothing);
   });
 
   testWidgets('更多依用途分段；地圖按鈕有文字標示', (tester) async {

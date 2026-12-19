@@ -896,5 +896,15 @@
   "areaSelectNext": "下一步",
   "backtrack": "沿軌跡返回",
   "backtrackName": "返回 {time}",
-  "routeGuideCaption": "檢查點 {n}/{total} · {name}"
+  "routeGuideCaption": "檢查點 {n}/{total} · {name}",
+  "zoomIn": "放大",
+  "zoomOut": "縮小",
+  "noGpsFix": "無 GPS 定位",
+  "noGpsFixTip": "尚未取得位置，點此定位",
+  "speedKmh": "{v} km/h",
+  "altitudeM": "{v} m",
+  "accuracyM": "±{v} m",
+  "headingTrue": "{v}°T",
+  "toolbarAtBottom": "直式時工具列放在下方",
+  "toolbarAtBottomHint": "關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。"
 }

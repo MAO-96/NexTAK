@@ -1135,6 +1135,14 @@ class _HomePageState extends State<HomePage> {
   /// 拖曳偵測：手指按下的位置，移動超過一段距離就離開跟隨。
   final Map<int, Offset> _pointerDown = {};
 
+  /// 點底部自己的座標：回到自己位置（沒在跟隨時開始跟隨），不切換朝向模式。
+  Future<void> _centerOnMe() async {
+    final f = _fix;
+    if (f == null) return _locateMe();
+    if (_follow == FollowMode.free) _setFollow(FollowMode.follow);
+    await _map?.moveTo(f.lat, f.lon);
+  }
+
   Future<void> _locateMe() async {
     final f = _fix;
     if (f == null) {
@@ -3544,7 +3552,10 @@ class _HomePageState extends State<HomePage> {
     final rest = splitTools(_tools(t), _toolbarIds).rest;
     return DockItem(
       key: const Key('open-more'),
-      icon: _landscape ? Icons.menu : Icons.apps,
+      // 工具列在上方時與 ATAK 相同用三條線；在底部時用九宮格。
+      icon: _landscape || !(widget.displaySettings?.toolbarAtBottom ?? false)
+          ? Icons.menu
+          : Icons.apps,
       label: t.navMore,
       dot:
           (widget.updates?.hasUpdate ?? false) ||
@@ -3686,6 +3697,38 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// 底部自身資訊列（ATAK 位置，ROADMAP 0.17）。
+  Widget _selfInfoBar(AppLocalizations t) {
+    final tak = widget.tak;
+    final f = _fix;
+    String n(double v) => v.round().toString();
+    return SelfInfoBar(
+      key: const Key('self-info-bar'),
+      callsign: tak?.settings?.callsign ?? '',
+      teamColor: tak?.settings == null
+          ? null
+          : _hexColor(teamColorHex(tak!.settings!.team)),
+      chips: _statusChips(t),
+      onStatusTap: tak == null && widget.mesh == null ? null : _showLinks,
+      position: f == null
+          ? null
+          : _coordText((f.lat, f.lon)) ??
+                '${f.lat.toStringAsFixed(5)}, ${f.lon.toStringAsFixed(5)}',
+      noFixText: t.noGpsFix,
+      onPositionTap: () => unawaited(_centerOnMe()),
+      readouts: [
+        if (f?.altitudeM case final a?)
+          InfoReadout(const Key('self-alt'), t.altitudeM(n(a))),
+        if (_heading case final h?)
+          InfoReadout(const Key('self-heading'), t.headingTrue(n(h % 360))),
+        if (f?.speedMps case final v?)
+          InfoReadout(const Key('self-speed'), t.speedKmh(n(v * 3.6))),
+        if (f?.accuracyM case final a?)
+          InfoReadout(const Key('self-acc'), t.accuracyM(n(a))),
+      ],
+    );
+  }
+
   List<Widget> _statusChips(AppLocalizations t) => [
     if (widget.emergency?.active case final kind?)
       StatusChip(
@@ -3743,11 +3786,29 @@ class _HomePageState extends State<HomePage> {
     final panelWidth = (size.width * 0.42).clamp(320.0, 480.0);
     // 橫式沒有底部列，貼邊的控制項要避開系統導覽列與瀏海。
     final pad = MediaQuery.paddingOf(context);
-    final bottomInset = landscape ? pad.bottom : 0.0;
-    // 橫式右上工具列的寬度（常駐數＋「更多」，每格 72），左側狀態列不可蓋到。
-    final toolbarWidth =
-        (splitTools(_tools(t), _toolbarIds).pinned.length + 1) * 72.0 + 8;
+    // 底部永遠有自身資訊列（ROADMAP 0.17），系統導覽列由它避開。
+    const bottomInset = 0.0;
+    // 工具列（ATAK 位置）：橫式一律右上；直式預設右上，可改放底部（單手）。
+    final toolbarTop =
+        landscape || !(widget.displaySettings?.toolbarAtBottom ?? false);
+    final toolCells = splitTools(_tools(t), _toolbarIds).pinned.length + 1;
+    // 左上指北針佔 12＋56＋12，工具列用剩下的寬度。
+    final cellWidth = toolbarCellWidth(
+      size.width - pad.horizontal - 92,
+      toolCells,
+    );
+    final toolbarWidth = toolCells * cellWidth + 8;
+    // 左上指北針右邊開始放導航卡等資訊；直式工具列在上方時改從工具列下方開始。
+    final infoTop = !landscape && toolbarTop ? 86.0 : 8.0;
+    // 左邊留給指北針與定位、縮放鈕。
+    const infoLeft = 80.0;
     final toolListen = _toolListen;
+    final bottomPanelList = [
+      _viewshedPanel(t),
+      _exposurePanel(t),
+      _shapePanel(t) ?? _fencePanel(t) ?? _measurePanel(t),
+    ].nonNulls.toList();
+    final bottomPanels = bottomPanelList.isNotEmpty;
     final scaffold = Scaffold(
       body: Stack(
         children: [
@@ -3800,136 +3861,167 @@ class _HomePageState extends State<HomePage> {
               _fenceDraft != null ||
               _shapeDraft != null)
             const Crosshair(),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: ConstrainedBox(
-                // 橫式時狀態列與導航卡只佔左半，右上留給工具列。
-                constraints: BoxConstraints(
-                  maxWidth: landscape
-                      ? math.max(
-                          200.0,
-                          math.min(
-                            size.width * 0.5,
-                            size.width - pad.horizontal - toolbarWidth - 36,
-                          ),
-                        )
-                      : double.infinity,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.nav case final nav?) NavPanel(controller: nav),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                      child: ListenableBuilder(
-                        listenable: status,
-                        builder: (context, _) => StatusBar(
-                          key: const Key('status-bar'),
-                          callsign: tak?.settings?.callsign ?? '',
-                          teamColor: tak?.settings == null
-                              ? null
-                              : _hexColor(teamColorHex(tak!.settings!.team)),
-                          chips: _statusChips(t),
-                          onTap: tak == null && mesh == null
-                              ? null
-                              : _showLinks,
-                        ),
+          Positioned(
+            top: pad.top + infoTop,
+            left: pad.left + infoLeft - 12,
+            // 橫式時導航卡等只佔左半，右上留給工具列。
+            width: landscape
+                ? math.max(
+                    200.0,
+                    math.min(
+                      size.width * 0.5,
+                      size.width -
+                          pad.horizontal -
+                          toolbarWidth -
+                          infoLeft -
+                          24,
+                    ),
+                  )
+                : size.width - pad.horizontal - infoLeft + 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (widget.nav case final nav?)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(NexTakRadius.m),
+                      child: NavPanel(controller: nav),
+                    ),
+                  ),
+                if (widget.emergency case final em?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(NexTakRadius.m),
+                      child: EmergencyBanner(
+                        controller: em,
+                        onTap: (a) =>
+                            unawaited(_showOnMap(a.lat, a.lon, zoom: 16)),
                       ),
                     ),
-                    if (widget.emergency case final em?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(NexTakRadius.m),
-                          child: EmergencyBanner(
-                            controller: em,
-                            onTap: (a) =>
-                                unawaited(_showOnMap(a.lat, a.lon, zoom: 16)),
-                          ),
-                        ),
-                      ),
-                    if (widget.nav case final nav?)
-                      // 步行看方位用的方向箭頭（導航中、使用者開啟時）；放在最下面，開關時不推動狀態列。
-                      ListenableBuilder(
-                        listenable: nav,
-                        builder: (context, _) =>
-                            nav.phase == NavPhase.navigating &&
-                                nav.settings.pointer
-                            ? Align(
-                                alignment: Alignment.centerRight,
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    0,
-                                    8,
-                                    12,
-                                    0,
-                                  ),
-                                  child: NavPointer(
-                                    controller: nav,
-                                    heading: widget.heading,
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    if (widget.routePlans case final rp?)
-                      // 沿路線前進（含沿軌跡返回）：指向下一個檢查點（ROADMAP 1.38）。
-                      ListenableBuilder(
-                        listenable: Listenable.merge([rp, ?widget.nav]),
-                        builder: (context, _) =>
-                            rp.followingUid == null ||
-                                (widget.nav?.active ?? false)
-                            ? const SizedBox.shrink()
-                            : Align(
-                                alignment: Alignment.centerRight,
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    0,
-                                    8,
-                                    12,
-                                    0,
-                                  ),
-                                  child: DirectionPointer(
-                                    keyPrefix: 'route-pointer',
-                                    listenable: Listenable.merge([
-                                      rp,
-                                      _ownFixChanged,
-                                      ?widget.tak,
-                                      ?widget.mesh,
-                                    ]),
-                                    heading: widget.heading,
-                                    from: () => switch (_fix) {
-                                      final f? => (f.lat, f.lon),
-                                      null => null,
-                                    },
-                                    target: () => rp.nextTarget,
-                                    caption: () => t.routeGuideCaption(
-                                      rp.nextCheckpoint,
-                                      rp.checkpointCount,
-                                      switch (rp.followingUid) {
-                                        final uid? => rp.byUid(uid)?.name ?? '',
-                                        null => '',
-                                      },
-                                    ),
-                                    onClose: () => rp.follow(null),
-                                  ),
-                                ),
+                  ),
+                if (widget.nav case final nav?)
+                  // 步行看方位用的方向箭頭（導航中、使用者開啟時）；放在最下面，開關時不推動狀態列。
+                  ListenableBuilder(
+                    listenable: nav,
+                    builder: (context, _) =>
+                        nav.phase == NavPhase.navigating && nav.settings.pointer
+                        ? Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+                              child: NavPointer(
+                                controller: nav,
+                                heading: widget.heading,
                               ),
-                      ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                if (widget.routePlans case final rp?)
+                  // 沿路線前進（含沿軌跡返回）：指向下一個檢查點（ROADMAP 1.38）。
+                  ListenableBuilder(
+                    listenable: Listenable.merge([rp, ?widget.nav]),
+                    builder: (context, _) =>
+                        rp.followingUid == null || (widget.nav?.active ?? false)
+                        ? const SizedBox.shrink()
+                        : Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+                              child: DirectionPointer(
+                                keyPrefix: 'route-pointer',
+                                listenable: Listenable.merge([
+                                  rp,
+                                  _ownFixChanged,
+                                  ?widget.tak,
+                                  ?widget.mesh,
+                                ]),
+                                heading: widget.heading,
+                                from: () => switch (_fix) {
+                                  final f? => (f.lat, f.lon),
+                                  null => null,
+                                },
+                                target: () => rp.nextTarget,
+                                caption: () => t.routeGuideCaption(
+                                  rp.nextCheckpoint,
+                                  rp.checkpointCount,
+                                  switch (rp.followingUid) {
+                                    final uid? => rp.byUid(uid)?.name ?? '',
+                                    null => '',
+                                  },
+                                ),
+                                onClose: () => rp.follow(null),
+                              ),
+                            ),
+                          ),
+                  ),
+              ],
+            ),
+          ),
+          // 左上指北針（ATAK 位置）：永遠顯示，地圖轉動時指針跟著轉，按下轉回北朝上。
+          Positioned(
+            top: pad.top + 8,
+            left: pad.left + 12,
+            child: CompassButton(
+              key: const Key('north-up'),
+              bearing: _mapBearing,
+              rotated:
+                  _follow == FollowMode.heading ||
+                  angleDiff(_mapBearing, 0) > 1,
+              tooltip: t.northUpTip,
+              onPressed: () => unawaited(_northUp()),
+            ),
+          ),
+          // 左側中段：定位跟隨與縮放（ATAK 位置），拇指好按。
+          // 量測、畫圖等面板開著時收起（面板佔用左下，雙指仍可縮放）。
+          if (!_areaSelect && !bottomPanels)
+            Positioned(
+              left: pad.left + 12,
+              top: pad.top + 76,
+              bottom: 8,
+              child: Align(
+                alignment: landscape ? Alignment.topCenter : Alignment.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MapButton(
+                      key: const Key('locate-me'),
+                      icon: switch (_follow) {
+                        FollowMode.free => Icons.location_searching,
+                        FollowMode.follow => Icons.my_location,
+                        FollowMode.heading => Icons.explore,
+                      },
+                      label: switch (_follow) {
+                        FollowMode.free => t.mapBtnLocate,
+                        FollowMode.follow => t.mapBtnFollow,
+                        FollowMode.heading => t.mapBtnHeading,
+                      },
+                      tooltip: switch (_follow) {
+                        FollowMode.free => t.locateMe,
+                        FollowMode.follow => t.followTip,
+                        FollowMode.heading => t.headingTip,
+                      },
+                      color: _follow == FollowMode.free
+                          ? null
+                          : NexTakColors.ok,
+                      onPressed: () => unawaited(_locateMe()),
+                    ),
+                    const SizedBox(height: 12),
+                    ZoomPill(
+                      zoomInTip: t.zoomIn,
+                      zoomOutTip: t.zoomOut,
+                      onZoomIn: () => unawaited(_map?.zoomBy(1)),
+                      onZoomOut: () => unawaited(_map?.zoomBy(-1)),
+                    ),
                   ],
                 ),
               ),
             ),
-          ),
           // 可視範圍與路線暴露面板疊在畫圖／圍籬／量測面板上方，依實際高度往上排，
           // 量測或畫圖時仍看得到進度與「清除」。
-          if ([
-                _viewshedPanel(t),
-                _exposurePanel(t),
-                _shapePanel(t) ?? _fencePanel(t) ?? _measurePanel(t),
-              ].nonNulls.toList()
-              case final panels when panels.isNotEmpty)
+          if (bottomPanelList case final panels when panels.isNotEmpty)
             Positioned(
               left: 12 + pad.left,
               right:
@@ -3947,9 +4039,9 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           if (_camera != null || (widget.coords != null && _center != null))
-            // 留出左下角給地圖的 logo 與圖資標示（i）按鈕。
+            // 留出左下角給地圖的 logo 與圖資標示（i）按鈕；在左側定位、縮放鈕的右邊。
             Positioned(
-              left: 12 + pad.left,
+              left: 80 + pad.left,
               bottom: 56 + bottomInset,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -4005,20 +4097,6 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // 地圖轉過方向（或朝向模式）才出現指北針，按一下轉回北朝上。
-                  if (_follow == FollowMode.heading ||
-                      angleDiff(_mapBearing, 0) > 1) ...[
-                    MapButton(
-                      key: const Key('north-up'),
-                      icon: Icons.navigation,
-                      iconAngle: -_mapBearing * math.pi / 180,
-                      label: t.mapBtnNorth,
-                      tooltip: t.northUpTip,
-                      color: NexTakColors.danger,
-                      onPressed: () => unawaited(_northUp()),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
                   MapButtonGroup(
                     children: [
                       ListenableBuilder(
@@ -4054,31 +4132,10 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  MapButton(
-                    key: const Key('locate-me'),
-                    icon: switch (_follow) {
-                      FollowMode.free => Icons.location_searching,
-                      FollowMode.follow => Icons.my_location,
-                      FollowMode.heading => Icons.explore,
-                    },
-                    label: switch (_follow) {
-                      FollowMode.free => t.mapBtnLocate,
-                      FollowMode.follow => t.mapBtnFollow,
-                      FollowMode.heading => t.mapBtnHeading,
-                    },
-                    tooltip: switch (_follow) {
-                      FollowMode.free => t.locateMe,
-                      FollowMode.follow => t.followTip,
-                      FollowMode.heading => t.headingTip,
-                    },
-                    color: _follow == FollowMode.free ? null : NexTakColors.ok,
-                    onPressed: () => unawaited(_locateMe()),
-                  ),
                 ],
               ),
             ),
-          if (landscape && !_areaSelect)
+          if (toolbarTop && !_areaSelect)
             Positioned(
               top: pad.top + 8,
               right: 12 + pad.right,
@@ -4088,6 +4145,7 @@ class _HomePageState extends State<HomePage> {
                   final pinned = splitTools(_tools(t), _toolbarIds).pinned;
                   return TopToolbar(
                     key: const Key('top-toolbar'),
+                    cellWidth: cellWidth,
                     items: [for (final x in pinned) _dockItem(x)],
                     more: _moreItem(t),
                     selected: switch (_panel?.id) {
@@ -4131,32 +4189,44 @@ class _HomePageState extends State<HomePage> {
             ),
         ],
       ),
-      bottomNavigationBar: landscape || _areaSelect
-          ? null
-          : ListenableBuilder(
-              listenable: toolListen,
-              builder: (context, _) {
-                final pinned = splitTools(_tools(t), _toolbarIds).pinned;
-                final dock = BottomDock(
+      bottomNavigationBar: ListenableBuilder(
+        listenable: Listenable.merge([
+          toolListen,
+          status,
+          _ownFixChanged,
+          ?widget.nav,
+        ]),
+        builder: (context, _) {
+          final pinned = splitTools(_tools(t), _toolbarIds).pinned;
+          final bar = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _selfInfoBar(t),
+              if (!toolbarTop && !_areaSelect)
+                BottomDock(
                   items: [for (final x in pinned) _dockItem(x)],
                   more: _moreItem(t),
-                );
-                // 圓形選單開著時底部列也蓋上遮罩，點一下關閉選單。
-                if (_radial == null) return dock;
-                return Stack(
-                  children: [
-                    dock,
-                    Positioned.fill(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: _dismissRadial,
-                        child: const ColoredBox(color: Color(0x33000000)),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                )
+              else
+                SizedBox(height: MediaQuery.paddingOf(context).bottom),
+            ],
+          );
+          // 圓形選單開著時底部列也蓋上遮罩，點一下關閉選單。
+          if (_radial == null) return bar;
+          return Stack(
+            children: [
+              bar,
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _dismissRadial,
+                  child: const ColoredBox(color: Color(0x33000000)),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
     final ex = widget.exercise;
     final body = AnnotatedRegion<SystemUiOverlayStyle>(
