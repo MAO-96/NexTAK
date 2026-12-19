@@ -49,6 +49,10 @@ void main() {
 
   test('離線政策：OpenFreeMap 有上限、OSM 官方與 Google 禁止', () {
     expect(Basemap.openFreeMap.offlinePolicy, OfflinePolicy.openFreeMapLimited);
+    expect(
+      Basemap.openFreeMapDark.offlinePolicy,
+      OfflinePolicy.openFreeMapLimited,
+    );
     expect(raster.offlinePolicy, OfflinePolicy.allowed);
     for (final url in [
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

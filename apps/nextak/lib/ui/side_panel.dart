@@ -78,7 +78,7 @@ class SidePanel extends StatelessWidget {
           color: bg,
           elevation: 2,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(NexTakRadius.m),
             side: const BorderSide(color: NexTakColors.hudBorder),
           ),
           clipBehavior: Clip.antiAlias,

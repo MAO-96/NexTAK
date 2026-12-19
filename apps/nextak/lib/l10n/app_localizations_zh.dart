@@ -156,7 +156,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String offlineVectorHint(String name) {
-    return '$name 的離線區域在沒有網路時會自動使用。';
+    return '沒有網路時，離線區域會在下載時使用的底圖上自動使用（$name）。';
   }
 
   @override
@@ -1370,7 +1370,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locateMe => '我的位置';
 
   @override
-  String get view3d => '3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
+  String get view3d => '3D 檢視（OpenFreeMap Liberty 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
 
   @override
   String get view2d => '平面檢視';
@@ -3305,7 +3305,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String offlineVectorHint(String name) {
-    return '$name 的離線區域在沒有網路時會自動使用。';
+    return '沒有網路時，離線區域會在下載時使用的底圖上自動使用（$name）。';
   }
 
   @override
@@ -4519,7 +4519,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get locateMe => '我的位置';
 
   @override
-  String get view3d => '3D 檢視（OpenFreeMap 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
+  String get view3d => '3D 檢視（OpenFreeMap Liberty 底圖顯示建物高度；也可兩指上下拖曳傾斜）';
 
   @override
   String get view2d => '平面檢視';

@@ -415,6 +415,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 圖源 | 用途 | 可否離線下載 | 授權 | 狀態 |
 |---|---|---|---|---|
 | OpenFreeMap（`tiles.openfreemap.org/styles/liberty`） | 內建預設底圖（免金鑰，向量，最高 z14 之後放大顯示） | 可，依其條款（[openfreemap.org/tos](https://openfreemap.org/tos/)，2026-12-15 查證）：使用者自行發起、每次最多 3,000 張圖磚且 50 MB、最多 4 條平行連線、User-Agent 可辨識 App。App 在下載前以圖磚數擋下超量，下載中超過 50 MB 自動暫停（ADR-021） | OSM 資料 ODbL，標示「© OpenStreetMap contributors」；OpenFreeMap 圖磚與樣式授權依其網站 | 使用中 |
+| OpenFreeMap Dark（`tiles.openfreemap.org/styles/dark`） | 內建深色底圖（同一份向量圖磚，低亮度配色，沒有 3D 建物；ROADMAP 0.16） | 同上（同一服務與條款，2026-12-19 確認樣式公開於 OpenFreeMap 樣式庫）；離線下載以樣式為單位，Liberty 下載的區域不保證在 Dark 可離線顯示 | 同上 | 使用中 |
 | 自架 OSM 向量圖磚（PMTiles） | 大範圍離線、戰術樣式 | 可 | ODbL，須標示「© OpenStreetMap contributors」 | 暫不架設（ADR-021）；需要超過 OpenFreeMap 單次上限的大範圍時再評估（需伺服器費用） |
 | 可授權衛星影像 | 衛星底圖 | 依授權 | 待選定 | 尚未選定 |
 | 台灣 NLSC WMTS | 台灣地區底圖 | 待確認 | 待確認授權與流量規範 | 尚未確認 |
@@ -622,6 +623,7 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 橫向版面、自訂工具列與半屏面板（ADR-029）：`ui/display.json` 新增 `toolbar`、`panelOpacity`；工具入口位置改為使用者自訂（預設同 ADR-026）；無新相依 | PR #43 |
 | 2026-12-18 | CI：推送 `main` 時只跑 iOS 建置，其他 job 只在 PR 與手動執行時跑（節省 Actions 用量，Mao 2026-12-18） | 本 PR |
 | 2026-12-19 | 框選離線下載範圍（ROADMAP 1.37）、路線檢查點指引與沿軌跡返回（ROADMAP 1.38）：無新相依、無設定變更；Windows 依 WIN-04 沒有地圖，兩者都不適用 | 本 PR |
+| 2026-12-19 | 視覺基準（ROADMAP 0.16）：主題集中在 `lib/ui/theme.dart`（`NexTakColors`、`NexTakRadius`、`kTabular`）；§6 新增內建底圖 OpenFreeMap Dark；無新相依 | 本 PR |
 | 2026-12-18 | CI 與 Release 的 `actions/setup-java` 加上 `cache: gradle`；Release 建置 APK 失敗時等 90 秒重試，最多三次（Maven Central 偶爾回 HTTP 429，v0.2.8、v0.2.10 都因此失敗過一次） | PR #47 |
 | 2026-12-18 | 地圖圖層開關（ROADMAP 1.36）：`ui/display.json` 新增 `hiddenLayers`（teammates／markers／drawings／routes），無新相依；版本 0.2.10+2010 | PR #46 |
 | 2026-12-18 | 長按圓形快捷選單（ROADMAP 1.35）：`lib/ui/radial_menu.dart`，純 Dart，無新相依 | PR #45 |

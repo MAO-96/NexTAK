@@ -97,7 +97,6 @@ class RadialMenu extends StatelessWidget {
           Color? color,
           bool filled = false,
         }) {
-          final scheme = Theme.of(context).colorScheme;
           return Positioned(
             left: pos.dx - 48,
             top: pos.dy - _button / 2,
@@ -106,9 +105,20 @@ class RadialMenu extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Material(
-                  color: filled ? scheme.primary : NexTakColors.hud,
-                  shape: const CircleBorder(
-                    side: BorderSide(color: NexTakColors.hudBorder),
+                  // 中間的「更多」用主色細框，與底部列的主要動作一致。
+                  color: filled
+                      ? Color.alphaBlend(
+                          NexTakColors.accent.withValues(alpha: 0.18),
+                          NexTakColors.hud,
+                        )
+                      : NexTakColors.hud,
+                  shape: CircleBorder(
+                    side: BorderSide(
+                      color: filled
+                          ? NexTakColors.accent
+                          : NexTakColors.hudBorder,
+                      width: filled ? 1.2 : 1,
+                    ),
                   ),
                   elevation: 3,
                   clipBehavior: Clip.antiAlias,
@@ -120,7 +130,7 @@ class RadialMenu extends StatelessWidget {
                       child: Icon(
                         icon,
                         size: 26,
-                        color: filled ? scheme.onPrimary : color,
+                        color: filled ? NexTakColors.accent : color,
                       ),
                     ),
                   ),
@@ -133,7 +143,7 @@ class RadialMenu extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: NexTakColors.hud,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(NexTakRadius.s),
                   ),
                   child: Text(
                     label,

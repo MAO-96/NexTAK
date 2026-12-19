@@ -556,7 +556,7 @@ class _HomePageState extends State<HomePage> {
       key: const Key('measure-panel'),
       color: NexTakColors.hud,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(NexTakRadius.m),
         side: const BorderSide(color: NexTakColors.hudBorder),
       ),
       child: Padding(
@@ -581,7 +581,7 @@ class _HomePageState extends State<HomePage> {
       key: const Key('fence-panel'),
       color: NexTakColors.hud,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(NexTakRadius.m),
         side: const BorderSide(color: NexTakColors.hudBorder),
       ),
       child: Padding(
@@ -675,7 +675,7 @@ class _HomePageState extends State<HomePage> {
       key: const Key('shape-panel'),
       color: NexTakColors.hud,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(NexTakRadius.m),
         side: const BorderSide(color: NexTakColors.hudBorder),
       ),
       child: Padding(
@@ -2257,6 +2257,8 @@ class _HomePageState extends State<HomePage> {
   /// 長按地圖：手指旁出現圓形快捷選單；拿不到手指位置時直接開完整清單。
   Future<void> _onLongPress(double lat, double lon) async {
     if (_areaSelect) return;
+    // 長按成立時給一下觸感，手指不用離開地圖就知道選單出來了。
+    unawaited(HapticFeedback.selectionClick());
     // 長按地圖開始量測、畫圖等就地操作時，先收起面板，免得蓋住操作面板與地圖按鈕。
     _closePanel();
     // 只有一根手指按著時才知道長按在哪裡；其他情況（多指、滑鼠）開完整清單。
@@ -2332,14 +2334,10 @@ class _HomePageState extends State<HomePage> {
               ),
               for (final (g, name) in groups.indexed)
                 if (actions.any((a) => a.group == g)) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text(
-                      name,
-                      key: Key('lp-group-$g'),
-                      style: Theme.of(c).textTheme.titleSmall
-                          ?.copyWith(color: Theme.of(c).colorScheme.primary),
-                    ),
+                  SectionLabel(
+                    name,
+                    key: Key('lp-group-$g'),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   ),
                   for (final a in actions)
                     if (a.group == g)
@@ -2506,7 +2504,7 @@ class _HomePageState extends State<HomePage> {
       key: const Key('viewshed-panel'),
       color: NexTakColors.hud,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(NexTakRadius.m),
         side: const BorderSide(color: NexTakColors.hudBorder),
       ),
       child: Padding(
@@ -2628,7 +2626,7 @@ class _HomePageState extends State<HomePage> {
       key: const Key('exposure-panel'),
       color: NexTakColors.hud,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(NexTakRadius.m),
         side: const BorderSide(color: NexTakColors.hudBorder),
       ),
       child: Padding(
@@ -3632,17 +3630,9 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   for (final (g, tiles) in sections)
                     if (tiles.isNotEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-                        child: Text(
-                          toolGroupLabel(t, g),
-                          key: Key('tool-group-${g.name}'),
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
+                      SectionLabel(
+                        toolGroupLabel(t, g),
+                        key: Key('tool-group-${g.name}'),
                       ),
                       GridView(
                         shrinkWrap: true,
@@ -3851,7 +3841,7 @@ class _HomePageState extends State<HomePage> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(NexTakRadius.m),
                           child: EmergencyBanner(
                             controller: em,
                             onTap: (a) =>
@@ -3981,7 +3971,7 @@ class _HomePageState extends State<HomePage> {
                       builder: (context, _) => Material(
                         color: NexTakColors.hud,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(NexTakRadius.m),
                           side: const BorderSide(color: NexTakColors.hudBorder),
                         ),
                         clipBehavior: Clip.antiAlias,
@@ -3991,13 +3981,12 @@ class _HomePageState extends State<HomePage> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
-                              vertical: 10,
+                              vertical: 9,
                             ),
                             child: Text(
                               _coordText(_center!) ?? '',
-                              style: const TextStyle(
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(letterSpacing: 0.8),
                             ),
                           ),
                         ),
@@ -4030,34 +4019,40 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  ListenableBuilder(
-                    listenable: widget.displaySettings ?? _noListen,
-                    builder: (context, _) => MapButton(
-                      key: const Key('open-basemaps'),
-                      icon: Icons.layers_outlined,
-                      label: t.mapBtnLayers,
-                      tooltip: t.basemaps,
-                      // 有隱藏的圖層時按鈕變色，提醒地圖上不是全部。
-                      color:
-                          (widget.displaySettings?.hiddenLayers.isNotEmpty ??
-                              false)
-                          ? NexTakColors.warn
-                          : null,
-                      onPressed: () => BasemapSheet.show(
-                        context,
-                        widget.maps.store,
-                        display: widget.displaySettings,
+                  MapButtonGroup(
+                    children: [
+                      ListenableBuilder(
+                        listenable: widget.displaySettings ?? _noListen,
+                        builder: (context, _) => MapButton(
+                          key: const Key('open-basemaps'),
+                          icon: Icons.layers_outlined,
+                          label: t.mapBtnLayers,
+                          tooltip: t.basemaps,
+                          // 有隱藏的圖層時按鈕變色，提醒地圖上不是全部。
+                          color:
+                              (widget
+                                      .displaySettings
+                                      ?.hiddenLayers
+                                      .isNotEmpty ??
+                                  false)
+                              ? NexTakColors.warn
+                              : null,
+                          onPressed: () => BasemapSheet.show(
+                            context,
+                            widget.maps.store,
+                            display: widget.displaySettings,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  MapButton(
-                    key: const Key('toggle-3d'),
-                    icon: Icons.view_in_ar,
-                    label: _tilted ? '2D' : '3D',
-                    tooltip: _tilted ? t.view2d : t.view3d,
-                    color: _tilted ? NexTakColors.ok : null,
-                    onPressed: () => unawaited(_toggle3d()),
+                      MapButton(
+                        key: const Key('toggle-3d'),
+                        icon: Icons.view_in_ar,
+                        label: _tilted ? '2D' : '3D',
+                        tooltip: _tilted ? t.view2d : t.view3d,
+                        color: _tilted ? NexTakColors.ok : null,
+                        onPressed: () => unawaited(_toggle3d()),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   MapButton(

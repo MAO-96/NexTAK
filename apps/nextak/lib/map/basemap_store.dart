@@ -35,7 +35,7 @@ class BasemapStore extends ChangeNotifier {
   final Directory rootDir;
   final MapDataBridge mapData;
 
-  final List<Basemap> _items = [Basemap.openFreeMap];
+  final List<Basemap> _items = [...Basemap.builtIns];
   String _selectedId = Basemap.openFreeMapId;
 
   List<Basemap> get items => List.unmodifiable(_items);

@@ -54,7 +54,7 @@ class ScaleBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       decoration: BoxDecoration(
         color: NexTakColors.hud,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(NexTakRadius.s),
         border: Border.all(color: NexTakColors.hudBorder),
       ),
       child: Column(

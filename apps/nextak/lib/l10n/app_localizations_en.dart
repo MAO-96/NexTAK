@@ -158,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offlineVectorHint(String name) {
-    return 'Offline areas of $name are used automatically when there is no network.';
+    return 'With no network, offline areas are used automatically on the basemap they were downloaded with ($name).';
   }
 
   @override
@@ -1438,7 +1438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get view3d =>
-      '3D view (buildings show on the OpenFreeMap basemap; two-finger drag also tilts)';
+      '3D view (buildings show on OpenFreeMap Liberty; two-finger drag also tilts)';
 
   @override
   String get view2d => 'Flat view';

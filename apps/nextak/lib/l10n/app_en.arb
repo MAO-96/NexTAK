@@ -123,7 +123,7 @@
   },
   "noOfflineMaps": "No offline maps yet.",
   "useAsBasemap": "Show on map",
-  "offlineVectorHint": "Offline areas of {name} are used automatically when there is no network.",
+  "offlineVectorHint": "With no network, offline areas are used automatically on the basemap they were downloaded with ({name}).",
   "@offlineVectorHint": {
     "placeholders": {
       "name": {
@@ -929,7 +929,7 @@
   "navMore": "More",
   "markAtCrosshair": "Mark",
   "locateMe": "My location",
-  "view3d": "3D view (buildings show on the OpenFreeMap basemap; two-finger drag also tilts)",
+  "view3d": "3D view (buildings show on OpenFreeMap Liberty; two-finger drag also tilts)",
   "view2d": "Flat view",
   "@view3d": {"description": "Tooltip of the map button that tilts the map to show 3D buildings"},
   "locationUnavailable": "No location fix yet. Check that location is on and allowed.",

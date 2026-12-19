@@ -47,7 +47,10 @@ void main() {
     await store.select(m.id);
     final reloaded = BasemapStore(rootDir: dir, mapData: data);
     await reloaded.load();
-    expect(reloaded.items.map((b) => b.id), containsAll([src.id, m.id]));
+    expect(
+      reloaded.items.map((b) => b.id),
+      containsAll([src.id, m.id, Basemap.openFreeMapDark.id]),
+    );
     expect(reloaded.selected.id, m.id);
 
     await reloaded.remove(m.id);

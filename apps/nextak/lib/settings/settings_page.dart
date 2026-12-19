@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/hud.dart';
 import '../core/core_bridge.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/locale.dart';
@@ -297,15 +298,9 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-      child: Text(
-        text,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.primary,
-        ),
-      ),
+    return SectionLabel(
+      text,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
     );
   }
 }

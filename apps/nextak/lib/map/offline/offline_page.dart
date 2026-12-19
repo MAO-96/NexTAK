@@ -95,7 +95,9 @@ class _OfflinePageState extends State<OfflinePage> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                   child: Text(
-                    t.offlineVectorHint(Basemap.openFreeMap.name),
+                    t.offlineVectorHint(
+                      Basemap.builtIns.map((b) => b.name).join('、'),
+                    ),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),

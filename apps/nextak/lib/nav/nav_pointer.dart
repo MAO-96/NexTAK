@@ -141,7 +141,7 @@ class _DirectionPointerState extends State<DirectionPointer>
           key: Key(widget.keyPrefix),
           color: NexTakColors.hud,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(NexTakRadius.m),
             side: const BorderSide(color: NexTakColors.hudBorder),
           ),
           child: Stack(

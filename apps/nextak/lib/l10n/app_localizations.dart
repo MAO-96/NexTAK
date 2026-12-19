@@ -345,7 +345,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineVectorHint.
   ///
   /// In en, this message translates to:
-  /// **'Offline areas of {name} are used automatically when there is no network.'**
+  /// **'With no network, offline areas are used automatically on the basemap they were downloaded with ({name}).'**
   String offlineVectorHint(String name);
 
   /// No description provided for @offlineSourceLicense.
@@ -2529,7 +2529,7 @@ abstract class AppLocalizations {
   /// Tooltip of the map button that tilts the map to show 3D buildings
   ///
   /// In en, this message translates to:
-  /// **'3D view (buildings show on the OpenFreeMap basemap; two-finger drag also tilts)'**
+  /// **'3D view (buildings show on OpenFreeMap Liberty; two-finger drag also tilts)'**
   String get view3d;
 
   /// No description provided for @view2d.

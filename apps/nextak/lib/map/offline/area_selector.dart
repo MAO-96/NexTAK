@@ -124,7 +124,7 @@ class _AreaSelectorState extends State<AreaSelector> {
               top: pad.top + 12,
               child: Material(
                 color: NexTakColors.hud,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(NexTakRadius.m),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Text(t.areaSelectHint, textAlign: TextAlign.center),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../chat/chat_hub.dart';
+import '../ui/theme.dart';
 
 /// 聊天：對話清單（所有聊天室＋私訊對象）。
 class ChatListPage extends StatelessWidget {
@@ -234,7 +235,7 @@ class _Bubble extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 320),
         decoration: BoxDecoration(
           color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(NexTakRadius.m),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

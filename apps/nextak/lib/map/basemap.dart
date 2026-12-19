@@ -90,6 +90,22 @@ class Basemap {
     builtIn: true,
   );
 
+  /// 內建深色底圖：OpenFreeMap Dark（同一份 OSM 向量圖磚與條款），
+  /// 低亮度、配色收斂，夜間與戰術介面搭配用（ROADMAP 0.16）。沒有 3D 建物。
+  static const openFreeMapDark = Basemap(
+    id: 'openfreemap-dark',
+    name: 'OpenFreeMap Dark',
+    kind: BasemapKind.styleUrl,
+    styleUrl: 'https://tiles.openfreemap.org/styles/dark',
+    maxZoom: 14,
+    vector: true,
+    attribution: '© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors',
+    builtIn: true,
+  );
+
+  /// 所有內建底圖（第一個是預設）。
+  static const builtIns = [openFreeMap, openFreeMapDark];
+
   OfflinePolicy get offlinePolicy {
     switch (kind) {
       case BasemapKind.mbtiles:

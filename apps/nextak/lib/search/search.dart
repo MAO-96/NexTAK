@@ -176,6 +176,9 @@ class _SearchPageState extends State<SearchPage> {
           decoration: InputDecoration(
             hintText: t.searchHint,
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            filled: false,
           ),
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) {
