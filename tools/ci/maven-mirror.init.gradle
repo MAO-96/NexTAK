@@ -14,12 +14,22 @@ def putMirrorFirst = { RepositoryHandler repos ->
     repos.addFirst(mirror)
 }
 
-// 在 settings 腳本執行前加入，settings 的 plugins {} 區塊（AGP、Kotlin）也先走鏡像。
+// 在 settings 腳本執行前加入：settings 的 plugins {} 區塊（AGP、Kotlin）與
+// dependencyResolutionManagement（例如 Flutter 的 Gradle 外掛建置）都先走鏡像。
 beforeSettings { settings ->
     putMirrorFirst(settings.pluginManagement.repositories)
+    putMirrorFirst(settings.dependencyResolutionManagement.repositories)
+}
+
+// 不允許專案自訂來源的建置（FAIL_ON_PROJECT_REPOS、PREFER_SETTINGS）只用上面的 settings 來源。
+settingsEvaluated { settings ->
+    def mode = settings.dependencyResolutionManagement.repositoriesMode.get()
+    settings.gradle.ext.mirrorProjectRepos = mode == RepositoriesMode.PREFER_PROJECT
 }
 
 allprojects {
     putMirrorFirst(buildscript.repositories)
-    putMirrorFirst(repositories)
+    if (!gradle.ext.has('mirrorProjectRepos') || gradle.ext.mirrorProjectRepos) {
+        putMirrorFirst(repositories)
+    }
 }
