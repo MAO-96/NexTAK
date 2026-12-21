@@ -89,6 +89,10 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      - name: Maven Central 鏡像（避免 HTTP 429）
+        if: steps.ver.outputs.skip == 'false'
+        run: mkdir -p ~/.gradle/init.d && cp tools/ci/maven-mirror.init.gradle ~/.gradle/init.d/
+
       - name: 建置並簽署 APK
         if: steps.ver.outputs.skip == 'false'
         working-directory: apps/nextak

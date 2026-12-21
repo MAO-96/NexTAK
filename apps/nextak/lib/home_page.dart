@@ -68,6 +68,8 @@ import 'shapes/shape_controller.dart';
 import 'shapes/shape_page.dart';
 import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
+import 'status/quick_status.dart';
+import 'status/quick_status_sheet.dart';
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'team/roster_page.dart';
@@ -197,6 +199,9 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   NexTakMapController? _map;
   ChatHub? _chat;
+
+  /// 每個人最新的狀態回報（ROADMAP 1.39）。
+  QuickStatusTracker? _statusTracker;
 
   /// 沒送出的檢查點回報（ROADMAP 1.22），連線恢復時補送。
   final List<String> _pendingCpReports = [];
@@ -389,6 +394,7 @@ class _HomePageState extends State<HomePage> {
       1 => hubs.single,
       _ => CombinedChat(hubs),
     };
+    if (_chat case final chat?) _statusTracker = QuickStatusTracker(chat);
     _chat?.addListener(_checkRollCall);
     _chat?.addListener(_recordChat);
     _chat?.addListener(_flushCpReports);
@@ -1426,6 +1432,7 @@ class _HomePageState extends State<HomePage> {
     _fadeTimer?.cancel();
     unawaited(_fixSub?.cancel());
     unawaited(_shareSub?.cancel());
+    _statusTracker?.dispose();
     _chat?.removeListener(_checkRollCall);
     _chat?.removeListener(_recordChat);
     _chat?.removeListener(_flushCpReports);
@@ -1759,8 +1766,13 @@ class _HomePageState extends State<HomePage> {
     final uid = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => RosterPage(
-          listenable: Listenable.merge([?widget.tak, ?widget.mesh]),
+          listenable: Listenable.merge([
+            ?widget.tak,
+            ?widget.mesh,
+            ?_statusTracker,
+          ]),
           units: () => _mergedUnits().values,
+          statuses: () => _statusTracker?.statuses ?? const {},
           from: () => _fix == null ? null : (_fix!.lat, _fix!.lon),
         ),
       ),
@@ -3445,6 +3457,15 @@ class _HomePageState extends State<HomePage> {
         ),
       if (_chat case final chat?)
         ToolDef(
+          id: 'quick-status',
+          group: ToolGroup.comms,
+          key: const Key('open-quick-status'),
+          icon: Icons.flag_outlined,
+          label: t.quickStatus,
+          onTap: () => unawaited(QuickStatusSheet.show(context, chat)),
+        ),
+      if (_chat case final chat?)
+        ToolDef(
           id: 'roll-call',
           group: ToolGroup.comms,
           key: const Key('open-roll-call'),
@@ -3756,6 +3777,13 @@ class _HomePageState extends State<HomePage> {
             ? 'Mesh ${t.linkShortSetup}'
             : 'Mesh ${_linkShort(t, _meshColor(mesh))}',
         color: _meshColor(mesh),
+      ),
+    if (_statusTracker?.mine case final s?)
+      StatusChip(
+        key: const Key('status-quick'),
+        icon: quickStatusIcon(s),
+        label: quickStatusLabel(t, s),
+        color: quickStatusColor(s),
       ),
     if (widget.exercise case final ex? when ex.joined)
       StatusChip(
@@ -4195,6 +4223,7 @@ class _HomePageState extends State<HomePage> {
           status,
           _ownFixChanged,
           ?widget.nav,
+          ?_statusTracker,
         ]),
         builder: (context, _) {
           final pinned = splitTools(_tools(t), _toolbarIds).pinned;

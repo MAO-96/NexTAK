@@ -5542,6 +5542,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off: top right like ATAK. On: bottom row for one-handed use.'**
   String get toolbarAtBottomHint;
+
+  /// No description provided for @quickStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick status'**
+  String get quickStatus;
+
+  /// No description provided for @quickStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap sends it to All Chat Rooms as a short English code; ATAK users see it too and can type the same words.'**
+  String get quickStatusHint;
+
+  /// No description provided for @qsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get qsOk;
+
+  /// No description provided for @qsMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving'**
+  String get qsMoving;
+
+  /// No description provided for @qsHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding'**
+  String get qsHolding;
+
+  /// No description provided for @qsNeedSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Need support'**
+  String get qsNeedSupport;
+
+  /// No description provided for @qsContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get qsContact;
+
+  /// No description provided for @qsRtb.
+  ///
+  /// In en, this message translates to:
+  /// **'Returning (RTB)'**
+  String get qsRtb;
+
+  /// No description provided for @quickStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent: {status}'**
+  String quickStatusSent(String status);
 }
 
 class _AppLocalizationsDelegate

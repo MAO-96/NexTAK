@@ -3190,6 +3190,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolbarAtBottomHint => '關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。';
+
+  @override
+  String get quickStatus => '狀態回報';
+
+  @override
+  String get quickStatusHint => '按一下就以英文縮寫送到所有聊天室；ATAK 使用者也看得到，也能手打同樣的字回報。';
+
+  @override
+  String get qsOk => '正常';
+
+  @override
+  String get qsMoving => '移動中';
+
+  @override
+  String get qsHolding => '原地待命';
+
+  @override
+  String get qsNeedSupport => '需要支援';
+
+  @override
+  String get qsContact => '接敵';
+
+  @override
+  String get qsRtb => '返回基地';
+
+  @override
+  String quickStatusSent(String status) {
+    return '已送出：$status';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6377,4 +6406,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get toolbarAtBottomHint => '關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。';
+
+  @override
+  String get quickStatus => '狀態回報';
+
+  @override
+  String get quickStatusHint => '按一下就以英文縮寫送到所有聊天室；ATAK 使用者也看得到，也能手打同樣的字回報。';
+
+  @override
+  String get qsOk => '正常';
+
+  @override
+  String get qsMoving => '移動中';
+
+  @override
+  String get qsHolding => '原地待命';
+
+  @override
+  String get qsNeedSupport => '需要支援';
+
+  @override
+  String get qsContact => '接敵';
+
+  @override
+  String get qsRtb => '返回基地';
+
+  @override
+  String quickStatusSent(String status) {
+    return '已送出：$status';
+  }
 }

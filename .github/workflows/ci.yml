@@ -82,6 +82,8 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+      - name: Maven Central 鏡像（避免 HTTP 429）
+        run: mkdir -p ~/.gradle/init.d && cp tools/ci/maven-mirror.init.gradle ~/.gradle/init.d/
       - working-directory: apps/nextak
         run: |
           flutter pub get

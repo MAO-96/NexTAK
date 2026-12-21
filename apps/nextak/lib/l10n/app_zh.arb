@@ -906,5 +906,14 @@
   "accuracyM": "±{v} m",
   "headingTrue": "{v}°T",
   "toolbarAtBottom": "直式時工具列放在下方",
-  "toolbarAtBottomHint": "關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。"
+  "toolbarAtBottomHint": "關閉：與 ATAK 相同在右上；開啟：放在底部，單手好按。",
+  "quickStatus": "狀態回報",
+  "quickStatusHint": "按一下就以英文縮寫送到所有聊天室；ATAK 使用者也看得到，也能手打同樣的字回報。",
+  "qsOk": "正常",
+  "qsMoving": "移動中",
+  "qsHolding": "原地待命",
+  "qsNeedSupport": "需要支援",
+  "qsContact": "接敵",
+  "qsRtb": "返回基地",
+  "quickStatusSent": "已送出：{status}"
 }

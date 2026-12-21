@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../map/measure.dart';
 import '../tak/tak_controller.dart' show TakUnit;
+import '../status/quick_status.dart';
+import '../status/quick_status_sheet.dart';
 import '../tak/team.dart';
 import '../ui/unit_age.dart';
 
@@ -75,12 +77,16 @@ class RosterPage extends StatefulWidget {
     required this.listenable,
     required this.units,
     required this.from,
+    this.statuses,
   });
 
   /// 隊友位置變動時重畫（TAK、Mesh 控制器）。
   final Listenable listenable;
   final Iterable<TakUnit> Function() units;
   final (double, double)? Function() from;
+
+  /// 每個人最新的狀態回報（uid → 狀態，ROADMAP 1.39）。
+  final Map<String, LatestStatus> Function()? statuses;
 
   @override
   State<RosterPage> createState() => _RosterPageState();
@@ -113,6 +119,7 @@ class _RosterPageState extends State<RosterPage> {
         listenable: widget.listenable,
         builder: (context, _) {
           final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+          final statuses = widget.statuses?.call() ?? const {};
           final rows = buildRoster(
             widget.units(),
             nowMs: now,
@@ -169,7 +176,26 @@ class _RosterPageState extends State<RosterPage> {
                         _hex(teamColorHex(team)) ??
                         Theme.of(context).colorScheme.surfaceContainerHighest,
                   ),
-                  title: Text(u.callsign),
+                  title: Row(
+                    children: [
+                      Flexible(child: Text(u.callsign)),
+                      if (statuses[u.uid]?.status case final s?) ...[
+                        const SizedBox(width: 8),
+                        Icon(
+                          quickStatusIcon(s),
+                          size: 16,
+                          color: quickStatusColor(s),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          quickStatusLabel(t, s),
+                          key: Key('roster-status-${u.uid}'),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: quickStatusColor(s)),
+                        ),
+                      ],
+                    ],
+                  ),
                   subtitle: Text(info.join(' · ')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.pop(context, u.uid),

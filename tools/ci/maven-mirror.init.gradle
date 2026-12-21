@@ -1,0 +1,25 @@
+// CI 與 Release 用的 Gradle init script：把 Google 提供的 Maven Central 鏡像排在所有
+// 套件來源的最前面。Maven Central 偶爾回 HTTP 429（太多請求）時 Gradle 會整個停用該來源
+// 而建置失敗；鏡像內容與 Maven Central 相同，先從鏡像下載就不會被限流擋下。
+// 用法：gradle --init-script tools/ci/maven-mirror.init.gradle，或複製到 ~/.gradle/init.d/。
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def putMirrorFirst = { RepositoryHandler repos ->
+    if (repos.findByName('MavenCentralMirror') != null) return
+    def mirror = repos.maven {
+        name = 'MavenCentralMirror'
+        url = mirrorUrl
+    }
+    repos.remove(mirror)
+    repos.addFirst(mirror)
+}
+
+// 在 settings 腳本執行前加入，settings 的 plugins {} 區塊（AGP、Kotlin）也先走鏡像。
+beforeSettings { settings ->
+    putMirrorFirst(settings.pluginManagement.repositories)
+}
+
+allprojects {
+    putMirrorFirst(buildscript.repositories)
+    putMirrorFirst(repositories)
+}

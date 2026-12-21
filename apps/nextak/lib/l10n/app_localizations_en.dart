@@ -3330,4 +3330,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get toolbarAtBottomHint =>
       'Off: top right like ATAK. On: bottom row for one-handed use.';
+
+  @override
+  String get quickStatus => 'Quick status';
+
+  @override
+  String get quickStatusHint =>
+      'One tap sends it to All Chat Rooms as a short English code; ATAK users see it too and can type the same words.';
+
+  @override
+  String get qsOk => 'OK';
+
+  @override
+  String get qsMoving => 'Moving';
+
+  @override
+  String get qsHolding => 'Holding';
+
+  @override
+  String get qsNeedSupport => 'Need support';
+
+  @override
+  String get qsContact => 'Contact';
+
+  @override
+  String get qsRtb => 'Returning (RTB)';
+
+  @override
+  String quickStatusSent(String status) {
+    return 'Sent: $status';
+  }
 }

@@ -1634,5 +1634,15 @@
   "headingTrue": "{v}°T",
   "@headingTrue": {"placeholders": {"v": {"type": "String"}}},
   "toolbarAtBottom": "Toolbar at the bottom (portrait)",
-  "toolbarAtBottomHint": "Off: top right like ATAK. On: bottom row for one-handed use."
+  "toolbarAtBottomHint": "Off: top right like ATAK. On: bottom row for one-handed use.",
+  "quickStatus": "Quick status",
+  "quickStatusHint": "One tap sends it to All Chat Rooms as a short English code; ATAK users see it too and can type the same words.",
+  "qsOk": "OK",
+  "qsMoving": "Moving",
+  "qsHolding": "Holding",
+  "qsNeedSupport": "Need support",
+  "qsContact": "Contact",
+  "qsRtb": "Returning (RTB)",
+  "quickStatusSent": "Sent: {status}",
+  "@quickStatusSent": {"placeholders": {"status": {"type": "String"}}}
 }

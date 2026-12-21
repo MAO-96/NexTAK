@@ -184,7 +184,7 @@ flutter build windows --debug
 
 另一個設定檔 `.github/workflows/release.yml`（Release）：`main` 上的 `apps/nextak/pubspec.yaml` 改變時，或手動執行時，建置並發佈正式版，見 §4.6。
 
-Android 相關 job 以 `actions/setup-java` 的 `cache: gradle` 快取 Gradle 相依；Release 建置 APK 失敗時等 90 秒重試（最多三次），因為 Maven Central 偶爾回 HTTP 429。
+Android 相關 job 以 `actions/setup-java` 的 `cache: gradle` 快取 Gradle 相依；Release 建置 APK 失敗時等 90 秒重試（最多三次），因為 Maven Central 偶爾回 HTTP 429。另外 Android job 會把 `tools/ci/maven-mirror.init.gradle` 複製到 `~/.gradle/init.d/`，把 Google 提供的 Maven Central 鏡像（`maven-central.storage-download.googleapis.com/maven2`）排在所有套件來源最前面，先從鏡像下載（v0.2.12 在三次重試後仍被 429 擋下）。本機建置不需要；本機也被限流時可用 `--init-script tools/ci/maven-mirror.init.gradle`。
 
 2026-12-14 起 `ios` 不在 PR 上執行：GitHub macOS runner 容量不足，PR 的 iOS 建置連續兩次排隊 15 分鐘後被取消、讓 PR 顯示失敗。代價是 iOS 建置問題要到合併進 `main` 後才會發現；需要時可在 PR 分支手動觸發。
 
@@ -624,7 +624,9 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-18 | CI：推送 `main` 時只跑 iOS 建置，其他 job 只在 PR 與手動執行時跑（節省 Actions 用量，Mao 2026-12-18） | PR #48 |
 | 2026-12-19 | 框選離線下載範圍（ROADMAP 1.37）、路線檢查點指引與沿軌跡返回（ROADMAP 1.38）：無新相依、無設定變更；Windows 依 WIN-04 沒有地圖，兩者都不適用 | PR #48 |
 | 2026-12-19 | 視覺基準（ROADMAP 0.16）：主題集中在 `lib/ui/theme.dart`（`NexTakColors`、`NexTakRadius`、`kTabular`）；§6 新增內建底圖 OpenFreeMap Dark；無新相依；版本 0.2.11+2011 | PR #49 |
-| 2026-12-19 | ATAK 式版面（ROADMAP 0.17）：`ui/display.json` 新增 `toolbarAtBottom`（預設 false，工具列在右上）；位置資料多讀 geolocator 的速度；無新相依；版本 0.2.12+2012 | 本 PR |
+| 2026-12-19 | ATAK 式版面（ROADMAP 0.17）：`ui/display.json` 新增 `toolbarAtBottom`（預設 false，工具列在右上）；位置資料多讀 geolocator 的速度；無新相依；版本 0.2.12+2012 | PR #50 |
+| 2026-12-21 | CI 與 Release 的 Android 建置加上 Gradle init script `tools/ci/maven-mirror.init.gradle`（Maven Central 鏡像排第一，避免 HTTP 429）；§4.5 | 本 PR |
+| 2026-12-21 | 一鍵狀態回報（ROADMAP 1.39）：只用既有聊天，無新相依、無設定變更 | 本 PR |
 | 2026-12-18 | CI 與 Release 的 `actions/setup-java` 加上 `cache: gradle`；Release 建置 APK 失敗時等 90 秒重試，最多三次（Maven Central 偶爾回 HTTP 429，v0.2.8、v0.2.10 都因此失敗過一次） | PR #47 |
 | 2026-12-18 | 地圖圖層開關（ROADMAP 1.36）：`ui/display.json` 新增 `hiddenLayers`（teammates／markers／drawings／routes），無新相依；版本 0.2.10+2010 | PR #46 |
 | 2026-12-18 | 長按圓形快捷選單（ROADMAP 1.35）：`lib/ui/radial_menu.dart`，純 Dart，無新相依 | PR #45 |
