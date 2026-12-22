@@ -13,6 +13,7 @@ chrono.workspace = true
 thiserror.workspace = true
 nextak-model = { path = "../nextak-model" }
 nextak-net = { path = "../nextak-net" }
+nextak-room = { path = "../nextak-room" }
 ring = "0.17"
 zip = { version = "7.3", default-features = false, features = ["deflate"] }
 

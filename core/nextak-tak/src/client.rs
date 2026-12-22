@@ -16,15 +16,16 @@ use nextak_model::{
     ChatMessage, ChatReceipt, MapMarker, PositionReport, ReceiptKind, SharedRoute, TeamGroup,
     UnitKind,
 };
-use nextak_net::{ByteStream, Endpoint};
+use nextak_net::Endpoint;
 
 use crate::chat::{chat_to_cot, cot_to_chat, cot_to_receipt, receipt_to_cot};
 use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::emergency::{cot_emergency, emergency_to_cot};
 use crate::exercise::{cot_exercise, exercise_to_cot};
-use crate::framer::EventFramer;
+use crate::link::{EventLink, Lost, ServerLink};
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
 use crate::marker::marker_to_cot;
+use crate::room::{RoomLink, RoomStatus, RoomTicket};
 use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
 use crate::shape::{cot_to_shape, is_shape_type, shape_to_cot};
 
@@ -35,14 +36,23 @@ pub const MAX_QUEUED_CHATS: usize = 100;
 pub const MAX_QUEUED_EXERCISE: usize = 20;
 /// 閒置多久送一次 ping（`t-x-c-t`），讓中間的 NAT／防火牆不會切斷閒置連線。
 const PING_INTERVAL: Duration = Duration::from_secs(30);
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
-const POLL: Duration = Duration::from_millis(200);
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+pub(crate) const POLL: Duration = Duration::from_millis(200);
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
+
+/// 連線對象。
+#[derive(Debug, Clone)]
+pub enum LinkTarget {
+    /// TAK Server（CoT XML 串流）。
+    Server(Endpoint),
+    /// NexTAK 房間（docs/ROOM-SERVER.md）。自己的 uid 由房間決定，見 [`RoomStatus`]。
+    Room(RoomTicket),
+}
 
 /// 連線設定。
 #[derive(Debug, Clone)]
 pub struct ClientConfig {
-    pub endpoint: Endpoint,
+    pub target: LinkTarget,
     /// 自己的 uid（用來忽略伺服器回送的自身事件）。
     pub uid: String,
 }
@@ -86,6 +96,8 @@ pub enum ClientEvent {
     Emergency(EmergencyAlert),
     /// 隊友畫的圖形（新增或更新，ROADMAP 1.14）。
     Shape(MapShape),
+    /// 進入房間，或房間狀態、自己的陣營改變。
+    Room(RoomStatus),
 }
 
 enum Command {
@@ -224,7 +236,7 @@ struct Session<F> {
 
 enum Outcome {
     Stopped,
-    Lost(String, String),
+    Lost(Lost),
 }
 
 impl<F: FnMut(ClientEvent)> Session<F> {
@@ -251,30 +263,41 @@ impl<F: FnMut(ClientEvent)> Session<F> {
         (self.on_event)(e);
     }
 
+    fn open(&self) -> Result<Box<dyn EventLink>, Lost> {
+        Ok(match &self.config.target {
+            LinkTarget::Server(e) => Box::new(ServerLink::open(e, &self.config.uid)?),
+            LinkTarget::Room(t) => Box::new(RoomLink::open(t)?),
+        })
+    }
+
     fn run(mut self) {
         let mut backoff = Duration::from_secs(2);
+        let mut last = Lost::retry("STOPPED", String::new());
         loop {
             self.emit(ClientEvent::Connecting);
-            let (code, detail, connected) =
-                match nextak_net::connect(&self.config.endpoint, CONNECT_TIMEOUT, POLL) {
-                    Ok(stream) => {
-                        self.emit(ClientEvent::Connected);
-                        match self.serve(stream) {
-                            Outcome::Stopped => break,
-                            Outcome::Lost(code, detail) => (code, detail, true),
-                        }
+            let (lost, connected) = match self.open() {
+                Ok(link) => {
+                    self.emit(ClientEvent::Connected);
+                    match self.serve(link) {
+                        Outcome::Stopped => break,
+                        Outcome::Lost(l) => (l, true),
                     }
-                    Err(e) => (e.code().to_string(), e.to_string(), false),
-                };
+                }
+                Err(l) => (l, false),
+            };
             if self.stopped {
+                break;
+            }
+            if lost.fatal {
+                last = lost;
                 break;
             }
             if connected {
                 backoff = Duration::from_secs(2);
             }
             self.emit(ClientEvent::Disconnected {
-                code,
-                detail,
+                code: lost.code,
+                detail: lost.detail,
                 retry_in_ms: Some(backoff.as_millis() as u64),
             });
             if !self.wait(backoff) {
@@ -283,8 +306,8 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             backoff = (backoff * 2).min(MAX_BACKOFF);
         }
         self.emit(ClientEvent::Disconnected {
-            code: "STOPPED".into(),
-            detail: String::new(),
+            code: last.code,
+            detail: last.detail,
             retry_in_ms: None,
         });
     }
@@ -380,9 +403,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
         true
     }
 
-    fn serve(&mut self, mut stream: Box<dyn ByteStream>) -> Outcome {
-        let mut framer = EventFramer::new();
-        let mut chunk = [0u8; 16 * 1024];
+    fn serve(&mut self, mut link: Box<dyn EventLink>) -> Outcome {
         let mut last_write = Instant::now();
         loop {
             // 1. 處理命令。
@@ -400,7 +421,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     }
                 }
             }
-            let mut out: Vec<String> = Vec::new();
+            let mut out: Vec<CotEvent> = Vec::new();
             if let Some((p, group)) = self.last_position.take() {
                 // 無效座標（例如尚未定位）直接略過。
                 // 方向與速度由上一筆送出的位置推算，ATAK 依此轉動箭頭。
@@ -409,43 +430,43 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     .as_ref()
                     .and_then(|(prev, t)| track_between(prev, &p, t.map_or(0.0, |t| t.course_deg)));
                 if let Ok(e) = position_to_cot_with(&p, track, group) {
-                    out.push(e.to_xml());
+                    out.push(e);
                     let keep = track.or_else(|| self.last_sent.as_ref().and_then(|s| s.1));
                     self.last_sent = Some((p, keep));
                 }
             }
             for (m, pos) in self.pending_chats.drain(..) {
                 if let Ok(e) = chat_to_cot(&m, pos) {
-                    out.push(e.to_xml());
+                    out.push(e);
                 }
             }
             let now_ms = Utc::now().timestamp_millis();
             for (m, kind, pos) in self.pending_receipts.drain(..) {
                 if let Ok(e) = receipt_to_cot(&m, kind, &self.config.uid, pos, now_ms) {
-                    out.push(e.to_xml());
+                    out.push(e);
                 }
             }
             for r in self.pending_routes.drain(..) {
                 if let Ok(e) = route_to_cot(&r) {
-                    out.push(e.to_xml());
+                    out.push(e);
                 }
             }
             for m in self.pending_markers.drain(..) {
                 if let Ok(e) = marker_to_cot(&m) {
-                    out.push(e.to_xml());
+                    out.push(e);
                 }
             }
             for x in self.pending_shapes.drain(..) {
                 if let Ok(e) = shape_to_cot(&x) {
-                    out.push(e.to_xml());
+                    out.push(e);
                 }
             }
             for (uid, ty) in self.pending_deletes.drain(..) {
-                out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms).to_xml());
+                out.push(delete_cot(&self.config.uid, &uid, &ty, now_ms));
             }
             for a in self.pending_emergency.drain(..) {
                 if let Ok(c) = emergency_to_cot(&a) {
-                    out.push(c.to_xml());
+                    out.push(c);
                 }
             }
             for e in self.pending_exercise.drain(..) {
@@ -457,46 +478,28 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     e.target_uid
                 );
                 if let Ok(c) = exercise_to_cot(&uid, &e) {
-                    out.push(c.to_xml());
+                    out.push(c);
                 }
             }
-            if out.is_empty() && last_write.elapsed() >= PING_INTERVAL {
-                out.push(ping(&self.config.uid).to_xml());
+            if link.needs_ping() && out.is_empty() && last_write.elapsed() >= PING_INTERVAL {
+                out.push(ping(&self.config.uid));
             }
-            for xml in out {
-                if let Err(e) = stream
-                    .write_all(xml.as_bytes())
-                    .and_then(|_| stream.flush())
-                {
-                    return Outcome::Lost("NET_IO".into(), e.to_string());
+            for e in out {
+                if let Err(l) = link.send(e) {
+                    return Outcome::Lost(l);
                 }
                 last_write = Instant::now();
             }
 
             // 2. 讀取。
-            match stream.read(&mut chunk) {
-                Ok(0) => return Outcome::Lost("NET_CLOSED".into(), "伺服器關閉連線".into()),
-                Ok(n) => {
-                    for xml in framer.push(&chunk[..n]) {
-                        self.handle(&xml);
+            match link.poll() {
+                Ok(events) => {
+                    for e in events {
+                        self.emit(e);
                     }
                 }
-                Err(e)
-                    if matches!(
-                        e.kind(),
-                        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-                    ) => {}
-                Err(e) => return Outcome::Lost("NET_IO".into(), e.to_string()),
+                Err(l) => return Outcome::Lost(l),
             }
-        }
-    }
-
-    fn handle(&mut self, xml: &str) {
-        let Ok(e) = CotEvent::from_xml(xml) else {
-            return;
-        };
-        for ev in interpret(&e, &self.config.uid) {
-            self.emit(ev);
         }
     }
 }
@@ -806,11 +809,11 @@ mod tests {
         let ev2 = events.clone();
         let client = TakClient::start(
             ClientConfig {
-                endpoint: Endpoint {
+                target: LinkTarget::Server(Endpoint {
                     host: "127.0.0.1".into(),
                     port,
                     tls: None,
-                },
+                }),
                 uid: "NEXTAK-TEST".into(),
             },
             move |e| ev2.lock().unwrap().push(e),

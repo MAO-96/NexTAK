@@ -14,9 +14,11 @@ pub mod emergency;
 pub mod error;
 pub mod exercise;
 pub mod framer;
+mod link;
 pub mod mapping;
 pub mod marker;
 pub mod package;
+pub mod room;
 pub mod route;
 pub mod shape;
 

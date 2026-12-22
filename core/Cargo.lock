@@ -1328,6 +1328,7 @@ dependencies = [
  "chrono",
  "nextak-model",
  "nextak-net",
+ "nextak-room",
  "p12-keystore",
  "quick-xml",
  "ring",

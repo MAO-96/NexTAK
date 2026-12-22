@@ -1,14 +1,18 @@
 //! 以真正的 HTTP 與 WebSocket 驗證兩個介面，用戶端使用 App 的同一份連線程式。
 
 use std::net::TcpListener;
+use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use nextak_model::{ChatMessage, ChatTarget, PositionReport};
 use nextak_room::client::{connect, RoomConnection, RoomError};
 use nextak_room::wire::{ClientMsg, ServerMsg, To};
 use nextak_room_server::hub::Hub;
 use nextak_room_server::store::Store;
 use nextak_room_server::{control, player};
+use nextak_tak::client::{ClientConfig, ClientEvent, LinkTarget, TakClient};
+use nextak_tak::room::{RoomStatus, RoomTicket};
 use serde_json::{json, Value};
 
 const TOKEN: &str = "test-only-admin-token-0123456789abcdef";
@@ -171,4 +175,128 @@ fn oversized_frame_closes_connection() {
     while c.poll().is_ok() {
         assert!(Instant::now() < end, "應該要斷線");
     }
+}
+
+/// App 端：與 TAK Server 共用的工作階段，改連房間。
+struct AppSide {
+    client: TakClient,
+    events: Receiver<ClientEvent>,
+}
+
+impl AppSide {
+    fn start(s: &Server, credential: &Value) -> Self {
+        let (tx, events) = channel();
+        let target = LinkTarget::Room(RoomTicket {
+            url: s.public.clone(),
+            credential: credential.as_str().unwrap().into(),
+        });
+        let config = ClientConfig {
+            target,
+            uid: String::new(),
+        };
+        let client = TakClient::start(config, move |e| {
+            let _ = tx.send(e);
+        });
+        Self { client, events }
+    }
+
+    fn wait<R>(&self, mut f: impl FnMut(ClientEvent) -> Option<R>) -> R {
+        let end = Instant::now() + T;
+        loop {
+            let left = end.saturating_duration_since(Instant::now());
+            if let Some(r) = f(self.events.recv_timeout(left).expect("逾時")) {
+                return r;
+            }
+        }
+    }
+
+    fn room(&self) -> RoomStatus {
+        self.wait(|e| match e {
+            ClientEvent::Room(r) => Some(r),
+            _ => None,
+        })
+    }
+
+    fn say(&self, uid: &str, text: &str) {
+        self.client.send_chat(
+            ChatMessage {
+                message_id: text.into(),
+                sender_uid: uid.into(),
+                sender_callsign: "x".into(),
+                target: ChatTarget::All,
+                text: text.into(),
+                timestamp_ms: 1_767_225_600_000,
+            },
+            None,
+        );
+    }
+
+    fn chat(&self) -> ChatMessage {
+        self.wait(|e| match e {
+            ClientEvent::Chat(m) => Some(m),
+            _ => None,
+        })
+    }
+}
+
+#[test]
+fn app_session_works_in_a_room() {
+    let s = start();
+    let room = s.room();
+    let (_, a) = s.admit(&room, "小明", "red");
+    let (_, b) = s.admit(&room, "小華", "red");
+    let (aa, bb) = (
+        AppSide::start(&s, &a["credential"]),
+        AppSide::start(&s, &b["credential"]),
+    );
+    let (ra, rb) = (aa.room(), bb.room());
+    assert_eq!((ra.faction.as_deref(), ra.reset), (Some("紅"), true));
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    let p = PositionReport {
+        uid: ra.uid.clone(),
+        callsign: "自稱".into(),
+        lat: 25.0,
+        lon: 121.0,
+        hae_m: None,
+        accuracy_m: None,
+        timestamp_ms: now,
+        stale_ms: now + 120_000,
+    };
+    aa.client.send_position(p, Default::default());
+    let unit = bb.wait(|e| match e {
+        ClientEvent::Unit(u) => Some(u),
+        _ => None,
+    });
+    assert_eq!(unit.report.callsign, "小明");
+    aa.say(&ra.uid, "紅方");
+    assert_eq!(bb.chat().text, "紅方");
+
+    // 換邊：uid 改變；以舊 uid 寫的訊息不會送進新陣營。
+    let list = json!([
+        {"member": a["member"]["id"], "faction": "blue"},
+        {"member": b["member"]["id"], "faction": "blue"}]);
+    s.post(&format!("/v1/rooms/{room}/assign"), TOKEN, list);
+    let (na, nb) = (aa.room(), bb.room());
+    assert_ne!(na.uid, ra.uid);
+    assert_ne!(nb.uid, rb.uid);
+    aa.say(&ra.uid, "給紅方的話");
+    aa.say(&na.uid, "藍方");
+    assert_eq!(bb.chat().text, "藍方");
+
+    // 同一資格在別處連線：舊的停止，不再重試。
+    let second = AppSide::start(&s, &a["credential"]);
+    second.room();
+    let code = aa.wait(|e| match e {
+        ClientEvent::Disconnected {
+            code,
+            retry_in_ms: None,
+            ..
+        } => Some(code),
+        _ => None,
+    });
+    assert_eq!(code, "REPLACED");
 }

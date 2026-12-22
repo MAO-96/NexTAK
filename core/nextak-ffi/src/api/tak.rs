@@ -7,8 +7,9 @@ use std::sync::Mutex;
 
 use nextak_model::{ChatMessage, ChatTarget, ReceiptKind, UnitKind};
 use nextak_net::{Endpoint, TlsSettings, TransportError};
-use nextak_tak::client::{ClientConfig, ClientEvent, TakClient};
+use nextak_tak::client::{ClientConfig, ClientEvent, LinkTarget, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
+use nextak_tak::room::{RoomStatus, RoomTicket};
 
 use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
 use crate::api::emergency::EmergencyAlertDto;
@@ -100,6 +101,36 @@ impl From<ChatDto> for ChatMessage {
     }
 }
 
+/// 目前房間與自己的狀態（docs/ROOM-SERVER.md）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct RoomStatusDto {
+    pub name: String,
+    /// `standby` 或 `active`。
+    pub state: String,
+    pub organizer: bool,
+    /// 自己的陣營名稱；待分配為 None。
+    pub faction: Option<String>,
+    /// 自己在房間裡的 uid（換陣營會改變）與呼號。
+    pub uid: String,
+    pub callsign: String,
+    /// 必須清除先前收到的成員與物件；`uid` 也不同時一併清除聊天。
+    pub reset: bool,
+}
+
+impl From<RoomStatus> for RoomStatusDto {
+    fn from(s: RoomStatus) -> Self {
+        Self {
+            name: s.name,
+            state: s.state,
+            organizer: s.organizer,
+            faction: s.faction,
+            uid: s.uid,
+            callsign: s.callsign,
+            reset: s.reset,
+        }
+    }
+}
+
 /// 連線事件種類。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TakEventKind {
@@ -125,6 +156,8 @@ pub enum TakEventKind {
     Emergency,
     /// `shape`：隊友畫的圖形（新增或更新）。
     Shape,
+    /// `room`：進入房間，或房間狀態、自己的陣營改變。
+    Room,
 }
 
 /// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
@@ -151,6 +184,7 @@ pub struct TakEventDto {
     pub shape: Option<MapShapeDto>,
     /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
     pub receipt_from: Option<String>,
+    pub room: Option<RoomStatusDto>,
 }
 
 impl TakEventDto {
@@ -174,6 +208,7 @@ impl TakEventDto {
             emergency: None,
             shape: None,
             receipt_from: None,
+            room: None,
         }
     }
 }
@@ -239,6 +274,10 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Shape(x) => Self {
                 shape: Some(x.into()),
                 ..Self::of(K::Shape)
+            },
+            ClientEvent::Room(r) => Self {
+                room: Some(r.into()),
+                ..Self::of(K::Room)
             },
         }
     }
@@ -307,22 +346,45 @@ pub fn tak_connect(config: TakConnectDto, sink: StreamSink<TakEventDto>) -> anyh
     } else {
         None
     };
-    tak_disconnect();
-    let client = TakClient::start(
+    start(
         ClientConfig {
-            endpoint: Endpoint {
+            target: LinkTarget::Server(Endpoint {
                 host: config.host.trim().to_string(),
                 port: config.port,
                 tls,
-            },
+            }),
             uid: config.uid,
         },
-        move |e| {
-            let _ = sink.add(e.into());
-        },
+        sink,
     );
-    *CLIENT.lock().unwrap_or_else(|e| e.into_inner()) = Some(client);
     Ok(())
+}
+
+/// 以入場資格連線 NexTAK 房間，取代目前的 TAK Server 連線。事件與收發 API 和 TAK Server 相同。
+///
+/// 停止重試時（資格失效、被移出、房間結束、在別處連線）最後一筆 `Disconnected` 的
+/// `retry_in_ms` 為 None，`code` 說明原因。
+pub fn room_connect(
+    url: String,
+    credential: String,
+    sink: StreamSink<TakEventDto>,
+) -> anyhow::Result<()> {
+    start(
+        ClientConfig {
+            target: LinkTarget::Room(RoomTicket { url, credential }),
+            uid: String::new(),
+        },
+        sink,
+    );
+    Ok(())
+}
+
+fn start(config: ClientConfig, sink: StreamSink<TakEventDto>) {
+    tak_disconnect();
+    let client = TakClient::start(config, move |e| {
+        let _ = sink.add(e.into());
+    });
+    *CLIENT.lock().unwrap_or_else(|e| e.into_inner()) = Some(client);
 }
 
 /// 中斷連線（沒有連線時不做事）。
