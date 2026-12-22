@@ -3219,6 +3219,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String quickStatusSent(String status) {
     return '已送出：$status';
   }
+
+  @override
+  String get room => '房間';
+
+  @override
+  String get roomJoinHint => '掃描主辦方給你的入場 QR Code，不需要帳號。';
+
+  @override
+  String get roomCallsign => '呼號';
+
+  @override
+  String get roomCallsignHint => '同隊與主辦方看得到';
+
+  @override
+  String get roomScan => '掃描入場碼';
+
+  @override
+  String get roomEntering => '入場中…';
+
+  @override
+  String get roomLeave => '離開房間';
+
+  @override
+  String get roomLeaveConfirm => '離開後要再入場，需要新的入場碼。';
+
+  @override
+  String get roomStandby => '待命';
+
+  @override
+  String get roomActive => '進行中';
+
+  @override
+  String get roomNoSide => '等待分隊';
+
+  @override
+  String get roomOrganizer => '主辦方';
+
+  @override
+  String get roomSide => '隊伍';
+
+  @override
+  String get roomState => '狀態';
+
+  @override
+  String get roomVenue => '場地';
+
+  @override
+  String get roomConnection => '連線';
+
+  @override
+  String get roomPrivacy => '主辦方看得到各隊的位置與所有訊息，包含私訊。';
+
+  @override
+  String get roomSideCleared => '換隊時，先前隊伍的位置與訊息會清除。';
+
+  @override
+  String get roomLastServer => '進入房間會中斷 TAK Server 連線。';
+
+  @override
+  String get errTakInRoom => '請先離開房間，再連線 TAK Server';
+
+  @override
+  String get errRoomNotACode => '這不是入場碼';
+
+  @override
+  String get errRoomCodeInvalid => '這張入場碼已失效，請主辦方重新發一張。';
+
+  @override
+  String get errRoomCodeUsed => '這張入場碼已被另一支手機使用';
+
+  @override
+  String get errRoomEnded => '這個場次已結束';
+
+  @override
+  String get errRoomFull => '房間已滿';
+
+  @override
+  String get errRoomRemoved => '主辦方已將你移出房間';
+
+  @override
+  String get errRoomReplaced => '你的入場資格已轉到另一支手機';
+
+  @override
+  String get errRoomUnauthorized => '入場資格已失效';
+
+  @override
+  String get errRoomServer => '房間服務沒有回應，請再試一次。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6435,4 +6522,91 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String quickStatusSent(String status) {
     return '已送出：$status';
   }
+
+  @override
+  String get room => '房間';
+
+  @override
+  String get roomJoinHint => '掃描主辦方給你的入場 QR Code，不需要帳號。';
+
+  @override
+  String get roomCallsign => '呼號';
+
+  @override
+  String get roomCallsignHint => '同隊與主辦方看得到';
+
+  @override
+  String get roomScan => '掃描入場碼';
+
+  @override
+  String get roomEntering => '入場中…';
+
+  @override
+  String get roomLeave => '離開房間';
+
+  @override
+  String get roomLeaveConfirm => '離開後要再入場，需要新的入場碼。';
+
+  @override
+  String get roomStandby => '待命';
+
+  @override
+  String get roomActive => '進行中';
+
+  @override
+  String get roomNoSide => '等待分隊';
+
+  @override
+  String get roomOrganizer => '主辦方';
+
+  @override
+  String get roomSide => '隊伍';
+
+  @override
+  String get roomState => '狀態';
+
+  @override
+  String get roomVenue => '場地';
+
+  @override
+  String get roomConnection => '連線';
+
+  @override
+  String get roomPrivacy => '主辦方看得到各隊的位置與所有訊息，包含私訊。';
+
+  @override
+  String get roomSideCleared => '換隊時，先前隊伍的位置與訊息會清除。';
+
+  @override
+  String get roomLastServer => '進入房間會中斷 TAK Server 連線。';
+
+  @override
+  String get errTakInRoom => '請先離開房間，再連線 TAK Server';
+
+  @override
+  String get errRoomNotACode => '這不是入場碼';
+
+  @override
+  String get errRoomCodeInvalid => '這張入場碼已失效，請主辦方重新發一張。';
+
+  @override
+  String get errRoomCodeUsed => '這張入場碼已被另一支手機使用';
+
+  @override
+  String get errRoomEnded => '這個場次已結束';
+
+  @override
+  String get errRoomFull => '房間已滿';
+
+  @override
+  String get errRoomRemoved => '主辦方已將你移出房間';
+
+  @override
+  String get errRoomReplaced => '你的入場資格已轉到另一支手機';
+
+  @override
+  String get errRoomUnauthorized => '入場資格已失效';
+
+  @override
+  String get errRoomServer => '房間服務沒有回應，請再試一次。';
 }

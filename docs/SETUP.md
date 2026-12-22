@@ -92,6 +92,7 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | `apps/nextak/lib/l10n/` | 介面字串 ARB（`app_en.arb` 範本、`app_zh_Hant.arb` 繁中、`app_zh.arb` gen-l10n 要求的基底檔）與產生的 `app_localizations*.dart`；`flutter pub get` 依 `l10n.yaml` 自動重新產生，改 ARB 後執行 `flutter gen-l10n` 並一起提交。`lib/l10n/locale.dart` 的 `LocaleController` 保存使用者選的語言（`<App 私有資料夾>/ui/settings.json`）；`test/l10n/arb_keys_test.dart` 在 `flutter test`（CI）檢查各 ARB 的鍵與參數一致 |
 | `apps/nextak/lib/map/` | 底圖清單（`basemap*.dart`）、匯入、離線下載（`offline/`） |
 | `apps/nextak/lib/tak/` | TAK Server 設定頁、連線控制（`tak_controller.dart`）、聊天頁、定位來源 |
+| `apps/nextak/lib/room/` | 房間：掃碼入場（`venue_api.dart`）、入場資格保存（`room_store.dart`）、房間頁（ROOM-SERVER.md §7） |
 | `apps/nextak/lib/mesh/` | Meshtastic 電台頁、BLE 連線（`mesh_link.dart`）、連線控制（`mesh_controller.dart`） |
 | `apps/nextak/lib/settings/` | 設定頁：介面語言（跟隨系統／English／繁體中文，即時切換，ADR-017）、關於與更新 |
 | `apps/nextak/lib/chat/` | 聊天來源介面與 TAK＋Mesh 合併聊天（`chat_hub.dart`） |
@@ -297,6 +298,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 自己的移動軌跡與軌跡設定（ROADMAP 1.7；隊友軌跡不存檔） | `<ApplicationSupport>/tracks/self.json`、`prefs.json` |
 | 電子圍籬（ROADMAP 1.11） | `<ApplicationSupport>/geofences/geofences.json` |
 | 使用者憑證、伺服器 CA | `<ApplicationSupport>/tak/client.p12`、`ca.p12` |
+| 房間場次、場地與上次呼號（ROADMAP 2.7） | `<ApplicationSupport>/room/room.json`；入場資格與裝置秘密存系統安全儲存區 |
 | 憑證密碼 | 系統安全儲存區（flutter_secure_storage：Android Keystore 加密、iOS Keychain、Windows DPAPI） |
 
 目前限制（Phase 0.4）：只支援 XML 串流（不升級 TAK Protocol v1 protobuf，#3）；不支援以帳密向 8446 註冊換發憑證（#6，資料包要求註冊時 App 會提示改索取含 `.p12` 的資料包）；不支援 QUIC（資料包指定 QUIC 時改用 TLS 串流）；伺服器 CA 必須匯入（不使用系統信任的公開 CA）；Android 背景與鎖屏時靠前景服務持續回報（§4.2），iOS、Windows 只在前景（IOS-05、WIN-12）；聊天只支援「所有聊天室」與私訊，隊伍聊天室（例如 Cyan）尚未支援；圖形（線、多邊形、圓）尚未支援；只能編輯自己放的標記，不能修改別人的標記。明文 TCP（例如 8087）只能在測試網路使用。
@@ -687,4 +689,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 量測工具擴充（ROADMAP 1.28）：沿用高程快取，無新相依；FFI `terrain_tiles_for_points`、`terrain_elevations`（已重新產生綁定） | PR #41 |
 | 2026-12-17 | 可視範圍（ROADMAP 1.25）：沿用高程快取，無新相依；FFI `terrain_viewshed`、`terrain_tiles_for_area`（已重新產生綁定）；地圖新增疊圖（MapLibre image source） | PR #39 |
 | 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | PR #38 |
-| 2026-12-22 | 房間伺服器（ADR-030）：§1、§4.0、§4.1、§4.5 CI 加入伺服器檢查、新增 §5.9、§7 新相依；`services/nextak-room-server/` 採 AGPL-3.0-or-later | 本 PR |
+| 2026-12-22 | 房間伺服器（ADR-030）：§1、§4.0、§4.1、§4.5 CI 加入伺服器檢查、新增 §5.9、§7 新相依；`services/nextak-room-server/` 採 AGPL-3.0-or-later | PR #52 |
+| 2026-12-22 | App 掃碼入場（ROADMAP 2.7）：新增 `lib/room/`，FFI 新增 `room_connect` 與房間事件（已重新產生綁定）；資料存 `room/room.json` 與系統安全儲存區；`services/nextak-room-server` 測試相依 `nextak-model`、`nextak-tak`；App 無新相依 | 本 PR |

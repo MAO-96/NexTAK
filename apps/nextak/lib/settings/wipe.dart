@@ -28,6 +28,9 @@ abstract final class AppDataDirs {
   /// 行動後檢討記錄（ROADMAP 1.21）。
   static const aar = 'aar';
 
+  /// 房間入場資料與場地帳號（ROADMAP 2.7）。
+  static const room = 'room';
+
   /// 底圖、匯入圖資與離線地圖（MapServices）。
   static const maps = 'maps';
 
@@ -54,6 +57,7 @@ abstract final class AppDataDirs {
     exercise,
     emergency,
     nav,
+    room,
     update,
   ];
 

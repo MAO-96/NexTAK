@@ -5596,6 +5596,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent: {status}'**
   String quickStatusSent(String status);
+
+  /// No description provided for @room.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get room;
+
+  /// No description provided for @roomJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the entry code the organizer shows you. No account needed.'**
+  String get roomJoinHint;
+
+  /// No description provided for @roomCallsign.
+  ///
+  /// In en, this message translates to:
+  /// **'Callsign'**
+  String get roomCallsign;
+
+  /// No description provided for @roomCallsignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to your side and the organizer'**
+  String get roomCallsignHint;
+
+  /// No description provided for @roomScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan entry code'**
+  String get roomScan;
+
+  /// No description provided for @roomEntering.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering…'**
+  String get roomEntering;
+
+  /// No description provided for @roomLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room'**
+  String get roomLeave;
+
+  /// No description provided for @roomLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need a new entry code to come back.'**
+  String get roomLeaveConfirm;
+
+  /// No description provided for @roomStandby.
+  ///
+  /// In en, this message translates to:
+  /// **'Standby'**
+  String get roomStandby;
+
+  /// No description provided for @roomActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get roomActive;
+
+  /// No description provided for @roomNoSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a side'**
+  String get roomNoSide;
+
+  /// No description provided for @roomOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer'**
+  String get roomOrganizer;
+
+  /// No description provided for @roomSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get roomSide;
+
+  /// No description provided for @roomState.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get roomState;
+
+  /// No description provided for @roomVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get roomVenue;
+
+  /// No description provided for @roomConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get roomConnection;
+
+  /// No description provided for @roomPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The organizer sees every side\'s positions and messages, including direct messages.'**
+  String get roomPrivacy;
+
+  /// No description provided for @roomSideCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions and messages from your previous side are cleared when you switch sides.'**
+  String get roomSideCleared;
+
+  /// No description provided for @roomLastServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Entering a room disconnects the TAK Server.'**
+  String get roomLastServer;
+
+  /// No description provided for @errTakInRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the room before connecting to a TAK Server'**
+  String get errTakInRoom;
+
+  /// No description provided for @errRoomNotACode.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an entry code'**
+  String get errRoomNotACode;
+
+  /// No description provided for @errRoomCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is no longer valid. Ask the organizer for a new one.'**
+  String get errRoomCodeInvalid;
+
+  /// No description provided for @errRoomCodeUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was already used on another phone'**
+  String get errRoomCodeUsed;
+
+  /// No description provided for @errRoomEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This session has ended'**
+  String get errRoomEnded;
+
+  /// No description provided for @errRoomFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The room is full'**
+  String get errRoomFull;
+
+  /// No description provided for @errRoomRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The organizer removed you from the room'**
+  String get errRoomRemoved;
+
+  /// No description provided for @errRoomReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entry moved to another phone'**
+  String get errRoomReplaced;
+
+  /// No description provided for @errRoomUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entry is no longer valid'**
+  String get errRoomUnauthorized;
+
+  /// No description provided for @errRoomServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The room service is not responding. Try again.'**
+  String get errRoomServer;
 }
 
 class _AppLocalizationsDelegate

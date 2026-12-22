@@ -159,7 +159,7 @@ class ShapeController extends ChangeNotifier {
   /// 沒有建立者資訊的匯入圖形用的建立者 uid。
   static const importedCreator = 'NEXTAK-IMPORTED';
 
-  /// 自己的 uid（init 時取得）；別人建立、從資料包匯入的圖形只存在本機：
+  /// 自己的 uid（連線改變與新增圖形時更新，房間裡的 uid 會隨陣營改變）；別人建立、從資料包匯入的圖形只存在本機：
   /// 不補送、修改不分享、刪除不要求隊友移除。
   String? _meUid;
 
@@ -242,21 +242,37 @@ class ShapeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 自己的 uid 改變（進出房間、換陣營）後更新，並把新身分建立的圖形送到已連上的管道。
+  Future<void> refreshIdentity() async {
+    final uid = (await identity()).uid;
+    if (uid == _meUid) return;
+    _meUid = uid;
+    for (final l in links.where((l) => l.active)) {
+      _shareMine(l, _now());
+    }
+    unawaited(_save());
+    notifyListeners();
+  }
+
+  void _shareMine(ShapeLink l, int now) {
+    for (final s in _own.values.where(_mine).toList()) {
+      final fresh = _copy(
+        s,
+        timestampMs: now,
+        staleMs: now + lifetime.inMilliseconds,
+      );
+      _own[s.uid] = fresh;
+      l.share(fresh);
+    }
+  }
+
   void _onLinkChanged(ShapeLink l) {
     final up = l.active;
     final was = _wasUp[l] ?? false;
     _wasUp[l] = up;
     if (up && !was) {
       final now = _now();
-      for (final s in _own.values.where(_mine).toList()) {
-        final fresh = _copy(
-          s,
-          timestampMs: now,
-          staleMs: now + lifetime.inMilliseconds,
-        );
-        _own[s.uid] = fresh;
-        l.share(fresh);
-      }
+      _shareMine(l, now);
       _dropOldDeletes(now);
       for (final e in _deleted.entries) {
         l.remove(e.key, e.value.cotType);
@@ -344,6 +360,7 @@ class ShapeController extends ChangeNotifier {
     String remarks = '',
   }) async {
     final me = await identity();
+    _meUid = me.uid;
     final now = _now();
     final s = MapShapeDto(
       uid: _newUid(),

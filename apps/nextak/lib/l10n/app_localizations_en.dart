@@ -3360,4 +3360,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String quickStatusSent(String status) {
     return 'Sent: $status';
   }
+
+  @override
+  String get room => 'Room';
+
+  @override
+  String get roomJoinHint =>
+      'Scan the entry code the organizer shows you. No account needed.';
+
+  @override
+  String get roomCallsign => 'Callsign';
+
+  @override
+  String get roomCallsignHint => 'Shown to your side and the organizer';
+
+  @override
+  String get roomScan => 'Scan entry code';
+
+  @override
+  String get roomEntering => 'Entering…';
+
+  @override
+  String get roomLeave => 'Leave room';
+
+  @override
+  String get roomLeaveConfirm => 'You will need a new entry code to come back.';
+
+  @override
+  String get roomStandby => 'Standby';
+
+  @override
+  String get roomActive => 'In progress';
+
+  @override
+  String get roomNoSide => 'Waiting for a side';
+
+  @override
+  String get roomOrganizer => 'Organizer';
+
+  @override
+  String get roomSide => 'Side';
+
+  @override
+  String get roomState => 'Status';
+
+  @override
+  String get roomVenue => 'Venue';
+
+  @override
+  String get roomConnection => 'Connection';
+
+  @override
+  String get roomPrivacy =>
+      'The organizer sees every side\'s positions and messages, including direct messages.';
+
+  @override
+  String get roomSideCleared =>
+      'Positions and messages from your previous side are cleared when you switch sides.';
+
+  @override
+  String get roomLastServer => 'Entering a room disconnects the TAK Server.';
+
+  @override
+  String get errTakInRoom => 'Leave the room before connecting to a TAK Server';
+
+  @override
+  String get errRoomNotACode => 'This is not an entry code';
+
+  @override
+  String get errRoomCodeInvalid =>
+      'This code is no longer valid. Ask the organizer for a new one.';
+
+  @override
+  String get errRoomCodeUsed => 'This code was already used on another phone';
+
+  @override
+  String get errRoomEnded => 'This session has ended';
+
+  @override
+  String get errRoomFull => 'The room is full';
+
+  @override
+  String get errRoomRemoved => 'The organizer removed you from the room';
+
+  @override
+  String get errRoomReplaced => 'Your entry moved to another phone';
+
+  @override
+  String get errRoomUnauthorized => 'Your entry is no longer valid';
+
+  @override
+  String get errRoomServer => 'The room service is not responding. Try again.';
 }

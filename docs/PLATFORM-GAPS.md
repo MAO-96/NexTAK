@@ -38,7 +38,7 @@
 | IOS-19 | 匯出離線地圖檔（ROADMAP 1.27） | 超過 64 MB 的 MBTiles／PMTiles 無法從 App 匯出（小檔可以）；大檔請在電腦上直接傳給隊友 | 檔案選擇套件在 iOS 沒有串流寫入，只能整檔讀進記憶體 | 輕微 | 預期 | 套件支援串流寫入後移除上限 |
 | IOS-20 | 導航方向箭頭（ROADMAP 1.31） | 沒有手機朝向資料，箭頭以北方為上並標示「北方朝上」 | 尚未接 iOS 指南針（CoreLocation heading） | 輕微 | 預期 | 需要時以 CLLocationManager heading 補上 |
 | IOS-21 | 地圖朝向模式（ROADMAP 1.32） | 沒有手機朝向資料，定位鈕只在「自由」與「跟隨」間切換；跟隨與比例尺可用 | 同 IOS-20 | 輕微 | 預期 | 與 IOS-20 一起以 CLLocationManager heading 補上 |
-| IOS-22 | 房間（ROADMAP 2.7） | 房間連線程式可在 iOS 編譯；加入房間的介面先做 Android | 主要平台優先 | 輕微 | 預期 | — |
+| IOS-22 | 房間（ROADMAP 2.7） | 掃碼入場與房間頁使用共用程式，但以 Android 為優先驗證目標；iOS 尚未實機測試 | 主要平台優先 | 輕微 | 預期 | — |
 | IOS-18 | 背景系統通知（ROADMAP 1.17） | iOS 版不發系統通知；App 只在前景運作（IOS-05），警報、圍籬與聊天只在 App 內顯示 | 尚未接 iOS 通知（UNUserNotificationCenter）與背景模式 | 輕微 | 預期 | 隨 IOS-05 開啟背景模式時一起補 |
 | IOS-16 | 分享地圖來源到 App | 沒有「分享到 NexTAK」「以 NexTAK 開啟」；改用「底圖」內的檔案匯入、網址或貼上 XML、掃 QR code | iOS 需另做 Share Extension 與文件類型宣告 | 輕微 | 預期 | 需要時補 Share Extension |
 
@@ -65,7 +65,7 @@
 | WIN-19 | 拍照標記（ROADMAP 1.13） | 沒有相機介面，只能從檔案選照片；選單不顯示「拍照」 | image_picker 在 Windows 只支援選檔 | 輕微 | 預期 | — |
 | WIN-21 | 匯出離線地圖檔（ROADMAP 1.27） | 超過 64 MB 的 MBTiles／PMTiles 無法從 App 匯出（小檔可以）；Windows 可直接到檔案總管複製 `maps/files/` 內的檔案 | 檔案選擇套件在 Windows 沒有串流寫入 | 輕微 | 預期 | 套件支援串流寫入後移除上限 |
 | WIN-22 | 導航方向箭頭（ROADMAP 1.31） | 桌機多半沒有指南針，箭頭以北方為上 | 平台差異 | 輕微 | 預期 | — |
-| WIN-23 | 房間（ROADMAP 2.7） | 同 IOS-22；電腦多半沒有相機可掃碼 | 主要平台優先 | 輕微 | 預期 | — |
+| WIN-23 | 房間（ROADMAP 2.7） | 掃碼只支援 Android 與 iOS 相機，Windows 無法入場 | 主要平台優先 | 輕微 | 預期 | — |
 | WIN-20 | 背景系統通知（ROADMAP 1.17） | Windows 版不發系統通知（Toast），警報、圍籬與聊天只在 App 視窗內顯示 | 尚未接 Windows 通知 API | 輕微 | 預期 | 需要時以 Windows App SDK 通知補上 |
 | WIN-18 | 清除本機資料 | 含地圖時逐一刪除資料夾（沒有系統整機清除）；系統憑證管理員內的密碼由 flutter_secure_storage 刪除；一般刪除不覆寫內容，未啟用 BitLocker 的磁碟可被救回檔案 | 平台差異 | 輕微 | 預期 | — |
 | WIN-17 | 分享地圖來源到 App | 沒有檔案關聯與「傳送到」；改用「底圖」內的檔案匯入、網址或貼上 XML（多數桌機沒有相機，無法掃 QR） | 需安裝程式註冊檔案關聯 | 輕微 | 預期 | 改用 MSIX 打包時一併註冊 |

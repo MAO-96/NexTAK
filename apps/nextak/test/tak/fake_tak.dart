@@ -50,6 +50,16 @@ class FakeTakBridge implements TakBridge {
     return events!.stream;
   }
 
+  /// 最近一次連線房間的網址與入場資格。
+  (String, String)? lastRoom;
+
+  @override
+  Stream<TakEventDto> connectRoom(String url, String credential) {
+    lastRoom = (url, credential);
+    events = StreamController<TakEventDto>();
+    return events!.stream;
+  }
+
   @override
   Future<void> disconnect() async {
     await events?.close();

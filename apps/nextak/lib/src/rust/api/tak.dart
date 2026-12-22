@@ -13,8 +13,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'route.dart';
 import 'shape.dart';
 
-// These functions are ignored because they are not marked as `pub`: `of`, `terr`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `of`, `start`, `terr`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
 /// 讀取 TAK Server 連線資料包（ZIP）。
 Future<TakPackageDto> takReadPackage({required String path}) =>
@@ -36,6 +36,18 @@ Future<int> takInspectCa({required List<int> ca, required String password}) =>
 /// 開始連線（已有連線時先中斷）。事件經 `sink` 回傳，直到 [`tak_disconnect`]。
 Stream<TakEventDto> takConnect({required TakConnectDto config}) =>
     RustLib.instance.api.crateApiTakTakConnect(config: config);
+
+/// 以入場資格連線 NexTAK 房間，取代目前的 TAK Server 連線。事件與收發 API 和 TAK Server 相同。
+///
+/// 停止重試時（資格失效、被移出、房間結束、在別處連線）最後一筆 `Disconnected` 的
+/// `retry_in_ms` 為 None，`code` 說明原因。
+Stream<TakEventDto> roomConnect({
+  required String url,
+  required String credential,
+}) => RustLib.instance.api.crateApiTakRoomConnect(
+  url: url,
+  credential: credential,
+);
 
 /// 中斷連線（沒有連線時不做事）。
 Future<void> takDisconnect() => RustLib.instance.api.crateApiTakTakDisconnect();
@@ -144,6 +156,58 @@ class ChatDto {
           timestampMs == other.timestampMs;
 }
 
+/// 目前房間與自己的狀態（docs/ROOM-SERVER.md）。
+class RoomStatusDto {
+  final String name;
+
+  /// `standby` 或 `active`。
+  final String state;
+  final bool organizer;
+
+  /// 自己的陣營名稱；待分配為 None。
+  final String? faction;
+
+  /// 自己在房間裡的 uid（換陣營會改變）與呼號。
+  final String uid;
+  final String callsign;
+
+  /// 必須清除先前收到的成員與物件；`uid` 也不同時一併清除聊天。
+  final bool reset;
+
+  const RoomStatusDto({
+    required this.name,
+    required this.state,
+    required this.organizer,
+    this.faction,
+    required this.uid,
+    required this.callsign,
+    required this.reset,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^
+      state.hashCode ^
+      organizer.hashCode ^
+      faction.hashCode ^
+      uid.hashCode ^
+      callsign.hashCode ^
+      reset.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RoomStatusDto &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          state == other.state &&
+          organizer == other.organizer &&
+          faction == other.faction &&
+          uid == other.uid &&
+          callsign == other.callsign &&
+          reset == other.reset;
+}
+
 /// 連線設定。
 class TakConnectDto {
   final String host;
@@ -226,6 +290,7 @@ class TakEventDto {
 
   /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
   final String? receiptFrom;
+  final RoomStatusDto? room;
 
   const TakEventDto({
     required this.kind,
@@ -246,6 +311,7 @@ class TakEventDto {
     this.emergency,
     this.shape,
     this.receiptFrom,
+    this.room,
   });
 
   @override
@@ -267,7 +333,8 @@ class TakEventDto {
       exercise.hashCode ^
       emergency.hashCode ^
       shape.hashCode ^
-      receiptFrom.hashCode;
+      receiptFrom.hashCode ^
+      room.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -291,7 +358,8 @@ class TakEventDto {
           exercise == other.exercise &&
           emergency == other.emergency &&
           shape == other.shape &&
-          receiptFrom == other.receiptFrom;
+          receiptFrom == other.receiptFrom &&
+          room == other.room;
 }
 
 /// 連線事件種類。
@@ -328,6 +396,9 @@ enum TakEventKind {
 
   /// `shape`：隊友畫的圖形（新增或更新）。
   shape,
+
+  /// `room`：進入房間，或房間狀態、自己的陣營改變。
+  room,
 }
 
 /// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。

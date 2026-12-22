@@ -70,6 +70,8 @@ import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
 import 'status/quick_status.dart';
 import 'status/quick_status_sheet.dart';
+import 'room/room_controller.dart';
+import 'room/room_page.dart';
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'team/roster_page.dart';
@@ -94,6 +96,7 @@ class HomePage extends StatefulWidget {
     required this.locale,
     this.markers,
     this.tak,
+    this.room,
     this.mesh,
     this.nav,
     this.routingData,
@@ -127,6 +130,7 @@ class HomePage extends StatefulWidget {
 
   /// TAK Server 連線；null 時不顯示 TAK 功能（測試用）。
   final TakController? tak;
+  final RoomController? room;
 
   /// Meshtastic 電台；null 時不顯示 Mesh 功能（測試用）。
   final MeshController? mesh;
@@ -826,7 +830,7 @@ class _HomePageState extends State<HomePage> {
       if (self != null)
         (
           uid: GeofenceController.selfUid,
-          name: widget.tak?.settings?.callsign ?? '',
+          name: widget.tak?.callsign ?? '',
           lat: self.$1,
           lon: self.$2,
         ),
@@ -1472,7 +1476,7 @@ class _HomePageState extends State<HomePage> {
       if (fix != null) {
         aar.position(
           AarRecorder.selfUid,
-          tak?.settings?.callsign ?? '',
+          tak?.callsign ?? '',
           fix.lat,
           fix.lon,
         );
@@ -1511,7 +1515,7 @@ class _HomePageState extends State<HomePage> {
             id: '__self',
             lat: fix.lat,
             lon: fix.lon,
-            label: tak?.settings?.callsign ?? '',
+            label: tak?.callsign ?? '',
             kind: MapUnitKind.self,
           ),
         for (final u in units.values)
@@ -1660,7 +1664,7 @@ class _HomePageState extends State<HomePage> {
     final t = AppLocalizations.of(context);
     final unit = _mergedUnits()[id];
     final label = id == '__self'
-        ? (widget.tak?.settings?.callsign ?? '')
+        ? (widget.tak?.callsign ?? '')
         : unit?.callsign ?? '';
     if (label.isEmpty) return;
     final extra = unit == null
@@ -1924,7 +1928,7 @@ class _HomePageState extends State<HomePage> {
     final markers = widget.markers;
     if (markers == null) return;
     final t = AppLocalizations.of(context);
-    final callsign = widget.tak?.settings?.callsign ?? '';
+    final callsign = widget.tak?.callsign ?? '';
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
     final stamp = '${two(now.hour)}${two(now.minute)}${two(now.second)}';
@@ -3012,7 +3016,7 @@ class _HomePageState extends State<HomePage> {
     }
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    final callsign = widget.tak?.settings?.callsign ?? '';
+    final callsign = widget.tak?.callsign ?? '';
     final stamp = '${two(now.hour)}${two(now.minute)}${two(now.second)}';
     final e = await showMarkerEditor(
       context,
@@ -3086,6 +3090,7 @@ class _HomePageState extends State<HomePage> {
       : t.linkShortWait;
 
   void _openTak() => _open(TakServerPage(controller: widget.tak!));
+  void _openRoom() => _open(RoomPage(controller: widget.room!));
   void _openMesh() => _open(MeshPage(controller: widget.mesh!));
 
   /// 連線面板：TAK Server 與 Mesh 電台的狀態，點進各自的設定。
@@ -3110,7 +3115,23 @@ class _HomePageState extends State<HomePage> {
                     style: Theme.of(c).textTheme.titleLarge,
                   ),
                 ),
-                if (tak != null)
+                if (widget.room != null)
+                  LinkCard(
+                    key: const Key('open-room-link'),
+                    icon: Icons.meeting_room_outlined,
+                    title: t.room,
+                    status: tak?.inRoom ?? false
+                        ? _takStatus(t, tak!.status)
+                        : t.takStatusIdle,
+                    color: tak?.inRoom ?? false
+                        ? _takColor(tak!.status)
+                        : NexTakColors.textDim,
+                    onTap: () {
+                      Navigator.pop(c);
+                      _openRoom();
+                    },
+                  ),
+                if (tak != null && !tak.inRoom)
                   LinkCard(
                     key: const Key('open-tak'),
                     icon: Icons.cloud_outlined,
@@ -3303,6 +3324,16 @@ class _HomePageState extends State<HomePage> {
               : null,
           onTap: _showLinks,
         ),
+      if (widget.room != null)
+        ToolDef(
+          id: 'room',
+          group: ToolGroup.comms,
+          key: const Key('open-room'),
+          icon: Icons.meeting_room_outlined,
+          label: t.room,
+          color: tak?.inRoom ?? false ? NexTakColors.ok : null,
+          onTap: _openRoom,
+        ),
       if (chat != null)
         ToolDef(
           id: 'chat',
@@ -3382,7 +3413,7 @@ class _HomePageState extends State<HomePage> {
           onTap: () => _open(
             TracksPage(
               controller: tr,
-              selfName: widget.tak?.settings?.callsign ?? '',
+              selfName: widget.tak?.callsign ?? '',
               onBacktrack: widget.routePlans == null
                   ? null
                   : (track) => unawaited(_backtrack(track)),
@@ -3725,7 +3756,7 @@ class _HomePageState extends State<HomePage> {
     String n(double v) => v.round().toString();
     return SelfInfoBar(
       key: const Key('self-info-bar'),
-      callsign: tak?.settings?.callsign ?? '',
+      callsign: tak?.callsign ?? '',
       teamColor: tak?.settings == null
           ? null
           : _hexColor(teamColorHex(tak!.settings!.team)),
@@ -3766,7 +3797,12 @@ class _HomePageState extends State<HomePage> {
           TakStatus.connected => Icons.cloud_done,
           _ => Icons.cloud_sync,
         },
-        label: 'TAK ${_linkShort(t, _takColor(tak.status))}',
+        // 房間裡顯示自己的陣營，換邊時一眼就看得到。
+        label: tak.inRoom
+            ? tak.room == null
+                  ? '${t.room} ${_linkShort(t, _takColor(tak.status))}'
+                  : roomSideLabel(t, tak.room!)
+            : 'TAK ${_linkShort(t, _takColor(tak.status))}',
         color: _takColor(tak.status),
       ),
     if (widget.mesh case final mesh?)

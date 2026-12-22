@@ -29,6 +29,9 @@ import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_link.dart';
 import 'mesh/mesh_settings.dart';
 import 'nav/heading.dart';
+import 'room/room_controller.dart';
+import 'room/room_store.dart';
+import 'room/venue_api.dart';
 import 'nav/nav_controller.dart';
 import 'nav/nav_settings.dart';
 import 'nav/route_bridge.dart';
@@ -102,8 +105,8 @@ Future<void> main() async {
   final markers = MarkerController(
     rootDir: Directory('${support.path}/${AppDataDirs.markers}'),
     identity: () async {
-      final uid = await tak.settingsStore.uid();
-      final callsign = tak.settings?.callsign ?? '';
+      final uid = await tak.ownUid();
+      final callsign = tak.callsign;
       return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
     },
     sharers: [tak.markerSharer, mesh.markerSharer],
@@ -112,7 +115,7 @@ Future<void> main() async {
   // 演練「倒地與救援」（ADR-025）：狀態存在本機，事件經 TAK Server 與 Mesh 傳送。
   final exercise = ExerciseController(
     rootDir: Directory('${support.path}/${AppDataDirs.exercise}'),
-    identity: tak.settingsStore.uid,
+    identity: tak.ownUid,
     crypto: const RustExerciseCrypto(),
     links: [tak.exerciseLink, mesh.exerciseLink],
   );
@@ -139,13 +142,28 @@ Future<void> main() async {
   final shapes = ShapeController(
     rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
     identity: () async {
-      final uid = await tak.settingsStore.uid();
-      final callsign = tak.settings?.callsign ?? '';
+      final uid = await tak.ownUid();
+      final callsign = tak.callsign;
       return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
     },
     links: [tak.shapeLink, mesh.shapeLink],
   );
   await shapes.init();
+  tak.onIdentityChanged = () {
+    tracks.clearTeam();
+    unawaited(exercise.refreshIdentity());
+    unawaited(shapes.refreshIdentity());
+  };
+  // 房間（ROADMAP 2.7）：掃碼入場，重開 App 自動回到房間。
+  final room = RoomController(
+    tak: tak,
+    api: HttpVenueApi(),
+    store: RoomStore(
+      rootDir: Directory('${support.path}/${AppDataDirs.room}'),
+      secrets: const SecureSecretStore(),
+    ),
+  );
+  await room.init();
   // 範圍環與靶心（ROADMAP 1.15）：只在本機。
   final rangeRings = RangeRingController(
     rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
@@ -155,8 +173,8 @@ Future<void> main() async {
   final routePlans = RoutePlanController(
     rootDir: Directory('${support.path}/${AppDataDirs.routes}'),
     identity: () async {
-      final uid = await tak.settingsStore.uid();
-      final callsign = tak.settings?.callsign ?? '';
+      final uid = await tak.ownUid();
+      final callsign = tak.callsign;
       return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
     },
     sharers: [tak.routeSharer, mesh.routeSharer],
@@ -178,8 +196,8 @@ Future<void> main() async {
   final emergency = EmergencyController(
     rootDir: Directory('${support.path}/${AppDataDirs.emergency}'),
     identity: () async {
-      final uid = await tak.settingsStore.uid();
-      final callsign = tak.settings?.callsign ?? '';
+      final uid = await tak.ownUid();
+      final callsign = tak.callsign;
       return (uid: uid, callsign: callsign.isEmpty ? uid : callsign);
     },
     position: () {
@@ -218,8 +236,8 @@ Future<void> main() async {
       rootDir: Directory('${support.path}/${AppDataDirs.nav}'),
     ),
     identity: () async {
-      final uid = await tak.settingsStore.uid();
-      final callsign = tak.settings?.callsign ?? '';
+      final uid = await tak.ownUid();
+      final callsign = tak.callsign;
       return NavIdentity(uid: uid, callsign: callsign.isEmpty ? uid : callsign);
     },
     strings: locale.strings,
@@ -254,6 +272,7 @@ Future<void> main() async {
       exercise: exercise,
       emergency: emergency,
       tak: tak,
+      room: room,
       mesh: mesh,
       nav: nav,
       routingData: routingData,
@@ -300,6 +319,7 @@ class NexTakApp extends StatefulWidget {
     this.exercise,
     this.emergency,
     this.tak,
+    this.room,
     this.mesh,
     this.nav,
     this.routingData,
@@ -331,6 +351,9 @@ class NexTakApp extends StatefulWidget {
   final ExerciseController? exercise;
   final EmergencyController? emergency;
   final TakController? tak;
+
+  /// 房間（掃碼入場）；null 時不顯示。
+  final RoomController? room;
   final MeshController? mesh;
   final NavController? nav;
   final RoutingDataController? routingData;
@@ -410,6 +433,7 @@ class _NexTakAppState extends State<NexTakApp> {
           exercise: widget.exercise,
           emergency: widget.emergency,
           tak: widget.tak,
+          room: widget.room,
           mesh: widget.mesh,
           nav: widget.nav,
           routingData: widget.routingData,

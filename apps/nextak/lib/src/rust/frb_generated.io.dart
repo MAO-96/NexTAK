@@ -129,6 +129,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PrecedenceDto dco_decode_box_autoadd_precedence_dto(dynamic raw);
 
   @protected
+  RoomStatusDto dco_decode_box_autoadd_room_status_dto(dynamic raw);
+
+  @protected
   RouteDto dco_decode_box_autoadd_route_dto(dynamic raw);
 
   @protected
@@ -423,6 +426,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PrecedenceDto? dco_decode_opt_box_autoadd_precedence_dto(dynamic raw);
 
   @protected
+  RoomStatusDto? dco_decode_opt_box_autoadd_room_status_dto(dynamic raw);
+
+  @protected
   RouteGraphInfoDto? dco_decode_opt_box_autoadd_route_graph_info_dto(
     dynamic raw,
   );
@@ -459,6 +465,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RefereeKeyDto dco_decode_referee_key_dto(dynamic raw);
+
+  @protected
+  RoomStatusDto dco_decode_room_status_dto(dynamic raw);
 
   @protected
   RouteDto dco_decode_route_dto(dynamic raw);
@@ -669,6 +678,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PrecedenceDto sse_decode_box_autoadd_precedence_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RoomStatusDto sse_decode_box_autoadd_room_status_dto(
     SseDeserializer deserializer,
   );
 
@@ -1039,6 +1053,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RoomStatusDto? sse_decode_opt_box_autoadd_room_status_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RouteGraphInfoDto? sse_decode_opt_box_autoadd_route_graph_info_dto(
     SseDeserializer deserializer,
   );
@@ -1079,6 +1098,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RefereeKeyDto sse_decode_referee_key_dto(SseDeserializer deserializer);
+
+  @protected
+  RoomStatusDto sse_decode_room_status_dto(SseDeserializer deserializer);
 
   @protected
   RouteDto sse_decode_route_dto(SseDeserializer deserializer);
@@ -1328,6 +1350,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_precedence_dto(
     PrecedenceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_room_status_dto(
+    RoomStatusDto self,
     SseSerializer serializer,
   );
 
@@ -1815,6 +1843,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_room_status_dto(
+    RoomStatusDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_route_graph_info_dto(
     RouteGraphInfoDto? self,
     SseSerializer serializer,
@@ -1867,6 +1901,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_referee_key_dto(RefereeKeyDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_room_status_dto(RoomStatusDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_route_dto(RouteDto self, SseSerializer serializer);

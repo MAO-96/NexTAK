@@ -533,6 +533,15 @@ class ExerciseController extends ChangeNotifier {
     );
   }
 
+  /// 自己的 uid 改變（進出房間、換陣營）後更新，並讓目前的隊友知道自己的狀態。
+  Future<void> refreshIdentity() async {
+    final me = await identity();
+    if (me == _uid) return;
+    _uid = me;
+    if (_config != null) _sendStatus();
+    notifyListeners();
+  }
+
   void _onLinkChange(ExerciseLink l) {
     final up = l.active;
     final was = _wasUp[l] ?? false;

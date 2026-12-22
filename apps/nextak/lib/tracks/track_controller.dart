@@ -228,6 +228,12 @@ class TrackController extends ChangeNotifier {
     await _savePrefs();
   }
 
+  /// 清除所有隊友的軌跡，保留自己的（換到房間的另一個陣營）。
+  void clearTeam() {
+    _tracks.removeWhere((uid, _) => uid != selfId);
+    notifyListeners();
+  }
+
   /// 清除一條軌跡（自己的軌跡也刪檔）。
   Future<void> clear(String uid) async {
     final t = _tracks[uid];

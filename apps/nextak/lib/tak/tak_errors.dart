@@ -3,6 +3,7 @@ import '../l10n/app_localizations.dart';
 /// 錯誤碼 → 在地化訊息（ADR-017：核心只回傳錯誤碼）。
 String takErrorMessage(AppLocalizations t, String code) => switch (code) {
   'TAK_CONFIG_INVALID' => t.errTakConfigInvalid,
+  'TAK_IN_ROOM' => t.errTakInRoom,
   'TAK_NO_CLIENT_CERT' => t.errTakNoClientCert,
   'TAK_NO_CA' => t.errTakNoCa,
   'TAK_PACKAGE_INVALID' => t.errTakPackageInvalid,

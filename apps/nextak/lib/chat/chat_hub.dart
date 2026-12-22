@@ -145,6 +145,15 @@ mixin ChatLog on ChangeNotifier {
     return true;
   }
 
+  /// 清除所有聊天紀錄（換到房間的另一個陣營、離開房間）。不會呼叫 notifyListeners。
+  void clearMessages() {
+    _messages.clear();
+    _messageIds.clear();
+    _unread.clear();
+    _receipts.clear();
+    _readAcked.clear();
+  }
+
   /// 加入一則訊息；已存在（同 id）時回傳 false。不會呼叫 notifyListeners。
   /// 收到別人私訊給自己的新訊息時回送達回條。
   bool addMessage(ChatDto m, {required bool incoming}) {

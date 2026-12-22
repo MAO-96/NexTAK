@@ -16,6 +16,7 @@ import '../src/rust/api/route.dart' show SharedRouteDto;
 import 'location_source.dart';
 import 'tak_bridge.dart';
 import 'tak_settings.dart';
+import 'team.dart';
 
 /// 連線狀態。
 enum TakStatus { idle, connecting, connected, retrying }
@@ -91,7 +92,16 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   final Duration Function()? keepStale;
 
   TakServerSettings? _settings;
+
+  /// 裝置固定的 uid；在房間裡改用房間給的 uid（見 [uid]）。
   String? _uid;
+
+  /// 正在連線或已進入房間。
+  bool _inRoom = false;
+  RoomStatusDto? _room;
+
+  /// 房間裡收到的圖形 uid，重新進入或換陣營時通知移除。
+  final Set<String> _roomShapes = {};
   TakStatus _status = TakStatus.idle;
   String? _errorCode;
   String? _serverVersion;
@@ -104,8 +114,32 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   Timer? _timer;
 
   TakServerSettings? get settings => _settings;
+
+  /// 目前的 uid。房間裡每個陣營各有一個，和裝置 uid 無關：以前建立的標記因此不會
+  /// 被當成自己的而送進房間，場地方也無法用 uid 追蹤裝置。
   @override
-  String? get uid => _uid;
+  String? get uid => _inRoom ? _room?.uid : _uid;
+
+  /// 建立標記、圖形與路線時的身分。
+  Future<String> ownUid() async => _room?.uid ?? await settingsStore.uid();
+
+  /// 目前使用的呼號；沒有設定時為空字串。
+  String get callsign => _room?.callsign ?? _settings?.callsign ?? '';
+
+  /// 連線對象是房間（不是 TAK Server）。
+  bool get inRoom => _inRoom;
+
+  /// 進入房間後的狀態；尚未進入為 null。
+  RoomStatusDto? get room => _room;
+
+  /// 房間連線停止、不再重試（資格失效、被移出、房間結束、在別處連線）。
+  void Function(String code)? onRoomClosed;
+
+  /// 自己的 uid 改變（進入或離開房間、換陣營）：先前收到的隊友資料要清除。
+  VoidCallback? onIdentityChanged;
+
+  /// 可以送出（或在斷線時排隊）標記、路線、演練與警報。房間要先收到自己的身分。
+  bool get _canShare => _inRoom ? _room != null : active;
   TakStatus get status => _status;
 
   /// 最近一次錯誤碼（`TLS_*`、`NET_*`、`TAK_*`）；連上後清除。
@@ -191,6 +225,12 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
 
   /// 依已儲存的設定與憑證連線。
   Future<void> connect() async {
+    if (_inRoom) {
+      // 房間與 TAK Server 共用同一條連線，要先離開房間。
+      _errorCode = 'TAK_IN_ROOM';
+      notifyListeners();
+      return;
+    }
     final s = _settings;
     if (s == null || s.host.trim().isEmpty) {
       _fail('TAK_CONFIG_INVALID');
@@ -238,6 +278,45 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     _timer = Timer.periodic(reportInterval, (_) => _tick());
   }
 
+  /// 連線房間。斷線會自動重連；不再重試時呼叫 [onRoomClosed]。
+  Future<void> connectRoom(String url, String credential) async {
+    await disconnect();
+    _inRoom = true;
+    _errorCode = null;
+    _status = TakStatus.connecting;
+    clearMessages();
+    notifyListeners();
+    _events = bridge
+        .connectRoom(url, credential)
+        .listen(_onEvent, onError: (Object _) {});
+    await _startLocation();
+    _timer = Timer.periodic(reportInterval, (_) => _tick());
+  }
+
+  void _onRoom(RoomStatusDto r) {
+    final moved = _room?.uid != r.uid;
+    _room = r;
+    if (r.reset) {
+      _units.clear();
+      _routes.clear();
+      _dropRoomShapes();
+    }
+    if (moved) {
+      clearMessages();
+      onIdentityChanged?.call();
+    }
+    _status = TakStatus.connected;
+    _errorCode = null;
+    if (r.reset) _sendPosition();
+  }
+
+  void _dropRoomShapes() {
+    for (final uid in _roomShapes) {
+      _removals.add(uid);
+    }
+    _roomShapes.clear();
+  }
+
   Future<void> disconnect() async {
     _timer?.cancel();
     _timer = null;
@@ -248,6 +327,13 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     if (events != null) {
       await bridge.disconnect();
       await events.cancel();
+    }
+    if (_inRoom) {
+      _inRoom = false;
+      _room = null;
+      _dropRoomShapes();
+      clearMessages();
+      onIdentityChanged?.call();
     }
     if (_status != TakStatus.idle) {
       _status = TakStatus.idle;
@@ -283,13 +369,14 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
   void _sendPosition() {
     final f = _fix;
     final s = _settings;
-    final uid = _uid;
-    if (f == null || s == null || uid == null || !active) return;
+    final uid = this.uid;
+    if (f == null || uid == null || !active) return;
+    if (s == null && !_inRoom) return;
     final now = _clock().toUtc().millisecondsSinceEpoch;
     bridge.sendPosition(
       PositionDto(
         uid: uid,
-        callsign: s.callsign.isEmpty ? uid : s.callsign,
+        callsign: callsign.isEmpty ? uid : callsign,
         lat: f.lat,
         lon: f.lon,
         haeM: f.altitudeM,
@@ -297,8 +384,8 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
         timestampMs: now,
         staleMs: now + selfStale.inMilliseconds,
       ),
-      s.team,
-      s.role,
+      s?.team ?? defaultTeam,
+      s?.role ?? defaultRole,
     );
   }
 
@@ -315,12 +402,19 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
       case TakEventKind.connecting:
         _status = TakStatus.connecting;
       case TakEventKind.connected:
-        _status = TakStatus.connected;
-        _errorCode = null;
-        _sendPosition();
+        // 房間要等收到自己的身分（room 事件）才算連上。
+        if (!_inRoom) {
+          _status = TakStatus.connected;
+          _errorCode = null;
+          _sendPosition();
+        }
       case TakEventKind.disconnected:
         if (e.retryInMs == null) {
-          // 停止（由 disconnect 觸發），狀態已在 disconnect 處理。
+          // 由 disconnect 觸發的停止，狀態已在 disconnect 處理；其餘只發生在房間。
+          final code = e.code;
+          if (_inRoom && code != null && code != 'STOPPED') {
+            onRoomClosed?.call(code);
+          }
           return;
         }
         _status = TakStatus.retrying;
@@ -365,7 +459,10 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
       case TakEventKind.emergency:
         _emergencies.add(e.emergency!);
       case TakEventKind.shape:
+        if (_inRoom) _roomShapes.add(e.shape!.uid);
         _shapes.add(e.shape!);
+      case TakEventKind.room:
+        _onRoom(e.room!);
     }
     notifyListeners();
   }
@@ -377,7 +474,7 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
 
   @override
   bool sendReceipt(ChatDto original, {required bool read}) {
-    if (_settings == null) return false;
+    if (_settings == null && !_inRoom) return false;
     return bridge.sendReceipt(
       original,
       read: read,
@@ -394,14 +491,14 @@ class TakController extends ChangeNotifier with ChatLog implements ChatHub {
     String? toCallsign,
     String? messageId,
   }) {
-    final s = _settings;
-    final uid = _uid;
+    final uid = this.uid;
     final trimmed = text.trim();
-    if (s == null || uid == null || trimmed.isEmpty || !active) return false;
+    if (_settings == null && !_inRoom) return false;
+    if (uid == null || trimmed.isEmpty || !active) return false;
     final m = ChatDto(
       messageId: messageId ?? newMessageId(),
       senderUid: uid,
-      senderCallsign: s.callsign.isEmpty ? uid : s.callsign,
+      senderCallsign: callsign.isEmpty ? uid : callsign,
       toUid: toUid,
       toCallsign: toCallsign,
       text: trimmed,
@@ -432,7 +529,7 @@ class _TakRouteSharer implements RouteSharer {
   final TakController _c;
 
   @override
-  bool get canShare => _c.active;
+  bool get canShare => _c._canShare;
 
   @override
   Duration get updateInterval => const Duration(seconds: 30);
@@ -453,7 +550,7 @@ class _TakMarkerSharer implements MarkerSharer {
   final TakController _c;
 
   @override
-  bool get canShare => _c.active;
+  bool get canShare => _c._canShare;
 
   @override
   Listenable get changes => _c;
@@ -472,7 +569,7 @@ class _TakExerciseLink implements ExerciseLink {
   final TakController _c;
 
   @override
-  bool get active => _c.active;
+  bool get active => _c._canShare;
 
   @override
   Listenable get changes => _c;
@@ -490,7 +587,7 @@ class _TakEmergencyLink implements EmergencyLink {
   final TakController _c;
 
   @override
-  bool get active => _c.active;
+  bool get active => _c._canShare;
 
   @override
   Listenable get changes => _c;
