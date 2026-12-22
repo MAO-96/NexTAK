@@ -28,6 +28,7 @@ import 'mesh/mesh_bridge.dart';
 import 'mesh/mesh_controller.dart';
 import 'mesh/mesh_link.dart';
 import 'mesh/mesh_settings.dart';
+import 'lobby/lobby_controller.dart';
 import 'nav/heading.dart';
 import 'room/room_controller.dart';
 import 'room/room_store.dart';
@@ -164,6 +165,11 @@ Future<void> main() async {
     ),
   );
   await room.init();
+  final lobby = LobbyController(
+    rootDir: Directory('${support.path}/${AppDataDirs.room}'),
+    secrets: const SecureSecretStore(),
+  );
+  await lobby.init();
   // 範圍環與靶心（ROADMAP 1.15）：只在本機。
   final rangeRings = RangeRingController(
     rootDir: Directory('${support.path}/${AppDataDirs.shapes}'),
@@ -273,6 +279,7 @@ Future<void> main() async {
       emergency: emergency,
       tak: tak,
       room: room,
+      lobby: lobby,
       mesh: mesh,
       nav: nav,
       routingData: routingData,
@@ -320,6 +327,7 @@ class NexTakApp extends StatefulWidget {
     this.emergency,
     this.tak,
     this.room,
+    this.lobby,
     this.mesh,
     this.nav,
     this.routingData,
@@ -354,6 +362,9 @@ class NexTakApp extends StatefulWidget {
 
   /// 房間（掃碼入場）；null 時不顯示。
   final RoomController? room;
+
+  /// 大廳與場地管理；null 時不顯示。
+  final LobbyController? lobby;
   final MeshController? mesh;
   final NavController? nav;
   final RoutingDataController? routingData;
@@ -434,6 +445,7 @@ class _NexTakAppState extends State<NexTakApp> {
           emergency: widget.emergency,
           tak: widget.tak,
           room: widget.room,
+          lobby: widget.lobby,
           mesh: widget.mesh,
           nav: widget.nav,
           routingData: widget.routingData,

@@ -3306,6 +3306,266 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errRoomServer => '房間服務沒有回應，請再試一次。';
+
+  @override
+  String get lobby => '大廳';
+
+  @override
+  String get lobbyServer => '大廳位址';
+
+  @override
+  String get lobbyLogin => '帳號';
+
+  @override
+  String get lobbyLoginHint => '3 到 32 個英數字或 . _ -';
+
+  @override
+  String get lobbyPassword => '密碼';
+
+  @override
+  String get lobbyPasswordHint => '至少 10 個字元';
+
+  @override
+  String get lobbySignIn => '登入';
+
+  @override
+  String get lobbyRegister => '建立帳號';
+
+  @override
+  String get lobbyHaveAccount => '我已經有帳號';
+
+  @override
+  String get lobbySignOut => '登出';
+
+  @override
+  String get lobbyDeleteAccount => '刪除帳號';
+
+  @override
+  String get lobbyDeleteAccountConfirm => '刪除後無法復原。之後仍可用入場碼進入房間。';
+
+  @override
+  String get lobbyIntro => '登入後可以看各場地的房間與人數。用入場碼進房間不需要帳號。';
+
+  @override
+  String get lobbyRefresh => '重新整理';
+
+  @override
+  String get lobbyEmpty => '目前沒有場地';
+
+  @override
+  String get lobbyNoRooms => '目前沒有開放的房間';
+
+  @override
+  String get lobbyList => '清單';
+
+  @override
+  String get lobbyMap => '地圖';
+
+  @override
+  String get lobbyScanHint => '入場碼請向場地櫃台索取';
+
+  @override
+  String get lobbyMyVenues => '我管理的場地';
+
+  @override
+  String get lobbyAddVenue => '登錄場地';
+
+  @override
+  String get venueFee => '費用';
+
+  @override
+  String get venueRules => '規則';
+
+  @override
+  String get venueIntro => '介紹';
+
+  @override
+  String get venueRooms => '房間';
+
+  @override
+  String get venueNavigate => '導航';
+
+  @override
+  String get venueName => '場地名稱';
+
+  @override
+  String get venueArea => '地區';
+
+  @override
+  String get venuePosition => '位置（緯度, 經度）';
+
+  @override
+  String get venuePositionInvalid => '請輸入緯度與經度，例如 25.03, 121.56';
+
+  @override
+  String get venueReverify => '更改名稱或位置後需要重新驗證。';
+
+  @override
+  String get venuePending => '等待驗證。通過後才能開房間。';
+
+  @override
+  String get venueStaff => '工作人員';
+
+  @override
+  String get venueStaffAdd => '新增工作人員';
+
+  @override
+  String get venueStaffHint => '工作人員可以發碼、管理房間與玩家。';
+
+  @override
+  String get venueOwner => '業者';
+
+  @override
+  String get venueRemove => '移除';
+
+  @override
+  String get venueTabCodes => '發碼';
+
+  @override
+  String get venueTabRooms => '房間';
+
+  @override
+  String get venueTabPlayers => '玩家';
+
+  @override
+  String get venueTabReport => '報表';
+
+  @override
+  String get venueNoSession => '請先開房間';
+
+  @override
+  String get codeStart => '開始發碼';
+
+  @override
+  String get codeStop => '停止發碼';
+
+  @override
+  String get codeHint => '一人一張。這張用掉後會自動換下一張。';
+
+  @override
+  String get codeReplace => '作廢並換一張';
+
+  @override
+  String get codeEntered => '已入場';
+
+  @override
+  String get codeReissue => '換手機重新發碼';
+
+  @override
+  String get codeReissueHint => '新手機入場後，舊手機會中斷。人數不變。';
+
+  @override
+  String get sessionNew => '開房間';
+
+  @override
+  String get sessionName => '房間名稱';
+
+  @override
+  String get sessionCapacity => '人數上限';
+
+  @override
+  String get sessionSides => '隊伍，以逗號分隔';
+
+  @override
+  String get sessionSidesDefault => '紅隊, 藍隊';
+
+  @override
+  String get sessionStart => '開始';
+
+  @override
+  String get sessionPause => '回到待命';
+
+  @override
+  String get sessionEnd => '結束房間';
+
+  @override
+  String get sessionEndConfirm => '所有人會中斷連線，未使用的入場碼失效，而且無法復原。';
+
+  @override
+  String get sessionOrganize => '以主辦方進入';
+
+  @override
+  String get sessionInRoom => '請先離開目前的房間';
+
+  @override
+  String get sessionEnded => '已結束';
+
+  @override
+  String get playerSplit => '建議分隊';
+
+  @override
+  String get playerSplitTitle => '建議分隊';
+
+  @override
+  String get playerSplitHint => '點玩家可以換隊。按下套用才會生效。';
+
+  @override
+  String get playerSplitNone => '所有人都已分隊';
+
+  @override
+  String get playerApply => '套用';
+
+  @override
+  String get playerRemove => '移出房間';
+
+  @override
+  String get playerRemoveConfirm => '玩家會中斷連線，要再入場需要新的入場碼。';
+
+  @override
+  String playerMove(String side) {
+    return '換到 $side';
+  }
+
+  @override
+  String get playerOffline => '離線';
+
+  @override
+  String get playerNone => '還沒有玩家';
+
+  @override
+  String get reportIssued => '發出';
+
+  @override
+  String get reportVoided => '作廢';
+
+  @override
+  String get reportWaiting => '未使用';
+
+  @override
+  String get reportHint => '發出 = 已入場 + 作廢 + 未使用';
+
+  @override
+  String get errLobbyServer => '請輸入有效的 https 位址';
+
+  @override
+  String get errLoginFailed => '帳號或密碼錯誤';
+
+  @override
+  String get errLoginTaken => '這個帳號已有人使用';
+
+  @override
+  String get errTooManyAttempts => '嘗試次數過多，請 15 分鐘後再試';
+
+  @override
+  String get errSignInAgain => '請重新登入';
+
+  @override
+  String get errVenueForbidden => '你沒有這項權限';
+
+  @override
+  String get errVenueInput => '請檢查填寫的內容';
+
+  @override
+  String get errVenueNotFound => '找不到';
+
+  @override
+  String get errVenueNotVerified => '場地尚未通過驗證';
+
+  @override
+  String get errTooManyRooms => '已達場地可同時開放的房間上限';
+
+  @override
+  String get errLastOwner => '場地至少要有一位業者';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6609,4 +6869,264 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errRoomServer => '房間服務沒有回應，請再試一次。';
+
+  @override
+  String get lobby => '大廳';
+
+  @override
+  String get lobbyServer => '大廳位址';
+
+  @override
+  String get lobbyLogin => '帳號';
+
+  @override
+  String get lobbyLoginHint => '3 到 32 個英數字或 . _ -';
+
+  @override
+  String get lobbyPassword => '密碼';
+
+  @override
+  String get lobbyPasswordHint => '至少 10 個字元';
+
+  @override
+  String get lobbySignIn => '登入';
+
+  @override
+  String get lobbyRegister => '建立帳號';
+
+  @override
+  String get lobbyHaveAccount => '我已經有帳號';
+
+  @override
+  String get lobbySignOut => '登出';
+
+  @override
+  String get lobbyDeleteAccount => '刪除帳號';
+
+  @override
+  String get lobbyDeleteAccountConfirm => '刪除後無法復原。之後仍可用入場碼進入房間。';
+
+  @override
+  String get lobbyIntro => '登入後可以看各場地的房間與人數。用入場碼進房間不需要帳號。';
+
+  @override
+  String get lobbyRefresh => '重新整理';
+
+  @override
+  String get lobbyEmpty => '目前沒有場地';
+
+  @override
+  String get lobbyNoRooms => '目前沒有開放的房間';
+
+  @override
+  String get lobbyList => '清單';
+
+  @override
+  String get lobbyMap => '地圖';
+
+  @override
+  String get lobbyScanHint => '入場碼請向場地櫃台索取';
+
+  @override
+  String get lobbyMyVenues => '我管理的場地';
+
+  @override
+  String get lobbyAddVenue => '登錄場地';
+
+  @override
+  String get venueFee => '費用';
+
+  @override
+  String get venueRules => '規則';
+
+  @override
+  String get venueIntro => '介紹';
+
+  @override
+  String get venueRooms => '房間';
+
+  @override
+  String get venueNavigate => '導航';
+
+  @override
+  String get venueName => '場地名稱';
+
+  @override
+  String get venueArea => '地區';
+
+  @override
+  String get venuePosition => '位置（緯度, 經度）';
+
+  @override
+  String get venuePositionInvalid => '請輸入緯度與經度，例如 25.03, 121.56';
+
+  @override
+  String get venueReverify => '更改名稱或位置後需要重新驗證。';
+
+  @override
+  String get venuePending => '等待驗證。通過後才能開房間。';
+
+  @override
+  String get venueStaff => '工作人員';
+
+  @override
+  String get venueStaffAdd => '新增工作人員';
+
+  @override
+  String get venueStaffHint => '工作人員可以發碼、管理房間與玩家。';
+
+  @override
+  String get venueOwner => '業者';
+
+  @override
+  String get venueRemove => '移除';
+
+  @override
+  String get venueTabCodes => '發碼';
+
+  @override
+  String get venueTabRooms => '房間';
+
+  @override
+  String get venueTabPlayers => '玩家';
+
+  @override
+  String get venueTabReport => '報表';
+
+  @override
+  String get venueNoSession => '請先開房間';
+
+  @override
+  String get codeStart => '開始發碼';
+
+  @override
+  String get codeStop => '停止發碼';
+
+  @override
+  String get codeHint => '一人一張。這張用掉後會自動換下一張。';
+
+  @override
+  String get codeReplace => '作廢並換一張';
+
+  @override
+  String get codeEntered => '已入場';
+
+  @override
+  String get codeReissue => '換手機重新發碼';
+
+  @override
+  String get codeReissueHint => '新手機入場後，舊手機會中斷。人數不變。';
+
+  @override
+  String get sessionNew => '開房間';
+
+  @override
+  String get sessionName => '房間名稱';
+
+  @override
+  String get sessionCapacity => '人數上限';
+
+  @override
+  String get sessionSides => '隊伍，以逗號分隔';
+
+  @override
+  String get sessionSidesDefault => '紅隊, 藍隊';
+
+  @override
+  String get sessionStart => '開始';
+
+  @override
+  String get sessionPause => '回到待命';
+
+  @override
+  String get sessionEnd => '結束房間';
+
+  @override
+  String get sessionEndConfirm => '所有人會中斷連線，未使用的入場碼失效，而且無法復原。';
+
+  @override
+  String get sessionOrganize => '以主辦方進入';
+
+  @override
+  String get sessionInRoom => '請先離開目前的房間';
+
+  @override
+  String get sessionEnded => '已結束';
+
+  @override
+  String get playerSplit => '建議分隊';
+
+  @override
+  String get playerSplitTitle => '建議分隊';
+
+  @override
+  String get playerSplitHint => '點玩家可以換隊。按下套用才會生效。';
+
+  @override
+  String get playerSplitNone => '所有人都已分隊';
+
+  @override
+  String get playerApply => '套用';
+
+  @override
+  String get playerRemove => '移出房間';
+
+  @override
+  String get playerRemoveConfirm => '玩家會中斷連線，要再入場需要新的入場碼。';
+
+  @override
+  String playerMove(String side) {
+    return '換到 $side';
+  }
+
+  @override
+  String get playerOffline => '離線';
+
+  @override
+  String get playerNone => '還沒有玩家';
+
+  @override
+  String get reportIssued => '發出';
+
+  @override
+  String get reportVoided => '作廢';
+
+  @override
+  String get reportWaiting => '未使用';
+
+  @override
+  String get reportHint => '發出 = 已入場 + 作廢 + 未使用';
+
+  @override
+  String get errLobbyServer => '請輸入有效的 https 位址';
+
+  @override
+  String get errLoginFailed => '帳號或密碼錯誤';
+
+  @override
+  String get errLoginTaken => '這個帳號已有人使用';
+
+  @override
+  String get errTooManyAttempts => '嘗試次數過多，請 15 分鐘後再試';
+
+  @override
+  String get errSignInAgain => '請重新登入';
+
+  @override
+  String get errVenueForbidden => '你沒有這項權限';
+
+  @override
+  String get errVenueInput => '請檢查填寫的內容';
+
+  @override
+  String get errVenueNotFound => '找不到';
+
+  @override
+  String get errVenueNotVerified => '場地尚未通過驗證';
+
+  @override
+  String get errTooManyRooms => '已達場地可同時開放的房間上限';
+
+  @override
+  String get errLastOwner => '場地至少要有一位業者';
 }

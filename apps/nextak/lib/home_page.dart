@@ -70,6 +70,8 @@ import 'ui/unit_age.dart';
 import 'ui/display_settings.dart';
 import 'status/quick_status.dart';
 import 'status/quick_status_sheet.dart';
+import 'lobby/lobby_controller.dart';
+import 'lobby/lobby_page.dart';
 import 'room/room_controller.dart';
 import 'room/room_page.dart';
 import 'tak/location_source.dart';
@@ -97,6 +99,7 @@ class HomePage extends StatefulWidget {
     this.markers,
     this.tak,
     this.room,
+    this.lobby,
     this.mesh,
     this.nav,
     this.routingData,
@@ -131,6 +134,7 @@ class HomePage extends StatefulWidget {
   /// TAK Server 連線；null 時不顯示 TAK 功能（測試用）。
   final TakController? tak;
   final RoomController? room;
+  final LobbyController? lobby;
 
   /// Meshtastic 電台；null 時不顯示 Mesh 功能（測試用）。
   final MeshController? mesh;
@@ -3090,6 +3094,21 @@ class _HomePageState extends State<HomePage> {
       : t.linkShortWait;
 
   void _openTak() => _open(TakServerPage(controller: widget.tak!));
+  void _openLobby() => _open(
+    LobbyPage(
+      controller: widget.lobby!,
+      room: widget.room!,
+      mapStyle: widget.maps.store.selected.styleString(),
+      onNavigate: widget.nav == null
+          ? null
+          : (lat, lon) => unawaited(
+              widget.nav!.planTo(
+                GeoPointDto(lat: lat, lon: lon),
+                mode: TravelModeDto.drive,
+              ),
+            ),
+    ),
+  );
   void _openRoom() => _open(RoomPage(controller: widget.room!));
   void _openMesh() => _open(MeshPage(controller: widget.mesh!));
 
@@ -3333,6 +3352,15 @@ class _HomePageState extends State<HomePage> {
           label: t.room,
           color: tak?.inRoom ?? false ? NexTakColors.ok : null,
           onTap: _openRoom,
+        ),
+      if (widget.lobby != null && widget.room != null)
+        ToolDef(
+          id: 'lobby',
+          group: ToolGroup.comms,
+          key: const Key('open-lobby'),
+          icon: Icons.storefront_outlined,
+          label: t.lobby,
+          onTap: _openLobby,
         ),
       if (chat != null)
         ToolDef(

@@ -5770,6 +5770,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The room service is not responding. Try again.'**
   String get errRoomServer;
+
+  /// No description provided for @lobby.
+  ///
+  /// In en, this message translates to:
+  /// **'Lobby'**
+  String get lobby;
+
+  /// No description provided for @lobbyServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lobby address'**
+  String get lobbyServer;
+
+  /// No description provided for @lobbyLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get lobbyLogin;
+
+  /// No description provided for @lobbyLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3–32 letters, digits, . _ or -'**
+  String get lobbyLoginHint;
+
+  /// No description provided for @lobbyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get lobbyPassword;
+
+  /// No description provided for @lobbyPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 10 characters'**
+  String get lobbyPasswordHint;
+
+  /// No description provided for @lobbySignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get lobbySignIn;
+
+  /// No description provided for @lobbyRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get lobbyRegister;
+
+  /// No description provided for @lobbyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get lobbyHaveAccount;
+
+  /// No description provided for @lobbySignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get lobbySignOut;
+
+  /// No description provided for @lobbyDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get lobbyDeleteAccount;
+
+  /// No description provided for @lobbyDeleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. You can still enter rooms with an entry code.'**
+  String get lobbyDeleteAccountConfirm;
+
+  /// No description provided for @lobbyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see venues and how full their rooms are. You don\'t need an account to enter with an entry code.'**
+  String get lobbyIntro;
+
+  /// No description provided for @lobbyRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get lobbyRefresh;
+
+  /// No description provided for @lobbyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No venues yet'**
+  String get lobbyEmpty;
+
+  /// No description provided for @lobbyNoRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'No open rooms'**
+  String get lobbyNoRooms;
+
+  /// No description provided for @lobbyList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get lobbyList;
+
+  /// No description provided for @lobbyMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get lobbyMap;
+
+  /// No description provided for @lobbyScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get an entry code from the venue\'s front desk'**
+  String get lobbyScanHint;
+
+  /// No description provided for @lobbyMyVenues.
+  ///
+  /// In en, this message translates to:
+  /// **'Venues I manage'**
+  String get lobbyMyVenues;
+
+  /// No description provided for @lobbyAddVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a venue'**
+  String get lobbyAddVenue;
+
+  /// No description provided for @venueFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get venueFee;
+
+  /// No description provided for @venueRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get venueRules;
+
+  /// No description provided for @venueIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get venueIntro;
+
+  /// No description provided for @venueRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get venueRooms;
+
+  /// No description provided for @venueNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get venueNavigate;
+
+  /// No description provided for @venueName.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue name'**
+  String get venueName;
+
+  /// No description provided for @venueArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get venueArea;
+
+  /// No description provided for @venuePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position (latitude, longitude)'**
+  String get venuePosition;
+
+  /// No description provided for @venuePositionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter latitude and longitude, for example 25.03, 121.56'**
+  String get venuePositionInvalid;
+
+  /// No description provided for @venueReverify.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the name or position requires verification again.'**
+  String get venueReverify;
+
+  /// No description provided for @venuePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for verification. Rooms can be opened once verified.'**
+  String get venuePending;
+
+  /// No description provided for @venueStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get venueStaff;
+
+  /// No description provided for @venueStaffAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff'**
+  String get venueStaffAdd;
+
+  /// No description provided for @venueStaffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff can issue codes and manage rooms and players.'**
+  String get venueStaffHint;
+
+  /// No description provided for @venueOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get venueOwner;
+
+  /// No description provided for @venueRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get venueRemove;
+
+  /// No description provided for @venueTabCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get venueTabCodes;
+
+  /// No description provided for @venueTabRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get venueTabRooms;
+
+  /// No description provided for @venueTabPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get venueTabPlayers;
+
+  /// No description provided for @venueTabReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get venueTabReport;
+
+  /// No description provided for @venueNoSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room first'**
+  String get venueNoSession;
+
+  /// No description provided for @codeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start issuing'**
+  String get codeStart;
+
+  /// No description provided for @codeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop issuing'**
+  String get codeStop;
+
+  /// No description provided for @codeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One code per player. The next code appears once this one is used.'**
+  String get codeHint;
+
+  /// No description provided for @codeReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Void and replace'**
+  String get codeReplace;
+
+  /// No description provided for @codeEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered'**
+  String get codeEntered;
+
+  /// No description provided for @codeReissue.
+  ///
+  /// In en, this message translates to:
+  /// **'New code for a new phone'**
+  String get codeReissue;
+
+  /// No description provided for @codeReissueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The old phone is disconnected when the new one enters. The headcount doesn\'t change.'**
+  String get codeReissueHint;
+
+  /// No description provided for @sessionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room'**
+  String get sessionNew;
+
+  /// No description provided for @sessionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Room name'**
+  String get sessionName;
+
+  /// No description provided for @sessionCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Player limit'**
+  String get sessionCapacity;
+
+  /// No description provided for @sessionSides.
+  ///
+  /// In en, this message translates to:
+  /// **'Sides, separated by commas'**
+  String get sessionSides;
+
+  /// No description provided for @sessionSidesDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Red, Blue'**
+  String get sessionSidesDefault;
+
+  /// No description provided for @sessionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get sessionStart;
+
+  /// No description provided for @sessionPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to standby'**
+  String get sessionPause;
+
+  /// No description provided for @sessionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End room'**
+  String get sessionEnd;
+
+  /// No description provided for @sessionEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is disconnected and unused codes stop working. This cannot be undone.'**
+  String get sessionEndConfirm;
+
+  /// No description provided for @sessionOrganize.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter as organizer'**
+  String get sessionOrganize;
+
+  /// No description provided for @sessionInRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the current room first'**
+  String get sessionInRoom;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get sessionEnded;
+
+  /// No description provided for @playerSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest sides'**
+  String get playerSplit;
+
+  /// No description provided for @playerSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested sides'**
+  String get playerSplitTitle;
+
+  /// No description provided for @playerSplitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a player to change sides. Nothing changes until you apply.'**
+  String get playerSplitHint;
+
+  /// No description provided for @playerSplitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone already has a side'**
+  String get playerSplitNone;
+
+  /// No description provided for @playerApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get playerApply;
+
+  /// No description provided for @playerRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from room'**
+  String get playerRemove;
+
+  /// No description provided for @playerRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'They are disconnected and need a new entry code to return.'**
+  String get playerRemoveConfirm;
+
+  /// No description provided for @playerMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {side}'**
+  String playerMove(String side);
+
+  /// No description provided for @playerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get playerOffline;
+
+  /// No description provided for @playerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No players yet'**
+  String get playerNone;
+
+  /// No description provided for @reportIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get reportIssued;
+
+  /// No description provided for @reportVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get reportVoided;
+
+  /// No description provided for @reportWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused'**
+  String get reportWaiting;
+
+  /// No description provided for @reportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued = entered + voided + unused'**
+  String get reportHint;
+
+  /// No description provided for @errLobbyServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid https address'**
+  String get errLobbyServer;
+
+  /// No description provided for @errLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong account or password'**
+  String get errLoginFailed;
+
+  /// No description provided for @errLoginTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This account name is taken'**
+  String get errLoginTaken;
+
+  /// No description provided for @errTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in 15 minutes.'**
+  String get errTooManyAttempts;
+
+  /// No description provided for @errSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again'**
+  String get errSignInAgain;
+
+  /// No description provided for @errVenueForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission for this'**
+  String get errVenueForbidden;
+
+  /// No description provided for @errVenueInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the fields and try again'**
+  String get errVenueInput;
+
+  /// No description provided for @errVenueNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get errVenueNotFound;
+
+  /// No description provided for @errVenueNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'The venue is not verified yet'**
+  String get errVenueNotVerified;
+
+  /// No description provided for @errTooManyRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'The venue has reached its limit of open rooms'**
+  String get errTooManyRooms;
+
+  /// No description provided for @errLastOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'A venue needs at least one owner'**
+  String get errLastOwner;
 }
 
 class _AppLocalizationsDelegate

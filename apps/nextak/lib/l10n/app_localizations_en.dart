@@ -3451,4 +3451,276 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errRoomServer => 'The room service is not responding. Try again.';
+
+  @override
+  String get lobby => 'Lobby';
+
+  @override
+  String get lobbyServer => 'Lobby address';
+
+  @override
+  String get lobbyLogin => 'Account';
+
+  @override
+  String get lobbyLoginHint => '3–32 letters, digits, . _ or -';
+
+  @override
+  String get lobbyPassword => 'Password';
+
+  @override
+  String get lobbyPasswordHint => 'At least 10 characters';
+
+  @override
+  String get lobbySignIn => 'Sign in';
+
+  @override
+  String get lobbyRegister => 'Create account';
+
+  @override
+  String get lobbyHaveAccount => 'I already have an account';
+
+  @override
+  String get lobbySignOut => 'Sign out';
+
+  @override
+  String get lobbyDeleteAccount => 'Delete account';
+
+  @override
+  String get lobbyDeleteAccountConfirm =>
+      'This cannot be undone. You can still enter rooms with an entry code.';
+
+  @override
+  String get lobbyIntro =>
+      'Sign in to see venues and how full their rooms are. You don\'t need an account to enter with an entry code.';
+
+  @override
+  String get lobbyRefresh => 'Refresh';
+
+  @override
+  String get lobbyEmpty => 'No venues yet';
+
+  @override
+  String get lobbyNoRooms => 'No open rooms';
+
+  @override
+  String get lobbyList => 'List';
+
+  @override
+  String get lobbyMap => 'Map';
+
+  @override
+  String get lobbyScanHint => 'Get an entry code from the venue\'s front desk';
+
+  @override
+  String get lobbyMyVenues => 'Venues I manage';
+
+  @override
+  String get lobbyAddVenue => 'Register a venue';
+
+  @override
+  String get venueFee => 'Fee';
+
+  @override
+  String get venueRules => 'Rules';
+
+  @override
+  String get venueIntro => 'About';
+
+  @override
+  String get venueRooms => 'Rooms';
+
+  @override
+  String get venueNavigate => 'Navigate';
+
+  @override
+  String get venueName => 'Venue name';
+
+  @override
+  String get venueArea => 'Area';
+
+  @override
+  String get venuePosition => 'Position (latitude, longitude)';
+
+  @override
+  String get venuePositionInvalid =>
+      'Enter latitude and longitude, for example 25.03, 121.56';
+
+  @override
+  String get venueReverify =>
+      'Changing the name or position requires verification again.';
+
+  @override
+  String get venuePending =>
+      'Waiting for verification. Rooms can be opened once verified.';
+
+  @override
+  String get venueStaff => 'Staff';
+
+  @override
+  String get venueStaffAdd => 'Add staff';
+
+  @override
+  String get venueStaffHint =>
+      'Staff can issue codes and manage rooms and players.';
+
+  @override
+  String get venueOwner => 'Owner';
+
+  @override
+  String get venueRemove => 'Remove';
+
+  @override
+  String get venueTabCodes => 'Codes';
+
+  @override
+  String get venueTabRooms => 'Rooms';
+
+  @override
+  String get venueTabPlayers => 'Players';
+
+  @override
+  String get venueTabReport => 'Report';
+
+  @override
+  String get venueNoSession => 'Open a room first';
+
+  @override
+  String get codeStart => 'Start issuing';
+
+  @override
+  String get codeStop => 'Stop issuing';
+
+  @override
+  String get codeHint =>
+      'One code per player. The next code appears once this one is used.';
+
+  @override
+  String get codeReplace => 'Void and replace';
+
+  @override
+  String get codeEntered => 'Entered';
+
+  @override
+  String get codeReissue => 'New code for a new phone';
+
+  @override
+  String get codeReissueHint =>
+      'The old phone is disconnected when the new one enters. The headcount doesn\'t change.';
+
+  @override
+  String get sessionNew => 'Open a room';
+
+  @override
+  String get sessionName => 'Room name';
+
+  @override
+  String get sessionCapacity => 'Player limit';
+
+  @override
+  String get sessionSides => 'Sides, separated by commas';
+
+  @override
+  String get sessionSidesDefault => 'Red, Blue';
+
+  @override
+  String get sessionStart => 'Start';
+
+  @override
+  String get sessionPause => 'Back to standby';
+
+  @override
+  String get sessionEnd => 'End room';
+
+  @override
+  String get sessionEndConfirm =>
+      'Everyone is disconnected and unused codes stop working. This cannot be undone.';
+
+  @override
+  String get sessionOrganize => 'Enter as organizer';
+
+  @override
+  String get sessionInRoom => 'Leave the current room first';
+
+  @override
+  String get sessionEnded => 'Ended';
+
+  @override
+  String get playerSplit => 'Suggest sides';
+
+  @override
+  String get playerSplitTitle => 'Suggested sides';
+
+  @override
+  String get playerSplitHint =>
+      'Tap a player to change sides. Nothing changes until you apply.';
+
+  @override
+  String get playerSplitNone => 'Everyone already has a side';
+
+  @override
+  String get playerApply => 'Apply';
+
+  @override
+  String get playerRemove => 'Remove from room';
+
+  @override
+  String get playerRemoveConfirm =>
+      'They are disconnected and need a new entry code to return.';
+
+  @override
+  String playerMove(String side) {
+    return 'Move to $side';
+  }
+
+  @override
+  String get playerOffline => 'Offline';
+
+  @override
+  String get playerNone => 'No players yet';
+
+  @override
+  String get reportIssued => 'Issued';
+
+  @override
+  String get reportVoided => 'Voided';
+
+  @override
+  String get reportWaiting => 'Unused';
+
+  @override
+  String get reportHint => 'Issued = entered + voided + unused';
+
+  @override
+  String get errLobbyServer => 'Enter a valid https address';
+
+  @override
+  String get errLoginFailed => 'Wrong account or password';
+
+  @override
+  String get errLoginTaken => 'This account name is taken';
+
+  @override
+  String get errTooManyAttempts =>
+      'Too many attempts. Try again in 15 minutes.';
+
+  @override
+  String get errSignInAgain => 'Please sign in again';
+
+  @override
+  String get errVenueForbidden => 'You don\'t have permission for this';
+
+  @override
+  String get errVenueInput => 'Check the fields and try again';
+
+  @override
+  String get errVenueNotFound => 'Not found';
+
+  @override
+  String get errVenueNotVerified => 'The venue is not verified yet';
+
+  @override
+  String get errTooManyRooms => 'The venue has reached its limit of open rooms';
+
+  @override
+  String get errLastOwner => 'A venue needs at least one owner';
 }

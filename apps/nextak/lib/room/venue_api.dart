@@ -68,58 +68,78 @@ abstract class VenueApi {
 }
 
 class HttpVenueApi implements VenueApi {
-  HttpVenueApi({http.Client? client}) : _client = client ?? http.Client();
+  HttpVenueApi({http.Client? client}) : _http = JsonHttp(client: client);
 
-  final http.Client _client;
-  static const _timeout = Duration(seconds: 15);
+  final JsonHttp _http;
 
   @override
   Future<RoomTicket> redeem(
     EntryCode code, {
     required String device,
     required String callsign,
-  }) async {
-    final j = await _post(code.server.resolve('/v1/redeem'), {
-      'code': code.code,
-      'device': device,
-      'callsign': callsign,
-    });
-    final url = j['room_url'], credential = j['credential'];
-    if (url is! String || credential is! String) {
-      throw const RoomApiException('ROOM_SERVER');
-    }
+  }) async => roomTicketFromJson(
+    await _http.send(
+      'POST',
+      code.server.resolve('/v1/redeem'),
+      body: {'code': code.code, 'device': device, 'callsign': callsign},
+    ),
+  );
+}
+
+RoomTicket roomTicketFromJson(Object? j, {String venue = ''}) {
+  if (j case {'room_url': final String url, 'credential': final String c}) {
     return RoomTicket(
       roomUrl: url,
-      credential: credential,
+      credential: c,
       session: j['session'] as String? ?? '',
-      venue: j['venue'] as String? ?? '',
+      venue: j['venue'] as String? ?? venue,
     );
   }
+  throw const RoomApiException('ROOM_SERVER');
+}
 
-  Future<Map<String, dynamic>> _post(Uri url, Object body) async {
+/// JSON 請求；所有失敗都轉成 [RoomApiException]。
+class JsonHttp {
+  JsonHttp({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+  static const _timeout = Duration(seconds: 15);
+
+  /// 回傳解析後的 JSON；沒有內容時為 null。
+  Future<Object?> send(
+    String method,
+    Uri url, {
+    String? token,
+    Object? body,
+  }) async {
+    final request = http.Request(method, url);
+    // 登入權杖與入場碼不能跟著轉址送到別的網站。
+    request.followRedirects = false;
+    if (token != null) request.headers['authorization'] = 'Bearer $token';
+    if (body != null) {
+      request.headers['content-type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
     final http.Response r;
     try {
       r = await _client
-          .post(
-            url,
-            headers: {'content-type': 'application/json'},
-            body: jsonEncode(body),
-          )
+          .send(request)
+          .then(http.Response.fromStream)
           .timeout(_timeout);
     } on TimeoutException {
       throw const RoomApiException('NET_TIMEOUT');
     } on Exception {
       throw const RoomApiException('NET_CONNECT');
     }
-    Object? j;
+    final ok = r.statusCode >= 200 && r.statusCode < 300;
+    if (ok && r.bodyBytes.isEmpty) return null;
     try {
-      j = jsonDecode(utf8.decode(r.bodyBytes));
+      final j = jsonDecode(utf8.decode(r.bodyBytes));
+      if (ok) return j;
+      if (j case {'code': final String code}) throw RoomApiException(code);
     } on FormatException {
-      j = null;
+      // 不是這個服務的回應（例如代理的錯誤頁）。
     }
-    final map = j is Map<String, dynamic> ? j : const <String, dynamic>{};
-    if (r.statusCode >= 200 && r.statusCode < 300) return map;
-    final code = map['code'];
-    throw RoomApiException(code is String ? code : 'ROOM_SERVER');
+    throw const RoomApiException('ROOM_SERVER');
   }
 }

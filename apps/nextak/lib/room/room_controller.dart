@@ -75,6 +75,16 @@ class RoomController extends ChangeNotifier {
     }
   }
 
+  /// 以工作人員取得的主辦方資格進入房間。
+  Future<void> enterAs(RoomTicket ticket) async {
+    if (_entering || _ticket != null) return;
+    _errorCode = null;
+    await store.save(ticket);
+    _ticket = ticket;
+    await tak.connectRoom(ticket.roomUrl, ticket.credential);
+    notifyListeners();
+  }
+
   /// 離開房間並丟棄入場資格。
   Future<void> leave() async {
     _errorCode = null;
