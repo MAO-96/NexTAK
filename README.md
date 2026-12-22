@@ -46,7 +46,7 @@ NexTAK 是獨立開發、跨平台、離線優先的態勢感知、地理資訊�
 
 ## 授權
 
-NexTAK 是自由軟體，以 [GNU General Public License v3.0 或更新版本](LICENSE)（GPL-3.0-or-later）授權，著作權與商標聲明見 [NOTICE.md](NOTICE.md)，授權決策見 [ADR-014](docs/DECISIONS.md)。
+NexTAK 是自由軟體，以 [GNU General Public License v3.0 或更新版本](LICENSE)（GPL-3.0-or-later）授權，著作權與商標聲明見 [NOTICE.md](NOTICE.md)，授權決策見 [ADR-014](docs/DECISIONS.md)。房間伺服器 `services/nextak-room-server/` 採 AGPL-3.0-or-later（ADR-030）。
 
 - 第三方元件依其各自授權，清單見 [NOTICE.md](NOTICE.md)。
 - 「NexTAK」名稱與標誌不在 GPL 授權範圍內，衍生版本不得使用。

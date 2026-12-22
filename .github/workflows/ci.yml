@@ -29,10 +29,18 @@ jobs:
       - run: rustup update stable && rustup default stable && rustup component add rustfmt clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: core
+          workspaces: |
+            core
+            services/nextak-room-server
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - name: 房間伺服器（fmt、clippy、test）
+        working-directory: services/nextak-room-server
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
 
   flutter:
     name: Flutter（analyze、test，含 Rust 綁定）

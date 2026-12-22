@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-17（地形通視分析 ROADMAP 1.24：§6 高程圖源與快取位置、§7 新相依 png；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-22（房間伺服器 ADR-030：新增 §5.9、§7；地形通視分析 ROADMAP 1.24：§6 高程圖源與快取位置、§7 新相依 png；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -26,6 +26,7 @@
 | MeshCore、Reticulum 測試環境 | 尚未建立（計畫見 §5.2，ADR-015） |
 | 類比對講機測試環境 | 尚未建立（計畫見 §5.3，ADR-016） |
 | NexTAK Server 場次中繼、影像中繼、網頁指揮所 | 尚未建立（計畫見 §5.4，ADR-018、ADR-020） |
+| 房間伺服器（§5.9，ADR-030） | 主機測試已驗證（2026-12-22，Linux 雲端開發機：伺服器 16 項、用戶端 4 項，並實際啟動程式確認兩個介面）；對外 TLS 部署與 App 尚未驗證 |
 | 手錶開發環境（Wear OS、watchOS、Connect IQ） | 尚未建立（計畫見 §5.4，ADR-020） |
 
 狀態欄只能填「尚未建立／尚未驗證／已驗證（日期、機器）」。未實際跑過的步驟不得寫成已驗證。CI 執行紀錄：https://github.com/MAO-96/NexTAK/actions 。
@@ -81,6 +82,8 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | 路徑 | 內容 |
 |---|---|
 | `core/` | Rust workspace：`nextak-model`（自有模型）、`nextak-tak`（CoT 閘道：CoT、GeoChat、連線資料包、TAK Server 串流工作階段）、`nextak-net`（TCP／TLS Transport Adapter：TCP／TLS、`.p12` 與 CA 載入，不解析 CoT）、`nextak-mapdata`（ATAK 地圖來源 XML、MBTiles 讀寫、PMTiles 檔頭、ZIP 地圖包）、`nextak-mesh`（Meshtastic 電台協定：握手、頻道網址、TAK 封包 V1／V2；不做 I/O，iOS 建置不含）、`nextak-route`（OSM PBF 轉路網、路線計算、逐步指示、導航追蹤、線上路線回應解析）、`nextak-ffi` 目錄（Flutter 綁定；package 與函式庫名皆為 `nextak_ffi`，Cargokit 要求兩者相同） |
+| `core/nextak-room/` | 房間協定的線上格式（伺服器共用）與用戶端 WebSocket 連線（ROOM-SERVER.md） |
+| `services/nextak-room-server/` | 房間伺服器（AGPL-3.0-or-later，獨立 workspace 與 `Cargo.lock`，ADR-030） |
 | `apps/nextak/` | Flutter App（Android、iOS、Windows） |
 | `apps/nextak/rust_builder/` | 把 `core/nextak-ffi` 編進 App 的 Flutter FFI 外掛（Cargokit） |
 | `apps/nextak/lib/src/rust/` | 自動產生的 Dart 綁定（勿手改） |
@@ -109,6 +112,13 @@ cd core
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+
+# 房間伺服器（獨立 workspace，ADR-030）
+cd ../services/nextak-room-server
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cd ../../core
 
 # Flutter（先建主機版 Rust 函式庫，Dart 綁定測試才會執行，否則自動略過）
 cargo build --release -p nextak_ffi
@@ -174,7 +184,7 @@ flutter build windows --debug
 
 | Job | 執行環境 | 內容 |
 |---|---|---|
-| `rust` | ubuntu-latest | fmt、clippy（警告即失敗）、`cargo test` |
+| `rust` | ubuntu-latest | `core/` 與 `services/nextak-room-server/`：fmt、clippy（警告即失敗）、`cargo test` |
 | `flutter` | ubuntu-latest | 建主機版 Rust 核心 → `dart format` 檢查、`flutter analyze`、`flutter test`（含 Dart↔Rust 綁定測試） |
 | `android` | ubuntu-latest | 先刪除 runner 上用不到的 SDK 釋出磁碟（否則四個 ABI 的 Rust 除錯版會塞滿磁碟），再 `flutter build apk --debug --target-platform android-arm64`，APK 以 artifact 保存 14 天 |
 | `windows` | windows-latest | 以 `git clone` 安裝 Flutter（映像缺 unzip，無法用 flutter-action），再 `flutter build windows --debug` |
@@ -410,6 +420,36 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 
 **實機驗收步驟**（AC-36）：連上 TAK Server、配對 Mesh 電台、放 2 個標記、下載一塊離線地圖 → 清除（保留地圖）→ App 關閉 → 重開：TAK Server 未設定、標記沒有、Mesh 未配對、離線地圖仍在、ATAK 端看到新的裝置 ID → 再清除（含地圖）→ 重開：離線地圖與匯入圖資都沒有。結果記入 TEST-PLAN。
 
+### 5.9 房間伺服器（ADR-030）
+
+協定與管理介面見 ROOM-SERVER.md。需要 Rust（§3）與 C 編譯器（內含 SQLite）。
+
+```bash
+cd services/nextak-room-server
+cargo build --release --locked
+export NEXTAK_ROOM_ADMIN_TOKEN=$(openssl rand -hex 32)   # 妥善保存，不可提交
+./target/release/nextak-room-server
+curl http://127.0.0.1:8470/healthz                       # 回 ok
+```
+
+| 環境變數 | 預設 | 說明 |
+|---|---|---|
+| `NEXTAK_ROOM_ADMIN_TOKEN` | 無，必填 | 管理權杖，至少 32 字元 |
+| `NEXTAK_ROOM_LISTEN` | `127.0.0.1:8470` | 玩家介面 |
+| `NEXTAK_ROOM_ADMIN_LISTEN` | `127.0.0.1:8471` | 管理介面，**不可對外開放** |
+| `NEXTAK_ROOM_DB` | `nextak-room.sqlite` | SQLite 檔案；含玩家呼號，資料夾只給執行帳號讀寫 |
+| `NEXTAK_ROOM_KEEP_DAYS` | `7` | 結束的房間保留天數 |
+
+對外服務（步驟尚未驗證）：伺服器本身不處理 TLS，前面放反向代理，只轉送玩家介面。用戶端拒絕未加密的連線（本機除外），並以公開 CA 驗證憑證。Caddy 範例：
+
+```
+room.example.com {
+    reverse_proxy 127.0.0.1:8470
+}
+```
+
+防火牆只開 443（以及申請憑證用的 80），不開 8470、8471。
+
 ## 6. 地圖與圖源
 
 | 圖源 | 用途 | 可否離線下載 | 授權 | 狀態 |
@@ -480,7 +520,7 @@ App 不直接讀 GeoTIFF（GDAL 太大，不適合放進手機 App）；在筆�
 
 ## 7. 相依套件與授權
 
-專案授權為 GPL-3.0-or-later（ADR-014）。每新增一個相依套件就在此加一列。授權規則（AGENTS.md §4、ADR-014 §4）：
+專案授權為 GPL-3.0-or-later（ADR-014），`services/nextak-room-server/` 為 AGPL-3.0-or-later（ADR-030）。每新增一個相依套件就在此加一列。授權規則（AGENTS.md §4、ADR-014 §4）：
 
 - 寬鬆授權（MIT、BSD、ISC、Zlib、Apache-2.0、MPL-2.0 等）、LGPL、GPL-2.0-or-later、GPL-3.0：可用，免核准。
 - **GPL-2.0-only：禁止**（與 GPLv3 不相容）。
@@ -524,6 +564,13 @@ App 不直接讀 GeoTIFF（GDAL 太大，不適合放進手機 App）；在筆�
 | serde_json | Rust（`nextak-route`） | 1 | MIT OR Apache-2.0 | 解析線上路線回應、區域清單 | 寬鬆授權，免核准 |
 | flutter_tts | Dart | 4.2.5 | MIT | 語音導航（系統 TTS） | 寬鬆授權，免核准 |
 | image_picker（原本已是 flutter_zxing 的間接相依，改為直接相依） | Dart | 1.2.4 | BSD-3-Clause | 拍照標記：開系統相機或相簿（ROADMAP 1.13） | 寬鬆授權，免核准 |
+| tungstenite（只開 `handshake`） | Rust（`nextak-room`） | 0.28 | MIT OR Apache-2.0 | 房間連線的 WebSocket | 寬鬆授權，免核准 |
+| webpki-roots | Rust（`nextak-room`） | 1 | CDLA-Permissive-2.0 | 公開 CA 清單，驗證房間伺服器憑證 | 寬鬆授權，免核准 |
+| serde | Rust（`nextak-room`、房間伺服器） | 1 | MIT OR Apache-2.0 | JSON 編解碼 | 寬鬆授權，免核准 |
+| axum | Rust（僅房間伺服器） | 0.8 | MIT | HTTP 與 WebSocket 伺服器 | 寬鬆授權，免核准 |
+| tokio | Rust（僅房間伺服器） | 1 | MIT | 非同步執行環境 | 寬鬆授權，免核准 |
+| futures-util | Rust（僅房間伺服器） | 0.3 | MIT OR Apache-2.0 | WebSocket 收送分流 | 寬鬆授權，免核准 |
+| ureq | Rust（僅房間伺服器測試） | 3 | MIT OR Apache-2.0 | 測試管理介面 | 寬鬆授權，免核准 |
 
 上表所有套件 iOS 皆可包含。2026-12-15 加入 Meshtastic 後重新掃描 Rust 相依樹（約 256 個），新增 BSD-3-Clause、BSD-2-Clause（zstd），仍全為寬鬆授權；唯一的第三方 GPL 內容是 §7.1 的 `.proto` 與字典。
 
@@ -640,3 +687,4 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 量測工具擴充（ROADMAP 1.28）：沿用高程快取，無新相依；FFI `terrain_tiles_for_points`、`terrain_elevations`（已重新產生綁定） | PR #41 |
 | 2026-12-17 | 可視範圍（ROADMAP 1.25）：沿用高程快取，無新相依；FFI `terrain_viewshed`、`terrain_tiles_for_area`（已重新產生綁定）；地圖新增疊圖（MapLibre image source） | PR #39 |
 | 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | PR #38 |
+| 2026-12-22 | 房間伺服器（ADR-030）：§1、§4.0、§4.1、§4.5 CI 加入伺服器檢查、新增 §5.9、§7 新相依；`services/nextak-room-server/` 採 AGPL-3.0-or-later | 本 PR |

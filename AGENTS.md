@@ -26,7 +26,7 @@
 
 ## 4. 授權規則（GPL-3.0-or-later）
 
-NexTAK 全專案以 **GPL-3.0-or-later** 開源（`LICENSE`、`NOTICE.md`，依 `docs/DECISIONS.md` ADR-014）。
+NexTAK 以 **GPL-3.0-or-later** 開源（`LICENSE`、`NOTICE.md`，依 `docs/DECISIONS.md` ADR-014）；唯一例外是 `services/nextak-room-server/`，採 **AGPL-3.0-or-later**（ADR-030）。App 與 `core/` 不得相依該目錄的程式。
 
 - **第三方授權標示只放一個地方**（Mao 2026-12-15）：授權要求的第三方標示只列在 `NOTICE.md`「第三方元件」清單（元件名稱、版本、授權），以及 App 內的授權頁。README、說明文件、PR 與 commit 訊息不寫第三方元件的來源敘述。第三方檔案本身的著作權與授權標頭照授權要求保留。
 - 某個功能改為 NexTAK 依公開協定規格自行撰寫的版本、不再含該元件後，就從 `NOTICE.md` 清單移除。

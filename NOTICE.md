@@ -11,6 +11,8 @@ Copyright (C) 2026 NexTAK 著作權人（公司或個人主體確定後更新）
 
 SPDX-License-Identifier: GPL-3.0-or-later
 
+例外：`services/nextak-room-server/` 採 AGPL-3.0-or-later，全文見該目錄的 `LICENSE`。
+
 ## 第三方元件
 
 本專案使用或包含的第三方元件依其各自授權條款散布。下表是授權要求的唯一標示清單；元件被 NexTAK 自有實作取代後即移除。

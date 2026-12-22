@@ -1,0 +1,21 @@
+[package]
+name = "nextak-room"
+version = "0.1.0"
+description = "NexTAK 房間協定：線上格式與用戶端連線（不解析內容）"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["client"]
+# 房間伺服器只需要線上格式，關閉此功能以免帶入用戶端相依。
+client = ["dep:tungstenite", "dep:rustls", "dep:webpki-roots"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror.workspace = true
+tungstenite = { version = "0.28", default-features = false, features = ["handshake"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+webpki-roots = { version = "1", optional = true }

@@ -140,6 +140,7 @@ Meshtastic 完整整合（B 階段：Rust `nextak-mesh` 自有實作，與 A 階
 | 2.4 | 類比對講機傳輸（ADR-016） | `nextak-radio`：藍牙 KISS TNC（BTECH UV-PRO）、1200 bps AFSK 軟體數據機＋VOX／序列埠 PTT（Digirig）、APRS 位置／訊息／物件雙向、TAK 資料與加密開關、法規提示語（不設限）；以 Dire Wolf 測試音檔驗證解碼率；與 APRSdroid 互通（#30）；BTECH 外掛、Hammer 互通研究（#28、#29） | AC-21 | Backlog（設計完成：COMMS.md §8） |
 | 2.5 | 雲端場次伺服器（ADR-018） | NexTAK Server 場次中繼模式（WebSocket over TLS、密文佇列、附件、人數與狀態管理）；用戶端 `nextak-cloud` 傳輸；建立場次、QR／連結加入（金鑰在 `#` 片段）、場次三狀態、小隊與陣營（每陣營一把金鑰）、要求分享位置、只有管理員可發言頻道；移除成員輪替金鑰；與 Mesh 智慧備援並用；自架 `docker compose`；SETUP 同步 | AC-24 | Backlog（設計完成：CLOUD.md；Phase 0.4–0.6 通過後開工） |
 | 2.6 | TAK 相容場次（ADR-018） | NexTAK Server 提供 TAK 相容端點（8089、8446、必要的 Mission API）；場次頁產生給 ATAK 的 Data Package；ATAK、iTAK、WinTAK 匯入後與 NexTAK 同場；每場次切換「NexTAK 加密／TAK 相容」並提示成員；TAK-COMPATIBILITY #31 實測 | AC-25 | Backlog |
+| 2.7 | 房間伺服器（ADR-030，ROOM-SERVER.md） | 開源房間伺服器：房間、入場資格、人數上限、陣營隔離、換邊、主辦方看全部；App 以入場資格加入房間並顯示隊友位置與聊天；自架步驟驗證 | AC-73 | 進行中（2026-12-22：伺服器與用戶端連線程式完成、主機測試通過；App 介面與對外部署待做） |
 
 ## Phase 3 — Collaboration
 
