@@ -3,10 +3,12 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../src/rust/api/tak.dart' show ChatDto;
+import 'chat_extra.dart';
+import 'room_chat.dart';
 
 export '../src/rust/api/tak.dart' show ChatDto;
 
-/// 私訊或公開聊天室的識別：null 表示 All Chat Rooms。
+/// 對話的識別：null 為 All Chat Rooms，`group:<id>` 為房間裡的群組，其餘為私訊對象的 uid。
 typedef ConversationId = String?;
 
 /// 自己送出的私訊目前收到的回條（ROADMAP 1.23）。已讀包含已送達。
@@ -50,6 +52,18 @@ abstract class ChatHub implements Listenable {
   });
 }
 
+/// 有房間聊天功能的來源；不在房間裡時 [roomChat] 為 null。
+abstract interface class RoomChatSource {
+  RoomChat? get roomChat;
+}
+
+/// 目前房間的聊天功能；沒有在房間裡時為 null。
+RoomChat? roomChatOf(ChatHub hub) => switch (hub) {
+  CombinedChat(:final hubs) => hubs.map(roomChatOf).nonNulls.firstOrNull,
+  RoomChatSource(:final roomChat) => roomChat,
+  _ => null,
+};
+
 /// 新的訊息 id（UUID v4）。
 String newMessageId() {
   final r = Random.secure();
@@ -86,9 +100,21 @@ mixin ChatLog on ChangeNotifier {
   int unread(ConversationId c) => _unread[c] ?? 0;
 
   /// 這則訊息屬於哪個對話（從自己的角度）。
-  ConversationId conversationOf(ChatDto m) {
-    if (m.toUid == null) return null;
-    return m.senderUid == uid ? m.toUid : m.senderUid;
+  ConversationId conversationOf(ChatDto m) => conversationFor(m, uid);
+
+  /// 每次聊天內容改變就增加，用來判斷是否需要存檔。
+  int get chatRevision => _revision;
+  int _revision = 0;
+
+  /// 最多保留的訊息數；超過時丟掉最舊的。
+  static const maxMessages = 1000;
+
+  /// 讀回存檔的訊息，不算未讀也不回條。
+  void restoreMessages(Iterable<ChatDto> list) {
+    for (final m in list) {
+      if (_messageIds.add(m.messageId)) _messages.add(m);
+    }
+    _messages.sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
   }
 
   List<ChatDto> conversation(ConversationId c) =>
@@ -98,7 +124,7 @@ mixin ChatLog on ChangeNotifier {
     final peers = Map<String, String>.of(contactPeers);
     for (final m in _messages) {
       final c = conversationOf(m);
-      if (c == null) continue;
+      if (c == null || c.startsWith(groupPrefix)) continue;
       peers[c] ??= m.senderUid == uid ? (m.toCallsign ?? c) : m.senderCallsign;
     }
     return peers;
@@ -142,11 +168,13 @@ mixin ChatLog on ChangeNotifier {
     final old = _receipts[messageId];
     if (old == ReceiptState.read || old == state) return false;
     _receipts[messageId] = state;
+    _revision++;
     return true;
   }
 
   /// 清除所有聊天紀錄（換到房間的另一個陣營、離開房間）。不會呼叫 notifyListeners。
   void clearMessages() {
+    _revision++;
     _messages.clear();
     _messageIds.clear();
     _unread.clear();
@@ -158,8 +186,11 @@ mixin ChatLog on ChangeNotifier {
   /// 收到別人私訊給自己的新訊息時回送達回條。
   bool addMessage(ChatDto m, {required bool incoming}) {
     if (!_messageIds.add(m.messageId)) return false;
+    _revision++;
     _messages.add(m);
     _messages.sort((a, b) => a.timestampMs.compareTo(b.timestampMs));
+    // id 仍保留：被丟掉的舊訊息重新送來時不會再出現。
+    if (_messages.length > maxMessages) _messages.removeAt(0);
     if (incoming) {
       final c = conversationOf(m);
       _unread[c] = (_unread[c] ?? 0) + 1;
@@ -210,14 +241,10 @@ class CombinedChat extends ChangeNotifier implements ChatHub {
     return all;
   }
 
-  ConversationId _conversationOf(ChatDto m) {
-    if (m.toUid == null) return null;
-    return m.senderUid == uid ? m.toUid : m.senderUid;
-  }
-
   @override
-  List<ChatDto> conversation(ConversationId c) =>
-      messages.where((m) => _conversationOf(m) == c).toList(growable: false);
+  List<ChatDto> conversation(ConversationId c) => messages
+      .where((m) => conversationFor(m, uid) == c)
+      .toList(growable: false);
 
   @override
   Map<String, String> get directPeers => {
@@ -257,7 +284,11 @@ class CombinedChat extends ChangeNotifier implements ChatHub {
   }) {
     final id = messageId ?? newMessageId();
     var ok = false;
-    for (final h in hubs.where((h) => h.active)) {
+    // 端對端加密的場次只經房間送出，不同時廣播到 Mesh。
+    final session = hubs.where(
+      (h) => roomChatOf(h)?.status()?.session ?? false,
+    );
+    for (final h in session.isEmpty ? hubs.where((h) => h.active) : session) {
       ok =
           h.sendChat(
             text,

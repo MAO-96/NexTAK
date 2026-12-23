@@ -5606,7 +5606,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomJoinHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan the entry code the organizer shows you. No account needed.'**
+  /// **'Scan the QR code from the organizer or a teammate. No account needed.'**
   String get roomJoinHint;
 
   /// No description provided for @roomCallsign.
@@ -5696,7 +5696,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'The organizer sees every side\'s positions and messages, including direct messages.'**
+  /// **'In rooms opened by a venue, the organizer sees every side\'s positions and messages, including direct messages.'**
   String get roomPrivacy;
 
   /// No description provided for @roomSideCleared.
@@ -6286,6 +6286,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A venue needs at least one owner'**
   String get errLastOwner;
+
+  /// No description provided for @demoSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice session'**
+  String get demoSession;
+
+  /// No description provided for @demoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the practice session'**
+  String get demoStart;
+
+  /// No description provided for @demoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates here are simulated. Nothing leaves this phone.'**
+  String get demoHint;
+
+  /// No description provided for @demoLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The practice session will close.'**
+  String get demoLeaveConfirm;
+
+  /// No description provided for @demoHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome. Long-press a message to reply or react.'**
+  String get demoHello;
+
+  /// No description provided for @demoMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Rally point'**
+  String get demoMarker;
+
+  /// No description provided for @demoMarkerPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'I placed a rally point. Tap the note to see it on the map.'**
+  String get demoMarkerPlaced;
+
+  /// No description provided for @demoReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy that'**
+  String get demoReply;
+
+  /// No description provided for @errRoomKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The encryption key does not match. Ask the host for a new link.'**
+  String get errRoomKey;
+
+  /// No description provided for @errSessionsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not allow players to open sessions'**
+  String get errSessionsOff;
+
+  /// No description provided for @errServerBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is full. Try again later.'**
+  String get errServerBusy;
+
+  /// No description provided for @errRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get errRateLimited;
+
+  /// No description provided for @errTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large, or the session has used up its space'**
+  String get errTooLarge;
+
+  /// No description provided for @errNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can do this'**
+  String get errNotAllowed;
+
+  /// No description provided for @errBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Check what you entered and try again'**
+  String get errBadRequest;
+
+  /// No description provided for @errMemberGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This person already left'**
+  String get errMemberGone;
+
+  /// No description provided for @errRequestDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The host did not accept your request'**
+  String get errRequestDenied;
+
+  /// No description provided for @errDemoMesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect the mesh radio before starting the practice session'**
+  String get errDemoMesh;
+
+  /// No description provided for @playJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get playJoin;
+
+  /// No description provided for @playJoinFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You are invited to a session on {server}'**
+  String playJoinFrom(String server);
+
+  /// No description provided for @playPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste invite link'**
+  String get playPaste;
+
+  /// No description provided for @playNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a session'**
+  String get playNew;
+
+  /// No description provided for @playName.
+  ///
+  /// In en, this message translates to:
+  /// **'Session name'**
+  String get playName;
+
+  /// No description provided for @playServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get playServer;
+
+  /// No description provided for @playOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get playOpen;
+
+  /// No description provided for @playOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening…'**
+  String get playOpening;
+
+  /// No description provided for @playPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions, messages, photos and voice are encrypted on the phones. The server cannot read them. Anyone with the invite link can join.'**
+  String get playPrivacy;
+
+  /// No description provided for @playLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and photos from this session will be deleted from this phone. You need the invite link to come back.'**
+  String get playLeaveConfirm;
+
+  /// No description provided for @playAlreadyInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this room first, then open the invite link again.'**
+  String get playAlreadyInside;
+
+  /// No description provided for @playWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the host to accept…'**
+  String get playWaiting;
+
+  /// No description provided for @playStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get playStart;
+
+  /// No description provided for @playPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get playPause;
+
+  /// No description provided for @playStandbyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions are not shared until the session starts. Chat works now.'**
+  String get playStandbyHint;
+
+  /// No description provided for @playActiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is sharing their position.'**
+  String get playActiveHint;
+
+  /// No description provided for @playInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get playInvite;
+
+  /// No description provided for @playInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates scan this or open the link. No account needed.'**
+  String get playInviteHint;
+
+  /// No description provided for @playShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get playShare;
+
+  /// No description provided for @playShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my NexTAK session: {link}'**
+  String playShareText(String link);
+
+  /// No description provided for @playCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get playCopy;
+
+  /// No description provided for @playLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get playLinkCopied;
+
+  /// No description provided for @playNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace invite link'**
+  String get playNewLink;
+
+  /// No description provided for @playNewLinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The old link and QR code stop working. People already inside stay.'**
+  String get playNewLinkConfirm;
+
+  /// No description provided for @playPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the lobby'**
+  String get playPublic;
+
+  /// No description provided for @playPublicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in players see the name and headcount. You approve each request.'**
+  String get playPublicHint;
+
+  /// No description provided for @playPublicSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the lobby on the same server first.'**
+  String get playPublicSignIn;
+
+  /// No description provided for @playPublicConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is shown to everyone in the lobby and is not encrypted.'**
+  String get playPublicConfirm;
+
+  /// No description provided for @playPublicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public name'**
+  String get playPublicTitle;
+
+  /// No description provided for @playPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get playPublish;
+
+  /// No description provided for @playHostOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can post'**
+  String get playHostOnly;
+
+  /// No description provided for @playHostOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to All Chat Rooms. Groups and direct messages still work.'**
+  String get playHostOnlyHint;
+
+  /// No description provided for @playEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End session'**
+  String get playEnd;
+
+  /// No description provided for @playEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is disconnected and the session cannot be reopened.'**
+  String get playEndConfirm;
+
+  /// No description provided for @playRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to join'**
+  String playRequest(String name);
+
+  /// No description provided for @playAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get playAccept;
+
+  /// No description provided for @playDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get playDeny;
+
+  /// No description provided for @playMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members ({count})'**
+  String playMembers(int count);
+
+  /// No description provided for @playYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get playYou;
+
+  /// No description provided for @playHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get playHost;
+
+  /// No description provided for @playOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get playOnline;
+
+  /// No description provided for @playOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get playOffline;
+
+  /// No description provided for @playKick.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get playKick;
+
+  /// No description provided for @playKickConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is removed, that phone cannot rejoin, and the invite link is replaced.'**
+  String playKickConfirm(String name);
+
+  /// No description provided for @playHandOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Make host'**
+  String get playHandOver;
+
+  /// No description provided for @playHandOverConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} becomes the host and you become a regular member.'**
+  String playHandOverConfirm(String name);
+
+  /// No description provided for @readyOk.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is ready'**
+  String get readyOk;
+
+  /// No description provided for @readyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix these before you play'**
+  String get readyTitle;
+
+  /// No description provided for @readyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is not allowed'**
+  String get readyLocation;
+
+  /// No description provided for @readyPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Only approximate location is allowed'**
+  String get readyPrecise;
+
+  /// No description provided for @readyGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off'**
+  String get readyGps;
+
+  /// No description provided for @readyNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get readyNotifications;
+
+  /// No description provided for @readyBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimization may stop sharing in the background'**
+  String get readyBattery;
+
+  /// No description provided for @readyPowerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery saver is on'**
+  String get readyPowerSave;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get chatVoice;
+
+  /// No description provided for @chatTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get chatTakePhoto;
+
+  /// No description provided for @chatPickPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chatPickPhoto;
+
+  /// No description provided for @chatPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo cannot be sent'**
+  String get chatPhotoFailed;
+
+  /// No description provided for @chatMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is not available. Check the permission.'**
+  String get chatMicDenied;
+
+  /// No description provided for @chatVoiceDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard recording'**
+  String get chatVoiceDiscard;
+
+  /// No description provided for @chatMediaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load. Tap to retry.'**
+  String get chatMediaFailed;
+
+  /// No description provided for @chatNewMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'New marker: {name}'**
+  String chatNewMarker(String name);
+
+  /// No description provided for @chatRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to retry.'**
+  String get chatRetry;
+
+  /// No description provided for @chatPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get chatPending;
+
+  /// No description provided for @chatSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get chatSent;
+
+  /// No description provided for @chatHostOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can post here'**
+  String get chatHostOnly;
+
+  /// No description provided for @chatReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatReply;
+
+  /// No description provided for @chatCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get chatCopy;
+
+  /// No description provided for @chatPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get chatPin;
+
+  /// No description provided for @chatUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get chatUnpin;
+
+  /// No description provided for @chatNewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get chatNewGroup;
+
+  /// No description provided for @chatGroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get chatGroupName;
+
+  /// No description provided for @chatGroupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get chatGroupCreate;
+
+  /// No description provided for @chatGroupSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String chatGroupSize(int count);
+
+  /// No description provided for @unitBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {percent}%'**
+  String unitBattery(int percent);
+
+  /// No description provided for @rosterNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'No position yet'**
+  String get rosterNoPosition;
+
+  /// No description provided for @lobbyPlayerSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened by players'**
+  String get lobbyPlayerSessions;
+
+  /// No description provided for @lobbyRequestJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to join'**
+  String get lobbyRequestJoin;
+
+  /// No description provided for @lobbyRequestJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The host decides who can join. NexTAK does not verify who opened this session.'**
+  String get lobbyRequestJoinHint;
+
+  /// No description provided for @alertJoinRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to join your session'**
+  String alertJoinRequest(String name);
+
+  /// No description provided for @lobbyLeaveRoomFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the current room first'**
+  String get lobbyLeaveRoomFirst;
 }
 
 class _AppLocalizationsDelegate

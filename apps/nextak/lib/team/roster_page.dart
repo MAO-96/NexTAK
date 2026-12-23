@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../map/measure.dart';
+import '../tak/tak_bridge.dart' show RoomMemberDto;
 import '../tak/tak_controller.dart' show TakUnit;
 import '../status/quick_status.dart';
 import '../status/quick_status_sheet.dart';
@@ -78,6 +79,7 @@ class RosterPage extends StatefulWidget {
     required this.units,
     required this.from,
     this.statuses,
+    this.members,
   });
 
   /// 隊友位置變動時重畫（TAK、Mesh 控制器）。
@@ -87,6 +89,9 @@ class RosterPage extends StatefulWidget {
 
   /// 每個人最新的狀態回報（uid → 狀態，ROADMAP 1.39）。
   final Map<String, LatestStatus> Function()? statuses;
+
+  /// 房間裡的其他成員；還沒有位置的也列出來。
+  final List<RoomMemberDto> Function()? members;
 
   @override
   State<RosterPage> createState() => _RosterPageState();
@@ -125,7 +130,12 @@ class _RosterPageState extends State<RosterPage> {
             nowMs: now,
             from: widget.from(),
           );
-          if (rows.isEmpty) {
+          final placed = {for (final r in rows) r.unit.uid};
+          final others = [
+            for (final m in widget.members?.call() ?? const <RoomMemberDto>[])
+              if (!placed.contains(m.uid)) m,
+          ];
+          if (rows.isEmpty && others.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -138,14 +148,31 @@ class _RosterPageState extends State<RosterPage> {
             );
           }
           return ListView.builder(
-            itemCount: rows.length + 1,
+            itemCount: rows.length + others.length + 1,
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Text(
-                    t.rosterCount(rows.length),
+                    t.rosterCount(rows.length + others.length),
                     style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                );
+              }
+              if (i > rows.length) {
+                final m = others[i - 1 - rows.length];
+                return ListTile(
+                  key: Key('roster-${m.uid}'),
+                  leading: CircleAvatar(
+                    radius: 14,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                  ),
+                  title: Text(m.name),
+                  subtitle: Text(
+                    '${m.online ? t.playOnline : t.playOffline} · '
+                    '${t.rosterNoPosition}',
                   ),
                 );
               }
@@ -161,6 +188,7 @@ class _RosterPageState extends State<RosterPage> {
                   ),
                 if (r.distanceM case final d?)
                   '${formatDistance(d)} ${formatBearing(r.bearingDeg!)}',
+                if (u.battery case final b?) t.unitBattery(b),
                 if (r.freshness == UnitFreshness.stale)
                   t.unitStale(min)
                 else if (min >= 1)

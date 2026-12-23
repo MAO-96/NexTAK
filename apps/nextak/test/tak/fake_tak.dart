@@ -52,10 +52,24 @@ class FakeTakBridge implements TakBridge {
 
   /// 最近一次連線房間的網址與入場資格。
   (String, String)? lastRoom;
+  String? lastRoomKey;
+
+  final signals = <ChatSignalDto>[];
 
   @override
-  Stream<TakEventDto> connectRoom(String url, String credential) {
+  bool sendSignal(ChatSignalDto signal) {
+    signals.add(signal);
+    return true;
+  }
+
+  @override
+  Stream<TakEventDto> connectRoom(
+    String url,
+    String credential, {
+    String? key,
+  }) {
     lastRoom = (url, credential);
+    lastRoomKey = key;
     events = StreamController<TakEventDto>();
     return events!.stream;
   }

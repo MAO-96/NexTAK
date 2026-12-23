@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -47,9 +48,26 @@ class RoomTicket {
     required this.credential,
     required this.session,
     required this.venue,
+    this.key,
+    this.invite,
   });
 
   final String roomUrl;
+
+  /// 自助場次的端對端金鑰（秘密，不可送到伺服器）；一般房間為 null。
+  final String? key;
+
+  /// 目前的邀請碼（秘密）；不知道時為 null（例如剛接手成為開場者）。
+  final String? invite;
+
+  RoomTicket withInvite(String? invite) => RoomTicket(
+    roomUrl: roomUrl,
+    credential: credential,
+    session: session,
+    venue: venue,
+    key: key,
+    invite: invite,
+  );
 
   /// 秘密，只存系統安全儲存區。
   final String credential;
@@ -112,14 +130,35 @@ class JsonHttp {
     String? token,
     Object? body,
   }) async {
+    final out = await sendRaw(
+      method,
+      url,
+      token: token,
+      contentType: body == null ? null : 'application/json',
+      body: body == null ? null : utf8.encode(jsonEncode(body)),
+    );
+    if (out.isEmpty) return null;
+    try {
+      return jsonDecode(utf8.decode(out));
+    } on FormatException {
+      throw const RoomApiException('ROOM_SERVER');
+    }
+  }
+
+  /// 送出並收回原始內容；失敗時丟出服務的錯誤碼。
+  Future<Uint8List> sendRaw(
+    String method,
+    Uri url, {
+    String? token,
+    String? contentType,
+    List<int>? body,
+  }) async {
     final request = http.Request(method, url);
     // 登入權杖與入場碼不能跟著轉址送到別的網站。
     request.followRedirects = false;
     if (token != null) request.headers['authorization'] = 'Bearer $token';
-    if (body != null) {
-      request.headers['content-type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
+    if (contentType != null) request.headers['content-type'] = contentType;
+    if (body != null) request.bodyBytes = body;
     final http.Response r;
     try {
       r = await _client
@@ -131,11 +170,9 @@ class JsonHttp {
     } on Exception {
       throw const RoomApiException('NET_CONNECT');
     }
-    final ok = r.statusCode >= 200 && r.statusCode < 300;
-    if (ok && r.bodyBytes.isEmpty) return null;
+    if (r.statusCode >= 200 && r.statusCode < 300) return r.bodyBytes;
     try {
       final j = jsonDecode(utf8.decode(r.bodyBytes));
-      if (ok) return j;
       if (j case {'code': final String code}) throw RoomApiException(code);
     } on FormatException {
       // 不是這個服務的回應（例如代理的錯誤頁）。

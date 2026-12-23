@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'background/alerts.dart';
 import 'background/link_service.dart';
+import 'chat/chat_archive.dart';
+import 'chat/chat_tools.dart';
 import 'core/core_bridge.dart';
 import 'emergency/emergency_controller.dart';
 import 'exercise/exercise_controller.dart';
@@ -30,6 +32,7 @@ import 'mesh/mesh_link.dart';
 import 'mesh/mesh_settings.dart';
 import 'lobby/lobby_controller.dart';
 import 'nav/heading.dart';
+import 'room/device_status.dart';
 import 'room/room_controller.dart';
 import 'room/room_store.dart';
 import 'room/venue_api.dart';
@@ -70,6 +73,8 @@ Future<void> main() async {
     rootDir: Directory('${support.path}/${AppDataDirs.ui}'),
   );
   await displaySettings.init();
+  final device = platformDeviceStatus();
+  final chatDir = Directory('${support.path}/${AppDataDirs.chat}');
   final tak = TakController(
     bridge: const RustTakBridge(),
     settingsStore: TakSettingsStore(
@@ -78,6 +83,8 @@ Future<void> main() async {
     ),
     location: const DeviceLocationSource(),
     keepStale: () => displaySettings.keepStale,
+    archive: ChatArchive(chatDir),
+    readBattery: device.battery,
   );
   await tak.init();
   // Meshtastic 與 TAK Server 共用 uid 與呼號，ATAK 端看到的是同一個人。
@@ -155,7 +162,7 @@ Future<void> main() async {
     unawaited(exercise.refreshIdentity());
     unawaited(shapes.refreshIdentity());
   };
-  // 房間（ROADMAP 2.7）：掃碼入場，重開 App 自動回到房間。
+  // 房間（ROADMAP 2.7、2.9）：掃碼或邀請入場、自行開場，重開 App 自動回到房間。
   final room = RoomController(
     tak: tak,
     api: HttpVenueApi(),
@@ -163,6 +170,8 @@ Future<void> main() async {
       rootDir: Directory('${support.path}/${AppDataDirs.room}'),
       secrets: const SecureSecretStore(),
     ),
+    mediaDir: Directory('${chatDir.path}/media'),
+    meshActive: () => mesh.connectedOrTrying,
   );
   await room.init();
   final lobby = LobbyController(
@@ -225,6 +234,7 @@ Future<void> main() async {
   )..attachLifecycle();
   tak.onIncomingMessage = alerts.onChat;
   mesh.onIncomingMessage = alerts.onChat;
+  tak.onJoinRequest = alerts.onJoinRequest;
   geofences.onEvent = alerts.onFence;
   await emergency.init();
   // 導航：離線道路資料、線上／離線算路、分享路線給 TAK Server 與 Mesh 上的隊友（ADR-023）。
@@ -279,6 +289,10 @@ Future<void> main() async {
       emergency: emergency,
       tak: tak,
       room: room,
+      device: device,
+      chatPhotos: DeviceChatPhotos(),
+      voiceRecorder: DeviceVoiceRecorder(),
+      voicePlayer: DeviceVoicePlayer(),
       lobby: lobby,
       mesh: mesh,
       nav: nav,
@@ -328,6 +342,10 @@ class NexTakApp extends StatefulWidget {
     this.tak,
     this.room,
     this.lobby,
+    this.device = const NoDeviceStatus(),
+    this.chatPhotos,
+    this.voiceRecorder,
+    this.voicePlayer,
     this.mesh,
     this.nav,
     this.routingData,
@@ -362,6 +380,14 @@ class NexTakApp extends StatefulWidget {
 
   /// 房間（掃碼入場）；null 時不顯示。
   final RoomController? room;
+
+  /// 加入場次前的手機狀態檢查與分享。
+  final DeviceStatus device;
+
+  /// 聊天的照片與語音；null 時不顯示（測試用）。
+  final ChatPhotos? chatPhotos;
+  final VoiceRecorder? voiceRecorder;
+  final VoicePlayer? voicePlayer;
 
   /// 大廳與場地管理；null 時不顯示。
   final LobbyController? lobby;
@@ -446,6 +472,10 @@ class _NexTakAppState extends State<NexTakApp> {
           tak: widget.tak,
           room: widget.room,
           lobby: widget.lobby,
+          device: widget.device,
+          chatPhotos: widget.chatPhotos,
+          voiceRecorder: widget.voiceRecorder,
+          voicePlayer: widget.voicePlayer,
           mesh: widget.mesh,
           nav: widget.nav,
           routingData: widget.routingData,

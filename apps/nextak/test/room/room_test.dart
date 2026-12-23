@@ -45,6 +45,8 @@ RoomStatusDto status({
   String? faction = '紅隊',
   bool reset = true,
   String state = 'active',
+  bool host = false,
+  bool session = false,
 }) => RoomStatusDto(
   name: '下午場',
   state: state,
@@ -53,6 +55,8 @@ RoomStatusDto status({
   uid: uid,
   callsign: 'WOLF',
   reset: reset,
+  host: host,
+  session: session,
 );
 
 TakEventDto roomEvent(RoomStatusDto r) =>

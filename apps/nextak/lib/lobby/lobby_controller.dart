@@ -27,6 +27,7 @@ class LobbyController extends ChangeNotifier {
   Account? _account;
   List<ManagedVenue> _managed = const [];
   List<LobbyVenue> _venues = const [];
+  List<PlayerSession> _playerSessions = const [];
   bool _busy = false;
   String? _errorCode;
 
@@ -36,6 +37,9 @@ class LobbyController extends ChangeNotifier {
   Uri? get server => _api?.server;
   List<ManagedVenue> get managed => _managed;
   List<LobbyVenue> get venues => _venues;
+
+  /// 玩家自辦的公開場次。
+  List<PlayerSession> get playerSessions => _playerSessions;
   bool get busy => _busy;
   String? get errorCode => _errorCode;
 
@@ -95,7 +99,12 @@ class LobbyController extends ChangeNotifier {
   Future<void> _load() async {
     final api = this.api;
     if (api == null) return;
-    final (me, venues) = await (api.me(), api.lobby()).wait;
+    final (me, venues, sessions) = await (
+      api.me(),
+      api.lobby(),
+      api.playerSessions(),
+    ).wait;
+    _playerSessions = sessions;
     _account = me.$1;
     _managed = me.$2;
     _venues = venues;
@@ -123,6 +132,7 @@ class LobbyController extends ChangeNotifier {
     _account = null;
     _managed = const [];
     _venues = const [];
+    _playerSessions = const [];
   }
 
   Future<bool> _run(Future<void> Function() action) async {
@@ -145,8 +155,12 @@ class LobbyController extends ChangeNotifier {
   }
 
   static RoomApiException _firstError(Object? errors) {
-    if (errors case (final AsyncError? a, final AsyncError? b)) {
-      final e = (a ?? b)?.error;
+    if (errors case (
+      final AsyncError? a,
+      final AsyncError? b,
+      final AsyncError? c,
+    )) {
+      final e = (a ?? b ?? c)?.error;
       if (e is RoomApiException) return e;
     }
     return const RoomApiException('ROOM_SERVER');

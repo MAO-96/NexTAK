@@ -6,11 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart'
     show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 
+import '../chat/chat_bubble.dart' show chatPreview;
+import '../chat/chat_extra.dart';
 import '../chat/chat_hub.dart';
 import '../emergency/emergency_controller.dart';
 import '../emergency/emergency_page.dart' show emergencyLabel;
 import '../geofence/geofence_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../tak/tak_bridge.dart' show JoinRequestDto;
 
 /// 系統通知的種類；Android 上各是一個通知頻道，使用者可在系統設定分別關閉。
 enum AlertKind { emergency, geofence, chat }
@@ -225,21 +228,42 @@ class AlertCenter {
     }
     if (_inForeground()) return;
     final t = strings();
-    // 私訊依對方分組，公開聊天室一則通知。
-    final conv = m.toUid == null ? null : m.senderUid;
+    // 私訊依對方、群組依群組分組，公開聊天室一則通知。
+    final conv = m.groupId != null
+        ? '$groupPrefix${m.groupId}'
+        : m.toUid == null
+        ? null
+        : m.senderUid;
     final n = (_chatCounts[conv] ?? 0) + 1;
     _chatCounts[conv] = n;
     final id = alertId('chat:${conv ?? '*'}');
     _chatShown.add(id);
     final title = conv == null
         ? t.alertChatRoomTitle(m.senderCallsign)
+        : m.groupId != null
+        ? '${m.senderCallsign} · ${m.groupName ?? ''}'
         : m.senderCallsign;
     unawaited(
       notifier.show(
         AlertKind.chat,
         id,
         n > 1 ? t.alertChatMore(title, n) : title,
-        m.text,
+        chatPreview(t, m.text, ChatExtra.parse(m.ext).media?.kind),
+      ),
+    );
+  }
+
+  /// 有人申請加入自己開的公開場次（[TakController.onJoinRequest]）。
+  void onJoinRequest(JoinRequestDto r) {
+    if (_inForeground()) return;
+    final id = alertId('join:${r.id}');
+    _chatShown.add(id);
+    unawaited(
+      notifier.show(
+        AlertKind.chat,
+        id,
+        strings().room,
+        strings().alertJoinRequest(r.name),
       ),
     );
   }

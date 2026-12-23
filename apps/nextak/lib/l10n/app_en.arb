@@ -1646,7 +1646,7 @@
   "quickStatusSent": "Sent: {status}",
   "@quickStatusSent": {"placeholders": {"status": {"type": "String"}}},
   "room": "Room",
-  "roomJoinHint": "Scan the entry code the organizer shows you. No account needed.",
+  "roomJoinHint": "Scan the QR code from the organizer or a teammate. No account needed.",
   "roomCallsign": "Callsign",
   "roomCallsignHint": "Shown to your side and the organizer",
   "roomScan": "Scan entry code",
@@ -1661,7 +1661,7 @@
   "roomState": "Status",
   "roomVenue": "Venue",
   "roomConnection": "Connection",
-  "roomPrivacy": "The organizer sees every side's positions and messages, including direct messages.",
+  "roomPrivacy": "In rooms opened by a venue, the organizer sees every side's positions and messages, including direct messages.",
   "roomSideCleared": "Positions and messages from your previous side are cleared when you switch sides.",
   "roomLastServer": "Entering a room disconnects the TAK Server.",
   "errTakInRoom": "Leave the room before connecting to a TAK Server",
@@ -1760,5 +1760,175 @@
   "errVenueNotFound": "Not found",
   "errVenueNotVerified": "The venue is not verified yet",
   "errTooManyRooms": "The venue has reached its limit of open rooms",
-  "errLastOwner": "A venue needs at least one owner"
+  "errLastOwner": "A venue needs at least one owner",
+  "demoSession": "Practice session",
+  "demoStart": "Try the practice session",
+  "demoHint": "Teammates here are simulated. Nothing leaves this phone.",
+  "demoLeaveConfirm": "The practice session will close.",
+  "demoHello": "Welcome. Long-press a message to reply or react.",
+  "demoMarker": "Rally point",
+  "demoMarkerPlaced": "I placed a rally point. Tap the note to see it on the map.",
+  "demoReply": "Copy that",
+  "errRoomKey": "The encryption key does not match. Ask the host for a new link.",
+  "errSessionsOff": "This server does not allow players to open sessions",
+  "errServerBusy": "The server is full. Try again later.",
+  "errRateLimited": "Too many attempts. Try again later.",
+  "errTooLarge": "The file is too large, or the session has used up its space",
+  "errNotAllowed": "Only the host can do this",
+  "errBadRequest": "Check what you entered and try again",
+  "errMemberGone": "This person already left",
+  "errRequestDenied": "The host did not accept your request",
+  "errDemoMesh": "Disconnect the mesh radio before starting the practice session",
+  "playJoin": "Join",
+  "playJoinFrom": "You are invited to a session on {server}",
+  "@playJoinFrom": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "playPaste": "Paste invite link",
+  "playNew": "Open a session",
+  "playName": "Session name",
+  "playServer": "Server address",
+  "playOpen": "Open",
+  "playOpening": "Opening…",
+  "playPrivacy": "Positions, messages, photos and voice are encrypted on the phones. The server cannot read them. Anyone with the invite link can join.",
+  "playLeaveConfirm": "Messages and photos from this session will be deleted from this phone. You need the invite link to come back.",
+  "playAlreadyInside": "Leave this room first, then open the invite link again.",
+  "playWaiting": "Waiting for the host to accept…",
+  "playStart": "Start",
+  "playPause": "Pause",
+  "playStandbyHint": "Positions are not shared until the session starts. Chat works now.",
+  "playActiveHint": "Everyone is sharing their position.",
+  "playInvite": "Invite",
+  "playInviteHint": "Teammates scan this or open the link. No account needed.",
+  "playShare": "Share",
+  "playShareText": "Join my NexTAK session: {link}",
+  "@playShareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "playCopy": "Copy link",
+  "playLinkCopied": "Link copied",
+  "playNewLink": "Replace invite link",
+  "playNewLinkConfirm": "The old link and QR code stop working. People already inside stay.",
+  "playPublic": "Show in the lobby",
+  "playPublicHint": "Signed-in players see the name and headcount. You approve each request.",
+  "playPublicSignIn": "Sign in to the lobby on the same server first.",
+  "playPublicConfirm": "This name is shown to everyone in the lobby and is not encrypted.",
+  "playPublicTitle": "Public name",
+  "playPublish": "Show",
+  "playHostOnly": "Only the host can post",
+  "playHostOnlyHint": "Applies to All Chat Rooms. Groups and direct messages still work.",
+  "playEnd": "End session",
+  "playEndConfirm": "Everyone is disconnected and the session cannot be reopened.",
+  "playRequest": "{name} wants to join",
+  "@playRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playAccept": "Accept",
+  "playDeny": "Decline",
+  "playMembers": "Members ({count})",
+  "@playMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playYou": "you",
+  "playHost": "Host",
+  "playOnline": "Online",
+  "playOffline": "Offline",
+  "playKick": "Remove",
+  "playKickConfirm": "{name} is removed, that phone cannot rejoin, and the invite link is replaced.",
+  "@playKickConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playHandOver": "Make host",
+  "playHandOverConfirm": "{name} becomes the host and you become a regular member.",
+  "@playHandOverConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readyOk": "This phone is ready",
+  "readyTitle": "Fix these before you play",
+  "readyLocation": "Location is not allowed",
+  "readyPrecise": "Only approximate location is allowed",
+  "readyGps": "Location is turned off",
+  "readyNotifications": "Notifications are off",
+  "readyBattery": "Battery optimization may stop sharing in the background",
+  "readyPowerSave": "Battery saver is on",
+  "chatPhoto": "Photo",
+  "chatVoice": "Voice message",
+  "chatTakePhoto": "Take photo",
+  "chatPickPhoto": "Choose from gallery",
+  "chatPhotoFailed": "This photo cannot be sent",
+  "chatMicDenied": "The microphone is not available. Check the permission.",
+  "chatVoiceDiscard": "Discard recording",
+  "chatMediaFailed": "Could not load. Tap to retry.",
+  "chatNewMarker": "New marker: {name}",
+  "@chatNewMarker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRetry": "Not sent. Tap to retry.",
+  "chatPending": "Sending",
+  "chatSent": "Sent",
+  "chatHostOnly": "Only the host can post here",
+  "chatReply": "Reply",
+  "chatCopy": "Copy",
+  "chatPin": "Pin",
+  "chatUnpin": "Unpin",
+  "chatNewGroup": "New group",
+  "chatGroupName": "Group name",
+  "chatGroupCreate": "Create",
+  "chatGroupSize": "{count} members",
+  "@chatGroupSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitBattery": "Battery {percent}%",
+  "@unitBattery": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterNoPosition": "No position yet",
+  "lobbyPlayerSessions": "Opened by players",
+  "lobbyRequestJoin": "Ask to join",
+  "lobbyRequestJoinHint": "The host decides who can join. NexTAK does not verify who opened this session.",
+  "alertJoinRequest": "{name} wants to join your session",
+  "@alertJoinRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lobbyLeaveRoomFirst": "Leave the current room first"
 }

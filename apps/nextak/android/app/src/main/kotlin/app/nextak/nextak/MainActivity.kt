@@ -48,6 +48,17 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+        // 加入場次前的檢查、電量與分享邀請（lib/room/device_status.dart）。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/device")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(DeviceStatus.read(applicationContext))
+                    "battery" -> result.success(DeviceStatus.battery(applicationContext))
+                    "open" -> result.success(DeviceStatus.open(this, call.argument<String>("what") ?: ""))
+                    "share" -> result.success(DeviceStatus.share(this, call.argument<String>("text") ?: ""))
+                    else -> result.notImplemented()
+                }
+            }
         // 背景連線前景服務（lib/background/link_service.dart）。
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.nextak/link_service")
             .setMethodCallHandler { call, result ->

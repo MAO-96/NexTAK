@@ -17,6 +17,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- 房間聊天的語音訊息。只在按下錄音時使用，第一次使用時詢問。 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- App 內更新：下載 GitHub Releases 上的新版 APK 後交給系統安裝程式（ADR-024）。第一次更新時使用者要在系統設定允許。 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>
@@ -73,6 +76,13 @@
                 <data android:mimeType="application/octet-stream"/>
                 <data android:mimeType="application/vnd.sqlite3"/>
                 <data android:mimeType="application/x-sqlite3"/>
+            </intent-filter>
+            <!-- 邀請頁（https://伺服器/s）點「開啟 App」：nextak://join?s=…&k=…。加入前一定先顯示確認畫面。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="nextak" android:host="join"/>
             </intent-filter>
         </activity>
         <service

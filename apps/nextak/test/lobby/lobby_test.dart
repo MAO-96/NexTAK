@@ -110,6 +110,17 @@ class FakeVenueServer {
             ],
           },
         ]);
+      case 'GET /v1/player-sessions':
+        return _json([
+          {
+            'room': 'p1',
+            'room_url': 'https://room.example.com',
+            'name': '週末練習',
+            'state': 'standby',
+            'players': 3,
+            'capacity': 40,
+          },
+        ]);
       case 'GET /v1/venues/v1/sessions':
         return _json([session]);
       case 'POST /v1/venues/v1/sessions':

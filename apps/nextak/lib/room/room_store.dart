@@ -13,6 +13,8 @@ class RoomStore {
   final SecretStore secrets;
 
   static const _credentialKey = 'room.credential';
+  static const _keyKey = 'room.key';
+  static const _inviteKey = 'room.invite';
   static const _deviceKey = 'room.device';
 
   File get _file => File('${rootDir.path}/room.json');
@@ -46,12 +48,16 @@ class RoomStore {
       credential: credential,
       session: j['session'] as String? ?? '',
       venue: j['venue'] as String? ?? '',
+      key: await secrets.read(_keyKey),
+      invite: await secrets.read(_inviteKey),
     );
   }
 
   Future<void> save(RoomTicket t) async {
     // 先寫資格：中途失敗時最多是「沒有房間」，不會留下對不上的網址。
     await secrets.write(_credentialKey, t.credential);
+    await secrets.write(_keyKey, t.key);
+    await secrets.write(_inviteKey, t.invite);
     await _write({
       ...await _read(),
       'roomUrl': t.roomUrl,
@@ -60,11 +66,14 @@ class RoomStore {
     });
   }
 
-  /// 清除入場資格，保留呼號。
+  /// 清除入場資格，保留呼號與上次開場的伺服器。
   Future<void> clear() async {
     await secrets.write(_credentialKey, null);
+    await secrets.write(_keyKey, null);
+    await secrets.write(_inviteKey, null);
     final callsign = await loadCallsign();
-    await _write({'callsign': ?callsign});
+    final server = await loadServer();
+    await _write({'callsign': ?callsign, 'server': ?server});
   }
 
   Future<String?> loadCallsign() async {
@@ -75,16 +84,32 @@ class RoomStore {
   Future<void> saveCallsign(String v) async =>
       _write({...await _read(), 'callsign': v});
 
+  /// 上次開場使用的伺服器。
+  Future<String?> loadServer() async {
+    final v = (await _read())['server'];
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
+  Future<void> saveServer(String v) async =>
+      _write({...await _read(), 'server': v});
+
   /// 這支手機的隨機秘密，只用來辨認同一支手機重試同一張入場碼。
-  Future<String> device() async {
-    final old = await secrets.read(_deviceKey);
+  Future<String> device() => _device(_deviceKey);
+
+  /// 自助場次用的裝置秘密。每個伺服器各一個：任何人都能架設伺服器並傳邀請連結，
+  /// 不可讓它拿到在別的伺服器也有效的秘密。
+  Future<String> deviceFor(Uri server) =>
+      _device('$_deviceKey.${server.authority}');
+
+  Future<String> _device(String key) async {
+    final old = await secrets.read(key);
     if (old != null) return old;
     final r = Random.secure();
     final v = List.generate(
       32,
       (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ).join();
-    await secrets.write(_deviceKey, v);
+    await secrets.write(key, v);
     return v;
   }
 }

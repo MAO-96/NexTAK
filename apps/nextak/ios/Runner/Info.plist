@@ -34,9 +34,11 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>NexTAK connects to mesh radios over Bluetooth.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>NexTAK scans QR codes for channel and connection settings, and takes photos for map markers.</string>
+	<string>NexTAK scans QR codes for channel and connection settings, and takes photos for map markers and chat.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>NexTAK records voice messages for room chat only while you are recording.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>NexTAK attaches photos you choose to map markers and reads where they were taken.</string>
+	<string>NexTAK attaches photos you choose to map markers and chat messages. For markers it reads where they were taken.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

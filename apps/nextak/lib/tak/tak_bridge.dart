@@ -11,6 +11,9 @@ export '../src/rust/api/core.dart' show PositionDto;
 export '../src/rust/api/tak.dart'
     show
         ChatDto,
+        ChatSignalDto,
+        JoinRequestDto,
+        RoomMemberDto,
         RoomStatusDto,
         TakConnectDto,
         TakEventDto,
@@ -31,7 +34,16 @@ abstract class TakBridge {
   Stream<rust.TakEventDto> connect(rust.TakConnectDto config);
 
   /// 以入場資格連線 NexTAK 房間，取代目前的 TAK Server 連線；收發方式相同。
-  Stream<rust.TakEventDto> connectRoom(String url, String credential);
+  /// [key] 為自助場次的端對端金鑰。
+  Stream<rust.TakEventDto> connectRoom(
+    String url,
+    String credential, {
+    String? key,
+  });
+
+  /// 送出表情、置頂等聊天附屬動作（只用於房間）。
+  bool sendSignal(rust.ChatSignalDto signal);
+
   Future<void> disconnect();
 
   /// [team]、[role] 為自己的隊伍顏色與職務（TAK 名稱）。
@@ -89,8 +101,15 @@ class RustTakBridge implements TakBridge {
       rust.takConnect(config: config);
 
   @override
-  Stream<rust.TakEventDto> connectRoom(String url, String credential) =>
-      rust.roomConnect(url: url, credential: credential);
+  Stream<rust.TakEventDto> connectRoom(
+    String url,
+    String credential, {
+    String? key,
+  }) => rust.roomConnect(url: url, credential: credential, key: key);
+
+  @override
+  bool sendSignal(rust.ChatSignalDto signal) =>
+      rust.takSendSignal(signal: signal);
 
   @override
   Future<void> disconnect() => rust.takDisconnect();

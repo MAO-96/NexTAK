@@ -72,6 +72,27 @@ class LobbyRoom {
   final int capacity;
 }
 
+/// 玩家自行開的公開場次：只有名稱、狀態與人數。
+class PlayerSession {
+  const PlayerSession({
+    required this.room,
+    required this.server,
+    required this.info,
+  });
+
+  factory PlayerSession.fromJson(Map<String, dynamic> j) => PlayerSession(
+    room: j['room'] as String,
+    server: j['room_url'] as String,
+    info: LobbyRoom.fromJson(j),
+  );
+
+  final String room;
+
+  /// 房間伺服器的網址，申請加入時使用。
+  final String server;
+  final LobbyRoom info;
+}
+
 class LobbyVenue {
   const LobbyVenue(this.venue, this.rooms);
 
@@ -328,6 +349,21 @@ class LobbyApi {
     'GET',
     '/v1/lobby',
     (j) => [for (final v in _list(j)) LobbyVenue.fromJson(v)],
+  );
+
+  /// 玩家自辦的公開場次。
+  Future<List<PlayerSession>> playerSessions() => _call(
+    'GET',
+    '/v1/player-sessions',
+    (j) => [for (final s in _list(j)) PlayerSession.fromJson(s)],
+  );
+
+  /// 把自己開的場次公開到大廳。[code] 由房間伺服器發給開場者，只能用一次。
+  Future<void> publishSession(String code, String title) => _call(
+    'POST',
+    '/v1/player-sessions',
+    _none,
+    {'code': code, 'title': title},
   );
 
   /// 建立（[Venue.id] 為空）或修改場地。

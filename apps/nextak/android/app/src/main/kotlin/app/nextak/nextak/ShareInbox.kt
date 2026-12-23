@@ -10,6 +10,8 @@ import java.io.File
 /**
  * 從其他 App 分享或開啟到 NexTAK 的地圖來源（lib/map/share_inbox.dart）。
  *
+ * 也接收邀請頁開啟 App 用的 `nextak://join`（lib/room/session_api.dart）。
+ *
  * 文字（XML 或網址）原樣交給 Dart；檔案先複製到 cacheDir/shared/，Dart 匯入後自行刪除。
  */
 object ShareInbox {
@@ -27,6 +29,7 @@ object ShareInbox {
             }
             Intent.ACTION_VIEW -> {
                 val uri = intent.data ?: return null
+                if (uri.scheme == "nextak") return mapOf("text" to uri.toString())
                 return copy(context, uri)
             }
         }

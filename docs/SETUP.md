@@ -3,7 +3,7 @@
 > 規則：任何建置、環境、工具鏈、相依套件、簽署、平台或伺服器設定的變更，都必須在同一個 PR 內更新本文件（見 AGENTS.md §2）。
 > 目標：另一個人從零照本文件操作，能重現同樣的開發與測試環境。
 
-最後更新：2026-12-22（房間伺服器 ADR-030：新增 §5.9、§7；地形通視分析 ROADMAP 1.24：§6 高程圖源與快取位置、§7 新相依 png；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
+最後更新：2026-12-23（玩家自助場次 ADR-031：§4.2 權限、§5.5、§5.9、§7；房間伺服器 ADR-030：新增 §5.9、§7；地形通視分析 ROADMAP 1.24：§6 高程圖源與快取位置、§7 新相依 png；演練倒地與救援 ADR-025：新增 §5.6、§7 `ring` 改為 `nextak-tak` 直接相依；App 內更新與正式版發佈 ADR-024：§1、§4.2 簽署與 `REQUEST_INSTALL_PACKAGES`、§4.5 Release workflow、新增 §4.6 發佈金鑰與發佈流程、§7.2 原始碼對應；導航與分享行程 ADR-023：新 crate `nextak-route`、`lib/nav/`、§1、§4.0、§4.2 TTS 宣告、§6 路線資料來源與條款、§7 新相依（osmpbf、serde_json、flutter_tts）；Meshtastic 藍牙連線（ROADMAP 0.6）：新 crate `nextak-mesh`、`third_party/` 內的 Meshtastic `.proto` 與 V2 字典、§1、§4.0、§4.2 藍牙與相機權限、§4.3 用途說明、§5.1 改為實際步驟、§7 新相依（prost、protox、zstd、base64、universal_ble、flutter_zxing）、§7.1；App 連線 TAK Server（ROADMAP 0.4）：新 crate `nextak-net`、§1、§4.0、§4.2 定位權限、§4.3 定位用途說明、§5.5 連線步驟、§7 新相依（rustls、p12-keystore 進產品、rcgen、geolocator、flutter_secure_storage）；離線地圖與 ATAK 地圖來源匯入 ADR-021：§1、§3、§4.0–§4.4、§6 圖資、§7 新相依（rusqlite、zip、path_provider、file_picker、http、intl、flutter_localizations）；雲端場次伺服器、手錶、網頁指揮所、即時影像設計：§5.4 測試環境計畫、§7 候選相依，ADR-018–020；全文件方向檢查：TAK 測試床狀態改為已驗證、8090 實為 TLS 串流；Mesh 後端三選一：MeshCore、Reticulum 測試環境計畫與候選相依，ADR-015；改為 GPL-3.0-or-later 開源；內建 Meshtastic 測試環境計畫，ADR-013）
 
 ## 1. 目前狀態
 
@@ -92,11 +92,11 @@ Android 交叉編譯的 Rust target 由 Cargokit 在建置時自動用 rustup �
 | `apps/nextak/lib/l10n/` | 介面字串 ARB（`app_en.arb` 範本、`app_zh_Hant.arb` 繁中、`app_zh.arb` gen-l10n 要求的基底檔）與產生的 `app_localizations*.dart`；`flutter pub get` 依 `l10n.yaml` 自動重新產生，改 ARB 後執行 `flutter gen-l10n` 並一起提交。`lib/l10n/locale.dart` 的 `LocaleController` 保存使用者選的語言（`<App 私有資料夾>/ui/settings.json`）；`test/l10n/arb_keys_test.dart` 在 `flutter test`（CI）檢查各 ARB 的鍵與參數一致 |
 | `apps/nextak/lib/map/` | 底圖清單（`basemap*.dart`）、匯入、離線下載（`offline/`） |
 | `apps/nextak/lib/tak/` | TAK Server 設定頁、連線控制（`tak_controller.dart`）、聊天頁、定位來源 |
-| `apps/nextak/lib/room/` | 房間：掃碼入場（`venue_api.dart`）、入場資格保存（`room_store.dart`）、房間頁（ROOM-SERVER.md §7） |
+| `apps/nextak/lib/room/` | 房間：掃碼入場（`venue_api.dart`）、入場資格保存（`room_store.dart`）、自助場次（`session_api.dart`、`host_panel.dart`）、加入前檢查（`device_status.dart`）、示範場（`demo_session.dart`）、房間頁（ROOM-SERVER.md §7、§8） |
 | `apps/nextak/lib/lobby/` | 場地大廳與場地管理：服務用戶端（`lobby_api.dart`）、登入狀態（`lobby_controller.dart`）、大廳頁、場地管理頁 |
 | `apps/nextak/lib/mesh/` | Meshtastic 電台頁、BLE 連線（`mesh_link.dart`）、連線控制（`mesh_controller.dart`） |
 | `apps/nextak/lib/settings/` | 設定頁：介面語言（跟隨系統／English／繁體中文，即時切換，ADR-017）、關於與更新 |
-| `apps/nextak/lib/chat/` | 聊天來源介面與 TAK＋Mesh 合併聊天（`chat_hub.dart`） |
+| `apps/nextak/lib/chat/` | 聊天來源介面與 TAK＋Mesh 合併聊天（`chat_hub.dart`）、房間聊天功能（`room_chat.dart`）、存檔（`chat_archive.dart`）、輸入列與訊息元件、照片去除拍攝資訊（`photo_privacy.dart`） |
 | `apps/nextak/lib/nav/` | 導航：路線來源選擇（`routing_service.dart`）、離線道路資料下載與管理（`routing_data.dart`）、導航流程與分享（`nav_controller.dart`）、導航面板、設定頁、語音 |
 | `core/nextak-route/tests/fixtures/grid.osm.pbf` | 合成 8×8 格狀道路 PBF（947 位元組，不是真實地區），Rust 與 Dart 綁定測試共用；改格式後以 `NEXTAK_WRITE_FIXTURES=1 cargo test -p nextak-route` 重新產生 |
 | `third_party/meshtastic-protobufs/` | Meshtastic `.proto`（GPL-3.0，`nextak-mesh` 建置時以 protox 產生 Rust 型別，不需安裝 protoc） |
@@ -144,6 +144,9 @@ flutter test integration_test      # 在裝置上驗證 App 啟動與 Rust CoT �
 - applicationId／namespace：`app.nextak.nextak`（**暫定**，網域與商標檢索 ROADMAP 0.9 完成後再定案；上架後不可更改）。
 - minSdk／targetSdk／compileSdk：沿用 Flutter 3.50 預設（`flutter.minSdkVersion` 等），尚未另外鎖定。
 - 權限：`INTERNET`（線上圖磚、離線下載、TAK Server 連線）；`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`（自己的位置，第一次連線 TAK Server 時詢問；只要「使用 App 時允許」，不需要 `ACCESS_BACKGROUND_LOCATION`）。匯入地圖用系統檔案選擇器（Storage Access Framework），不需要儲存空間權限；選到的檔案先複製到 App 私有資料夾 `files/maps/`。MainActivity 另宣告 `SEND`（text/plain、XML、ZIP、octet-stream、SQLite）與 `VIEW`（只收 `content://` 的 XML、ZIP、SQLite；不收 `file://`，避免其他 App 讓 NexTAK 讀自己的私有檔案）intent-filter，讓其他 App 可「分享到 NexTAK」或「以 NexTAK 開啟」地圖來源與圖資包（`ShareInbox.kt` 複製到 `cacheDir/shared/`，Dart 依序匯入後刪除，MethodChannel `app.nextak/share`）。MainActivity 為 `launchMode="singleTask"`：分享時回到既有的 NexTAK，不在對方 App 的工作裡多開一個；系統回收後重建或從「最近使用」重開時不會重複匯入同一個分享。Meshtastic 電台：`BLUETOOTH_SCAN`（`neverForLocation`）、`BLUETOOTH_CONNECT`（Android 12 起），Android 11 以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN` 與定位權限；`CAMERA`（掃頻道 QR code）。藍牙與相機標為非必要硬體（`uses-feature required=false`）。背景連線：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_LOCATION`、`FOREGROUND_SERVICE_CONNECTED_DEVICE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`（Android 13 起第一次連線時詢問一次）。之後加入：USB Host。語音導航：`<queries>` 宣告 `android.intent.action.TTS_SERVICE`（Android 11 起才能找到系統 TTS 引擎），不需權限；手機沒有中文語音資料時改用英文或不發聲，到系統設定 → 文字轉語音下載。
+- **語音訊息**：`RECORD_AUDIO` 只在房間聊天按下錄音時詢問與使用。
+- **邀請連結**：`nextak://join` 由 `MainActivity` 接收，經 `ShareInbox` 交給房間頁，加入前一定先顯示確認畫面。
+- **加入前檢查**：`DeviceStatus.kt`（channel `app.nextak/device`）只讀取定位、通知、電池最佳化與省電模式的狀態，並開啟對應的系統設定頁；不使用需要商店審查的 `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`。
 - **背景連線（前景服務 `LinkService`，ADR-022）**：TAK Server 連線中（含重連中）或 Meshtastic 電台連線中時，App 啟動前景服務並在通知列顯示「NexTAK 正在背景運作」，App 進背景或鎖屏後仍持續回報位置、收發訊息；全部中斷時自動停止。服務類型依已取得的權限決定：有定位權限加 `location`，電台連線且有藍牙權限加 `connectedDevice`；兩者都沒有時不常駐（Android 14 起系統會拒絕），只在前景運作。鎖屏時以 partial wake lock 讓回報計時器照常執行。服務只能在 App 前景時啟動：在背景才開始的連線不會常駐。從「最近使用的 App」滑掉 NexTAK 會一併停止連線與服務。導航中也會啟動此服務（通知文字改為「導航中」），螢幕關閉時語音提示照常。程式：`android/app/src/main/kotlin/app/nextak/nextak/LinkService.kt`、`MainActivity.kt`（MethodChannel `app.nextak/link_service`）、`lib/background/link_service.dart`。
 - **背景系統通知（ROADMAP 1.17）**：App 不在前景時，隊友的緊急求救、電子圍籬進出與聊天訊息發成系統通知；三個通知頻道「緊急警報」（高重要性、震動）、「電子圍籬警報」（高重要性）、「聊天訊息」（預設），使用者可在系統設定 → 應用程式 → NexTAK → 通知分別關閉。沿用 `POST_NOTIFICATIONS` 權限（第一次連線時詢問；未允許則不發通知，App 內提示照常）。同一隊友的警報、同一個對話只佔一則通知；警報取消或過期時收回，回到 App 時收回聊天通知；鎖定畫面只顯示通知種類，不顯示聊天內容、呼號與圍籬名稱。程式：`android/app/src/main/kotlin/app/nextak/nextak/AlertNotifications.kt`、`MainActivity.kt`（MethodChannel `app.nextak/alerts`）、`lib/background/alerts.dart`。iOS、Windows 不發（PLATFORM-GAPS IOS-18、WIN-20）。
 - 介面語言（ADR-017）：`res/xml/locales_config.xml`（`en`、`zh-Hant`）由 `AndroidManifest.xml` 的 `android:localeConfig` 引用；Android 13 起可在系統設定 → 應用程式 → NexTAK → 語言 單獨選語言，App 內「跟隨系統」會跟著它。Android 12 以下只能用 App 內設定或整機語言。新增語言時同步更新 ARB、此檔與 iOS `CFBundleLocalizations`。
@@ -301,6 +304,7 @@ TAK Server 的設定範本、腳本與 Docker 設定可以提交到 `services/te
 | 使用者憑證、伺服器 CA | `<ApplicationSupport>/tak/client.p12`、`ca.p12` |
 | 房間場次、場地與上次呼號（ROADMAP 2.7） | `<ApplicationSupport>/room/room.json`；入場資格與裝置秘密存系統安全儲存區 |
 | 大廳位址（ROADMAP 2.8） | `<ApplicationSupport>/room/lobby.json`；登入權杖存系統安全儲存區 |
+| 聊天紀錄與附件（ROADMAP 2.10） | `<ApplicationSupport>/chat/`（每個連線或場次一個 JSON，附件在 `media/`）；離開場次時刪除該場次的紀錄與附件。場次金鑰與邀請碼存系統安全儲存區 |
 | 憑證密碼 | 系統安全儲存區（flutter_secure_storage：Android Keystore 加密、iOS Keychain、Windows DPAPI） |
 
 目前限制（Phase 0.4）：只支援 XML 串流（不升級 TAK Protocol v1 protobuf，#3）；不支援以帳密向 8446 註冊換發憑證（#6，資料包要求註冊時 App 會提示改索取含 `.p12` 的資料包）；不支援 QUIC（資料包指定 QUIC 時改用 TLS 串流）；伺服器 CA 必須匯入（不使用系統信任的公開 CA）；Android 背景與鎖屏時靠前景服務持續回報（§4.2），iOS、Windows 只在前景（IOS-05、WIN-12）；聊天只支援「所有聊天室」與私訊，隊伍聊天室（例如 Cyan）尚未支援；圖形（線、多邊形、圓）尚未支援；只能編輯自己放的標記，不能修改別人的標記。明文 TCP（例如 8087）只能在測試網路使用。
@@ -443,6 +447,14 @@ curl http://127.0.0.1:8470/healthz                       # 回 ok
 | `NEXTAK_ROOM_ADMIN_LISTEN` | `127.0.0.1:8471` | 管理介面，**不可對外開放** |
 | `NEXTAK_ROOM_DB` | `nextak-room.sqlite` | SQLite 檔案；含玩家呼號，資料夾只給執行帳號讀寫 |
 | `NEXTAK_ROOM_KEEP_DAYS` | `7` | 結束的房間保留天數 |
+| `NEXTAK_ROOM_SESSIONS` | `0` | 玩家自助場次的同時上限；0 表示不開放 |
+| `NEXTAK_ROOM_SESSION_CAPACITY` | `40` | 每場人數上限 |
+| `NEXTAK_ROOM_SESSION_IDLE_DAYS` | `7` | 自助場次閒置多久後刪除 |
+| `NEXTAK_ROOM_BLOB_DIR` | 空，不開放 | 加密附件的資料夾 |
+| `NEXTAK_ROOM_BLOB_MB` | `5120` | 附件總量上限（MB）。單檔 2 MB、每場 200 MB 為固定值 |
+| `NEXTAK_ROOM_TRUST_PROXY` | `0` | 前面有反向代理時設為 `1`，以 `X-Forwarded-For` 的來源位址限制次數；直接對外時不可開啟 |
+
+自助場次的次數限制：每個 IP 每小時開 10 場、每分鐘 300 次呼叫。
 
 對外服務（步驟尚未驗證）：伺服器本身不處理 TLS，前面放反向代理，只轉送玩家介面。用戶端拒絕未加密的連線（本機除外），並以公開 CA 驗證憑證。Caddy 範例：
 
@@ -453,6 +465,8 @@ room.example.com {
 ```
 
 防火牆只開 443（以及申請憑證用的 80），不開 8470、8471。
+
+反向代理若限制請求大小，`/v1/play/blobs` 要允許至少 3 MB。
 
 ## 6. 地圖與圖源
 
@@ -571,10 +585,14 @@ App 不直接讀 GeoTIFF（GDAL 太大，不適合放進手機 App）；在筆�
 | tungstenite（只開 `handshake`） | Rust（`nextak-room`） | 0.28 | MIT OR Apache-2.0 | 房間連線的 WebSocket | 寬鬆授權，免核准 |
 | webpki-roots | Rust（`nextak-room`） | 1 | CDLA-Permissive-2.0 | 公開 CA 清單，驗證房間伺服器憑證 | 寬鬆授權，免核准 |
 | serde | Rust（`nextak-room`、房間伺服器） | 1 | MIT OR Apache-2.0 | JSON 編解碼 | 寬鬆授權，免核准 |
+| x25519-dalek（關閉預設功能，開 `static_secrets`、`zeroize`） | Rust（`nextak-room`） | 2 | BSD-3-Clause | 公開場次把邀請包給申請者（ADR-031） | 寬鬆授權，免核准 |
+| ring、base64（原本已是相依，`nextak-room` 改為直接使用） | Rust（`nextak-room`） | 0.17、0.22 | Apache-2.0 AND ISC；MIT OR Apache-2.0 | 場次與附件加密（ADR-031） | 寬鬆授權，免核准 |
 | axum | Rust（僅房間伺服器） | 0.8 | MIT | HTTP 與 WebSocket 伺服器 | 寬鬆授權，免核准 |
 | tokio | Rust（僅房間伺服器） | 1 | MIT | 非同步執行環境 | 寬鬆授權，免核准 |
 | futures-util | Rust（僅房間伺服器） | 0.3 | MIT OR Apache-2.0 | WebSocket 收送分流 | 寬鬆授權，免核准 |
 | ureq | Rust（僅房間伺服器測試） | 3 | MIT OR Apache-2.0 | 測試管理介面 | 寬鬆授權，免核准 |
+| record | Dart | 7.2.0 | BSD-3-Clause | 語音訊息錄音（ROADMAP 2.10） | 寬鬆授權，免核准 |
+| audioplayers | Dart | 6.8.1 | MIT | 播放語音訊息（ROADMAP 2.10） | 寬鬆授權，免核准 |
 
 上表所有套件 iOS 皆可包含。2026-12-15 加入 Meshtastic 後重新掃描 Rust 相依樹（約 256 個），新增 BSD-3-Clause、BSD-2-Clause（zstd），仍全為寬鬆授權；唯一的第三方 GPL 內容是 §7.1 的 `.proto` 與字典。
 
@@ -693,4 +711,5 @@ GPL 的義務在對外散布 App 時發生（ADR-014 §5）。正式發布流程
 | 2026-12-17 | 地形通視分析（ROADMAP 1.24）：`nextak-mapdata` 新相依 `png`（§7）；§6 新增高程圖源 Terrain Tiles on AWS 與快取位置 `terrain/terrain.mbtiles`（清除本機資料時一定刪除）；FFI 新增 `api/terrain.rs`（已重新產生綁定） | PR #38 |
 | 2026-12-22 | 房間伺服器（ADR-030）：§1、§4.0、§4.1、§4.5 CI 加入伺服器檢查、新增 §5.9、§7 新相依；`services/nextak-room-server/` 採 AGPL-3.0-or-later | PR #52 |
 | 2026-12-22 | App 掃碼入場（ROADMAP 2.7）：新增 `lib/room/`，FFI 新增 `room_connect` 與房間事件（已重新產生綁定）；資料存 `room/room.json` 與系統安全儲存區；`services/nextak-room-server` 測試相依 `nextak-model`、`nextak-tak`；App 無新相依 | PR #53 |
-| 2026-12-22 | 場地大廳與場地管理（ROADMAP 2.8）：新增 `lib/lobby/`，無新相依；使用者自行輸入大廳位址，沒有內建伺服器 | 本 PR |
+| 2026-12-22 | 場地大廳與場地管理（ROADMAP 2.8）：新增 `lib/lobby/`，無新相依；使用者自行輸入大廳位址，沒有內建伺服器 | PR #54 |
+| 2026-12-23 | 玩家自助場次與房間聊天升級（ROADMAP 2.9、2.10、ADR-031）：伺服器新環境變數（§5.9）；FFI 新增 `api/session.rs` 與聊天事件（已重新產生綁定）；Dart 相依 record、audioplayers，Rust 相依見 §7；Android 新增 `RECORD_AUDIO`、`nextak://join` 與 `app.nextak/device`；iOS 新增 `NSMicrophoneUsageDescription`；資料存 `chat/` | 本 PR |

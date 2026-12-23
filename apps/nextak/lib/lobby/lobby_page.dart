@@ -21,6 +21,7 @@ class LobbyPage extends StatefulWidget {
     required this.room,
     required this.mapStyle,
     this.onNavigate,
+    this.onOpenRoom,
   });
 
   final LobbyController controller;
@@ -29,6 +30,9 @@ class LobbyPage extends StatefulWidget {
 
   /// 開始導航到場地；null 時不顯示導航。
   final void Function(double lat, double lon)? onNavigate;
+
+  /// 開啟房間頁（顯示申請加入的進度）。
+  final VoidCallback? onOpenRoom;
 
   @override
   State<LobbyPage> createState() => _LobbyPageState();
@@ -86,6 +90,33 @@ class _LobbyPageState extends State<LobbyPage> {
 
   void _openVenue(LobbyVenue v) =>
       _push(VenuePage(venue: v, onNavigate: widget.onNavigate));
+
+  /// 申請加入玩家自辦的公開場次；同意後由房間頁接手。
+  Future<void> _requestJoin(PlayerSession s) async {
+    final t = AppLocalizations.of(context);
+    final server = LobbyController.parseServer(s.server);
+    if (server == null) return;
+    if (widget.room.inside) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.lobbyLeaveRoomFirst)));
+      return;
+    }
+    final ok = await confirmAction(
+      context,
+      title: t.lobbyRequestJoin,
+      body: '${s.info.name}\n\n${t.lobbyRequestJoinHint}',
+    );
+    if (!ok) return;
+    final name = widget.room.callsign;
+    unawaited(
+      widget.room.requestJoin(
+        server,
+        s.room,
+        name.isEmpty ? _c.account?.callsign ?? '' : name,
+      ),
+    );
+    widget.onOpenRoom?.call();
+  }
 
   Future<void> _deleteAccount() async {
     final t = AppLocalizations.of(context);
@@ -220,7 +251,7 @@ class _LobbyPageState extends State<LobbyPage> {
             ),
           SectionLabel(t.lobby),
         ],
-        if (_c.venues.isEmpty && !_c.busy)
+        if (_c.venues.isEmpty && _c.playerSessions.isEmpty && !_c.busy)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Center(
@@ -258,6 +289,27 @@ class _LobbyPageState extends State<LobbyPage> {
               ),
             ),
           ),
+        if (_c.playerSessions.isNotEmpty) ...[
+          SectionLabel(t.lobbyPlayerSessions),
+          for (final s in _c.playerSessions)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: Key('player-session-${s.room}'),
+                onTap: () => unawaited(_requestJoin(s)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: RoomRow(
+                    name: s.info.name,
+                    state: s.info.state,
+                    players: s.info.players,
+                    capacity: s.info.capacity,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ],
     ),
   );

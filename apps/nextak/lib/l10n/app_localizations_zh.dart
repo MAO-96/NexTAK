@@ -3224,7 +3224,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get room => '房間';
 
   @override
-  String get roomJoinHint => '掃描主辦方給你的入場 QR Code，不需要帳號。';
+  String get roomJoinHint => '掃描主辦方或隊友給你的 QR Code 就能加入，不需要帳號。';
 
   @override
   String get roomCallsign => '呼號';
@@ -3269,7 +3269,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get roomConnection => '連線';
 
   @override
-  String get roomPrivacy => '主辦方看得到各隊的位置與所有訊息，包含私訊。';
+  String get roomPrivacy => '場地開的房間：主辦方看得到各隊的位置與所有訊息，包含私訊。';
 
   @override
   String get roomSideCleared => '換隊時，先前隊伍的位置與訊息會清除。';
@@ -3566,6 +3566,326 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errLastOwner => '場地至少要有一位業者';
+
+  @override
+  String get demoSession => '示範場';
+
+  @override
+  String get demoStart => '先試試示範場';
+
+  @override
+  String get demoHint => '這裡的隊友是模擬的，所有內容都不會離開這支手機。';
+
+  @override
+  String get demoLeaveConfirm => '示範場會關閉。';
+
+  @override
+  String get demoHello => '歡迎。長按訊息可以回覆或加上表情。';
+
+  @override
+  String get demoMarker => '集合點';
+
+  @override
+  String get demoMarkerPlaced => '我放了一個集合點，點提示可以在地圖上看到。';
+
+  @override
+  String get demoReply => '收到';
+
+  @override
+  String get errRoomKey => '加密金鑰不符，請向開場者索取新的連結';
+
+  @override
+  String get errSessionsOff => '這台伺服器沒有開放玩家自行開場';
+
+  @override
+  String get errServerBusy => '伺服器目前額滿，請稍後再試';
+
+  @override
+  String get errRateLimited => '操作太頻繁，請稍後再試';
+
+  @override
+  String get errTooLarge => '檔案太大，或場次的空間已用完';
+
+  @override
+  String get errNotAllowed => '只有開場者可以這樣做';
+
+  @override
+  String get errBadRequest => '請檢查輸入的內容後再試';
+
+  @override
+  String get errMemberGone => '這位成員已經離開';
+
+  @override
+  String get errRequestDenied => '開場者沒有同意，或申請已過期';
+
+  @override
+  String get errDemoMesh => '進入示範場前請先中斷 Mesh 電台';
+
+  @override
+  String get playJoin => '加入';
+
+  @override
+  String playJoinFrom(String server) {
+    return '你受邀加入 $server 上的場次';
+  }
+
+  @override
+  String get playPaste => '貼上邀請連結';
+
+  @override
+  String get playNew => '自己開場';
+
+  @override
+  String get playName => '場次名稱';
+
+  @override
+  String get playServer => '伺服器位址';
+
+  @override
+  String get playOpen => '開場';
+
+  @override
+  String get playOpening => '正在開場…';
+
+  @override
+  String get playPrivacy => '位置、訊息、照片與語音都在手機上加密，伺服器看不到內容。拿到邀請連結的人都能加入。';
+
+  @override
+  String get playLeaveConfirm => '這個場次的訊息與照片會從這支手機刪除，要回來需要邀請連結。';
+
+  @override
+  String get playAlreadyInside => '請先離開目前的房間，再重新開啟邀請連結。';
+
+  @override
+  String get playWaiting => '正在等開場者同意…';
+
+  @override
+  String get playStart => '開始';
+
+  @override
+  String get playPause => '暫停';
+
+  @override
+  String get playStandbyHint => '開始之前不會分享位置，現在可以先聊天。';
+
+  @override
+  String get playActiveHint => '所有人正在分享位置。';
+
+  @override
+  String get playInvite => '邀請';
+
+  @override
+  String get playInviteHint => '隊友掃描或點開連結就能加入，不需要帳號。';
+
+  @override
+  String get playShare => '分享';
+
+  @override
+  String playShareText(String link) {
+    return '加入我的 NexTAK 場次：$link';
+  }
+
+  @override
+  String get playCopy => '複製連結';
+
+  @override
+  String get playLinkCopied => '已複製連結';
+
+  @override
+  String get playNewLink => '換新邀請連結';
+
+  @override
+  String get playNewLinkConfirm => '舊的連結與 QR Code 會失效，已加入的人不受影響。';
+
+  @override
+  String get playPublic => '公開在大廳';
+
+  @override
+  String get playPublicHint => '登入大廳的玩家看得到名稱與人數，每個申請都要你同意。';
+
+  @override
+  String get playPublicSignIn => '請先登入同一台伺服器的大廳。';
+
+  @override
+  String get playPublicConfirm => '這個名稱會顯示給大廳裡的所有人，不會加密。';
+
+  @override
+  String get playPublicTitle => '公開名稱';
+
+  @override
+  String get playPublish => '公開';
+
+  @override
+  String get playHostOnly => '只有開場者能發言';
+
+  @override
+  String get playHostOnlyHint => '適用於所有聊天室，群組與私訊不受影響。';
+
+  @override
+  String get playEnd => '結束場次';
+
+  @override
+  String get playEndConfirm => '所有人會中斷連線，而且不能再重新開啟。';
+
+  @override
+  String playRequest(String name) {
+    return '$name 想加入';
+  }
+
+  @override
+  String get playAccept => '同意';
+
+  @override
+  String get playDeny => '拒絕';
+
+  @override
+  String playMembers(int count) {
+    return '成員（$count）';
+  }
+
+  @override
+  String get playYou => '你';
+
+  @override
+  String get playHost => '開場者';
+
+  @override
+  String get playOnline => '在線';
+
+  @override
+  String get playOffline => '離線';
+
+  @override
+  String get playKick => '移除';
+
+  @override
+  String playKickConfirm(String name) {
+    return '$name 會被移除，該手機不能再加入，邀請連結也會換新。';
+  }
+
+  @override
+  String get playHandOver => '交接為開場者';
+
+  @override
+  String playHandOverConfirm(String name) {
+    return '$name 會成為開場者，你會變成一般成員。';
+  }
+
+  @override
+  String get readyOk => '手機已準備好';
+
+  @override
+  String get readyTitle => '開始前請先處理';
+
+  @override
+  String get readyLocation => '尚未允許定位';
+
+  @override
+  String get readyPrecise => '只允許了大概位置';
+
+  @override
+  String get readyGps => '手機的定位功能已關閉';
+
+  @override
+  String get readyNotifications => '通知已關閉';
+
+  @override
+  String get readyBattery => '電池最佳化可能讓背景分享中斷';
+
+  @override
+  String get readyPowerSave => '省電模式已開啟';
+
+  @override
+  String get chatPhoto => '照片';
+
+  @override
+  String get chatVoice => '語音訊息';
+
+  @override
+  String get chatTakePhoto => '拍照';
+
+  @override
+  String get chatPickPhoto => '從相簿選擇';
+
+  @override
+  String get chatPhotoFailed => '無法傳送這張照片';
+
+  @override
+  String get chatMicDenied => '無法使用麥克風，請檢查權限';
+
+  @override
+  String get chatVoiceDiscard => '捨棄錄音';
+
+  @override
+  String get chatMediaFailed => '無法載入，點選重試';
+
+  @override
+  String chatNewMarker(String name) {
+    return '新標記：$name';
+  }
+
+  @override
+  String get chatRetry => '未送出，點選重試';
+
+  @override
+  String get chatPending => '傳送中';
+
+  @override
+  String get chatSent => '已送出';
+
+  @override
+  String get chatHostOnly => '目前只有開場者能在這裡發言';
+
+  @override
+  String get chatReply => '回覆';
+
+  @override
+  String get chatCopy => '複製';
+
+  @override
+  String get chatPin => '置頂';
+
+  @override
+  String get chatUnpin => '取消置頂';
+
+  @override
+  String get chatNewGroup => '建立群組';
+
+  @override
+  String get chatGroupName => '群組名稱';
+
+  @override
+  String get chatGroupCreate => '建立';
+
+  @override
+  String chatGroupSize(int count) {
+    return '$count 位成員';
+  }
+
+  @override
+  String unitBattery(int percent) {
+    return '電量 $percent%';
+  }
+
+  @override
+  String get rosterNoPosition => '尚無位置';
+
+  @override
+  String get lobbyPlayerSessions => '玩家自辦';
+
+  @override
+  String get lobbyRequestJoin => '申請加入';
+
+  @override
+  String get lobbyRequestJoinHint => '由開場者決定誰能加入，NexTAK 不驗證開場者的身分。';
+
+  @override
+  String alertJoinRequest(String name) {
+    return '$name 想加入你的場次';
+  }
+
+  @override
+  String get lobbyLeaveRoomFirst => '請先離開目前的房間';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6787,7 +7107,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get room => '房間';
 
   @override
-  String get roomJoinHint => '掃描主辦方給你的入場 QR Code，不需要帳號。';
+  String get roomJoinHint => '掃描主辦方或隊友給你的 QR Code 就能加入，不需要帳號。';
 
   @override
   String get roomCallsign => '呼號';
@@ -6832,7 +7152,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get roomConnection => '連線';
 
   @override
-  String get roomPrivacy => '主辦方看得到各隊的位置與所有訊息，包含私訊。';
+  String get roomPrivacy => '場地開的房間：主辦方看得到各隊的位置與所有訊息，包含私訊。';
 
   @override
   String get roomSideCleared => '換隊時，先前隊伍的位置與訊息會清除。';
@@ -7129,4 +7449,324 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errLastOwner => '場地至少要有一位業者';
+
+  @override
+  String get demoSession => '示範場';
+
+  @override
+  String get demoStart => '先試試示範場';
+
+  @override
+  String get demoHint => '這裡的隊友是模擬的，所有內容都不會離開這支手機。';
+
+  @override
+  String get demoLeaveConfirm => '示範場會關閉。';
+
+  @override
+  String get demoHello => '歡迎。長按訊息可以回覆或加上表情。';
+
+  @override
+  String get demoMarker => '集合點';
+
+  @override
+  String get demoMarkerPlaced => '我放了一個集合點，點提示可以在地圖上看到。';
+
+  @override
+  String get demoReply => '收到';
+
+  @override
+  String get errRoomKey => '加密金鑰不符，請向開場者索取新的連結';
+
+  @override
+  String get errSessionsOff => '這台伺服器沒有開放玩家自行開場';
+
+  @override
+  String get errServerBusy => '伺服器目前額滿，請稍後再試';
+
+  @override
+  String get errRateLimited => '操作太頻繁，請稍後再試';
+
+  @override
+  String get errTooLarge => '檔案太大，或場次的空間已用完';
+
+  @override
+  String get errNotAllowed => '只有開場者可以這樣做';
+
+  @override
+  String get errBadRequest => '請檢查輸入的內容後再試';
+
+  @override
+  String get errMemberGone => '這位成員已經離開';
+
+  @override
+  String get errRequestDenied => '開場者沒有同意，或申請已過期';
+
+  @override
+  String get errDemoMesh => '進入示範場前請先中斷 Mesh 電台';
+
+  @override
+  String get playJoin => '加入';
+
+  @override
+  String playJoinFrom(String server) {
+    return '你受邀加入 $server 上的場次';
+  }
+
+  @override
+  String get playPaste => '貼上邀請連結';
+
+  @override
+  String get playNew => '自己開場';
+
+  @override
+  String get playName => '場次名稱';
+
+  @override
+  String get playServer => '伺服器位址';
+
+  @override
+  String get playOpen => '開場';
+
+  @override
+  String get playOpening => '正在開場…';
+
+  @override
+  String get playPrivacy => '位置、訊息、照片與語音都在手機上加密，伺服器看不到內容。拿到邀請連結的人都能加入。';
+
+  @override
+  String get playLeaveConfirm => '這個場次的訊息與照片會從這支手機刪除，要回來需要邀請連結。';
+
+  @override
+  String get playAlreadyInside => '請先離開目前的房間，再重新開啟邀請連結。';
+
+  @override
+  String get playWaiting => '正在等開場者同意…';
+
+  @override
+  String get playStart => '開始';
+
+  @override
+  String get playPause => '暫停';
+
+  @override
+  String get playStandbyHint => '開始之前不會分享位置，現在可以先聊天。';
+
+  @override
+  String get playActiveHint => '所有人正在分享位置。';
+
+  @override
+  String get playInvite => '邀請';
+
+  @override
+  String get playInviteHint => '隊友掃描或點開連結就能加入，不需要帳號。';
+
+  @override
+  String get playShare => '分享';
+
+  @override
+  String playShareText(String link) {
+    return '加入我的 NexTAK 場次：$link';
+  }
+
+  @override
+  String get playCopy => '複製連結';
+
+  @override
+  String get playLinkCopied => '已複製連結';
+
+  @override
+  String get playNewLink => '換新邀請連結';
+
+  @override
+  String get playNewLinkConfirm => '舊的連結與 QR Code 會失效，已加入的人不受影響。';
+
+  @override
+  String get playPublic => '公開在大廳';
+
+  @override
+  String get playPublicHint => '登入大廳的玩家看得到名稱與人數，每個申請都要你同意。';
+
+  @override
+  String get playPublicSignIn => '請先登入同一台伺服器的大廳。';
+
+  @override
+  String get playPublicConfirm => '這個名稱會顯示給大廳裡的所有人，不會加密。';
+
+  @override
+  String get playPublicTitle => '公開名稱';
+
+  @override
+  String get playPublish => '公開';
+
+  @override
+  String get playHostOnly => '只有開場者能發言';
+
+  @override
+  String get playHostOnlyHint => '適用於所有聊天室，群組與私訊不受影響。';
+
+  @override
+  String get playEnd => '結束場次';
+
+  @override
+  String get playEndConfirm => '所有人會中斷連線，而且不能再重新開啟。';
+
+  @override
+  String playRequest(String name) {
+    return '$name 想加入';
+  }
+
+  @override
+  String get playAccept => '同意';
+
+  @override
+  String get playDeny => '拒絕';
+
+  @override
+  String playMembers(int count) {
+    return '成員（$count）';
+  }
+
+  @override
+  String get playYou => '你';
+
+  @override
+  String get playHost => '開場者';
+
+  @override
+  String get playOnline => '在線';
+
+  @override
+  String get playOffline => '離線';
+
+  @override
+  String get playKick => '移除';
+
+  @override
+  String playKickConfirm(String name) {
+    return '$name 會被移除，該手機不能再加入，邀請連結也會換新。';
+  }
+
+  @override
+  String get playHandOver => '交接為開場者';
+
+  @override
+  String playHandOverConfirm(String name) {
+    return '$name 會成為開場者，你會變成一般成員。';
+  }
+
+  @override
+  String get readyOk => '手機已準備好';
+
+  @override
+  String get readyTitle => '開始前請先處理';
+
+  @override
+  String get readyLocation => '尚未允許定位';
+
+  @override
+  String get readyPrecise => '只允許了大概位置';
+
+  @override
+  String get readyGps => '手機的定位功能已關閉';
+
+  @override
+  String get readyNotifications => '通知已關閉';
+
+  @override
+  String get readyBattery => '電池最佳化可能讓背景分享中斷';
+
+  @override
+  String get readyPowerSave => '省電模式已開啟';
+
+  @override
+  String get chatPhoto => '照片';
+
+  @override
+  String get chatVoice => '語音訊息';
+
+  @override
+  String get chatTakePhoto => '拍照';
+
+  @override
+  String get chatPickPhoto => '從相簿選擇';
+
+  @override
+  String get chatPhotoFailed => '無法傳送這張照片';
+
+  @override
+  String get chatMicDenied => '無法使用麥克風，請檢查權限';
+
+  @override
+  String get chatVoiceDiscard => '捨棄錄音';
+
+  @override
+  String get chatMediaFailed => '無法載入，點選重試';
+
+  @override
+  String chatNewMarker(String name) {
+    return '新標記：$name';
+  }
+
+  @override
+  String get chatRetry => '未送出，點選重試';
+
+  @override
+  String get chatPending => '傳送中';
+
+  @override
+  String get chatSent => '已送出';
+
+  @override
+  String get chatHostOnly => '目前只有開場者能在這裡發言';
+
+  @override
+  String get chatReply => '回覆';
+
+  @override
+  String get chatCopy => '複製';
+
+  @override
+  String get chatPin => '置頂';
+
+  @override
+  String get chatUnpin => '取消置頂';
+
+  @override
+  String get chatNewGroup => '建立群組';
+
+  @override
+  String get chatGroupName => '群組名稱';
+
+  @override
+  String get chatGroupCreate => '建立';
+
+  @override
+  String chatGroupSize(int count) {
+    return '$count 位成員';
+  }
+
+  @override
+  String unitBattery(int percent) {
+    return '電量 $percent%';
+  }
+
+  @override
+  String get rosterNoPosition => '尚無位置';
+
+  @override
+  String get lobbyPlayerSessions => '玩家自辦';
+
+  @override
+  String get lobbyRequestJoin => '申請加入';
+
+  @override
+  String get lobbyRequestJoinHint => '由開場者決定誰能加入，NexTAK 不驗證開場者的身分。';
+
+  @override
+  String alertJoinRequest(String name) {
+    return '$name 想加入你的場次';
+  }
+
+  @override
+  String get lobbyLeaveRoomFirst => '請先離開目前的房間';
 }

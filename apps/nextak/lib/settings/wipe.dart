@@ -31,6 +31,9 @@ abstract final class AppDataDirs {
   /// 房間入場資料與場地帳號（ROADMAP 2.7）。
   static const room = 'room';
 
+  /// 聊天紀錄與已下載的附件（ROADMAP 2.8）。
+  static const chat = 'chat';
+
   /// 底圖、匯入圖資與離線地圖（MapServices）。
   static const maps = 'maps';
 
@@ -58,6 +61,7 @@ abstract final class AppDataDirs {
     emergency,
     nav,
     room,
+    chat,
     update,
   ];
 

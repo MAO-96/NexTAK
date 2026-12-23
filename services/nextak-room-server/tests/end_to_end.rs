@@ -359,7 +359,7 @@ fn self_serve_session_end_to_end() {
     let none = Value::Null;
     let (status, host) = s.public(
         "POST",
-        "/v1/sessions",
+        "/v1/play/sessions",
         &none,
         json!({"name": key.seal_name("週末場"), "callsign": key.seal_name("小明"),
                "device": host_device}),
@@ -367,7 +367,7 @@ fn self_serve_session_end_to_end() {
     assert_eq!(status, 201, "{host}");
     let (status, guest) = s.public(
         "POST",
-        "/v1/sessions/join",
+        "/v1/play/join",
         &none,
         json!({"invite": host["invite"], "callsign": key.seal_name("小華"),
                "device": guest_device}),
@@ -396,16 +396,21 @@ fn self_serve_session_end_to_end() {
 
     // 開場者開始場次；其他人不行。
     let active = json!({"state": "active"});
-    let (status, _) = s.public("PATCH", "/v1/session", &guest["credential"], active.clone());
+    let (status, _) = s.public(
+        "PATCH",
+        "/v1/play/session",
+        &guest["credential"],
+        active.clone(),
+    );
     assert_eq!(status, 403);
-    let (status, _) = s.public("PATCH", "/v1/session", &host["credential"], active);
+    let (status, _) = s.public("PATCH", "/v1/play/session", &host["credential"], active);
     assert_eq!(status, 200);
     b.wait(|e| matches!(e, ClientEvent::Room(r) if r.state == "active").then_some(()));
 
     // 附件：內容加密，成員可下載，外人與過大的檔案被拒。
     let (blob_key, sealed) = seal_blob(b"photo");
     let bytes = "application/octet-stream";
-    let url = format!("{}/v1/blobs", s.public);
+    let url = format!("{}/v1/play/blobs", s.public);
     let host_token = host["credential"].as_str().unwrap();
     let guest_token = guest["credential"].as_str().unwrap();
     let (status, out) = raw("POST", &url, host_token, bytes, sealed);
@@ -444,7 +449,7 @@ fn opening_sessions_is_rate_limited_per_source() {
     let s = start();
     let open = || {
         let body = json!({"name": "a", "callsign": "b", "device": "short"});
-        s.public("POST", "/v1/sessions", &Value::Null, body).0
+        s.public("POST", "/v1/play/sessions", &Value::Null, body).0
     };
     let got: Vec<u16> = (0..11).map(|_| open()).collect();
     assert!(got[..10].iter().all(|c| *c == 400), "{got:?}");

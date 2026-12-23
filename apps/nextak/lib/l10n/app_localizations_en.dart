@@ -3366,7 +3366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomJoinHint =>
-      'Scan the entry code the organizer shows you. No account needed.';
+      'Scan the QR code from the organizer or a teammate. No account needed.';
 
   @override
   String get roomCallsign => 'Callsign';
@@ -3412,7 +3412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomPrivacy =>
-      'The organizer sees every side\'s positions and messages, including direct messages.';
+      'In rooms opened by a venue, the organizer sees every side\'s positions and messages, including direct messages.';
 
   @override
   String get roomSideCleared =>
@@ -3723,4 +3723,344 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errLastOwner => 'A venue needs at least one owner';
+
+  @override
+  String get demoSession => 'Practice session';
+
+  @override
+  String get demoStart => 'Try the practice session';
+
+  @override
+  String get demoHint =>
+      'Teammates here are simulated. Nothing leaves this phone.';
+
+  @override
+  String get demoLeaveConfirm => 'The practice session will close.';
+
+  @override
+  String get demoHello => 'Welcome. Long-press a message to reply or react.';
+
+  @override
+  String get demoMarker => 'Rally point';
+
+  @override
+  String get demoMarkerPlaced =>
+      'I placed a rally point. Tap the note to see it on the map.';
+
+  @override
+  String get demoReply => 'Copy that';
+
+  @override
+  String get errRoomKey =>
+      'The encryption key does not match. Ask the host for a new link.';
+
+  @override
+  String get errSessionsOff =>
+      'This server does not allow players to open sessions';
+
+  @override
+  String get errServerBusy => 'The server is full. Try again later.';
+
+  @override
+  String get errRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String get errTooLarge =>
+      'The file is too large, or the session has used up its space';
+
+  @override
+  String get errNotAllowed => 'Only the host can do this';
+
+  @override
+  String get errBadRequest => 'Check what you entered and try again';
+
+  @override
+  String get errMemberGone => 'This person already left';
+
+  @override
+  String get errRequestDenied => 'The host did not accept your request';
+
+  @override
+  String get errDemoMesh =>
+      'Disconnect the mesh radio before starting the practice session';
+
+  @override
+  String get playJoin => 'Join';
+
+  @override
+  String playJoinFrom(String server) {
+    return 'You are invited to a session on $server';
+  }
+
+  @override
+  String get playPaste => 'Paste invite link';
+
+  @override
+  String get playNew => 'Open a session';
+
+  @override
+  String get playName => 'Session name';
+
+  @override
+  String get playServer => 'Server address';
+
+  @override
+  String get playOpen => 'Open';
+
+  @override
+  String get playOpening => 'Opening…';
+
+  @override
+  String get playPrivacy =>
+      'Positions, messages, photos and voice are encrypted on the phones. The server cannot read them. Anyone with the invite link can join.';
+
+  @override
+  String get playLeaveConfirm =>
+      'Messages and photos from this session will be deleted from this phone. You need the invite link to come back.';
+
+  @override
+  String get playAlreadyInside =>
+      'Leave this room first, then open the invite link again.';
+
+  @override
+  String get playWaiting => 'Waiting for the host to accept…';
+
+  @override
+  String get playStart => 'Start';
+
+  @override
+  String get playPause => 'Pause';
+
+  @override
+  String get playStandbyHint =>
+      'Positions are not shared until the session starts. Chat works now.';
+
+  @override
+  String get playActiveHint => 'Everyone is sharing their position.';
+
+  @override
+  String get playInvite => 'Invite';
+
+  @override
+  String get playInviteHint =>
+      'Teammates scan this or open the link. No account needed.';
+
+  @override
+  String get playShare => 'Share';
+
+  @override
+  String playShareText(String link) {
+    return 'Join my NexTAK session: $link';
+  }
+
+  @override
+  String get playCopy => 'Copy link';
+
+  @override
+  String get playLinkCopied => 'Link copied';
+
+  @override
+  String get playNewLink => 'Replace invite link';
+
+  @override
+  String get playNewLinkConfirm =>
+      'The old link and QR code stop working. People already inside stay.';
+
+  @override
+  String get playPublic => 'Show in the lobby';
+
+  @override
+  String get playPublicHint =>
+      'Signed-in players see the name and headcount. You approve each request.';
+
+  @override
+  String get playPublicSignIn =>
+      'Sign in to the lobby on the same server first.';
+
+  @override
+  String get playPublicConfirm =>
+      'This name is shown to everyone in the lobby and is not encrypted.';
+
+  @override
+  String get playPublicTitle => 'Public name';
+
+  @override
+  String get playPublish => 'Show';
+
+  @override
+  String get playHostOnly => 'Only the host can post';
+
+  @override
+  String get playHostOnlyHint =>
+      'Applies to All Chat Rooms. Groups and direct messages still work.';
+
+  @override
+  String get playEnd => 'End session';
+
+  @override
+  String get playEndConfirm =>
+      'Everyone is disconnected and the session cannot be reopened.';
+
+  @override
+  String playRequest(String name) {
+    return '$name wants to join';
+  }
+
+  @override
+  String get playAccept => 'Accept';
+
+  @override
+  String get playDeny => 'Decline';
+
+  @override
+  String playMembers(int count) {
+    return 'Members ($count)';
+  }
+
+  @override
+  String get playYou => 'you';
+
+  @override
+  String get playHost => 'Host';
+
+  @override
+  String get playOnline => 'Online';
+
+  @override
+  String get playOffline => 'Offline';
+
+  @override
+  String get playKick => 'Remove';
+
+  @override
+  String playKickConfirm(String name) {
+    return '$name is removed, that phone cannot rejoin, and the invite link is replaced.';
+  }
+
+  @override
+  String get playHandOver => 'Make host';
+
+  @override
+  String playHandOverConfirm(String name) {
+    return '$name becomes the host and you become a regular member.';
+  }
+
+  @override
+  String get readyOk => 'This phone is ready';
+
+  @override
+  String get readyTitle => 'Fix these before you play';
+
+  @override
+  String get readyLocation => 'Location is not allowed';
+
+  @override
+  String get readyPrecise => 'Only approximate location is allowed';
+
+  @override
+  String get readyGps => 'Location is turned off';
+
+  @override
+  String get readyNotifications => 'Notifications are off';
+
+  @override
+  String get readyBattery =>
+      'Battery optimization may stop sharing in the background';
+
+  @override
+  String get readyPowerSave => 'Battery saver is on';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatVoice => 'Voice message';
+
+  @override
+  String get chatTakePhoto => 'Take photo';
+
+  @override
+  String get chatPickPhoto => 'Choose from gallery';
+
+  @override
+  String get chatPhotoFailed => 'This photo cannot be sent';
+
+  @override
+  String get chatMicDenied =>
+      'The microphone is not available. Check the permission.';
+
+  @override
+  String get chatVoiceDiscard => 'Discard recording';
+
+  @override
+  String get chatMediaFailed => 'Could not load. Tap to retry.';
+
+  @override
+  String chatNewMarker(String name) {
+    return 'New marker: $name';
+  }
+
+  @override
+  String get chatRetry => 'Not sent. Tap to retry.';
+
+  @override
+  String get chatPending => 'Sending';
+
+  @override
+  String get chatSent => 'Sent';
+
+  @override
+  String get chatHostOnly => 'Only the host can post here';
+
+  @override
+  String get chatReply => 'Reply';
+
+  @override
+  String get chatCopy => 'Copy';
+
+  @override
+  String get chatPin => 'Pin';
+
+  @override
+  String get chatUnpin => 'Unpin';
+
+  @override
+  String get chatNewGroup => 'New group';
+
+  @override
+  String get chatGroupName => 'Group name';
+
+  @override
+  String get chatGroupCreate => 'Create';
+
+  @override
+  String chatGroupSize(int count) {
+    return '$count members';
+  }
+
+  @override
+  String unitBattery(int percent) {
+    return 'Battery $percent%';
+  }
+
+  @override
+  String get rosterNoPosition => 'No position yet';
+
+  @override
+  String get lobbyPlayerSessions => 'Opened by players';
+
+  @override
+  String get lobbyRequestJoin => 'Ask to join';
+
+  @override
+  String get lobbyRequestJoinHint =>
+      'The host decides who can join. NexTAK does not verify who opened this session.';
+
+  @override
+  String alertJoinRequest(String name) {
+    return '$name wants to join your session';
+  }
+
+  @override
+  String get lobbyLeaveRoomFirst => 'Leave the current room first';
 }

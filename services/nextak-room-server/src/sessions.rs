@@ -1,4 +1,6 @@
 //! 自助場次、附件與邀請頁的 HTTP 端點（docs/ROOM-SERVER.md §8、§9）。
+//!
+//! 全部放在 `/v1/play/` 底下，和其他服務共用網域時可用單一規則轉送。
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::Arc;
@@ -42,22 +44,22 @@ pub fn router(hub: Arc<Hub>, trust_proxy: bool) -> Router {
         })
     };
     let open = Router::new()
-        .route("/v1/sessions", post(open))
+        .route("/v1/play/sessions", post(open))
         .layer(limited(MAX_OPENS, OPEN_WINDOW));
     Router::new()
-        .route("/v1/sessions/join", post(join))
-        .route("/v1/sessions/{room}/requests", post(request).get(poll))
-        .route("/v1/session", axum::routing::patch(update))
-        .route("/v1/session/invite", post(rotate))
-        .route("/v1/session/leave", post(leave))
-        .route("/v1/session/host", post(hand_over))
-        .route("/v1/session/listing", post(listing))
-        .route("/v1/session/members/{member}", delete(kick))
-        .route("/v1/session/requests/{request}", post(answer))
+        .route("/v1/play/join", post(join))
+        .route("/v1/play/requests/{room}", post(request).get(poll))
+        .route("/v1/play/session", axum::routing::patch(update))
+        .route("/v1/play/session/invite", post(rotate))
+        .route("/v1/play/session/leave", post(leave))
+        .route("/v1/play/session/host", post(hand_over))
+        .route("/v1/play/session/listing", post(listing))
+        .route("/v1/play/session/members/{member}", delete(kick))
+        .route("/v1/play/session/requests/{request}", post(answer))
         .merge(open)
         .layer(DefaultBodyLimit::max(16 * 1024))
-        .route("/v1/blobs", post(upload))
-        .route("/v1/blobs/{id}", get(download))
+        .route("/v1/play/blobs", post(upload))
+        .route("/v1/play/blobs/{id}", get(download))
         .layer(limited(MAX_CALLS, CALL_WINDOW))
         .route("/s", get(landing))
         .route("/s.js", get(landing_js))

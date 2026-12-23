@@ -12,6 +12,7 @@ import 'package:nextak/map/map_data_bridge.dart';
 import 'package:nextak/markers/data_package_page.dart';
 import 'package:nextak/mesh/mesh_bridge.dart';
 import 'package:nextak/nav/route_bridge.dart';
+import 'package:nextak/room/session_api.dart';
 import 'package:nextak/shapes/shape_controller.dart';
 import 'package:nextak/src/rust/api/core.dart';
 import 'package:nextak/src/rust/frb_generated.dart';
@@ -50,6 +51,21 @@ void main() {
     final p = c.parse('TWD97 306962 2769658')!;
     expect((p.$1 - 25.033964).abs() < 1e-4, isTrue);
     expect(c.parse('not a place'), isNull);
+  });
+
+  test('自助場次加密：附件與加入申請經 Rust 往返，錯誤金鑰解不開', () async {
+    const c = RustSessionCrypto();
+    final key = c.newKey();
+    expect(key.length, 43);
+    expect(c.sealName(key, '場次'), isNot(contains('場次')));
+    final data = Uint8List.fromList([1, 2, 3]);
+    final (k, sealed) = await c.sealBlob(data);
+    expect(await c.openBlob(k, sealed), data);
+    await expectLater(c.openBlob(key, sealed), throwsA(isA<Exception>()));
+    final (secret, public) = c.requestKeys();
+    final wrapped = c.wrap(public, 'https://play.example.com/s#x');
+    expect(c.unwrap(secret, wrapped), 'https://play.example.com/s#x');
+    expect(() => c.unwrap(c.requestKeys().$1, wrapped), throwsException);
   });
 
   test('Dart → Rust → Dart CoT 往返', () {

@@ -9,6 +9,7 @@ import 'casualty/casualty_controller.dart';
 import 'casualty/casualty_labels.dart';
 import 'casualty/casualty_page.dart';
 import 'chat/chat_hub.dart';
+import 'chat/chat_tools.dart';
 import 'core/core_bridge.dart';
 import 'emergency/emergency_controller.dart';
 import 'map/map_errors.dart';
@@ -72,8 +73,10 @@ import 'status/quick_status.dart';
 import 'status/quick_status_sheet.dart';
 import 'lobby/lobby_controller.dart';
 import 'lobby/lobby_page.dart';
+import 'room/device_status.dart';
 import 'room/room_controller.dart';
 import 'room/room_page.dart';
+import 'room/session_api.dart' show SessionInvite;
 import 'tak/location_source.dart';
 import 'tak/chat_page.dart';
 import 'team/roster_page.dart';
@@ -100,6 +103,10 @@ class HomePage extends StatefulWidget {
     this.tak,
     this.room,
     this.lobby,
+    this.device = const NoDeviceStatus(),
+    this.chatPhotos,
+    this.voiceRecorder,
+    this.voicePlayer,
     this.mesh,
     this.nav,
     this.routingData,
@@ -135,6 +142,14 @@ class HomePage extends StatefulWidget {
   final TakController? tak;
   final RoomController? room;
   final LobbyController? lobby;
+
+  /// 加入場次前的手機狀態檢查與分享。
+  final DeviceStatus device;
+
+  /// 聊天的照片與語音；null 時不顯示。
+  final ChatPhotos? chatPhotos;
+  final VoiceRecorder? voiceRecorder;
+  final VoicePlayer? voicePlayer;
 
   /// Meshtastic 電台；null 時不顯示 Mesh 功能（測試用）。
   final MeshController? mesh;
@@ -255,6 +270,31 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// 已提示過的加入申請。
+  final Set<String> _seenRequests = {};
+
+  /// 有人申請加入自己開的公開場次：不論在哪一頁都提示，點選到房間頁處理。
+  void _checkJoinRequests() {
+    if (widget.room == null || !mounted) return;
+    for (final r in widget.tak!.joinRequests) {
+      if (!_seenRequests.add(r.id)) continue;
+      final t = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(t.alertJoinRequest(r.name)),
+          action: SnackBarAction(
+            label: t.room,
+            onPressed: () {
+              if (!mounted) return;
+              Navigator.of(context).popUntil((r) => r.isFirst);
+              _openRoom();
+            },
+          ),
+        ),
+      );
+    }
+  }
+
   /// 記錄中時把聊天寫進行動後檢討記錄（ROADMAP 1.21）。
   void _recordChat() {
     final aar = widget.aar;
@@ -263,7 +303,8 @@ class _HomePageState extends State<HomePage> {
     final msgs = chat.messages;
     // 只看最後幾則：新訊息都在尾端，記錄器會去重。
     for (final m in msgs.skip(math.max(0, msgs.length - 20))) {
-      if (m.toUid != null) continue;
+      // 私訊、群組與本機產生的提示不記錄。
+      if (m.toUid != null || m.groupId != null || m.senderUid.isEmpty) continue;
       aar.chat(
         m.messageId,
         m.senderUid,
@@ -403,6 +444,7 @@ class _HomePageState extends State<HomePage> {
       _ => CombinedChat(hubs),
     };
     if (_chat case final chat?) _statusTracker = QuickStatusTracker(chat);
+    widget.tak?.addListener(_checkJoinRequests);
     _chat?.addListener(_checkRollCall);
     _chat?.addListener(_recordChat);
     _chat?.addListener(_flushCpReports);
@@ -438,6 +480,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _importShared(SharedItem item) async {
+    if (widget.room != null) {
+      if (SessionInvite.parse(item.text ?? '') case final invite?) {
+        // 蓋在上面的頁面先收起，避免疊出兩個房間頁。
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        _openRoom(invite: invite);
+        return;
+      }
+    }
     final store = widget.maps.store;
     String text;
     try {
@@ -1442,6 +1492,7 @@ class _HomePageState extends State<HomePage> {
     unawaited(_shareSub?.cancel());
     _statusTracker?.dispose();
     _chat?.removeListener(_checkRollCall);
+    widget.tak?.removeListener(_checkJoinRequests);
     _chat?.removeListener(_recordChat);
     _chat?.removeListener(_flushCpReports);
     widget.emergency?.removeListener(_recordEmergency);
@@ -1758,6 +1809,7 @@ class _HomePageState extends State<HomePage> {
         _open(
           ConversationPage(
             controller: chat,
+            tools: _chatTools,
             conversation: unit.uid,
             title: unit.callsign,
           ),
@@ -1781,6 +1833,7 @@ class _HomePageState extends State<HomePage> {
           ]),
           units: () => _mergedUnits().values,
           statuses: () => _statusTracker?.statuses ?? const {},
+          members: () => widget.tak?.roomMembers ?? const [],
           from: () => _fix == null ? null : (_fix!.lat, _fix!.lon),
         ),
       ),
@@ -2873,11 +2926,24 @@ class _HomePageState extends State<HomePage> {
     if (_panel != null) setState(() => _panel = null);
   }
 
+  late final _chatTools = ChatTools(
+    photos: widget.chatPhotos,
+    recorder: widget.voiceRecorder,
+    player: widget.voicePlayer,
+    onShowOnMap: (lat, lon) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      unawaited(_showOnMap(lat, lon, zoom: 16));
+    },
+  );
+
   /// 聊天開在半屏面板（可看到地圖、可調透明度），面板右上可改成全螢幕。
   void _openChat() {
     final chat = _chat;
     if (chat == null) return;
-    _openPanel('chat', (_) => ChatListPage(controller: chat));
+    _openPanel(
+      'chat',
+      (_) => ChatListPage(controller: chat, tools: _chatTools),
+    );
   }
 
   void _openOffline() {
@@ -3098,6 +3164,7 @@ class _HomePageState extends State<HomePage> {
     LobbyPage(
       controller: widget.lobby!,
       room: widget.room!,
+      onOpenRoom: _openRoom,
       mapStyle: widget.maps.store.selected.styleString(),
       onNavigate: widget.nav == null
           ? null
@@ -3109,7 +3176,14 @@ class _HomePageState extends State<HomePage> {
             ),
     ),
   );
-  void _openRoom() => _open(RoomPage(controller: widget.room!));
+  void _openRoom({SessionInvite? invite}) => _open(
+    RoomPage(
+      controller: widget.room!,
+      device: widget.device,
+      lobby: widget.lobby,
+      invite: invite,
+    ),
+  );
   void _openMesh() => _open(MeshPage(controller: widget.mesh!));
 
   /// 連線面板：TAK Server 與 Mesh 電台的狀態，點進各自的設定。
@@ -4266,7 +4340,9 @@ class _HomePageState extends State<HomePage> {
                 onExpand: panel.id == 'chat' && chat != null
                     ? () {
                         _closePanel();
-                        _open(ChatListPage(controller: chat));
+                        _open(
+                          ChatListPage(controller: chat, tools: _chatTools),
+                        );
                       }
                     : null,
               ),
