@@ -85,6 +85,7 @@ fn special_characters_are_escaped() {
         lon: 151.25,
         hae_m: None,
         accuracy_m: Some(3.0),
+        battery: None,
         timestamp_ms: 1_767_225_600_000,
         stale_ms: 1_767_225_660_000,
     };
@@ -103,6 +104,7 @@ fn position_roundtrip() {
         lon: 120.9,
         hae_m: Some(100.25),
         accuracy_m: None,
+        battery: None,
         timestamp_ms: 1_767_225_600_123,
         stale_ms: 1_767_225_900_123,
     };
@@ -175,6 +177,7 @@ fn invalid_position_is_rejected() {
         lon: 0.0,
         hae_m: None,
         accuracy_m: None,
+        battery: None,
         timestamp_ms: 0,
         stale_ms: 0,
     };
@@ -226,6 +229,7 @@ fn pli(lat: f64, lon: f64, t: i64) -> PositionReport {
         lon,
         hae_m: Some(50.0),
         accuracy_m: Some(4.0),
+        battery: None,
         timestamp_ms: t,
         stale_ms: t + 120_000,
     }

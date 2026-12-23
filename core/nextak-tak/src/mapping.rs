@@ -126,6 +126,9 @@ fn self_detail(p: &PositionReport, track: Option<Track>, group: TeamGroup) -> St
         group.team.tak_name(),
         group.role.tak_name(),
     );
+    if let Some(b) = p.battery {
+        d.push_str(&format!("<status battery=\"{b}\"/>"));
+    }
     if let Some(t) = track {
         d.push_str(&format!(
             "<track course=\"{:.1}\" speed=\"{:.2}\"/>",
@@ -144,6 +147,9 @@ pub fn cot_to_position(e: &CotEvent) -> PositionReport {
         lon: e.point.lon,
         hae_m: known(e.point.hae),
         accuracy_m: known(e.point.ce),
+        battery: detail_attr(&e.detail_xml, b"status", b"battery")
+            .and_then(|b| b.trim().parse().ok())
+            .filter(|b| *b <= 100),
         timestamp_ms: e.time.timestamp_millis(),
         stale_ms: e.stale.timestamp_millis(),
     }

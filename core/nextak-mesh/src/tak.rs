@@ -126,12 +126,16 @@ fn stale_ms(now_ms: i64, stale_seconds: u32) -> i64 {
 fn geochat_uid(m: &ChatMessage) -> String {
     let room = match &m.target {
         ChatTarget::All => ALL_CHAT_ROOMS,
-        ChatTarget::Direct { uid, .. } => uid.as_str(),
+        ChatTarget::Direct { uid, .. } | ChatTarget::Group { id: uid, .. } => uid.as_str(),
     };
     format!("GeoChat.{}.{}.{}", m.sender_uid, room, m.message_id)
 }
 
 fn check_chat(m: &ChatMessage) -> Result<(), MeshError> {
+    if matches!(m.target, ChatTarget::Group { .. }) {
+        // 群組只存在於房間；廣播到頻道會讓群組外的人看到。
+        return Err(MeshError::Malformed("group chat"));
+    }
     if m.text.len() > MAX_CHAT_BYTES {
         return Err(MeshError::TooLarge(m.text.len()));
     }
@@ -179,7 +183,7 @@ pub fn chat_to_v2(
     let (lat, lon) = pos.unwrap_or((0.0, 0.0));
     let to = match &m.target {
         ChatTarget::All => None,
-        ChatTarget::Direct { uid, .. } => Some(uid.clone()),
+        ChatTarget::Direct { uid, .. } | ChatTarget::Group { id: uid, .. } => Some(uid.clone()),
     };
     let packet = TakPacketV2 {
         cot_type_id: CotType::BTF as i32,
@@ -841,6 +845,7 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
                 target,
                 text: c.message.clone(),
                 timestamp_ms: now_ms,
+                ext: None,
             }))
         }
         None | Some(tak_packet_v2::PayloadVariant::Marker(_)) => {
@@ -861,6 +866,7 @@ pub fn from_v2(p: &TakPacketV2, now_ms: i64) -> Option<TakItem> {
                 lon: from_e7(p.longitude_i),
                 hae_m: (p.altitude != 0).then_some(f64::from(p.altitude)),
                 accuracy_m: None,
+                battery: None,
                 timestamp_ms: now_ms,
                 stale_ms: stale_ms(now_ms, p.stale_seconds),
             };
@@ -929,7 +935,7 @@ pub fn chat_to_v1(m: &ChatMessage) -> Result<Vec<u8>, MeshError> {
     check_chat(m)?;
     let to = match &m.target {
         ChatTarget::All => ALL_CHAT_ROOMS.to_string(),
-        ChatTarget::Direct { uid, .. } => uid.clone(),
+        ChatTarget::Direct { uid, .. } | ChatTarget::Group { id: uid, .. } => uid.clone(),
     };
     Ok(TakPacket {
         is_compressed: false,
@@ -969,6 +975,7 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
                 lon: from_e7(pli.longitude_i),
                 hae_m: (pli.altitude != 0).then_some(f64::from(pli.altitude)),
                 accuracy_m: None,
+                battery: None,
                 timestamp_ms: now_ms,
                 stale_ms: now_ms + DEFAULT_STALE_MS,
             };
@@ -1003,6 +1010,7 @@ pub fn from_v1(p: &TakPacket, now_ms: i64, fallback_id: &str) -> Option<TakItem>
                 target,
                 text: c.message.clone(),
                 timestamp_ms: now_ms,
+                ext: None,
             }))
         }
         _ => None,
@@ -1026,6 +1034,7 @@ mod tests {
             },
             text: "hi".into(),
             timestamp_ms: 0,
+            ext: None,
         };
         let me = SelfInfo {
             uid: "NEXTAK-ME".into(),

@@ -194,6 +194,7 @@ mod real {
                     target,
                     text,
                     timestamp_ms: 0,
+                    ext: None,
                 };
                 MeshEventDto {
                     message: Some(m.into()),

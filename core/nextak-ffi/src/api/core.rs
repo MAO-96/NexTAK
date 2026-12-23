@@ -13,6 +13,8 @@ pub struct PositionDto {
     pub lon: f64,
     pub hae_m: Option<f64>,
     pub accuracy_m: Option<f64>,
+    /// 裝置電量，百分比；未知為 None。
+    pub battery: Option<u8>,
     pub timestamp_ms: i64,
     pub stale_ms: i64,
 }
@@ -26,6 +28,7 @@ impl From<PositionDto> for PositionReport {
             lon: d.lon,
             hae_m: d.hae_m,
             accuracy_m: d.accuracy_m,
+            battery: d.battery,
             timestamp_ms: d.timestamp_ms,
             stale_ms: d.stale_ms,
         }
@@ -41,6 +44,7 @@ impl From<PositionReport> for PositionDto {
             lon: p.lon,
             hae_m: p.hae_m,
             accuracy_m: p.accuracy_m,
+            battery: p.battery,
             timestamp_ms: p.timestamp_ms,
             stale_ms: p.stale_ms,
         }
@@ -185,6 +189,7 @@ mod tests {
             lon: 120.6,
             hae_m: None,
             accuracy_m: Some(5.0),
+            battery: Some(80),
             timestamp_ms: 1_767_225_600_000,
             stale_ms: 1_767_225_660_000,
         };

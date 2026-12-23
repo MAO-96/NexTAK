@@ -13,8 +13,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'route.dart';
 import 'shape.dart';
 
-// These functions are ignored because they are not marked as `pub`: `of`, `start`, `terr`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `flatten`, `of`, `start`, `target`, `terr`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// 讀取 TAK Server 連線資料包（ZIP）。
 Future<TakPackageDto> takReadPackage({required String path}) =>
@@ -37,16 +37,19 @@ Future<int> takInspectCa({required List<int> ca, required String password}) =>
 Stream<TakEventDto> takConnect({required TakConnectDto config}) =>
     RustLib.instance.api.crateApiTakTakConnect(config: config);
 
-/// 以入場資格連線 NexTAK 房間，取代目前的 TAK Server 連線。事件與收發 API 和 TAK Server 相同。
+/// 以入場資格連線 NexTAK 房間；`key` 為自助場次的金鑰，一般房間為 None。
+/// 會取代目前的 TAK Server 連線。事件與收發 API 和 TAK Server 相同。
 ///
 /// 停止重試時（資格失效、被移出、房間結束、在別處連線）最後一筆 `Disconnected` 的
 /// `retry_in_ms` 為 None，`code` 說明原因。
 Stream<TakEventDto> roomConnect({
   required String url,
   required String credential,
+  String? key,
 }) => RustLib.instance.api.crateApiTakRoomConnect(
   url: url,
   credential: credential,
+  key: key,
 );
 
 /// 中斷連線（沒有連線時不做事）。
@@ -91,6 +94,10 @@ bool takSendChat({required ChatDto message, double? lat, double? lon}) =>
       lon: lon,
     );
 
+/// 送出聊天附屬動作（只用於房間；斷線時排隊）。沒有連線設定時回傳 false。
+bool takSendSignal({required ChatSignalDto signal}) =>
+    RustLib.instance.api.crateApiTakTakSendSignal(signal: signal);
+
 /// 對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。沒有連線設定時回傳 false。
 bool takSendReceipt({
   required ChatDto original,
@@ -112,7 +119,7 @@ bool takSendRoute({required SharedRouteDto route}) =>
 bool takDeleteRoute({required String uid}) =>
     RustLib.instance.api.crateApiTakTakDeleteRoute(uid: uid);
 
-/// 聊天訊息。`to_uid` 為 None 表示公開聊天室（All Chat Rooms）。
+/// 聊天訊息。`to_uid` 與 `group_id` 都是 None 表示公開聊天室（All Chat Rooms）。
 class ChatDto {
   final String messageId;
   final String senderUid;
@@ -122,6 +129,14 @@ class ChatDto {
   final String text;
   final PlatformInt64 timestampMs;
 
+  /// 群組訊息（只在房間）：群組代碼、名稱與包括自己在內的成員 uid。
+  final String? groupId;
+  final String? groupName;
+  final List<String>? groupMembers;
+
+  /// 回覆與附件等延伸內容（JSON）。
+  final String? ext;
+
   const ChatDto({
     required this.messageId,
     required this.senderUid,
@@ -130,6 +145,10 @@ class ChatDto {
     this.toCallsign,
     required this.text,
     required this.timestampMs,
+    this.groupId,
+    this.groupName,
+    this.groupMembers,
+    this.ext,
   });
 
   @override
@@ -140,7 +159,11 @@ class ChatDto {
       toUid.hashCode ^
       toCallsign.hashCode ^
       text.hashCode ^
-      timestampMs.hashCode;
+      timestampMs.hashCode ^
+      groupId.hashCode ^
+      groupName.hashCode ^
+      groupMembers.hashCode ^
+      ext.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -153,7 +176,127 @@ class ChatDto {
           toUid == other.toUid &&
           toCallsign == other.toCallsign &&
           text == other.text &&
+          timestampMs == other.timestampMs &&
+          groupId == other.groupId &&
+          groupName == other.groupName &&
+          groupMembers == other.groupMembers &&
+          ext == other.ext;
+}
+
+/// 表情、置頂、發言限制等聊天附屬動作（只在房間）。對象欄位與 [`ChatDto`] 相同。
+class ChatSignalDto {
+  final String id;
+  final String senderUid;
+  final String? toUid;
+  final String? groupId;
+  final List<String>? groupMembers;
+
+  /// 有值表示「目前狀態」，以新蓋舊；沒有值表示一次性事件。
+  final String? key;
+  final String json;
+  final PlatformInt64 timestampMs;
+
+  const ChatSignalDto({
+    required this.id,
+    required this.senderUid,
+    this.toUid,
+    this.groupId,
+    this.groupMembers,
+    this.key,
+    required this.json,
+    required this.timestampMs,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      senderUid.hashCode ^
+      toUid.hashCode ^
+      groupId.hashCode ^
+      groupMembers.hashCode ^
+      key.hashCode ^
+      json.hashCode ^
+      timestampMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChatSignalDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          senderUid == other.senderUid &&
+          toUid == other.toUid &&
+          groupId == other.groupId &&
+          groupMembers == other.groupMembers &&
+          key == other.key &&
+          json == other.json &&
           timestampMs == other.timestampMs;
+}
+
+/// 加入公開場次的申請。
+class JoinRequestDto {
+  final String id;
+  final String name;
+  final String publicKey;
+
+  const JoinRequestDto({
+    required this.id,
+    required this.name,
+    required this.publicKey,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ publicKey.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is JoinRequestDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          publicKey == other.publicKey;
+}
+
+/// 房間裡的其他成員。
+class RoomMemberDto {
+  /// 伺服器的成員代碼，移除與移交時使用。
+  final String id;
+  final String uid;
+  final String name;
+  final bool organizer;
+  final bool host;
+  final bool online;
+
+  const RoomMemberDto({
+    required this.id,
+    required this.uid,
+    required this.name,
+    required this.organizer,
+    required this.host,
+    required this.online,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      uid.hashCode ^
+      name.hashCode ^
+      organizer.hashCode ^
+      host.hashCode ^
+      online.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RoomMemberDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          uid == other.uid &&
+          name == other.name &&
+          organizer == other.organizer &&
+          host == other.host &&
+          online == other.online;
 }
 
 /// 目前房間與自己的狀態（docs/ROOM-SERVER.md）。
@@ -174,6 +317,12 @@ class RoomStatusDto {
   /// 必須清除先前收到的成員與物件；`uid` 也不同時一併清除聊天。
   final bool reset;
 
+  /// 自助場次的開場者。
+  final bool host;
+
+  /// 自助場次（端對端加密）。
+  final bool session;
+
   const RoomStatusDto({
     required this.name,
     required this.state,
@@ -182,6 +331,8 @@ class RoomStatusDto {
     required this.uid,
     required this.callsign,
     required this.reset,
+    required this.host,
+    required this.session,
   });
 
   @override
@@ -192,7 +343,9 @@ class RoomStatusDto {
       faction.hashCode ^
       uid.hashCode ^
       callsign.hashCode ^
-      reset.hashCode;
+      reset.hashCode ^
+      host.hashCode ^
+      session.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -205,7 +358,9 @@ class RoomStatusDto {
           faction == other.faction &&
           uid == other.uid &&
           callsign == other.callsign &&
-          reset == other.reset;
+          reset == other.reset &&
+          host == other.host &&
+          session == other.session;
 }
 
 /// 連線設定。
@@ -291,6 +446,10 @@ class TakEventDto {
   /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
   final String? receiptFrom;
   final RoomStatusDto? room;
+  final List<RoomMemberDto>? members;
+  final ChatSignalDto? signal;
+  final JoinRequestDto? request;
+  final bool? ok;
 
   const TakEventDto({
     required this.kind,
@@ -312,6 +471,10 @@ class TakEventDto {
     this.shape,
     this.receiptFrom,
     this.room,
+    this.members,
+    this.signal,
+    this.request,
+    this.ok,
   });
 
   @override
@@ -334,7 +497,11 @@ class TakEventDto {
       emergency.hashCode ^
       shape.hashCode ^
       receiptFrom.hashCode ^
-      room.hashCode;
+      room.hashCode ^
+      members.hashCode ^
+      signal.hashCode ^
+      request.hashCode ^
+      ok.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -359,7 +526,11 @@ class TakEventDto {
           emergency == other.emergency &&
           shape == other.shape &&
           receiptFrom == other.receiptFrom &&
-          room == other.room;
+          room == other.room &&
+          members == other.members &&
+          signal == other.signal &&
+          request == other.request &&
+          ok == other.ok;
 }
 
 /// 連線事件種類。
@@ -399,6 +570,21 @@ enum TakEventKind {
 
   /// `room`：進入房間，或房間狀態、自己的陣營改變。
   room,
+
+  /// `members`：房間成員的完整清單（不含自己）。
+  roomMembers,
+
+  /// `uid`（訊息 id）、`ok`：房間已收下自己送出的聊天，或對象已不在房間。
+  chatSent,
+
+  /// `signal`、`ok`（是否來自開場者或主辦方）：表情、置頂等。
+  chatSignal,
+
+  /// `request`：有人申請加入公開的場次。
+  joinRequest,
+
+  /// `uid`（申請 id）：申請已處理。
+  joinRequestGone,
 }
 
 /// 連線資料包內容。憑證以位元組回傳，由 App 存到私有資料夾、密碼存到安全儲存區。

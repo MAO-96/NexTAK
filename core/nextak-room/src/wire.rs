@@ -13,6 +13,11 @@ pub const MAX_KEY_BYTES: usize = 200;
 /// 保留內容的最長秒數（24 小時）。
 pub const MAX_TTL_S: u32 = 24 * 60 * 60;
 
+/// `ack` 代號的長度上限。
+pub const MAX_ACK_BYTES: usize = 100;
+/// 重連時帶上最後收到的 `seq`，伺服器只補送之後的紀錄。
+pub const AFTER_HEADER: &str = "x-nextak-after";
+
 /// 房間狀態。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -87,6 +92,9 @@ pub struct MemberInfo {
     /// 沒有值表示待分配。
     pub faction: Option<String>,
     pub online: bool,
+    /// 自助場次的開場者：可切換狀態、移除成員、換邀請。看得到的內容和其他玩家相同。
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub host: bool,
 }
 
 /// 收件範圍。主辦方一律另外收到一份。
@@ -106,6 +114,16 @@ pub enum To {
     Room,
 }
 
+/// 申請加入公開的自助場次。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JoinRequest {
+    pub id: String,
+    /// 申請者自稱的呼號（明文，因為申請者還沒有場次金鑰）。
+    pub name: String,
+    /// 申請者的 X25519 公鑰（base64url）。開場者以此把場次金鑰包給對方。
+    pub public_key: String,
+}
+
 /// 用戶端 → 伺服器。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
@@ -122,6 +140,12 @@ pub enum ClientMsg {
         /// 0 表示不保留，並清除同 `key` 先前保留的內容。
         #[serde(default)]
         ttl_s: u32,
+        /// 記入房間的訊息紀錄：斷線或晚到的收件者連上後補收。不可與 `key` 併用。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        log: bool,
+        /// 要求伺服器收下後以相同代號回 [`ServerMsg::Ack`]。以相同代號重送不會重複轉送。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ack: Option<String>,
         data: String,
     },
 }
@@ -139,6 +163,9 @@ pub enum ServerMsg {
         factions: Vec<Faction>,
         me: MemberInfo,
         epoch: u64,
+        /// 端對端加密：名稱與 `data` 都是密文（[`crate::seal`]）。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        sealed: bool,
     },
     /// 看得到的成員新增或變更。
     Member { member: MemberInfo },
@@ -154,10 +181,23 @@ pub enum ServerMsg {
         to: To,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         key: Option<String>,
+        /// 訊息紀錄的序號，只增不減；重連時以 [`AFTER_HEADER`] 告知收到哪裡。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seq: Option<u64>,
         data: String,
     },
-    /// 上一則送出的內容未被接受，連線仍保留。
-    Error { code: String },
+    /// 伺服器已收下帶有 `ack` 代號的內容。
+    Ack { id: String },
+    /// 有人申請加入公開的自助場次；只送給開場者。
+    Request { request: JoinRequest },
+    /// 申請已處理或取消。
+    RequestGone { id: String },
+    /// 送出的內容未被接受，連線仍保留。`ack` 為該則內容自己帶的代號。
+    Error {
+        code: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ack: Option<String>,
+    },
     /// 伺服器即將關閉連線。
     Bye { code: String },
 }
@@ -176,6 +216,16 @@ pub mod codes {
     pub const STALE_FACTION: &str = "STALE_FACTION";
     /// 收件範圍不允許或看不到收件者。
     pub const NOT_ALLOWED: &str = "NOT_ALLOWED";
+    /// 邀請已更換或不存在。
+    pub const CODE_INVALID: &str = "CODE_INVALID";
+    /// 伺服器不開放玩家自行開場。
+    pub const SESSIONS_OFF: &str = "SESSIONS_OFF";
+    /// 場次數或儲存空間已滿。
+    pub const SERVER_BUSY: &str = "SERVER_BUSY";
+    pub const TOO_LARGE: &str = "TOO_LARGE";
+    pub const BLOB_NOT_FOUND: &str = "BLOB_NOT_FOUND";
+    /// 申請不存在、已處理或場次沒有公開。
+    pub const REQUEST_NOT_FOUND: &str = "REQUEST_NOT_FOUND";
     pub const RATE_LIMITED: &str = "RATE_LIMITED";
     pub const RETAIN_LIMIT: &str = "RETAIN_LIMIT";
     /// 同一資格在別處連線，舊連線關閉。
@@ -197,6 +247,8 @@ mod tests {
             to: To::Faction { id: None },
             key: Some("pos".into()),
             ttl_s: 60,
+            log: false,
+            ack: None,
             data: "<event/>".into(),
         };
         let json = r#"{"op":"send","epoch":3,"to":{"scope":"faction"},"key":"pos","ttl_s":60,"data":"<event/>"}"#;
@@ -218,7 +270,13 @@ mod tests {
             r#"{"op":"send","epoch":1,"to":{"scope":"member","id":"m"},"data":"x"}"#,
         )
         .unwrap();
-        let ClientMsg::Send { key, ttl_s, .. } = m;
-        assert_eq!((key, ttl_s), (None, 0));
+        let ClientMsg::Send {
+            key,
+            ttl_s,
+            log,
+            ack,
+            ..
+        } = m;
+        assert_eq!((key, ttl_s, log, ack), (None, 0, false, None));
     }
 }

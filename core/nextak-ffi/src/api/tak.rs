@@ -5,11 +5,13 @@
 
 use std::sync::Mutex;
 
-use nextak_model::{ChatMessage, ChatTarget, ReceiptKind, UnitKind};
+use nextak_model::{ChatMessage, ChatSignal, ChatTarget, ReceiptKind, UnitKind};
 use nextak_net::{Endpoint, TlsSettings, TransportError};
+use nextak_room::seal::SessionKey;
+use nextak_room::wire::JoinRequest;
 use nextak_tak::client::{ClientConfig, ClientEvent, LinkTarget, TakClient};
 use nextak_tak::package::{read_server_package, StreamProtocol};
-use nextak_tak::room::{RoomStatus, RoomTicket};
+use nextak_tak::room::{RoomMember, RoomStatus, RoomTicket};
 
 use crate::api::core::{group_names, group_of, MapMarkerDto, PositionDto};
 use crate::api::emergency::EmergencyAlertDto;
@@ -51,7 +53,7 @@ pub struct TakConnectDto {
     pub uid: String,
 }
 
-/// 聊天訊息。`to_uid` 為 None 表示公開聊天室（All Chat Rooms）。
+/// 聊天訊息。`to_uid` 與 `group_id` 都是 None 表示公開聊天室（All Chat Rooms）。
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChatDto {
     pub message_id: String,
@@ -61,14 +63,51 @@ pub struct ChatDto {
     pub to_callsign: Option<String>,
     pub text: String,
     pub timestamp_ms: i64,
+    /// 群組訊息（只在房間）：群組代碼、名稱與包括自己在內的成員 uid。
+    pub group_id: Option<String>,
+    pub group_name: Option<String>,
+    pub group_members: Option<Vec<String>>,
+    /// 回覆與附件等延伸內容（JSON）。
+    pub ext: Option<String>,
+}
+
+/// 對象的扁平表示：（uid、呼號、群組代碼、群組名稱、群組成員）。
+type Flat = (
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<Vec<String>>,
+);
+
+fn flatten(t: ChatTarget) -> Flat {
+    match t {
+        ChatTarget::All => (None, None, None, None, None),
+        ChatTarget::Direct { uid, callsign } => (Some(uid), Some(callsign), None, None, None),
+        ChatTarget::Group { id, name, members } => {
+            (None, None, Some(id), Some(name), Some(members))
+        }
+    }
+}
+
+fn target((uid, callsign, group, name, members): Flat) -> ChatTarget {
+    match (group, uid) {
+        (Some(id), _) => ChatTarget::Group {
+            name: name.unwrap_or_else(|| id.clone()),
+            id,
+            members: members.unwrap_or_default(),
+        },
+        (None, Some(uid)) => ChatTarget::Direct {
+            callsign: callsign.unwrap_or_else(|| uid.clone()),
+            uid,
+        },
+        (None, None) => ChatTarget::All,
+    }
 }
 
 impl From<ChatMessage> for ChatDto {
     fn from(m: ChatMessage) -> Self {
-        let (to_uid, to_callsign) = match m.target {
-            ChatTarget::All => (None, None),
-            ChatTarget::Direct { uid, callsign } => (Some(uid), Some(callsign)),
-        };
+        let (to_uid, to_callsign, group_id, group_name, group_members) = flatten(m.target);
         Self {
             message_id: m.message_id,
             sender_uid: m.sender_uid,
@@ -77,19 +116,23 @@ impl From<ChatMessage> for ChatDto {
             to_callsign,
             text: m.text,
             timestamp_ms: m.timestamp_ms,
+            group_id,
+            group_name,
+            group_members,
+            ext: m.ext,
         }
     }
 }
 
 impl From<ChatDto> for ChatMessage {
     fn from(d: ChatDto) -> Self {
-        let target = match d.to_uid {
-            Some(uid) => ChatTarget::Direct {
-                callsign: d.to_callsign.unwrap_or_else(|| uid.clone()),
-                uid,
-            },
-            None => ChatTarget::All,
-        };
+        let target = target((
+            d.to_uid,
+            d.to_callsign,
+            d.group_id,
+            d.group_name,
+            d.group_members,
+        ));
         Self {
             message_id: d.message_id,
             sender_uid: d.sender_uid,
@@ -97,6 +140,93 @@ impl From<ChatDto> for ChatMessage {
             target,
             text: d.text,
             timestamp_ms: d.timestamp_ms,
+            ext: d.ext,
+        }
+    }
+}
+
+/// 表情、置頂、發言限制等聊天附屬動作（只在房間）。對象欄位與 [`ChatDto`] 相同。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatSignalDto {
+    pub id: String,
+    pub sender_uid: String,
+    pub to_uid: Option<String>,
+    pub group_id: Option<String>,
+    pub group_members: Option<Vec<String>>,
+    /// 有值表示「目前狀態」，以新蓋舊；沒有值表示一次性事件。
+    pub key: Option<String>,
+    pub json: String,
+    pub timestamp_ms: i64,
+}
+
+impl From<ChatSignal> for ChatSignalDto {
+    fn from(s: ChatSignal) -> Self {
+        let (to_uid, _, group_id, _, group_members) = flatten(s.target);
+        Self {
+            id: s.id,
+            sender_uid: s.sender_uid,
+            to_uid,
+            group_id,
+            group_members,
+            key: s.key,
+            json: s.json,
+            timestamp_ms: s.timestamp_ms,
+        }
+    }
+}
+
+impl From<ChatSignalDto> for ChatSignal {
+    fn from(d: ChatSignalDto) -> Self {
+        Self {
+            id: d.id,
+            sender_uid: d.sender_uid,
+            target: target((d.to_uid, None, d.group_id, None, d.group_members)),
+            key: d.key,
+            json: d.json,
+            timestamp_ms: d.timestamp_ms,
+        }
+    }
+}
+
+/// 房間裡的其他成員。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoomMemberDto {
+    /// 伺服器的成員代碼，移除與移交時使用。
+    pub id: String,
+    pub uid: String,
+    pub name: String,
+    pub organizer: bool,
+    pub host: bool,
+    pub online: bool,
+}
+
+impl From<RoomMember> for RoomMemberDto {
+    fn from(m: RoomMember) -> Self {
+        Self {
+            id: m.id,
+            uid: m.uid,
+            name: m.name,
+            organizer: m.organizer,
+            host: m.host,
+            online: m.online,
+        }
+    }
+}
+
+/// 加入公開場次的申請。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JoinRequestDto {
+    pub id: String,
+    pub name: String,
+    pub public_key: String,
+}
+
+impl From<JoinRequest> for JoinRequestDto {
+    fn from(r: JoinRequest) -> Self {
+        Self {
+            id: r.id,
+            name: r.name,
+            public_key: r.public_key,
         }
     }
 }
@@ -115,6 +245,10 @@ pub struct RoomStatusDto {
     pub callsign: String,
     /// 必須清除先前收到的成員與物件；`uid` 也不同時一併清除聊天。
     pub reset: bool,
+    /// 自助場次的開場者。
+    pub host: bool,
+    /// 自助場次（端對端加密）。
+    pub session: bool,
 }
 
 impl From<RoomStatus> for RoomStatusDto {
@@ -127,6 +261,8 @@ impl From<RoomStatus> for RoomStatusDto {
             uid: s.uid,
             callsign: s.callsign,
             reset: s.reset,
+            host: s.host,
+            session: s.session,
         }
     }
 }
@@ -158,6 +294,16 @@ pub enum TakEventKind {
     Shape,
     /// `room`：進入房間，或房間狀態、自己的陣營改變。
     Room,
+    /// `members`：房間成員的完整清單（不含自己）。
+    RoomMembers,
+    /// `uid`（訊息 id）、`ok`：房間已收下自己送出的聊天，或對象已不在房間。
+    ChatSent,
+    /// `signal`、`ok`（是否來自開場者或主辦方）：表情、置頂等。
+    ChatSignal,
+    /// `request`：有人申請加入公開的場次。
+    JoinRequest,
+    /// `uid`（申請 id）：申請已處理。
+    JoinRequestGone,
 }
 
 /// 連線事件。依 `kind` 只填對應欄位（flutter_rust_bridge 不需 freezed 的扁平結構）。
@@ -185,6 +331,10 @@ pub struct TakEventDto {
     /// 回條發送者的 uid 或呼號（`ChatReceipt`）；封包沒帶時為 None。
     pub receipt_from: Option<String>,
     pub room: Option<RoomStatusDto>,
+    pub members: Option<Vec<RoomMemberDto>>,
+    pub signal: Option<ChatSignalDto>,
+    pub request: Option<JoinRequestDto>,
+    pub ok: Option<bool>,
 }
 
 impl TakEventDto {
@@ -209,6 +359,10 @@ impl TakEventDto {
             shape: None,
             receipt_from: None,
             room: None,
+            members: None,
+            signal: None,
+            request: None,
+            ok: None,
         }
     }
 }
@@ -278,6 +432,28 @@ impl From<ClientEvent> for TakEventDto {
             ClientEvent::Room(r) => Self {
                 room: Some(r.into()),
                 ..Self::of(K::Room)
+            },
+            ClientEvent::RoomMembers(l) => Self {
+                members: Some(l.into_iter().map(Into::into).collect()),
+                ..Self::of(K::RoomMembers)
+            },
+            ClientEvent::ChatSent { id, ok } => Self {
+                uid: Some(id),
+                ok: Some(ok),
+                ..Self::of(K::ChatSent)
+            },
+            ClientEvent::ChatSignal { signal, trusted } => Self {
+                signal: Some(signal.into()),
+                ok: Some(trusted),
+                ..Self::of(K::ChatSignal)
+            },
+            ClientEvent::JoinRequest(r) => Self {
+                request: Some(r.into()),
+                ..Self::of(K::JoinRequest)
+            },
+            ClientEvent::JoinRequestGone(id) => Self {
+                uid: Some(id),
+                ..Self::of(K::JoinRequestGone)
             },
         }
     }
@@ -360,18 +536,24 @@ pub fn tak_connect(config: TakConnectDto, sink: StreamSink<TakEventDto>) -> anyh
     Ok(())
 }
 
-/// 以入場資格連線 NexTAK 房間，取代目前的 TAK Server 連線。事件與收發 API 和 TAK Server 相同。
+/// 以入場資格連線 NexTAK 房間；`key` 為自助場次的金鑰，一般房間為 None。
+/// 會取代目前的 TAK Server 連線。事件與收發 API 和 TAK Server 相同。
 ///
 /// 停止重試時（資格失效、被移出、房間結束、在別處連線）最後一筆 `Disconnected` 的
 /// `retry_in_ms` 為 None，`code` 說明原因。
 pub fn room_connect(
     url: String,
     credential: String,
+    key: Option<String>,
     sink: StreamSink<TakEventDto>,
 ) -> anyhow::Result<()> {
+    let key = key
+        .map(|k| SessionKey::parse(&k))
+        .transpose()
+        .map_err(|_| anyhow::anyhow!("ROOM_KEY_INVALID"))?;
     start(
         ClientConfig {
-            target: LinkTarget::Room(RoomTicket { url, credential }),
+            target: LinkTarget::Room(RoomTicket::new(url, credential, key)),
             uid: String::new(),
         },
         sink,
@@ -480,6 +662,18 @@ pub fn tak_send_chat(message: ChatDto, lat: Option<f64>, lon: Option<f64>) -> bo
     }
 }
 
+/// 送出聊天附屬動作（只用於房間；斷線時排隊）。沒有連線設定時回傳 false。
+#[flutter_rust_bridge::frb(sync)]
+pub fn tak_send_signal(signal: ChatSignalDto) -> bool {
+    match CLIENT.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(c) => {
+            c.send_signal(signal.into());
+            true
+        }
+        None => false,
+    }
+}
+
 /// 對收到的私訊 `original` 回送達（`read` 為 false）或已讀回條。沒有連線設定時回傳 false。
 #[flutter_rust_bridge::frb(sync)]
 pub fn tak_send_receipt(original: ChatDto, read: bool, lat: Option<f64>, lon: Option<f64>) -> bool {
@@ -535,9 +729,23 @@ mod tests {
             to_callsign: Some("B".into()),
             text: "t".into(),
             timestamp_ms: 1,
+            group_id: None,
+            group_name: None,
+            group_members: None,
+            ext: Some("{}".into()),
         };
-        let m: ChatMessage = d.clone().into();
-        assert_eq!(ChatDto::from(m), d);
+        let group = ChatDto {
+            to_uid: None,
+            to_callsign: None,
+            group_id: Some("g".into()),
+            group_name: Some("G".into()),
+            group_members: Some(vec!["a".into(), "b".into()]),
+            ..d.clone()
+        };
+        for d in [d, group] {
+            let m: ChatMessage = d.clone().into();
+            assert_eq!(ChatDto::from(m), d);
+        }
     }
 
     #[test]
@@ -554,6 +762,7 @@ mod tests {
                 lon: 0.0,
                 hae_m: None,
                 accuracy_m: None,
+                battery: None,
                 timestamp_ms: 0,
                 stale_ms: 1,
             },

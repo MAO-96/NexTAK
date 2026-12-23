@@ -5,12 +5,14 @@
 //! - 管理介面（[`control`]）：建立房間、發入場資格、分陣營；只給受信任的上層服務。
 //!
 //! 權限與陣營隔離全部在 [`hub`] 判斷，不依賴 App 隱藏資料。伺服器不解析轉送內容，
-//! 內容只留在記憶體，不寫入磁碟。
+//! 內容只留在記憶體；寫入磁碟的只有用戶端已加密的附件，隨房間刪除。
 
 pub mod control;
 pub mod hub;
+mod limit;
 pub mod outbox;
 pub mod player;
+mod sessions;
 pub mod store;
 pub mod token;
 

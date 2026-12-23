@@ -211,6 +211,7 @@ fn main() -> Result<(), BoxError> {
             lon,
             hae_m: None,
             accuracy_m: Some(10.0),
+            battery: None,
             timestamp_ms: now,
             stale_ms: now + test.stale_s * 1000,
         };

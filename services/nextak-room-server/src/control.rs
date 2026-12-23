@@ -10,7 +10,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use nextak_room::wire::codes;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::hub::{Assignment, Hub, NewMember, NewRoom, RoomPatch};
 use crate::player::{bearer, refuse};
@@ -30,6 +30,8 @@ pub fn router(hub: Arc<Hub>, admin_token: &str) -> Router {
         .route("/v1/rooms/{room}/members", get(list_members).post(admit))
         .route("/v1/rooms/{room}/members/{member}", delete(remove_member))
         .route("/v1/rooms/{room}/assign", post(assign))
+        .route("/v1/rooms/{room}/listing", delete(unpublish))
+        .route("/v1/publish", post(publish))
         .layer(DefaultBodyLimit::max(256 * 1024))
         .layer(middleware::from_fn(move |req: Request, next: Next| {
             let ok = bearer(req.headers()).is_some_and(|t| token::same(&token::hash(t), &expected));
@@ -44,21 +46,21 @@ pub fn router(hub: Arc<Hub>, admin_token: &str) -> Router {
         .with_state(hub)
 }
 
-type Body<T> = Result<Json<T>, JsonRejection>;
+pub(crate) type Body<T> = Result<Json<T>, JsonRejection>;
 
-fn body<T>(b: Body<T>) -> Result<T, Error> {
+pub(crate) fn body<T>(b: Body<T>) -> Result<T, Error> {
     b.map(|Json(v)| v)
         .map_err(|_| Error::Refused(codes::BAD_REQUEST))
 }
 
-fn reply<T: Serialize>(status: StatusCode, r: Result<T, Error>) -> Response {
+pub(crate) fn reply<T: Serialize>(status: StatusCode, r: Result<T, Error>) -> Response {
     match r {
         Ok(v) => (status, Json(v)).into_response(),
         Err(e) => refuse(&e),
     }
 }
 
-fn done(r: Result<(), Error>) -> Response {
+pub(crate) fn done(r: Result<(), Error>) -> Response {
     match r {
         Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(e) => refuse(&e),
@@ -117,4 +119,23 @@ async fn assign(
     b: Body<Vec<Assignment>>,
 ) -> Response {
     reply(StatusCode::OK, body(b).and_then(|l| h.assign(&room, &l)))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Publish {
+    code: String,
+    title: String,
+}
+
+/// 以開場者取得的一次性代碼把自助場次公開。
+async fn publish(State(h): State<Arc<Hub>>, b: Body<Publish>) -> Response {
+    reply(
+        StatusCode::OK,
+        body(b).and_then(|p| h.publish(&p.code, &p.title)),
+    )
+}
+
+async fn unpublish(State(h): State<Arc<Hub>>, Path(room): Path<String>) -> Response {
+    done(h.unpublish(&room))
 }

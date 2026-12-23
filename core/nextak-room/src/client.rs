@@ -13,7 +13,7 @@ use tungstenite::http::{HeaderValue, StatusCode};
 use tungstenite::protocol::WebSocketConfig;
 use tungstenite::{HandshakeError, Message, WebSocket};
 
-use crate::wire::{codes, ClientMsg, ServerMsg};
+use crate::wire::{codes, ClientMsg, ServerMsg, AFTER_HEADER};
 
 /// 用戶端可接受的單則上限；比伺服器上限寬，容納外層欄位。
 const MAX_INCOMING_BYTES: usize = 256 * 1024;
@@ -83,10 +83,12 @@ fn is_loopback(host: &str) -> bool {
 
 /// 連線到 `base_url`（`https://host[:port]`；本機測試可用 `http://`）。
 ///
+/// `after` 是先前收到的最後一筆紀錄序號（沒有為 0），伺服器只補送之後的。
 /// `read_timeout` 是 [`RoomConnection::poll`] 每次最長等待時間。
 pub fn connect(
     base_url: &str,
     credential: &str,
+    after: u64,
     connect_timeout: Duration,
     read_timeout: Duration,
 ) -> Result<RoomConnection, RoomError> {
@@ -114,6 +116,7 @@ pub fn connect(
         .map_err(|_| RoomError::Unauthorized)?;
     auth.set_sensitive(true);
     request.headers_mut().insert(AUTHORIZATION, auth);
+    request.headers_mut().insert(AFTER_HEADER, after.into());
 
     let bare = host.trim_start_matches('[').trim_end_matches(']');
     let tcp = dial(bare, port, connect_timeout)?;
@@ -252,7 +255,7 @@ mod tests {
     #[test]
     fn plaintext_is_refused_except_loopback() {
         for url in ["http://example.com", "ftp://x", "example.com", ""] {
-            let e = connect(url, "c", T, T).err().unwrap();
+            let e = connect(url, "c", 0, T, T).err().unwrap();
             assert_eq!(e.code(), "ROOM_BAD_URL", "{url}");
             assert!(e.is_final());
         }
@@ -265,7 +268,7 @@ mod tests {
             .local_addr()
             .unwrap()
             .port();
-        let e = connect(&format!("http://127.0.0.1:{port}"), "c", T, T)
+        let e = connect(&format!("http://127.0.0.1:{port}"), "c", 0, T, T)
             .err()
             .unwrap();
         assert_eq!(e.code(), "NET_CONNECT");

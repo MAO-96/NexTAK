@@ -88,6 +88,9 @@ class PositionDto {
   final double lon;
   final double? haeM;
   final double? accuracyM;
+
+  /// 裝置電量，百分比；未知為 None。
+  final int? battery;
   final PlatformInt64 timestampMs;
   final PlatformInt64 staleMs;
 
@@ -98,6 +101,7 @@ class PositionDto {
     required this.lon,
     this.haeM,
     this.accuracyM,
+    this.battery,
     required this.timestampMs,
     required this.staleMs,
   });
@@ -110,6 +114,7 @@ class PositionDto {
       lon.hashCode ^
       haeM.hashCode ^
       accuracyM.hashCode ^
+      battery.hashCode ^
       timestampMs.hashCode ^
       staleMs.hashCode;
 
@@ -124,6 +129,7 @@ class PositionDto {
           lon == other.lon &&
           haeM == other.haeM &&
           accuracyM == other.accuracyM &&
+          battery == other.battery &&
           timestampMs == other.timestampMs &&
           staleMs == other.staleMs;
 }

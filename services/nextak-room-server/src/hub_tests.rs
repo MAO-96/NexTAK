@@ -37,7 +37,7 @@ fn organizer() -> NewMember {
 /// 入場並連線，回傳成員代碼與連線。
 fn join(h: &Hub, room: &str, m: NewMember) -> (String, Session) {
     let a = h.admit(room, m).unwrap();
-    (a.member.id, h.connect(&a.credential).unwrap())
+    (a.member.id, h.connect(&a.credential, 0).unwrap())
 }
 
 fn send(epoch: u64, to: To, key: Option<&str>, ttl_s: u32, data: &str) -> ClientMsg {
@@ -46,6 +46,8 @@ fn send(epoch: u64, to: To, key: Option<&str>, ttl_s: u32, data: &str) -> Client
         to,
         key: key.map(Into::into),
         ttl_s,
+        log: false,
+        ack: None,
         data: data.into(),
     }
 }
@@ -231,8 +233,13 @@ fn swapping_two_players_at_once() {
 fn late_and_returning_players_get_retained_content() {
     let h = hub();
     let room = new_room(&h, 10);
+    let active = RoomPatch {
+        state: Some(RoomState::Active),
+        ..Default::default()
+    };
+    h.update_room(&room, active).unwrap();
     let a = h.admit(&room, player("r1", Some("red"))).unwrap();
-    let s = h.connect(&a.credential).unwrap();
+    let s = h.connect(&a.credential, 0).unwrap();
     let to = || To::Faction { id: None };
     h.handle(&s, send(1, to(), Some("pos"), 60, "位置1"))
         .unwrap();
@@ -250,7 +257,7 @@ fn late_and_returning_players_get_retained_content() {
     // 斷線後以同一資格直接回來，不必重新入場，人數不變。
     h.disconnect(&s);
     assert_eq!(h.room(&room).unwrap().players_online, 2);
-    let again = h.connect(&a.credential).unwrap();
+    let again = h.connect(&a.credential, 0).unwrap();
     assert!(matches!(
         &again.outbox.drain()[0], ServerMsg::Hello { me, .. } if me.id == a.member.id));
     assert_eq!(h.room(&room).unwrap().players, 3);
@@ -261,8 +268,8 @@ fn one_connection_per_credential() {
     let h = hub();
     let room = new_room(&h, 10);
     let a = h.admit(&room, player("r1", Some("red"))).unwrap();
-    let first = h.connect(&a.credential).unwrap();
-    let second = h.connect(&a.credential).unwrap();
+    let first = h.connect(&a.credential, 0).unwrap();
+    let second = h.connect(&a.credential, 0).unwrap();
     assert_eq!(
         first.outbox.drain(),
         [ServerMsg::Bye {
@@ -306,16 +313,16 @@ fn same_ref_reissues_instead_of_adding() {
         ..player("p", None)
     };
     let a = h.admit(&room, new()).unwrap();
-    let s = h.connect(&a.credential).unwrap();
+    let s = h.connect(&a.credential, 0).unwrap();
     let b = h.admit(&room, new()).unwrap();
     assert_eq!(a.member.id, b.member.id);
     assert_eq!(h.room(&room).unwrap().players, 1);
-    assert!(h.connect(&a.credential).is_err());
+    assert!(h.connect(&a.credential, 0).is_err());
     assert!(matches!(
         s.outbox.drain().last(),
         Some(ServerMsg::Bye { .. })
     ));
-    h.connect(&b.credential).unwrap();
+    h.connect(&b.credential, 0).unwrap();
 }
 
 #[test]
@@ -323,9 +330,9 @@ fn removed_member_and_ended_room_lose_access() {
     let h = hub();
     let room = new_room(&h, 10);
     let a = h.admit(&room, player("r1", Some("red"))).unwrap();
-    let s1 = h.connect(&a.credential).unwrap();
+    let s1 = h.connect(&a.credential, 0).unwrap();
     let b = h.admit(&room, player("r2", Some("red"))).unwrap();
-    let s2 = h.connect(&b.credential).unwrap();
+    let s2 = h.connect(&b.credential, 0).unwrap();
     s2.outbox.drain();
     h.remove_member(&room, &a.member.id).unwrap();
     assert_eq!(
@@ -340,7 +347,7 @@ fn removed_member_and_ended_room_lose_access() {
             id: a.member.id.clone()
         }]
     );
-    let e = h.connect(&a.credential).err().unwrap();
+    let e = h.connect(&a.credential, 0).err().unwrap();
     assert_eq!(e.code(), codes::UNAUTHORIZED);
 
     let state = |s| RoomPatch {
@@ -354,7 +361,7 @@ fn removed_member_and_ended_room_lose_access() {
         Some(ServerMsg::Bye { .. })
     ));
     for code in [
-        h.connect(&b.credential).err().unwrap().code(),
+        h.connect(&b.credential, 0).err().unwrap().code(),
         h.admit(&room, player("x", None)).unwrap_err().code(),
         h.update_room(&room, state(RoomState::Active))
             .unwrap_err()
@@ -365,7 +372,7 @@ fn removed_member_and_ended_room_lose_access() {
     assert_eq!(h.purge_ended(Duration::from_secs(3600)).unwrap(), 0);
     assert_eq!(h.purge_ended(Duration::ZERO).unwrap(), 1);
     assert!(h.rooms().is_empty());
-    let e = h.connect(&b.credential).err().unwrap();
+    let e = h.connect(&b.credential, 0).err().unwrap();
     assert_eq!(e.code(), codes::UNAUTHORIZED);
 }
 
@@ -401,6 +408,7 @@ fn slow_receiver_is_dropped_but_positions_coalesce() {
         from: "a".into(),
         to: To::Room,
         key,
+        seq: None,
         data: "x".repeat(1000),
     };
     for _ in 0..10_000 {
@@ -436,9 +444,368 @@ fn rooms_members_and_credentials_survive_restart() {
     }
     let h = open();
     assert_eq!(h.room(&room).unwrap(), before);
-    let s = h.connect(&a.credential).unwrap();
+    let s = h.connect(&a.credential, 0).unwrap();
     assert!(matches!(
         &s.outbox.drain()[0],
         ServerMsg::Hello { me, .. } if me.name == "小明" && me.faction.as_deref() == Some("red")
     ));
+}
+
+fn session_hub(dir: Option<PathBuf>) -> Hub {
+    let limits = Limits {
+        max_sessions: 2,
+        session_capacity: 3,
+        blob_dir: dir,
+        blob_bytes: 100,
+        room_blob_bytes: 150,
+        total_blob_bytes: 1_000,
+    };
+    Hub::with_limits(Store::in_memory().unwrap(), limits).unwrap()
+}
+
+fn device(n: u32) -> String {
+    format!("{n:040}")
+}
+
+fn open(h: &Hub) -> Opened {
+    h.open_session(NewSession {
+        name: "c2VhbGVk".into(),
+        callsign: "aG9zdA".into(),
+        device: device(0),
+    })
+    .unwrap()
+}
+
+fn enter(h: &Hub, invite: &str, n: u32) -> Result<Admission, Error> {
+    h.join_session(JoinSession {
+        invite: invite.into(),
+        callsign: format!("name{n}"),
+        device: device(n),
+    })
+}
+
+fn log(ack: &str, to: To, data: &str) -> ClientMsg {
+    ClientMsg::Send {
+        epoch: 1,
+        to,
+        key: None,
+        ttl_s: 0,
+        log: true,
+        ack: Some(ack.into()),
+        data: data.into(),
+    }
+}
+
+const TEAM: To = To::Faction { id: None };
+
+#[test]
+fn sessions_are_off_by_default() {
+    let r = hub().open_session(NewSession {
+        name: "a".into(),
+        callsign: "b".into(),
+        device: device(0),
+    });
+    assert_eq!(r.unwrap_err().code(), codes::SESSIONS_OFF);
+}
+
+#[test]
+fn anyone_with_the_invite_can_join_until_full() {
+    let h = session_hub(None);
+    let o = open(&h);
+    assert_eq!(
+        enter(&h, "wrong", 1).unwrap_err().code(),
+        codes::CODE_INVALID
+    );
+    let a = enter(&h, &o.invite, 1).unwrap();
+    assert!(!a.member.host);
+    enter(&h, &o.invite, 2).unwrap();
+    assert_eq!(
+        enter(&h, &o.invite, 3).unwrap_err().code(),
+        codes::ROOM_FULL
+    );
+    // 同一支手機重來不多占名額，舊資格失效。
+    let again = h
+        .join_session(JoinSession {
+            invite: o.invite.clone(),
+            callsign: "renamed".into(),
+            device: device(1),
+        })
+        .unwrap();
+    assert_eq!(
+        (again.member.id, again.member.name.as_str()),
+        (a.member.id, "renamed")
+    );
+    assert!(h.connect(&a.credential, 0).is_err());
+    let s = h.connect(&again.credential, 0).unwrap();
+    assert!(matches!(
+        &s.outbox.drain()[0],
+        ServerMsg::Hello {
+            sealed: true,
+            state: RoomState::Standby,
+            ..
+        }
+    ));
+    // 管理介面不能安插成員，也不能改密文名稱。
+    let e = h.admit(&o.room, organizer()).unwrap_err();
+    assert_eq!(e.code(), codes::NOT_ALLOWED);
+    open(&h);
+    let r = h.open_session(NewSession {
+        name: "a".into(),
+        callsign: "b".into(),
+        device: device(0),
+    });
+    assert_eq!(r.unwrap_err().code(), codes::SERVER_BUSY);
+}
+
+#[test]
+fn only_the_host_controls_a_session() {
+    let h = session_hub(None);
+    let o = open(&h);
+    let a = enter(&h, &o.invite, 1).unwrap();
+    let b = enter(&h, &o.invite, 2).unwrap();
+    let hs = h.connect(&o.credential, 0).unwrap();
+    let sa = h.connect(&a.credential, 0).unwrap();
+    let state = |s| SessionPatch {
+        state: Some(s),
+        ..Default::default()
+    };
+    for r in [
+        h.patch_session(&a.credential, state(RoomState::Active))
+            .map(|_| ()),
+        h.rotate_invite(&a.credential).map(|_| ()),
+        h.kick(&a.credential, &b.member.id).map(|_| ()),
+        h.hand_over(&a.credential, &a.member.id),
+        h.listing_code(&a.credential).map(|_| ()),
+        h.answer_request(&a.credential, "x", None),
+    ] {
+        assert_eq!(code(r), codes::NOT_ALLOWED);
+    }
+    // 開場者不是主辦方：看不到別人的私訊。
+    let sb = h.connect(&b.credential, 0).unwrap();
+    hs.outbox.drain();
+    let to_b = To::Member {
+        id: b.member.id.clone(),
+    };
+    h.handle(&sa, log("m1", to_b, "私訊")).unwrap();
+    assert!(data(&hs).is_empty());
+    assert_eq!(data(&sb), ["私訊"]);
+
+    // 移除：不能再加入，舊邀請失效。
+    let invite = h.kick(&o.credential, &a.member.id).unwrap();
+    assert!(matches!(
+        sa.outbox.drain().last(),
+        Some(ServerMsg::Bye { code }) if code == codes::REMOVED
+    ));
+    assert_eq!(enter(&h, &invite, 1).unwrap_err().code(), codes::REMOVED);
+    assert_eq!(
+        enter(&h, &o.invite, 5).unwrap_err().code(),
+        codes::CODE_INVALID
+    );
+
+    // 開場者離開，由剩下的人接手，並收到自己的新身分。
+    sb.outbox.drain();
+    h.leave_session(&o.credential).unwrap();
+    assert!(sb.outbox.drain().iter().any(|m| matches!(
+        m, ServerMsg::Member { member } if member.id == b.member.id && member.host)));
+    h.patch_session(&b.credential, state(RoomState::Ended))
+        .unwrap();
+    let r = h.patch_session(&b.credential, state(RoomState::Active));
+    assert_eq!(r.unwrap_err().code(), codes::ROOM_ENDED);
+    // 最後一人離開即刪除。
+    h.leave_session(&b.credential).unwrap();
+    assert!(h.rooms().is_empty());
+}
+
+#[test]
+fn missed_messages_are_replayed_once() {
+    let h = session_hub(None);
+    let o = open(&h);
+    let a = enter(&h, &o.invite, 1).unwrap();
+    let hs = h.connect(&o.credential, 0).unwrap();
+    hs.outbox.drain();
+    h.handle(&hs, log("m1", TEAM, "一")).unwrap();
+    // 沒收到回覆而重送：再次回覆，但不重複。
+    h.handle(&hs, log("m1", TEAM, "一")).unwrap();
+    assert_eq!(
+        hs.outbox.drain(),
+        [
+            ServerMsg::Ack { id: "m1".into() },
+            ServerMsg::Ack { id: "m1".into() }
+        ]
+    );
+    let sa = h.connect(&a.credential, 0).unwrap();
+    let seq = sa
+        .outbox
+        .drain()
+        .iter()
+        .find_map(|m| match m {
+            ServerMsg::Msg { seq, .. } => *seq,
+            _ => None,
+        })
+        .unwrap();
+    h.disconnect(&sa);
+    h.handle(&hs, log("m2", TEAM, "二")).unwrap();
+    let sa = h.connect(&a.credential, seq).unwrap();
+    assert_eq!(data(&sa), ["二"]);
+    // 晚加入的人看得到之前的紀錄。
+    let b = enter(&h, &o.invite, 2).unwrap();
+    assert_eq!(data(&h.connect(&b.credential, 0).unwrap()), ["一", "二"]);
+}
+
+#[test]
+fn log_does_not_cross_factions() {
+    let h = hub();
+    let room = new_room(&h, 10);
+    let (_, r1) = join(&h, &room, player("r1", Some("red")));
+    let b = h.admit(&room, player("b1", Some("blue"))).unwrap();
+    h.handle(&r1, log("m1", TEAM, "紅方")).unwrap();
+    let to_red = [Assignment {
+        member: b.member.id.clone(),
+        faction: Some("red".into()),
+    }];
+    h.assign(&room, &to_red).unwrap();
+    let s = h.connect(&b.credential, 0).unwrap();
+    assert!(data(&s).is_empty(), "換邊前的對話不補送");
+    h.disconnect(&s);
+    h.handle(&r1, log("m2", TEAM, "換邊後")).unwrap();
+    assert_eq!(data(&h.connect(&b.credential, 0).unwrap()), ["換邊後"]);
+}
+
+#[test]
+fn standby_keeps_no_positions() {
+    let h = session_hub(None);
+    let o = open(&h);
+    let a = enter(&h, &o.invite, 1).unwrap();
+    let hs = h.connect(&o.credential, 0).unwrap();
+    let pos = || send(1, TEAM, Some("pos"), 60, "位置");
+    let seen = || {
+        let s = h.connect(&a.credential, 0).unwrap();
+        data(&s)
+    };
+    let set = |s| {
+        let p = SessionPatch {
+            state: Some(s),
+            ..Default::default()
+        };
+        h.patch_session(&o.credential, p).unwrap();
+    };
+    h.handle(&hs, pos()).unwrap();
+    assert!(seen().is_empty());
+    set(RoomState::Active);
+    h.handle(&hs, pos()).unwrap();
+    assert_eq!(seen(), ["位置"]);
+    set(RoomState::Standby);
+    assert!(seen().is_empty());
+}
+
+#[test]
+fn public_listing_and_join_requests() {
+    let h = session_hub(None);
+    let o = open(&h);
+    let hs = h.connect(&o.credential, 0).unwrap();
+    hs.outbox.drain();
+    let key = "A".repeat(43);
+    let ask = || h.request_join(&o.room, "小明", &key);
+    assert_eq!(ask().unwrap_err().code(), codes::REQUEST_NOT_FOUND);
+    let c = h.listing_code(&o.credential).unwrap();
+    assert_eq!(
+        h.publish(&c, "週末小場").unwrap().listing.as_deref(),
+        Some("週末小場")
+    );
+    assert!(h.publish(&c, "再用一次").is_err());
+
+    let ticket = ask().unwrap().token;
+    let request = match &hs.outbox.drain()[..] {
+        [ServerMsg::Request { request }] => request.clone(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!((request.name.as_str(), &request.public_key), ("小明", &key));
+    assert_eq!(h.poll_request(&o.room, &ticket).unwrap(), None);
+    assert!(h.poll_request(&o.room, "other").is_err());
+    h.answer_request(&o.credential, &request.id, Some("abc".into()))
+        .unwrap();
+    assert_eq!(
+        h.poll_request(&o.room, &ticket).unwrap().as_deref(),
+        Some("abc")
+    );
+    assert!(h.poll_request(&o.room, &ticket).is_err(), "只能取一次");
+
+    // 取消公開後不再接受申請，等待中的也清掉。
+    let ticket = ask().unwrap().token;
+    let hide = SessionPatch {
+        listed: Some(false),
+        ..Default::default()
+    };
+    assert_eq!(h.patch_session(&o.credential, hide).unwrap().listing, None);
+    assert!(h.poll_request(&o.room, &ticket).is_err());
+    assert!(ask().is_err());
+}
+
+#[test]
+fn blobs_follow_membership_and_quota() {
+    let dir = tempfile::tempdir().unwrap();
+    let h = session_hub(Some(dir.path().into()));
+    let o = open(&h);
+    let a = enter(&h, &o.invite, 1).unwrap();
+    let place = h.reserve_blob(&o.credential, 100).unwrap();
+    std::fs::create_dir_all(&place.dir).unwrap();
+    std::fs::write(place.path(), b"x").unwrap();
+    assert_eq!(h.blob(&a.credential, &place.id).unwrap(), place);
+    let refused = |r: Result<BlobPlace, Error>| r.unwrap_err().code();
+    assert_eq!(
+        refused(h.reserve_blob(&o.credential, 101)),
+        codes::TOO_LARGE
+    );
+    assert_eq!(
+        refused(h.reserve_blob(&o.credential, 60)),
+        codes::SERVER_BUSY
+    );
+    let other = open(&h);
+    assert_eq!(
+        refused(h.blob(&other.credential, &place.id)),
+        codes::BLOB_NOT_FOUND
+    );
+    assert_eq!(refused(h.blob("nope", &place.id)), codes::UNAUTHORIZED);
+    h.delete_room(&o.room).unwrap();
+    assert!(!place.dir.exists());
+
+    // 沒有主人的資料夾在啟動時清掉，其他檔案不動。
+    let orphan = dir.path().join(token::new_id());
+    let kept = dir.path().join("readme");
+    std::fs::create_dir(&orphan).unwrap();
+    std::fs::create_dir(&kept).unwrap();
+    h.sweep_blobs().unwrap();
+    assert!(!orphan.exists() && kept.exists());
+}
+
+#[test]
+fn idle_sessions_expire_only_when_empty() {
+    let h = session_hub(None);
+    let o = open(&h);
+    let s = h.connect(&o.credential, 0).unwrap();
+    assert_eq!(h.purge_idle(Duration::ZERO).unwrap(), 0);
+    h.disconnect(&s);
+    assert_eq!(h.purge_idle(Duration::from_secs(3600)).unwrap(), 0);
+    assert_eq!(h.purge_idle(Duration::ZERO).unwrap(), 1);
+}
+
+#[test]
+fn version_one_database_is_upgraded() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("t.sqlite");
+    let old = rusqlite::Connection::open(&path).unwrap();
+    old.execute_batch(
+        "CREATE TABLE room (id TEXT PRIMARY KEY, name TEXT NOT NULL, capacity INTEGER NOT NULL,
+           state TEXT NOT NULL, factions TEXT NOT NULL, ended_at INTEGER);
+         CREATE TABLE member (id TEXT PRIMARY KEY,
+           room_id TEXT NOT NULL REFERENCES room(id) ON DELETE CASCADE,
+           name TEXT NOT NULL, role TEXT NOT NULL, faction TEXT, external_ref TEXT,
+           credential_hash BLOB NOT NULL UNIQUE, UNIQUE (room_id, external_ref));
+         INSERT INTO room VALUES ('r', '舊房間', 5, 'standby', '[]', NULL);
+         PRAGMA user_version = 1;",
+    )
+    .unwrap();
+    drop(old);
+    let h = Hub::new(Store::open(&path).unwrap()).unwrap();
+    assert!(!h.room("r").unwrap().session);
 }

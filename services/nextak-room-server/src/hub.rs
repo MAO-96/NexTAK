@@ -7,19 +7,25 @@
 //! 每個操作都在同一把鎖內完成，所以「換陣營」與「轉送」不會交錯：操作回傳之後，
 //! 該玩家不會再收到舊陣營的內容。
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use nextak_room::wire::{
-    codes, ClientMsg, Faction, MemberInfo, Role, RoomState, ServerMsg, To, MAX_KEY_BYTES,
-    MAX_TTL_S, PROTOCOL_VERSION,
+    codes, ClientMsg, Faction, MemberInfo, Role, RoomState, ServerMsg, To, MAX_ACK_BYTES,
+    MAX_KEY_BYTES, MAX_TTL_S, PROTOCOL_VERSION,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::outbox::Outbox;
-use crate::store::{MemberRow, RoomRow, Store};
+use crate::store::{BlobRow, MemberRow, RoomRow, Store};
 use crate::{token, Error};
+
+mod sessions;
+pub use sessions::{
+    BlobPlace, JoinSession, NewSession, Opened, RequestTicket, SessionPatch, REQUEST_TTL,
+};
 
 const MAX_NAME_CHARS: usize = 64;
 const MAX_FACTIONS: usize = 8;
@@ -30,6 +36,27 @@ const MAX_RETAINED_BYTES: usize = 1024 * 1024;
 /// 送出速率：可瞬間送出的則數與每秒補充的則數。
 const RATE_BURST: f64 = 200.0;
 const RATE_PER_S: f64 = 20.0;
+
+/// 每個房間保留的訊息紀錄；超過時丟掉最舊的。
+const MAX_LOG_ITEMS: usize = 1_000;
+const MAX_LOG_BYTES: usize = 1024 * 1024;
+
+/// 位置內容使用的 `key`。
+const POSITION_KEY: &str = "pos";
+
+/// 自助場次與附件的限制。預設不開放。
+#[derive(Debug, Clone, Default)]
+pub struct Limits {
+    /// 同時存在的自助場次數；0 表示不開放玩家自行開場。
+    pub max_sessions: usize,
+    /// 每個自助場次的人數上限。
+    pub session_capacity: u32,
+    /// 附件存放資料夾；沒有設定就不收附件。
+    pub blob_dir: Option<PathBuf>,
+    pub blob_bytes: u64,
+    pub room_blob_bytes: u64,
+    pub total_blob_bytes: u64,
+}
 
 /// 建立房間的參數。
 #[derive(Debug, Clone, Deserialize)]
@@ -90,12 +117,27 @@ pub struct RoomView {
     pub players: u32,
     /// 目前連線中的玩家數。
     pub players_online: u32,
+    /// 玩家自助開的場次；`name` 是密文。
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub session: bool,
+    /// 自助場次公開在大廳的名稱；不公開時沒有這個欄位。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub listing: Option<String>,
 }
 
 struct Retained {
     to: To,
     data: String,
     expires: Instant,
+}
+
+/// 一則可補收的訊息。
+struct Logged {
+    seq: u64,
+    from: String,
+    to: To,
+    ack: Option<String>,
+    data: String,
 }
 
 struct Conn {
@@ -110,10 +152,12 @@ struct Member {
     retained: HashMap<String, Retained>,
     tokens: f64,
     refilled: Instant,
+    /// 只能補收這個序號之後的紀錄（一般房間為加入陣營當時，避免看到之前的對話）。
+    log_from: u64,
 }
 
 impl Member {
-    fn new(row: MemberRow) -> Self {
+    fn new(row: MemberRow, log_from: u64) -> Self {
         Self {
             row,
             epoch: 1,
@@ -121,6 +165,7 @@ impl Member {
             retained: HashMap::new(),
             tokens: RATE_BURST,
             refilled: Instant::now(),
+            log_from,
         }
     }
 
@@ -131,6 +176,7 @@ impl Member {
             role: self.row.role,
             faction: self.row.faction.clone(),
             online: self.conn.is_some(),
+            host: self.row.host,
         }
     }
 
@@ -180,9 +226,93 @@ fn receives(viewer: &MemberRow, sender: &MemberRow, to: &To) -> bool {
 struct Room {
     row: RoomRow,
     members: HashMap<String, Member>,
+    log: VecDeque<Logged>,
+    log_bytes: usize,
+    last_seq: u64,
+    requests: HashMap<String, sessions::Pending>,
+    /// 公開到大廳用的一次性代碼（雜湊、到期時間）。
+    listing_code: Option<([u8; 32], Instant)>,
 }
 
 impl Room {
+    fn new(row: RoomRow) -> Self {
+        Self {
+            row,
+            members: HashMap::new(),
+            log: VecDeque::new(),
+            log_bytes: 0,
+            last_seq: 0,
+            requests: HashMap::new(),
+            listing_code: None,
+        }
+    }
+
+    /// 以時間為底的序號：伺服器重新啟動、紀錄清空後仍比先前的大。
+    fn next_seq(&mut self) -> u64 {
+        self.last_seq = (self.last_seq + 1).max(unix_micros() as u64);
+        self.last_seq
+    }
+
+    fn remember(&mut self, l: Logged) {
+        self.log_bytes += l.data.len();
+        self.log.push_back(l);
+        while self.log.len() > MAX_LOG_ITEMS || self.log_bytes > MAX_LOG_BYTES {
+            match self.log.pop_front() {
+                Some(old) => self.log_bytes -= old.data.len(),
+                None => break,
+            }
+        }
+    }
+
+    /// 補送 `after` 之後、`id` 有權看到的訊息紀錄。
+    fn send_log(&self, id: &str, after: u64) {
+        let Some(me) = self.members.get(id) else {
+            return;
+        };
+        let after = after.max(me.log_from);
+        for l in self.log.iter().filter(|l| l.seq > after) {
+            let Some(sender) = self.members.get(&l.from) else {
+                continue;
+            };
+            if receives(&me.row, &sender.row, &l.to) {
+                me.push(&ServerMsg::Msg {
+                    from: l.from.clone(),
+                    to: l.to.clone(),
+                    key: None,
+                    seq: Some(l.seq),
+                    data: l.data.clone(),
+                });
+            }
+        }
+    }
+
+    /// 新成員可補收紀錄的起點。
+    fn log_start(&mut self) -> u64 {
+        if self.row.session.is_some() {
+            0
+        } else {
+            self.next_seq()
+        }
+    }
+
+    /// 切換狀態並通知所有人。
+    fn enter_state(&mut self, state: RoomState) {
+        match state {
+            RoomState::Ended => self.close_all(codes::ROOM_ENDED),
+            _ => {
+                if state == RoomState::Standby {
+                    // 待命時不分享位置，也不留給晚到的人。
+                    for m in self.members.values_mut() {
+                        m.retained.remove(POSITION_KEY);
+                    }
+                }
+                for m in self.members.values() {
+                    m.push(&ServerMsg::State { state });
+                }
+            }
+        }
+    }
+
     fn view(&self) -> RoomView {
         let players = || self.members.values().filter(|m| m.row.role == Role::Player);
         RoomView {
@@ -193,6 +323,8 @@ impl Room {
             factions: self.row.factions.clone(),
             players: players().count() as u32,
             players_online: players().filter(|m| m.conn.is_some()).count() as u32,
+            session: self.row.session.is_some(),
+            listing: self.row.session.as_ref().and_then(|s| s.listing.clone()),
         }
     }
 
@@ -236,6 +368,7 @@ impl Room {
                         from: m.row.id.clone(),
                         to: r.to.clone(),
                         key: Some(key.clone()),
+                        seq: None,
                         data: r.data.clone(),
                     });
                 }
@@ -275,11 +408,16 @@ impl Room {
             }
             m.retained.clear();
         }
+        self.log.clear();
+        self.log_bytes = 0;
+        self.requests.clear();
     }
 }
 
 struct Inner {
     store: Store,
+    limits: Limits,
+    blobs: HashMap<String, BlobRow>,
     rooms: HashMap<String, Room>,
     /// 資格雜湊 → （房間、成員）。
     credentials: HashMap<[u8; 32], (String, String)>,
@@ -287,6 +425,75 @@ struct Inner {
 }
 
 impl Inner {
+    /// 新增成員或換發資格；名稱格式由呼叫端檢查。
+    fn admit(&mut self, room_id: &str, new: NewMember) -> Result<Admission, Error> {
+        let NewMember {
+            name,
+            role,
+            faction,
+            external_ref,
+        } = new;
+        let credential = token::new_credential();
+        let hash = token::hash(&credential);
+        let g = self;
+        let room = g
+            .rooms
+            .get_mut(room_id)
+            .ok_or(Error::Refused(codes::ROOM_NOT_FOUND))?;
+        if room.row.state == RoomState::Ended {
+            return Err(Error::Refused(codes::ROOM_ENDED));
+        }
+
+        let existing = external_ref.as_ref().and_then(|r| {
+            room.members
+                .values_mut()
+                .find(|m| m.row.external_ref.as_ref() == Some(r))
+        });
+        if let Some(m) = existing {
+            if m.row.role != role {
+                return Err(Error::Refused(codes::BAD_REQUEST));
+            }
+            let mut row = m.row.clone();
+            row.credential_hash = hash;
+            g.store.save_members(std::slice::from_ref(&row))?;
+            g.credentials.remove(&m.row.credential_hash);
+            g.credentials
+                .insert(hash, (room_id.to_string(), row.id.clone()));
+            m.row = row;
+            let id = m.row.id.clone();
+            if let Some(c) = m.conn.take() {
+                c.outbox.close(codes::REPLACED);
+            }
+            let member = m.info();
+            room.announce(&id);
+            return Ok(Admission { member, credential });
+        }
+
+        room.check_faction(&faction)?;
+        if role == Role::Player && room.view().players >= room.row.capacity {
+            return Err(Error::Refused(codes::ROOM_FULL));
+        }
+        let row = MemberRow {
+            id: token::new_id(),
+            room_id: room_id.to_string(),
+            name,
+            role,
+            faction,
+            external_ref,
+            credential_hash: hash,
+            host: false,
+            joined_at: unix_micros(),
+        };
+        g.store.save_members(std::slice::from_ref(&row))?;
+        let m = Member::new(row, room.log_start());
+        let member = m.info();
+        g.credentials
+            .insert(hash, (room_id.to_string(), member.id.clone()));
+        room.members.insert(member.id.clone(), m);
+        room.announce(&member.id);
+        Ok(Admission { member, credential })
+    }
+
     fn room(&mut self, id: &str) -> Result<&mut Room, Error> {
         self.rooms
             .get_mut(id)
@@ -300,6 +507,15 @@ impl Inner {
             r.close_all(codes::ROOM_ENDED);
         }
         self.credentials.retain(|_, (room, _)| room != id);
+        self.blobs.retain(|_, b| b.room_id != id);
+        if let Some(dir) = &self.limits.blob_dir {
+            // 房間代碼由伺服器產生，只含 base64url 字元，不會指到別處。
+            if let Err(e) = std::fs::remove_dir_all(dir.join(id)) {
+                if e.kind() != std::io::ErrorKind::NotFound {
+                    eprintln!("清除附件失敗：{e}");
+                }
+            }
+        }
         Ok(())
     }
 }
@@ -333,6 +549,12 @@ fn check_capacity(n: u32) -> Result<u32, Error> {
     }
 }
 
+fn unix_micros() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_micros() as i64)
+}
+
 fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -340,25 +562,29 @@ fn unix_now() -> i64 {
 }
 
 impl Hub {
+    /// 不開放自助場次與附件。
     pub fn new(store: Store) -> Result<Self, Error> {
-        let (room_rows, member_rows) = store.load()?;
+        Self::with_limits(store, Limits::default())
+    }
+
+    pub fn with_limits(store: Store, limits: Limits) -> Result<Self, Error> {
+        let (room_rows, member_rows, blob_rows) = store.load()?;
         let mut rooms: HashMap<String, Room> = room_rows
             .into_iter()
-            .map(|row| {
-                let members = HashMap::new();
-                (row.id.clone(), Room { row, members })
-            })
+            .map(|row| (row.id.clone(), Room::new(row)))
             .collect();
         let mut credentials = HashMap::new();
         for m in member_rows {
             if let Some(r) = rooms.get_mut(&m.room_id) {
                 credentials.insert(m.credential_hash, (m.room_id.clone(), m.id.clone()));
-                r.members.insert(m.id.clone(), Member::new(m));
+                r.members.insert(m.id.clone(), Member::new(m, 0));
             }
         }
         Ok(Self {
             inner: Mutex::new(Inner {
                 store,
+                limits,
+                blobs: blob_rows.into_iter().map(|b| (b.id.clone(), b)).collect(),
                 rooms,
                 credentials,
                 next_conn: 1,
@@ -396,13 +622,11 @@ impl Hub {
             state: RoomState::Standby,
             factions,
             ended_at: None,
+            session: None,
         };
         let mut g = self.lock();
         g.store.save_room(&row)?;
-        let room = Room {
-            row,
-            members: HashMap::new(),
-        };
+        let room = Room::new(row);
         let view = room.view();
         g.rooms.insert(view.id.clone(), room);
         Ok(view)
@@ -427,6 +651,10 @@ impl Hub {
             .get_mut(id)
             .ok_or(Error::Refused(codes::ROOM_NOT_FOUND))?;
         let mut row = room.row.clone();
+        // 自助場次的名稱是密文，只有開場者能改。
+        if patch.name.is_some() && row.session.is_some() {
+            return Err(Error::Refused(codes::NOT_ALLOWED));
+        }
         if let Some(n) = &patch.name {
             row.name = clean_name(n)?;
         }
@@ -446,16 +674,7 @@ impl Hub {
         let changed = row.state != room.row.state;
         room.row = row;
         if changed {
-            if room.row.state == RoomState::Ended {
-                room.close_all(codes::ROOM_ENDED);
-            } else {
-                let msg = ServerMsg::State {
-                    state: room.row.state,
-                };
-                for m in room.members.values() {
-                    m.push(&msg);
-                }
-            }
+            room.enter_state(room.row.state);
         }
         Ok(room.view())
     }
@@ -491,66 +710,17 @@ impl Hub {
     ///
     /// `ref` 已存在時換發同一名成員的資格，舊資格立即失效、舊連線中斷；人數、名稱與陣營不變。
     pub fn admit(&self, room_id: &str, new: NewMember) -> Result<Admission, Error> {
-        let name = clean_name(&new.name)?;
-        let external_ref = new.external_ref.as_deref().map(clean_name).transpose()?;
-        let credential = token::new_credential();
-        let hash = token::hash(&credential);
-        let mut g = self.lock();
-        let g = &mut *g;
-        let room = g
-            .rooms
-            .get_mut(room_id)
-            .ok_or(Error::Refused(codes::ROOM_NOT_FOUND))?;
-        if room.row.state == RoomState::Ended {
-            return Err(Error::Refused(codes::ROOM_ENDED));
-        }
-
-        let existing = external_ref.as_ref().and_then(|r| {
-            room.members
-                .values_mut()
-                .find(|m| m.row.external_ref.as_ref() == Some(r))
-        });
-        if let Some(m) = existing {
-            if m.row.role != new.role {
-                return Err(Error::Refused(codes::BAD_REQUEST));
-            }
-            let mut row = m.row.clone();
-            row.credential_hash = hash;
-            g.store.save_members(std::slice::from_ref(&row))?;
-            g.credentials.remove(&m.row.credential_hash);
-            g.credentials
-                .insert(hash, (room_id.to_string(), row.id.clone()));
-            m.row = row;
-            let id = m.row.id.clone();
-            if let Some(c) = m.conn.take() {
-                c.outbox.close(codes::REPLACED);
-            }
-            let member = m.info();
-            room.announce(&id);
-            return Ok(Admission { member, credential });
-        }
-
-        room.check_faction(&new.faction)?;
-        if new.role == Role::Player && room.view().players >= room.row.capacity {
-            return Err(Error::Refused(codes::ROOM_FULL));
-        }
-        let row = MemberRow {
-            id: token::new_id(),
-            room_id: room_id.to_string(),
-            name,
-            role: new.role,
-            faction: new.faction,
-            external_ref,
-            credential_hash: hash,
+        let new = NewMember {
+            name: clean_name(&new.name)?,
+            external_ref: new.external_ref.as_deref().map(clean_name).transpose()?,
+            ..new
         };
-        g.store.save_members(std::slice::from_ref(&row))?;
-        let m = Member::new(row);
-        let member = m.info();
-        g.credentials
-            .insert(hash, (room_id.to_string(), member.id.clone()));
-        room.members.insert(member.id.clone(), m);
-        room.announce(&member.id);
-        Ok(Admission { member, credential })
+        let mut g = self.lock();
+        // 自助場次的成員只能憑邀請加入，管理介面不能安插。
+        if g.room(room_id)?.row.session.is_some() {
+            return Err(Error::Refused(codes::NOT_ALLOWED));
+        }
+        g.admit(room_id, new)
     }
 
     /// 移除成員：資格立即失效、連線中斷，其他人收到離開通知。
@@ -621,10 +791,12 @@ impl Hub {
                 }
             }
         }
+        let log_from = room.next_seq();
         for row in rows {
             if let Some(m) = room.members.get_mut(&row.id) {
                 m.row = row;
                 m.epoch += 1;
+                m.log_from = log_from;
                 // 舊陣營的標記不可跟著帶進新陣營；App 會依需要重送。
                 m.retained.clear();
                 if let Some(c) = &m.conn {
@@ -666,7 +838,8 @@ impl Hub {
     // ---- 玩家介面 ----
 
     /// 以入場資格建立連線。同一資格只允許一條連線，新的取代舊的。
-    pub fn connect(&self, credential: &str) -> Result<Session, Error> {
+    /// `after` 是用戶端已收到的最後一筆紀錄序號，沒有為 0。
+    pub fn connect(&self, credential: &str, after: u64) -> Result<Session, Error> {
         let hash = token::hash(credential);
         let mut g = self.lock();
         let g = &mut *g;
@@ -701,12 +874,19 @@ impl Hub {
             factions: room.row.factions.clone(),
             me: m.info(),
             epoch: m.epoch,
+            sealed: room.row.session.is_some(),
         });
         match old {
             Some(c) => c.outbox.close(codes::REPLACED),
             None => room.announce(&member_id),
         }
         room.send_snapshot(&member_id);
+        room.send_log(&member_id, after);
+        room.send_requests(&member_id);
+        if let Some(s) = &mut room.row.session {
+            s.used_at = unix_now();
+            g.store.save_room(&room.row)?;
+        }
         Ok(Session {
             room: room_id,
             member: member_id,
@@ -725,6 +905,13 @@ impl Hub {
         if m.conn.as_ref().is_some_and(|c| c.id == s.conn) {
             m.conn = None;
             room.announce(&s.member);
+            if let Some(x) = &mut room.row.session {
+                x.used_at = unix_now();
+                let row = room.row.clone();
+                if let Err(e) = g.store.save_room(&row) {
+                    eprintln!("記錄使用時間失敗：{e}");
+                }
+            }
         }
     }
 
@@ -735,6 +922,8 @@ impl Hub {
             to,
             key,
             ttl_s,
+            log,
+            ack,
             data,
         } = msg;
         let mut g = self.lock();
@@ -755,11 +944,32 @@ impl Hub {
                 .as_ref()
                 .is_some_and(|k| k.is_empty() || k.len() > MAX_KEY_BYTES)
             || (key.is_none() && ttl_s > 0)
+            || (key.is_some() && log)
+            || ack
+                .as_ref()
+                .is_some_and(|a| a.is_empty() || a.len() > MAX_ACK_BYTES)
         {
             return Err(Error::Refused(codes::BAD_REQUEST));
         }
         let sender = m.row.clone();
         let to = room.resolve(&sender, to)?;
+        // 待命時不分享位置；App 本來就不送，這裡擋住剛切換時還在路上的內容。
+        if room.row.state == RoomState::Standby && key.as_deref() == Some(POSITION_KEY) {
+            return Ok(());
+        }
+        // 沒收到回覆而重送的內容：只回覆，不再轉送一次。
+        let repeated = log
+            && ack.is_some()
+            && room
+                .log
+                .iter()
+                .any(|l| l.from == sender.id && l.ack == ack && l.to == to);
+        if repeated {
+            if let (Some(id), Some(m)) = (ack, room.members.get(&s.member)) {
+                m.push(&ServerMsg::Ack { id });
+            }
+            return Ok(());
+        }
 
         let mut result = Ok(());
         if let (Some(k), Some(m)) = (&key, room.members.get_mut(&s.member)) {
@@ -784,10 +994,24 @@ impl Hub {
                 }
             }
         }
+        let seq = log.then(|| room.next_seq());
+        if let Some(seq) = seq {
+            room.remember(Logged {
+                seq,
+                from: sender.id.clone(),
+                to: to.clone(),
+                ack: ack.clone(),
+                data: data.clone(),
+            });
+        }
+        if let (Some(id), Some(m)) = (ack, room.members.get(&s.member)) {
+            m.push(&ServerMsg::Ack { id });
+        }
         let out = ServerMsg::Msg {
             from: sender.id.clone(),
             to: to.clone(),
             key,
+            seq,
             data,
         };
         for v in room.members.values() {

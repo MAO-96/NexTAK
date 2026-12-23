@@ -13,19 +13,22 @@ use nextak_model::emergency::EmergencyAlert;
 use nextak_model::exercise::{ExerciseEvent, EXERCISE_COT_TYPE};
 use nextak_model::shape::MapShape;
 use nextak_model::{
-    ChatMessage, ChatReceipt, MapMarker, PositionReport, ReceiptKind, SharedRoute, TeamGroup,
-    UnitKind,
+    ChatMessage, ChatReceipt, ChatSignal, MapMarker, PositionReport, ReceiptKind, SharedRoute,
+    TeamGroup, UnitKind,
 };
 use nextak_net::Endpoint;
 
-use crate::chat::{chat_to_cot, cot_to_chat, cot_to_receipt, receipt_to_cot};
+use crate::chat::{
+    chat_to_cot, cot_to_chat, cot_to_receipt, cot_to_signal, receipt_to_cot, signal_to_cot,
+    SIGNAL_TYPE,
+};
 use crate::cot::{detail_attr, detail_text, CotEvent, CotPoint, UNKNOWN_ERROR};
 use crate::emergency::{cot_emergency, emergency_to_cot};
 use crate::exercise::{cot_exercise, exercise_to_cot};
 use crate::link::{EventLink, Lost, ServerLink};
 use crate::mapping::{cot_group, cot_to_position, position_to_cot_with, track_between, Track};
 use crate::marker::marker_to_cot;
-use crate::room::{RoomLink, RoomStatus, RoomTicket};
+use crate::room::{RoomLink, RoomMember, RoomStatus, RoomTicket};
 use crate::route::{cot_to_route, delete_cot, route_to_cot, ROUTE_TYPE};
 use crate::shape::{cot_to_shape, is_shape_type, shape_to_cot};
 
@@ -98,12 +101,29 @@ pub enum ClientEvent {
     Shape(MapShape),
     /// 進入房間，或房間狀態、自己的陣營改變。
     Room(RoomStatus),
+    /// 看得到的房間成員（完整清單，不含自己）。
+    RoomMembers(Vec<RoomMember>),
+    /// 房間伺服器已處理自己送出的聊天；`ok` 為 false 表示對象已不在房間。
+    ChatSent {
+        id: String,
+        ok: bool,
+    },
+    /// 表情、置頂等聊天附屬動作。`trusted` 表示來自開場者或主辦方。
+    ChatSignal {
+        signal: ChatSignal,
+        trusted: bool,
+    },
+    /// 有人申請加入公開的場次（只有開場者收到）。
+    JoinRequest(nextak_room::wire::JoinRequest),
+    /// 申請已處理。
+    JoinRequestGone(String),
 }
 
 enum Command {
     Position(PositionReport, TeamGroup),
     Chat(ChatMessage, Option<(f64, f64)>),
     Receipt(ChatMessage, ReceiptKind, Option<(f64, f64)>),
+    Signal(ChatSignal),
     Route(SharedRoute),
     Marker(MapMarker),
     Shape(MapShape),
@@ -145,6 +165,11 @@ impl TakClient {
     /// 送出聊天。`position` 為自己目前位置（放在 CoT point）。
     pub fn send_chat(&self, msg: ChatMessage, position: Option<(f64, f64)>) {
         let _ = self.tx.send(Command::Chat(msg, position));
+    }
+
+    /// 送出聊天附屬動作（只用於房間）。斷線期間排隊。
+    pub fn send_signal(&self, s: ChatSignal) {
+        let _ = self.tx.send(Command::Signal(s));
     }
 
     /// 對收到的私訊 `original` 回送達／已讀回條。斷線期間與聊天一起排隊。
@@ -224,6 +249,7 @@ struct Session<F> {
     pending_chats: Vec<(ChatMessage, Option<(f64, f64)>)>,
     /// 待送出的回條（同一則訊息只留最新的種類）。
     pending_receipts: Vec<PendingReceipt>,
+    pending_signals: Vec<ChatSignal>,
     /// 待送出的路線（每個 uid 只留最新一版）。
     pending_routes: Vec<SharedRoute>,
     pending_markers: Vec<MapMarker>,
@@ -249,6 +275,7 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             last_sent: None,
             pending_chats: Vec::new(),
             pending_receipts: Vec::new(),
+            pending_signals: Vec::new(),
             pending_routes: Vec::new(),
             pending_markers: Vec::new(),
             pending_shapes: Vec::new(),
@@ -340,6 +367,9 @@ impl<F: FnMut(ClientEvent)> Session<F> {
         match cmd {
             Command::Position(p, g) => self.last_position = Some((p, g)),
             Command::Chat(m, pos) => {
+                // 上層會重送沒有回覆的訊息，同一則只排一次。
+                self.pending_chats
+                    .retain(|(x, _)| x.message_id != m.message_id);
                 if self.pending_chats.len() >= MAX_QUEUED_CHATS {
                     self.pending_chats.remove(0);
                 }
@@ -361,6 +391,15 @@ impl<F: FnMut(ClientEvent)> Session<F> {
                     self.pending_receipts.remove(0);
                 }
                 self.pending_receipts.push((m, kind, pos));
+            }
+            Command::Signal(s) => {
+                if s.key.is_some() {
+                    self.pending_signals.retain(|x| x.key != s.key);
+                }
+                if self.pending_signals.len() >= MAX_QUEUED_CHATS {
+                    self.pending_signals.remove(0);
+                }
+                self.pending_signals.push(s);
             }
             Command::Route(r) => {
                 self.pending_routes.retain(|x| x.uid != r.uid);
@@ -437,6 +476,11 @@ impl<F: FnMut(ClientEvent)> Session<F> {
             }
             for (m, pos) in self.pending_chats.drain(..) {
                 if let Ok(e) = chat_to_cot(&m, pos) {
+                    out.push(e);
+                }
+            }
+            for s in self.pending_signals.drain(..) {
+                if let Ok(e) = signal_to_cot(&s) {
                     out.push(e);
                 }
             }
@@ -523,6 +567,17 @@ pub fn interpret(e: &CotEvent, own_uid: &str) -> Vec<ClientEvent> {
         // 自己送出的回條就算被轉回來，App 也只接受「自己送出的私訊」的回條，不會誤記。
         return cot_to_receipt(e)
             .map(|r| vec![ClientEvent::ChatReceipt(r)])
+            .unwrap_or_default();
+    }
+    if t == SIGNAL_TYPE {
+        return cot_to_signal(e)
+            .filter(|s| s.sender_uid != own_uid)
+            .map(|signal| {
+                vec![ClientEvent::ChatSignal {
+                    signal,
+                    trusted: false,
+                }]
+            })
             .unwrap_or_default();
     }
     if t == "t-x-d-d" {
@@ -643,6 +698,7 @@ mod tests {
             },
             text: "hi".into(),
             timestamp_ms: 0,
+            ext: None,
         };
         let cot =
             crate::chat::receipt_to_cot(&original, ReceiptKind::Read, "PEER", None, 0).unwrap();
@@ -785,6 +841,7 @@ mod tests {
             lon: 120.0,
             hae_m: None,
             accuracy_m: Some(5.0),
+            battery: None,
             timestamp_ms: now,
             stale_ms: now + 60_000,
         }
@@ -830,6 +887,7 @@ mod tests {
             target: ChatTarget::All,
             text: "hello 中文".into(),
             timestamp_ms: 1_767_225_600_000,
+            ext: None,
         };
         let chat_xml = chat_to_cot(&chat_in, None).unwrap().to_xml();
         // 分兩段送，測試切分。
@@ -853,6 +911,7 @@ mod tests {
                 },
                 text: "私訊".into(),
                 timestamp_ms: now,
+                ext: None,
             },
             Some((24.0, 120.0)),
         );
@@ -940,6 +999,7 @@ mod tests {
                 target: ChatTarget::All,
                 text: "queued".into(),
                 timestamp_ms: now,
+                ext: None,
             },
             None,
         );

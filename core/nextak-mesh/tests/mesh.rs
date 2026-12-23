@@ -42,6 +42,7 @@ fn position() -> PositionReport {
         lon: 121.5654,
         hae_m: Some(12.0),
         accuracy_m: Some(5.0),
+        battery: None,
         timestamp_ms: NOW,
         stale_ms: NOW + 300_000,
     }
@@ -55,6 +56,7 @@ fn chat(target: ChatTarget) -> ChatMessage {
         target,
         text: "到達集合點".into(),
         timestamp_ms: NOW,
+        ext: None,
     }
 }
 

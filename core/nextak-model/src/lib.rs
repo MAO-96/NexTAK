@@ -25,6 +25,8 @@ pub struct PositionReport {
     pub hae_m: Option<f64>,
     /// 水平誤差（圓概率誤差），公尺；未知為 None。
     pub accuracy_m: Option<f64>,
+    /// 裝置電量，百分比；未知為 None。
+    pub battery: Option<u8>,
     /// 回報時間，Unix 毫秒（UTC）。
     pub timestamp_ms: i64,
     /// 此位置的有效期限，Unix 毫秒（UTC）。
@@ -49,6 +51,12 @@ pub enum ChatTarget {
     All,
     /// 私訊給指定單位。
     Direct { uid: String, callsign: String },
+    /// 自訂群組（只在 NexTAK 房間）。`members` 為包括自己在內的成員 uid。
+    Group {
+        id: String,
+        name: String,
+        members: Vec<String>,
+    },
 }
 
 /// 一則聊天訊息。
@@ -61,6 +69,20 @@ pub struct ChatMessage {
     pub target: ChatTarget,
     pub text: String,
     /// 送出時間，Unix 毫秒（UTC）。
+    pub timestamp_ms: i64,
+    /// NexTAK 延伸內容（回覆、附件）的 JSON，由上層解讀；一般 TAK 用戶端忽略。
+    pub ext: Option<String>,
+}
+
+/// 聊天的附屬動作：表情、置頂、發言限制。內容是 JSON，由上層解讀。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChatSignal {
+    pub id: String,
+    pub sender_uid: String,
+    pub target: ChatTarget,
+    /// 有值表示「目前狀態」（例如置頂），以新蓋舊並保留給晚到的人；沒有值表示一次性事件。
+    pub key: Option<String>,
+    pub json: String,
     pub timestamp_ms: i64,
 }
 
@@ -448,6 +470,7 @@ mod tests {
             lon: 121.5,
             hae_m: None,
             accuracy_m: None,
+            battery: None,
             timestamp_ms: 0,
             stale_ms: 1,
         }
